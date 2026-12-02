@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\Pages;
 
+use App\Modules\Erp\Almacen\Filament\Pages\SeriesAlmacen;
 use App\Modules\Erp\Proyectos\Estados\DefinicionProyecto;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\ProyectoResource;
 use App\Modules\Erp\Proyectos\Models\Proyecto;
@@ -48,6 +49,9 @@ final class VerProyecto extends ViewRecord
         return [
             $this->cambiarFoto(),
             ActionGroup::make([
+                // Observación 10.1: las series instaladas en el proyecto, con su garantía y su historia.
+                Action::make('series')->label('Series instaladas aquí')->icon('heroicon-o-qr-code')->color('gray')
+                    ->url(fn (Proyecto $record): string => SeriesAlmacen::getUrl(['proyecto' => $record->id])),
                 AccionFilament::desde('erp.proyectos.quitar-foto', fn (Proyecto $record): array => ['proyecto_id' => $record->id], $this->avisarGuardado(...))
                     ->label('Quitar la foto')->icon('heroicon-o-trash')->color('gray')
                     ->requiresConfirmation()->modalDescription('La tarjeta y la cabecera vuelven al dibujo del sistema.')

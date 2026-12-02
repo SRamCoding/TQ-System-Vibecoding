@@ -30,11 +30,31 @@ final readonly class PostventaService
     public const array SLA = ['alta' => 8, 'media' => 24, 'baja' => 72];
 
     /** Ingreso de series al almacén con la recepción de una orden. */
-    public function ingresar(int $productoId, array $series, ?int $ordenId, CarbonImmutable $fecha, string $ubicacion): void
+    public function ingresar(int $productoId, array $series, ?int $ordenId, CarbonImmutable $fecha, string $ubicacion, ?int $almacenId = null): void
     {
+        // Observación 10.1: única en el sistema; queda en el almacén que recibe (por omisión, el central) y en su historia.
+        $almacenId = $almacenId ?? DB::table('almacenes')->where('tipo', 'central')->value('id');
+        $orden = $ordenId === null ? null : DB::table('ordenes')->where('id', $ordenId)->first(['codigo', 'proveedor_nombre']);
+
         foreach ($series as $s) {
-            DB::table('series')->insert(['producto_id' => $productoId, 'serie' => $s, 'orden_id' => $ordenId, 'ingreso' => $fecha->toDateString(), 'ubicacion' => $ubicacion,
-                'estado' => 'en_almacen', 'created_at' => now(), 'updated_at' => now()]);
+            $s = trim((string) $s);
+
+            if ($s === '') {
+                continue;
+            }
+
+            if (DB::table('series')->where('serie', $s)->exists()) {
+                throw new RuntimeException("La serie {$s} ya está registrada en el sistema.");
+            }
+
+            $id = DB::table('series')->insertGetId(['producto_id' => $productoId, 'serie' => $s, 'orden_id' => $ordenId, 'ingreso' => $fecha->toDateString(), 'ubicacion' => $ubicacion,
+                'almacen_id' => $almacenId, 'estado' => 'en_almacen', 'created_at' => now(), 'updated_at' => now()]);
+
+            if ($orden !== null) {
+                $this->evento($id, $fecha, 'comprada', "Comprada con {$orden->codigo} · {$orden->proveedor_nombre}", $orden->codigo);
+            }
+
+            $this->evento($id, $fecha, 'recibida', 'Recibida en '.($ubicacion !== '' ? $ubicacion : 'almacén'), $orden?->codigo);
         }
     }
 
@@ -47,6 +67,61 @@ final readonly class PostventaService
         if ($n === 0) {
             throw new RuntimeException("No hay ninguna serie {$serie} en el almacén.");
         }
+
+        $id = (int) DB::table('series')->where('serie', $serie)->value('id');
+        DB::table('series')->where('id', $id)->update(['almacen_id' => null]);
+        $this->evento($id, $despacho, 'instalada', "Instalada en {$lugar}", null);
+    }
+
+    /**
+     * Observación 10.1: el almacén mueve una serie (despacho, transferencia, devolución, venta, dañada…); su historia
+     * queda anotada. Las series son de Postventa: el almacén las usa por aquí.
+     *
+     * @param  array<string, mixed>  $cambios  columnas de `series`
+     */
+    public function moverSerie(string $serie, array $cambios, string $evento, string $detalle, ?string $documento, CarbonImmutable $fecha): void
+    {
+        $id = DB::table('series')->where('serie', $serie)->value('id');
+
+        if ($id === null) {
+            throw new RuntimeException("La serie {$serie} no existe.");
+        }
+
+        DB::table('series')->where('id', $id)->update([...$cambios, 'updated_at' => now()]);
+        $this->evento((int) $id, $fecha, $evento, $detalle, $documento);
+    }
+
+    /** Observación 10.1: una línea de la historia de la serie. */
+    public function evento(int $serieId, CarbonImmutable $fecha, string $evento, string $detalle, ?string $documento): void
+    {
+        DB::table('serie_eventos')->insert(['serie_id' => $serieId, 'fecha' => $fecha->toDateString(), 'evento' => $evento, 'detalle' => mb_substr($detalle, 0, 300), 'documento' => $documento, 'created_at' => now()]);
+    }
+
+    /**
+     * Observación 10.1: la historia de una serie: lo anotado y sus tickets de ayuda, de lo más viejo a lo más nuevo.
+     *
+     * @return list<array{fecha: string, evento: string, detalle: string, documento: ?string}>
+     */
+    public function historia(int $serieId): array
+    {
+        $eventos = DB::table('serie_eventos')->where('serie_id', $serieId)->get(['fecha', 'evento', 'detalle', 'documento'])
+            ->map(fn (object $e): array => ['fecha' => (string) $e->fecha, 'evento' => $e->evento, 'detalle' => $e->detalle, 'documento' => $e->documento])->all();
+
+        foreach (DB::table('tickets_postventa')->where('serie_id', $serieId)->get(['codigo', 'reclamo', 'created_at', 'estado']) as $t) {
+            $eventos[] = ['fecha' => CarbonImmutable::parse($t->created_at)->toDateString(), 'evento' => 'ticket', 'detalle' => "Ticket de ayuda «{$t->reclamo}» · {$t->estado}", 'documento' => $t->codigo];
+        }
+
+        usort($eventos, fn (array $a, array $b): int => $a['fecha'] <=> $b['fecha']);
+
+        return $eventos;
+    }
+
+    /** Observación 10.1: la garantía que vale: la que venza después entre la del contrato con el cliente y la del proveedor. */
+    public function garantiaHasta(object $serie): ?string
+    {
+        $fechas = array_filter([$serie->garantia_hasta ?? null, $serie->garantia_fabricante_hasta ?? null]);
+
+        return $fechas === [] ? null : max(array_map('strval', $fechas));
     }
 
     /** La vida completa de un equipo por su serie (completa o la parte final). */

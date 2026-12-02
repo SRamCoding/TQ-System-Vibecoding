@@ -1292,3 +1292,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (t1-licitaciones)
 - **Estado:** vigente
 - **Commit:** el de «Observación 9.13: prueba de punta a punta de Convocatorias»
+
+### MV-108 · 2026-12-02 · Almacén completo: kardex, series, conteos, kits, almacenes de obra y devoluciones
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-10, punto 1) kardex por ítem; portada con chips por almacén y stock mínimo; devolución de obra que baja el costo del proyecto; «las series usan las de Postventa, no crees otras»; conteo físico con aprobación cuando el ajuste pasa S/ 1,000; kits; almacenes de obra y transferencias (el costo cae en el proyecto al consumirse); devolución al proveedor con nota de crédito pendiente; venta de material; «no hay ingreso sin orden»; un permiso por movimiento.
+- **Decisión:** lo dicho, más lo que S10 pide al cerrar: un proyecto no se cierra con stock en su almacén de obra.
+- **Alcance:** cruza módulos (Compras, Proyectos, Postventa, Finanzas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 10.1: Almacén completo»

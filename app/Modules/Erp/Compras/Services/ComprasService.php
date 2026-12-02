@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Compras\Services;
 
 use App\Modules\Crm\Catalogo\Services\CatalogoService;
+use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Compras\Models\Almacen;
 use App\Modules\Erp\Compras\Models\CotizacionProveedor;
 use App\Modules\Erp\Compras\Models\CuadroComparativo;
@@ -14,6 +15,7 @@ use App\Modules\Erp\Compras\Models\Recepcion;
 use App\Modules\Erp\Compras\Models\Requerimiento;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
 use App\Modules\Erp\Compras\Models\TipoCompra;
+use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
@@ -174,9 +176,9 @@ final readonly class ComprasService
     }
 
     /** Despacha a obra lo reservado: sale del almacén y el costo pasa a ejecutado. */
-    public function despachar(int $lineaId, CarbonImmutable $fecha): void
+    public function despachar(int $lineaId, CarbonImmutable $fecha, array $series = []): void
     {
-        DB::transaction(function () use ($lineaId, $fecha): void {
+        DB::transaction(function () use ($lineaId, $fecha, $series): void {
             $l = RequerimientoLinea::query()->with('requerimiento')->lockForUpdate()->findOrFail($lineaId);
 
             if ($l->estado !== 'reservada') {
@@ -184,9 +186,24 @@ final readonly class ComprasService
             }
 
             $central = Almacen::query()->where('tipo', 'central')->firstOrFail();
-            $stock = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $l->producto_id)->lockForUpdate()->first();
-            DB::table('stock')->where('id', $stock->id)->update(['cantidad' => bcsub((string) $stock->cantidad, (string) $l->cantidad, 3), 'reservado' => bcsub((string) $stock->reservado, (string) $l->cantidad, 3)]);
-            $this->movimiento($central->id, (int) $l->producto_id, 'salida', (string) $l->cantidad, (string) $l->precio_estimado, 'Despacho '.$l->requerimiento->codigo, $l->requerimiento->proyecto_id, $fecha);
+            // Observación 10.1: los ítems con serie dicen cuáles salen; el kardex lleva la salida con su saldo.
+            $series = array_values(array_filter(array_map('trim', $series)));
+
+            $hay = app(AlmacenService::class)->seriesEn($central->id, (int) $l->producto_id);
+
+            if (DB::table('productos')->where('id', $l->producto_id)->value('requiere_serie') && ($hay !== [] || $series !== []) && count(array_unique($series)) !== (int) $l->cantidad) {
+                throw new RuntimeException('Este ítem va con serie: elige la serie de cada unidad ('.(int) $l->cantidad.').');
+            }
+
+            app(AlmacenService::class)->aplicar($central->id, (int) $l->producto_id, 'salida', (string) $l->cantidad, null, 'Despacho '.$l->requerimiento->codigo,
+                $l->requerimiento->proyecto_id, $fecha, ['partida_control_id' => $l->partida_control_id, 'series' => $series]);
+            $stock = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $l->producto_id)->first();
+            DB::table('stock')->where('id', $stock->id)->update(['reservado' => bcsub((string) $stock->reservado, (string) $l->cantidad, 3)]);
+
+            foreach ($series as $serie) {
+                app(PostventaService::class)->moverSerie($serie, ['almacen_id' => null, 'proyecto_id' => $l->requerimiento->proyecto_id, 'estado' => 'despachada', 'despacho' => $fecha->toDateString()],
+                    'despachada', 'Despachada a '.DB::table('proyectos')->where('id', $l->requerimiento->proyecto_id)->value('codigo').' · '.(DB::table('partidas_control')->where('id', $l->partida_control_id)->value('codigo') ?? ''), $l->requerimiento->codigo, $fecha);
+            }
             app(ImputacionService::class)->mover($l, MomentoImputacion::Ejecutado, (string) app(ImputacionService::class)->de($l)?->monto_comprometido);
             $l->update(['estado' => 'despachada']);
             $this->cerrarSiAtendido($l->requerimiento);
@@ -327,9 +344,9 @@ final readonly class ComprasService
      *
      * @param  array<int, string>  $cantidades  línea de la orden => cantidad recibida
      */
-    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null): Recepcion
+    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = []): Recepcion
     {
-        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion): Recepcion {
+        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series): Recepcion {
             $orden = Orden::query()->with('lineas')->lockForUpdate()->findOrFail($ordenId);
 
             if (! in_array($orden->estado, ['aprobada', 'recibida_parcial'], true)) {
@@ -353,7 +370,18 @@ final readonly class ComprasService
                 $l->update(['cantidad_recibida' => bcadd((string) $l->cantidad_recibida, $cantidad, 3)]);
 
                 if ($lugar === 'almacen' && $l->producto_id !== null) {
-                    $this->ingresoStock((int) $l->producto_id, $cantidad, (string) $l->precio_unitario, $orden->codigo, $fecha);
+                    // Observación 10.1: los ítems con serie piden la serie de cada unidad (única en el sistema; Postventa).
+                    $suyas = array_values(array_filter(array_map('trim', (array) ($series[$l->id] ?? []))));
+
+                    if (DB::table('productos')->where('id', $l->producto_id)->value('requiere_serie')) {
+                        if (count(array_unique($suyas)) !== (int) $cantidad) {
+                            throw new RuntimeException("{$l->descripcion}: va con serie; escribe una serie por unidad (".(int) $cantidad.').');
+                        }
+
+                        app(PostventaService::class)->ingresar((int) $l->producto_id, $suyas, $orden->id, $fecha, 'Almacén Central'.($guia ? " · guía {$guia}" : ''));
+                    }
+
+                    $this->ingresoStock((int) $l->producto_id, $cantidad, (string) $l->precio_unitario, $orden->codigo, $fecha, $guia, $suyas);
                 }
 
                 if ($l->partida_control_id !== null || $l->centro_costo_id !== null) {
@@ -384,15 +412,11 @@ final readonly class ComprasService
         }
     }
 
-    public function ingresoStock(int $productoId, string $cantidad, string $costo, string $documento, CarbonImmutable $fecha): void
+    /** Observación 10.1: entra al Almacén Central por una orden (nunca sin orden), con su línea en el kardex. */
+    public function ingresoStock(int $productoId, string $cantidad, string $costo, string $documento, CarbonImmutable $fecha, ?string $guia = null, array $series = []): void
     {
-        $central = Almacen::query()->where('tipo', 'central')->firstOrFail();
-        $s = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $productoId)->lockForUpdate()->first();
-        $nueva = bcadd((string) ($s->cantidad ?? '0'), $cantidad, 3);
-        $promedio = $s === null || bccomp($nueva, '0', 3) === 0 ? $costo
-            : bcdiv(bcadd(bcmul((string) $s->cantidad, (string) $s->costo_promedio, 6), bcmul($cantidad, $costo, 6), 6), $nueva, 4);
-        DB::table('stock')->updateOrInsert(['almacen_id' => $central->id, 'producto_id' => $productoId], ['cantidad' => $nueva, 'costo_promedio' => $promedio, 'updated_at' => now(), 'created_at' => $s?->created_at ?? now()]);
-        $this->movimiento($central->id, $productoId, 'ingreso', $cantidad, $costo, $documento, null, $fecha);
+        $almacen = app(AlmacenService::class);
+        $almacen->aplicar($almacen->central(), $productoId, 'ingreso', $cantidad, $costo, $documento, null, $fecha, ['referencia' => $guia ? "Guía {$guia}" : null, 'series' => $series]);
     }
 
     /** @param  list<array<string, mixed>>  $lineas */

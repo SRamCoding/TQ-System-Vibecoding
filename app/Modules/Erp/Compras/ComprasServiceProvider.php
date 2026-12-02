@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras;
 
-use App\Modules\Erp\Compras\Filament\Pages\Almacen;
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\OrdenResource;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
 use App\Modules\Erp\Compras\Models\Orden;
@@ -25,7 +24,7 @@ final class ComprasServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Almacen::class, Filament\Pages\Herramientas::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
     }
 
     public function boot(): void
@@ -48,9 +47,7 @@ final class ComprasServiceProvider extends ServiceProvider
         $modulos->registrar(new CajaModulo('ordenes', 'Órdenes', '/ordenes', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp,
             icono: 'heroicon-o-shopping-cart', descripcion: 'Órdenes de compra y de servicio: lo comprometido, lo recibido y lo que falta',
             preguntas: ['¿Qué órdenes faltan recibir?', '¿Qué se aprobó excediendo su partida?', '¿Cuánto le debemos a este proveedor?']));
-        $modulos->registrar(new CajaModulo('almacen', 'Almacén', '/almacen', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp,
-            icono: 'heroicon-o-archive-box', descripcion: 'El stock del Almacén Central, lo reservado y lo disponible',
-            preguntas: ['¿Tenemos postes en almacén?', '¿Cuánto vale el stock?']));
+        // Observación 10.1: la caja Almacén la registra su propio módulo (Erp/Almacen).
         // MV-028: junto al almacén, el control de las herramientas propias.
         $modulos->registrar(new CajaModulo('herramientas', 'Herramientas', '/herramientas', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-cube',
             descripcion: 'Qué herramienta está en qué obra, quién la tiene y cuándo debe volver', preguntas: ['¿Dónde está la camioneta?', '¿Qué herramienta no ha vuelto?']));

@@ -9,6 +9,7 @@ use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
 use App\Modules\Crm\Cuentas\CuentasServiceProvider;
 use App\Modules\Crm\Licitaciones\LicitacionesServiceProvider;
 use App\Modules\Crm\Oportunidades\OportunidadesServiceProvider;
+use App\Modules\Erp\Almacen\AlmacenServiceProvider;
 use App\Modules\Erp\Cierre\CierreServiceProvider;
 use App\Modules\Erp\Compras\ComprasServiceProvider;
 use App\Modules\Erp\Contratos\ContratosServiceProvider;
@@ -31,6 +32,7 @@ return [
     PresupuestosServiceProvider::class,
     ContratosServiceProvider::class,
     ComprasServiceProvider::class,
+    AlmacenServiceProvider::class,
     PersonalServiceProvider::class,
     ValorizacionesServiceProvider::class,
     FinanzasServiceProvider::class,

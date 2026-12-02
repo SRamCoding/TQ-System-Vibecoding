@@ -121,7 +121,31 @@ final class Tickets extends Page implements HasTable
             Action::make('rastreo')->label('Rastrear serie')->icon('heroicon-o-magnifying-glass')->color('gray')->url(fn (): string => Rastreo::getUrl()),
             Action::make('nuevo')->label('Nuevo ticket')->icon('heroicon-o-plus')->visible(fn (): bool => auth()->user()?->can(PostventaService::PERMISO_ATENDER) ?? false)->slideOver()
                 ->schema([
-                    TextInput::make('serie')->label('Serie del equipo (recomendado)')->helperText('Con la serie se sabe a quién se compró, dónde está y si sigue en garantía.'),
+                    // Observación 10.1: se elige la serie y se ve al instante si está en garantía, de qué proyecto es y quién lo instaló.
+                    Select::make('serie')->label('Serie del equipo (recomendado)')->searchable()->live()
+                        ->getSearchResultsUsing(fn (string $search): array => DB::table('series')->where('serie', 'ilike', "%{$search}%")->orderBy('serie')->limit(20)->pluck('serie', 'serie')->all())
+                        ->getOptionLabelUsing(fn ($value): ?string => $value)
+                        ->afterStateUpdated(function ($state, callable $set): void {
+                            $cuenta = $state === null ? null : DB::table('series as s')->join('proyectos as p', 'p.id', '=', 's.proyecto_id')->join('cuentas as c', 'c.party_id', '=', 'p.party_id')->where('s.serie', $state)->value('c.id');
+
+                            if ($cuenta !== null) {
+                                $set('cuenta', $cuenta);
+                            }
+                        })
+                        ->helperText(function ($state): string {
+                            $s = $state === null ? null : DB::table('series as s')->join('productos as pr', 'pr.id', '=', 's.producto_id')->leftJoin('proyectos as p', 'p.id', '=', 's.proyecto_id')
+                                ->where('s.serie', $state)->first(['s.*', 'pr.descripcion', 'p.codigo as proyecto']);
+
+                            if ($s === null) {
+                                return 'Con la serie se sabe a quién se compró, dónde está y si sigue en garantía.';
+                            }
+
+                            $hasta = app(PostventaService::class)->garantiaHasta($s);
+                            $vigente = $hasta !== null && $hasta >= Calendario::hoy();
+
+                            return "{$s->descripcion} · ".($vigente ? 'en garantía hasta '.CarbonImmutable::parse($hasta)->format('d/m/Y') : ($hasta ? 'garantía vencida' : 'sin garantía registrada'))
+                                .($s->proyecto ? " · proyecto {$s->proyecto}" : '').($s->instalada_en ? " · instalada en {$s->instalada_en}" : '').($s->instalada_por ? " · por {$s->instalada_por}" : '');
+                        }),
                     Select::make('cuenta')->label('Cliente')->required()->searchable()->options(fn (): array => DB::table('cuentas')->join('parties', 'parties.id', '=', 'cuentas.party_id')->orderBy('razon_social')->pluck('razon_social', 'cuentas.id')->all()),
                     TextInput::make('equipo')->label('Equipo (si no hay serie)'),
                     Textarea::make('reclamo')->label('Reclamo')->required()->rows(3),

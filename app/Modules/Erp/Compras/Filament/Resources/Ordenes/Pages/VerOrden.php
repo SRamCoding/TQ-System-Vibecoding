@@ -18,6 +18,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /** MVP rápido (t3-compras): la ficha de la orden: aprobar (con motivo si excede), registrar recepción, seguimiento y pagar. */
@@ -62,20 +64,29 @@ final class VerOrden extends ViewRecord
                 ->schema(fn (): array => [
                     DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
                     TextInput::make('guia')->label('Guía de remisión')->maxLength(60),
-                    Select::make('lugar')->label('Dónde')->options(['obra' => 'En obra', 'almacen' => 'En el Almacén Central'])->required(),
+                    Select::make('lugar')->label('Dónde')->options(['obra' => 'En obra', 'almacen' => 'En el Almacén Central'])->required()->live(),
                     ...$this->orden()->lineas->map(fn (OrdenLinea $l) => TextInput::make("linea_{$l->id}")->label("Recibido · {$l->descripcion} (pedido ".rtrim(rtrim((string) $l->cantidad, '0'), '.').', ya recibido '.rtrim(rtrim((string) $l->cantidad_recibida, '0'), '.').')')->numeric()->minValue(0))->values()->all(),
+                    // Observación 10.1: en el almacén, los ítems con serie piden una serie por unidad (escrita, escaneada o pegada en lista).
+                    ...$this->orden()->lineas->filter(fn (OrdenLinea $l): bool => $l->producto_id !== null && (bool) DB::table('productos')->where('id', $l->producto_id)->value('requiere_serie'))
+                        ->map(fn (OrdenLinea $l) => Textarea::make("series_{$l->id}")->label("Series · {$l->descripcion}")->rows(3)->placeholder('Una por línea (o separadas por comas)')
+                            ->visible(fn (Get $get): bool => $get('lugar') === 'almacen'))->values()->all(),
                     Textarea::make('observacion')->label('Observación')->rows(2),
                 ])
                 ->action(function (array $data) use ($s): void {
                     $cantidades = [];
+                    $series = [];
 
                     foreach ($data as $k => $v) {
                         if (str_starts_with($k, 'linea_') && filled($v)) {
                             $cantidades[(int) substr($k, 6)] = (string) $v;
                         }
+
+                        if (str_starts_with($k, 'series_') && filled($v)) {
+                            $series[(int) substr($k, 7)] = preg_split('/[\s,;]+/', trim((string) $v)) ?: [];
+                        }
                     }
 
-                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null), 'Recepción registrada: el costo pasó a ejecutado.');
+                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null, $series), 'Recepción registrada: el costo pasó a ejecutado.');
                 }),
             Action::make('seguimiento')->label('Seguimiento')->icon('heroicon-o-chat-bubble-left-ellipsis')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'aprobada', 'recibida_parcial'))
                 ->fillForm(fn (): array => ['seguimiento' => $this->orden()->seguimiento])

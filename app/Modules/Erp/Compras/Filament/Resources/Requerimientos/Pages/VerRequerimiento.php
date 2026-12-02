@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras\Filament\Resources\Requerimientos\Pages;
 
+use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
@@ -15,6 +16,7 @@ use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +24,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -77,10 +80,19 @@ final class VerRequerimiento extends ViewRecord
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->req()->lineas->contains('estado', 'reservada'))
                 ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
                 ->schema([
-                    Select::make('linea')->label('Línea reservada')->required()->options(fn (): array => $this->req()->lineas->where('estado', 'reservada')->mapWithKeys(fn (RequerimientoLinea $l): array => [$l->id => $l->descripcion])->all()),
+                    Select::make('linea')->label('Línea reservada')->required()->live()->options(fn (): array => $this->req()->lineas->where('estado', 'reservada')->mapWithKeys(fn (RequerimientoLinea $l): array => [$l->id => $l->descripcion])->all()),
+                    // Observación 10.1: los ítems con serie dicen cuáles salen del almacén.
+                    CheckboxList::make('series')->label('Series que salen')->columns(3)->searchable()
+                        ->options(function (Get $get): array {
+                            $l = $get('linea') ? RequerimientoLinea::query()->find($get('linea')) : null;
+                            $o = $l?->producto_id ? app(AlmacenService::class)->seriesEn(app(AlmacenService::class)->central(), (int) $l->producto_id) : [];
+
+                            return array_combine($o, $o) ?: [];
+                        })
+                        ->visible(fn (Get $get): bool => (bool) DB::table('requerimiento_lineas as l')->join('productos as p', 'p.id', '=', 'l.producto_id')->where('l.id', $get('linea') ?? 0)->value('p.requiere_serie')),
                     DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
                 ])
-                ->action(fn (array $data) => $this->hacer(fn () => $s()->despachar((int) $data['linea'], CarbonImmutable::parse($data['fecha'])), 'Despachado: el costo pasó a ejecutado.')),
+                ->action(fn (array $data) => $this->hacer(fn () => $s()->despachar((int) $data['linea'], CarbonImmutable::parse($data['fecha']), array_values($data['series'] ?? [])), 'Despachado: el costo pasó a ejecutado.')),
             Action::make('cuadro')->label('Abrir cuadro comparativo')->icon('heroicon-o-table-cells')->color('gray')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->req()->estado === 'aprobado' && $this->req()->lineas->where('atencion', 'compra')->contains('estado', 'pendiente'))
                 ->action(fn () => $this->hacer(fn () => $s()->crearCuadro($this->req()->id), 'Cuadro abierto: agrega las ofertas de los proveedores.')),
