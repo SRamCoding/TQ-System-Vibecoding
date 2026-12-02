@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
 use App\Modules\Crm\Campanias\Services\LeadsService;
+use App\Modules\Erp\Compras\Services\SolicitudesOfertaService;
 use App\Modules\Nucleo\Navegacion\Proceso;
 use App\Modules\Nucleo\Services\AsistenteService;
 use App\Modules\Nucleo\Services\NavegacionService;
@@ -91,3 +92,33 @@ Route::post('entrada/leads', function (Request $r) {
 Route::middleware(['web'])->get('entrada/prueba', fn (Request $r) => $r->user() === null ? redirect('/login') : view('campanias::entrada-prueba', [
     'clave' => (string) config('services.entrada_leads.clave'), 'enviado' => $r->boolean('enviado'), 'error' => $r->boolean('error'),
 ]))->name('entrada.prueba');
+
+// Observación 10.2 (ficha t3-compras, MV-109): la solicitud de oferta que llena el proveedor con su enlace único, sin
+// cuenta. Solo deja llenar esa solicitud (vence con el plazo y tiene límite de envíos); nada más del sistema es visible.
+Route::middleware(['web', 'throttle:20,10'])->match(['get', 'post'], 'oferta/{token}', function (Request $r, string $token) {
+    $s = app(SolicitudesOfertaService::class);
+
+    try {
+        $f = $s->formulario($token);
+    } catch (RuntimeException) {
+        abort(404);
+    }
+
+    $error = null;
+    $enviado = false;
+
+    if ($r->isMethod('post')) {
+        $d = $r->validate(['precio' => 'array', 'precio.*' => 'nullable|string|max:20', 'plazo' => 'required|integer|min:0|max:365',
+            'condiciones' => 'required|string|max:300', 'pdf' => 'nullable|file|mimes:pdf|max:5120', 'sitio' => 'nullable|max:0']);
+
+        try {
+            $s->responder($token, (array) ($d['precio'] ?? []), (int) $d['plazo'], $d['condiciones'], $r->file('pdf'));
+            $enviado = true;
+            $f = $s->formulario($token);
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
+        }
+    }
+
+    return view('compras::oferta', $f + ['enviado' => $enviado, 'error' => $error]);
+})->name('oferta.proveedor');

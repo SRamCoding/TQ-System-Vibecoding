@@ -10,12 +10,22 @@ use App\Modules\Erp\Compras\Models\Orden;
 use App\Modules\Erp\Compras\Models\OrdenLinea;
 use App\Modules\Erp\Compras\Models\Requerimiento;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\PreciosService;
+use App\Modules\Nucleo\Enums\TipoParametro;
+use App\Modules\Nucleo\Mien\RegistroPendientesMien;
+use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
+use App\Modules\Nucleo\Parties\PestanaFicha;
+use App\Modules\Nucleo\Parties\RegistroPestanasFicha;
+use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
+use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,7 +34,7 @@ final class ComprasServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class, Filament\Pages\PlanCompras::class, Filament\Pages\AcuerdosPrecio::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
     }
 
     public function boot(): void
@@ -39,6 +49,38 @@ final class ComprasServiceProvider extends ServiceProvider
         $permisos->declarar(ComprasService::PERMISO_REQUERIR, 'Hacer requerimientos');
         $permisos->declarar(ComprasService::PERMISO_APROBAR, 'Aprobar requerimientos y órdenes');
         $permisos->declarar(ComprasService::PERMISO_COMPRAR, 'Cotizar, adjudicar, recibir y despachar');
+        $permisos->declarar(PreciosService::PERMISO_ACUERDOS, 'Crear y terminar acuerdos de precio con proveedores');
+
+        // Observación 10.2 (MV-109): los números de Abastecer.
+        $parametros = $this->app->make(RegistroParametros::class);
+        $parametros->declarar(new DefinicionParametro('compras', 'alerta_precio_pct', TipoParametro::Decimal, '10.0', 'Cuánto (%) puede alejarse un precio estimado u ofertado del último pagado antes de marcarse en coral.'));
+        $parametros->declarar(new DefinicionParametro('compras', 'aviso_entrega_dias', TipoParametro::Entero, 2, 'Días antes de la fecha pactada en que una orden sin recibir pasa a «vence pronto» y avisa en Mien.'));
+        $parametros->declarar(new DefinicionParametro('compras', 'reposicion_factor_minimo', TipoParametro::Entero, 2, 'Si un ítem no tiene máximo, la reposición automática lleva el stock a su mínimo por este número.'));
+        $parametros->declarar(new DefinicionParametro('compras', 'plazo_habitual_dias', TipoParametro::Entero, 7, 'Plazo de entrega (días) que usa el plan de compras cuando el ítem nunca se compró ni se cotizó.'));
+        $parametros->declarar(new DefinicionParametro('compras', 'envios_por_enlace', TipoParametro::Entero, 3, 'Cuántas veces puede enviar (o corregir) su oferta un proveedor con el mismo enlace.'));
+
+        // La ficha del proveedor en Personas y empresas: su calificación y lo comprado.
+        $this->app->make(RegistroPestanasFicha::class)->registrar(new PestanaFicha('proveedor', 'Como proveedor', ComprasService::PERMISO_VER, Filament\CalificacionDeFicha::class, 'heroicon-o-star', orden: 30));
+
+        // Mien: entregas atrasadas o por vencer, reposiciones por enviar y acuerdos que vencen en un mes.
+        $this->app->make(RegistroPendientesMien::class)->registrar('abastecer', function (User $u): array {
+            if (! $u->can(ComprasService::PERMISO_COMPRAR)) {
+                return ['cantidad' => 0, 'texto' => ''];
+            }
+
+            $a = app(AbastecerService::class);
+            $entregas = array_map(fn (array $e): array => ['texto' => "{$e['orden']->codigo} ".($e['entrega']['estado'] === 'atrasada' ? "lleva {$e['entrega']['texto']}" : $e['entrega']['texto']).": {$e['que']} · {$e['orden']->proveedor_nombre}",
+                'nota' => $e['entrega']['necesita'] === null ? null : 'la obra lo necesita el '.$e['entrega']['necesita']->format('d/m'), 'url' => Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $e['orden']->id]),
+                'tono' => $e['entrega']['estado'] === 'atrasada' ? 'danger' : 'warning'], $a->entregasEnRiesgo());
+            $reposiciones = array_map(fn (array $r): array => ['texto' => "{$r['codigo']}: {$r['descripcion']}", 'nota' => 'revisa y envíalo a aprobación',
+                'url' => Filament\Resources\Requerimientos\Pages\VerRequerimiento::getUrl(['record' => $r['id']]), 'tono' => 'warning'], $a->reposicionesEnBorrador());
+            $acuerdos = array_map(fn (array $c): array => ['texto' => "Vence el acuerdo de {$c['producto']} con {$c['proveedor']}", 'nota' => 'hasta el '.CarbonImmutable::parse($c['vigente_hasta'])->format('d/m/Y'),
+                'url' => Filament\Pages\AcuerdosPrecio::getUrl(), 'tono' => 'info'], array_values(array_filter(app(PreciosService::class)->acuerdos(true), fn (array $c): bool => $c['vence_pronto'])));
+            $grupos = array_values(array_filter([['titulo' => 'Entregas', 'items' => $entregas], ['titulo' => 'Reposición automática', 'items' => $reposiciones], ['titulo' => 'Acuerdos de precio', 'items' => $acuerdos]], fn (array $g): bool => $g['items'] !== []));
+            $n = count($entregas) + count($reposiciones) + count($acuerdos);
+
+            return ['cantidad' => $n, 'texto' => $n === 1 ? 'pendiente de abastecimiento' : 'pendientes de abastecimiento', 'grupos' => $grupos];
+        });
 
         $modulos = $this->app->make(RegistroModulos::class);
         $modulos->registrar(new CajaModulo('requerimientos', 'Requerimientos', '/requerimientos', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp,
@@ -49,6 +91,10 @@ final class ComprasServiceProvider extends ServiceProvider
             preguntas: ['¿Qué órdenes faltan recibir?', '¿Qué se aprobó excediendo su partida?', '¿Cuánto le debemos a este proveedor?']));
         // Observación 10.1: la caja Almacén la registra su propio módulo (Erp/Almacen).
         // MV-028: junto al almacén, el control de las herramientas propias.
+        $modulos->registrar(new CajaModulo('plan-compras', 'Plan de compras', '/plan-compras', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-calendar-days',
+            descripcion: 'Qué comprar y en qué semana, desde el presupuesto y el inicio de cada partida', preguntas: ['¿Qué hay que pedir esta semana?', '¿Llegamos a tiempo con las cámaras?']));
+        $modulos->registrar(new CajaModulo('acuerdos-precio', 'Acuerdos de precio', '/acuerdos-precio', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-document-check',
+            descripcion: 'Precios fijos por ítem con un proveedor hasta una fecha; se aplican solos en la orden', preguntas: ['¿Qué acuerdos vencen pronto?', '¿Con quién tenemos precio fijo de cable?']));
         $modulos->registrar(new CajaModulo('herramientas', 'Herramientas', '/herramientas', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-cube',
             descripcion: 'Qué herramienta está en qué obra, quién la tiene y cuándo debe volver', preguntas: ['¿Dónde está la camioneta?', '¿Qué herramienta no ha vuelto?']));
     }

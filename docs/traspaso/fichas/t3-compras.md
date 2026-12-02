@@ -27,7 +27,8 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 - **MV-108** (cruza módulos) · Almacén completo: kardex, series de Postventa, conteo con aprobación desde S/ 1,000, kits,
   almacenes de obra, devolución de obra y al proveedor, venta de material; nunca ingreso sin orden; permiso por movimiento.
-
+- **MV-109** (cruza módulos) · Abastecer: ofertas por enlace único, último precio con alerta del 10 %, calificación de
+  proveedores, entregas atrasadas (aviso 2 días antes), juntar obras, reposición automática, plan de compras y acuerdos de precio.
 
 ## Pantallas y navegación
 
@@ -68,7 +69,33 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   se marcan las series que salen. **Tickets → Nuevo ticket**: la serie se busca y trae cliente, garantía e instalación.
 - **Finanzas:** «Notas de crédito por recibir (N)» en Facturas de proveedor y «Ventas de material por facturar (N)» en
   Facturas emitidas.
-
+- **Abastecer** suma dos cajas: **Plan de compras** (`/plan-compras?proyecto=`) y **Acuerdos de precio** (`/acuerdos-precio`).
+- **Requerimiento → Cuadro comparativo** (MV-109): cabecera con el ítem, los requerimientos que cubre y «Solicitud enviada el
+  … a N proveedores · M respondieron»; botón «Pedir ofertas» / «+ Pedir a otro proveedor» (proveedores, «responder hasta»);
+  una tarjeta por oferta (precio unitario, total, entrega, pago, estrellas, entregó a tiempo, devoluciones, condiciones,
+  marcas «Mejor precio», «Mejor entrega», «Recomendada», botón «Adjudicar» que abre el modal con esa oferta elegida) y una
+  tarjeta punteada por solicitud pendiente («Pendiente · vence …», «Copiar enlace», «Recordar»); a la derecha, «Último
+  precio pagado» con el historial y la línea «Las ofertas de hoy están dentro de lo normal (±N %)» o cuál se sale.
+- **Requerimiento → Líneas:** columna «Último precio» (o «Acuerdo: S/ … hasta …»), en coral «estimas N % más» si pasa el
+  parámetro. Sección **«Juntar con otras obras»** si otros requerimientos aprobados piden el mismo ítem el mismo mes, con
+  el botón «Juntar en un cuadro». Sección **«Reposición automática»** en las armadas solas (borrador).
+- **Formulario del proveedor** (`/oferta/{token}`, sin sesión): saludo, plazo, ítems agrupados (el mismo ítem de varias
+  obras en una fila con la cantidad sumada), precio unitario por ítem, entrega en días, condiciones, PDF opcional;
+  «Enviar oferta» / «Corregir oferta».
+- **Órdenes:** columnas «Pactada» y «Entrega» (atrasada N días, vence en N días, en plazo, recibida a tiempo o con atraso;
+  «la obra lo necesita el …»); filtro «Atrasadas o por vencer». En la orden: «Llamar al proveedor» (muestra el teléfono
+  del contacto, anota lo que dijo) y «Nueva fecha» (fecha y motivo); la lista «Llamadas y nuevas fechas».
+- **Personas y empresas → ficha → pestaña «Como proveedor»:** estrellas, órdenes en 12 meses, entregó a tiempo, atraso
+  promedio, devoluciones, precio contra el promedio, comprado; acuerdos vigentes, últimas órdenes y comentarios del equipo
+  («Anotar»).
+- **Plan de compras:** chips de proyectos (en preparación o ejecución con presupuesto vigente); botones «Crear
+  requerimientos de S{n}» (las tres primeras semanas con algo que pedir); «Inicio de las partidas» (fecha por partida);
+  tabla ítem · partida (empieza, entrega en días, pedido, en almacén) contra 8+ semanas con la marca en la semana de
+  compra: comprar, parte en almacén, hay en almacén, ya pedido («· tarde» si ya no alcanza el plazo); monto.
+- **Acuerdos de precio:** tabla ítem, proveedor (nota), precio, «hasta mes año» (vence pronto / vencido / terminado),
+  usado N veces, comprado con el acuerdo, «Terminar»; «Nuevo acuerdo» (proveedor, ítem, precio, desde, hasta, nota).
+- **Ficha del proyecto → Más → «Plan de compras».**
+- **Mien (globo):** Entregas (atrasadas y por vencer), Reposición automática (por enviar), Acuerdos de precio (vencen en un mes).
 
 ## Operaciones
 
@@ -137,7 +164,27 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - **Venta de material:** sale al promedio; el margen es precio menos costo; queda por facturar en Finanzas.
 - **Permisos:** uno por movimiento (`almacen.devolucion-obra`, `transferir`, `consumir`, `contar`, `aprobar-ajuste`,
   `kits`, `devolver-proveedor`, `vender`, `crear-almacen`, `stock-minimo`).
-
+- **Último precio:** la última línea del ítem en órdenes aprobadas o recibidas. Alerta si |estimado u ofertado − último| /
+  último > `compras.alerta_precio_pct` (10.0). Con acuerdo vigente, se muestra el acuerdo.
+- **Solicitud de oferta:** enlace único (40 caracteres) por proveedor y cuadro; vence a la hora elegida; hasta
+  `compras.envios_por_enlace` (3) envíos: cada uno reemplaza la oferta anterior; cierra al adjudicar.
+- **Calificación (12 meses):** a tiempo = recibidas cuya última recepción no pasa la fecha pactada **original**; atraso
+  promedio en días; devoluciones al proveedor; precio contra el promedio de lo pagado (u ofertado) a los demás por los
+  mismos ítems; comprado = suma de líneas de órdenes no anuladas.
+- **Recomendación:** precio 50 %, entrega 25 %, calificación 25 %.
+- **Entregas:** atrasada si la pactada ya pasó sin recibir; «vence pronto» desde `compras.aviso_entrega_dias` (2) antes.
+- **Juntar:** líneas por comprar del mismo ítem en requerimientos aprobados de otras obras, con la misma necesidad en el
+  mes; un cuadro, una orden (sin proyecto si cubre varios), cada línea con su partida.
+- **Reposición:** dispara al salir stock del Almacén Central, al reservar y al fijar mínimos. Si disponible + lo que viene
+  en órdenes sin proyecto < mínimo y no hay otra reposición abierta: requerimiento en borrador sin proyecto, centro de
+  costo Suministro, tipo «bien de la empresa», cantidad = máximo (o mínimo × `compras.reposicion_factor_minimo`, 2) −
+  proyectado. Al aprobarlo no se reserva del propio almacén.
+- **Plan:** cantidad = metrado de la partida × cantidad del insumo material (con ítem del catálogo) del presupuesto vigente;
+  falta = cantidad − lo ya pedido en requerimientos no rechazados; semana = inicio de la partida (o del proyecto) − plazo
+  habitual (promedio de órdenes del ítem, o de sus ofertas, o `compras.plazo_habitual_dias` 7); precio: acuerdo, último
+  precio o el del análisis.
+- **Acuerdo:** uno vigente por proveedor e ítem; se aplica al crear cualquier orden con ese proveedor e ítem (también al
+  adjudicar: manda sobre lo ofertado).
 
 ## Supuestos sin confirmar
 
@@ -156,7 +203,15 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - «Contar este mes» marca los ítems que no se contaron en 90 días.
 - El saldo inicial anterior al kardex aparece como «Inventario inicial».
 - Un consumo en obra no se ata a un requerimiento en la pantalla.
-
+- (MV-109) La recomendación pesa precio 50 %, entrega 25 % y calificación 25 %.
+- (MV-109) Estrellas: 1 + 4 × % a tiempo; −½ por devolución (hasta −1½); −½ si su precio pasa 5 % el promedio; sin entregas
+  medidas, 3; se redondea a media estrella.
+- (MV-109) Una «Nueva fecha» no borra el atraso: la calificación compara con la fecha pactada original.
+- (MV-109) El plazo de entrega es uno por oferta (no por ítem); la forma de pago es lo primero de las condiciones.
+- (MV-109) «Mismo periodo» para juntar = mismo mes de la fecha de necesidad (o de aprobación).
+- (MV-109) Cronograma del plan = «inicio previsto» por partida que se anota en el plan; si no hay, el inicio del proyecto.
+- (MV-109) El acuerdo de precio manda sobre el precio ofertado al adjudicar.
+- (MV-109) Demo: las órdenes históricas de «saldo de compra» y las vencidas hace más de 60 días quedan sin fecha pactada.
 
 ## Atajos tomados
 
@@ -168,7 +223,12 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - (MV-108) Las vistas del Almacén consultan tablas con `DB::table` desde el servicio, y la verificación de cierre del
   almacén de obra vive en el provider de Almacén con una consulta directa; el tipo de movimiento es texto.
 - (MV-108) La ficha del proyecto enlaza a una página de Almacén (cruce de módulos por la pantalla).
-
+- (MV-109) El enlace del proveedor no se envía: se copia (punto de extensión: correo o WhatsApp). La página pública es una
+  ruta en `routes/web.php` con límite por dirección; el PDF se guarda en el disco local sin revisar virus.
+- (MV-109) La calificación se calcula al mirar (sin guardar) y con consultas por proveedor; la columna «Entrega» de
+  Órdenes calcula por fila.
+- (MV-109) `partidas_control.inicio_previsto` se agregó desde la migración de Compras.
+- (MV-109) Los proveedores para pedir ofertas son los que tienen rol de proveedor o ya tienen órdenes u ofertas.
 
 ## Dónde está en el código
 
@@ -176,7 +236,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 `Services/ComprasService.php`, `Filament/Resources/Requerimientos`, `Filament/Resources/Ordenes`,
 `resources/views/cuadro.blade.php`); la comisión en `ContratosService::registrarGarantia()`;
 datos en `DemoSeeder::compraDemo()` y `plazaDeArmas()`. El Almacén en `app/Modules/Erp/Almacen/` (servicio, cuatro
-páginas, migración) y su demo en `AlmacenCasosSeeder`.
+páginas, migración) y su demo en `AlmacenCasosSeeder`. Abastecer (MV-109): `Compras/Services/{PreciosService,ProveedoresService,SolicitudesOfertaService,AbastecerService}.php`,
+páginas `PlanCompras` y `AcuerdosPrecio`, pestaña `CalificacionDeFicha`, vistas `cuadro`, `juntar`, `oferta`, `plan`, `acuerdos`,
+la ruta pública `oferta/{token}` en `routes/web.php`; demo en `AbastecerCasosSeeder`.
 
 ## Cambios desde la versión anterior
 
@@ -188,6 +250,13 @@ páginas, migración) y su demo en `AlmacenCasosSeeder`.
   `productos.es_kit` y `series` (almacén, instalada por). Demo en `AlmacenCasosSeeder`: dos almacenes de obra, series
   con historia (una con ticket), devolución de obra, conteo cerrado y otro en curso, kit armado, transferencia,
   devolución al proveedor con NC pendiente y una venta.
+  - **Abastecer (MV-109):** solicitudes de oferta con enlace, último precio y alerta, calificación de proveedores (pestaña
+    «Como proveedor»), cuadro con tarjetas y recomendación, entregas atrasadas con llamadas y nuevas fechas, juntar obras,
+    reposición automática, plan de compras y acuerdos de precio. Tablas nuevas `solicitudes_oferta`, `orden_seguimientos`,
+    `proveedor_comentarios`, `acuerdos_precio`; columnas nuevas `requerimientos.origen` (y `proyecto_id` opcional),
+    `requerimiento_lineas.centro_costo_id` y `cuadro_id`, `cuadro_cotizaciones.condiciones`, `pdf_ruta`, `respondida_at`,
+    `ordenes.entrega_original`, `orden_lineas.acuerdo_precio_id`, `partidas_control.inicio_previsto`. Demo en
+    `AbastecerCasosSeeder`.
 
 
 - **v2** (ronda 1, MV-027 y MV-028):

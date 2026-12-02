@@ -146,7 +146,7 @@ enum Proceso: string
             self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.
             self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal asignado', 'tareo' => 'Tareo'],
-            self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'herramientas' => 'Herramientas'],
+            self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'plan-compras' => 'Plan de compras', 'acuerdos-precio' => 'Acuerdos de precio', 'herramientas' => 'Herramientas'],
             self::FacturacionCobranza => ['valorizaciones' => 'Valorizaciones', 'facturas-emitidas' => 'Facturas emitidas', 'cobranzas' => 'Cobranzas'],
             self::Postventa => ['postventa' => 'Tickets y series', 'suscripciones' => 'Suscripciones'],
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],

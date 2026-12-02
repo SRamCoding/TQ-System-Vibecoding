@@ -16,11 +16,11 @@ class Orden extends Model
 
     protected $table = 'ordenes';
 
-    protected $fillable = ['codigo', 'clase', 'tipo_compra_id', 'proveedor_party_id', 'proveedor_nombre', 'requerimiento_id', 'cuadro_id', 'proyecto_id', 'estado', 'fecha', 'entrega_pactada', 'lugar_entrega', 'forma_pago', 'motivo_exceso', 'seguimiento', 'aprobado_por', 'aprobado_at'];
+    protected $fillable = ['codigo', 'clase', 'tipo_compra_id', 'proveedor_party_id', 'proveedor_nombre', 'requerimiento_id', 'cuadro_id', 'proyecto_id', 'estado', 'fecha', 'entrega_pactada', 'lugar_entrega', 'forma_pago', 'motivo_exceso', 'seguimiento', 'aprobado_por', 'aprobado_at', 'entrega_original'];
 
     protected function casts(): array
     {
-        return ['fecha' => 'immutable_date', 'entrega_pactada' => 'immutable_date', 'aprobado_at' => 'immutable_datetime'];
+        return ['fecha' => 'immutable_date', 'entrega_pactada' => 'immutable_date', 'entrega_original' => 'immutable_date', 'aprobado_at' => 'immutable_datetime'];
     }
 
     /** @return HasMany<OrdenLinea, $this> */

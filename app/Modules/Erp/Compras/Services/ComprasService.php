@@ -52,16 +52,16 @@ final readonly class ComprasService
     /**
      * @param  list<array{tipo: string, producto_id?: ?int, descripcion: string, unidad_medida_id: int, cantidad: string, precio_estimado?: ?string, partida_control_id?: ?int, motivo_id?: ?int}>  $lineas
      */
-    public function crearRequerimiento(int $proyectoId, string $descripcion, ?CarbonImmutable $necesidad, array $lineas, User $quien): Requerimiento
+    public function crearRequerimiento(?int $proyectoId, string $descripcion, ?CarbonImmutable $necesidad, array $lineas, User $quien, ?string $origen = null): Requerimiento
     {
         if ($lineas === []) {
             throw new RuntimeException('El requerimiento lleva al menos una línea.');
         }
 
-        return DB::transaction(function () use ($proyectoId, $descripcion, $necesidad, $lineas, $quien): Requerimiento {
+        return DB::transaction(function () use ($proyectoId, $descripcion, $necesidad, $lineas, $quien, $origen): Requerimiento {
             $req = Requerimiento::query()->create([
                 'codigo' => $this->numero('requerimiento', 'REQ'), 'proyecto_id' => $proyectoId, 'solicitante_user_id' => $quien->id,
-                'descripcion' => trim($descripcion), 'fecha_necesidad' => $necesidad?->toDateString(), 'estado' => 'borrador',
+                'descripcion' => trim($descripcion), 'fecha_necesidad' => $necesidad?->toDateString(), 'estado' => 'borrador', 'origen' => $origen,
             ]);
 
             foreach (array_values($lineas) as $i => $l) {
@@ -76,6 +76,7 @@ final readonly class ComprasService
                     'tipo_compra_id' => $this->tipo($l['tipo'])->id, 'producto_id' => $l['producto_id'] ?? null, 'descripcion' => trim($l['descripcion']),
                     'unidad_medida_id' => $l['unidad_medida_id'], 'cantidad' => $l['cantidad'], 'precio_estimado' => $precio ?? '0',
                     'partida_control_id' => $l['partida_control_id'] ?? null, 'motivo_id' => $l['motivo_id'] ?? null, 'orden' => $i + 1,
+                    'centro_costo_id' => $l['centro_costo_id'] ?? null,
                 ]);
             }
 
@@ -125,7 +126,7 @@ final readonly class ComprasService
     public function enviar(int $reqId): Requerimiento
     {
         $req = $this->req($reqId, ['borrador', 'rechazado']);
-        $sin = $req->lineas->filter(fn (RequerimientoLinea $l): bool => $l->partida_control_id === null)->pluck('orden')->all();
+        $sin = $req->lineas->filter(fn (RequerimientoLinea $l): bool => $l->partida_control_id === null && $l->centro_costo_id === null)->pluck('orden')->all();
 
         if ($sin !== []) {
             throw new RuntimeException('No se puede enviar: la línea '.implode(', ', $sin).' no tiene imputación.');
@@ -148,7 +149,7 @@ final readonly class ComprasService
             }
 
             foreach ($req->lineas as $l) {
-                if ($l->producto_id !== null && $l->tipo->es_bien && bccomp($this->stockDisponible($l->producto_id), (string) $l->cantidad, 3) >= 0) {
+                if ($req->proyecto_id !== null && $l->producto_id !== null && $l->tipo->es_bien && bccomp($this->stockDisponible($l->producto_id), (string) $l->cantidad, 3) >= 0) {
                     $central = Almacen::query()->where('tipo', 'central')->firstOrFail();
                     $stock = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $l->producto_id)->lockForUpdate()->first();
                     DB::table('stock')->where('id', $stock->id)->update(['reservado' => bcadd((string) $stock->reservado, (string) $l->cantidad, 3)]);
@@ -161,6 +162,11 @@ final readonly class ComprasService
             }
 
             $req->update(['estado' => 'aprobado', 'motivo_exceso' => $excesos === [] ? null : $motivoExceso, 'aprobado_por' => $quien->id, 'aprobado_at' => Calendario::ahora()]);
+
+            // Observación 10.2: lo reservado puede dejar el almacén bajo el mínimo.
+            foreach ($req->lineas->where('estado', 'reservada') as $l) {
+                app(AbastecerService::class)->reponer((int) $l->producto_id);
+            }
 
             return $req->refresh();
         });
@@ -221,14 +227,14 @@ final readonly class ComprasService
             }
 
             $cuadro = CuadroComparativo::query()->create(['codigo' => $this->numero('cuadro_comparativo', 'CC'), 'requerimiento_id' => $req->id, 'estado' => 'abierto']);
-            $lineas->each->update(['estado' => 'en_cuadro']);
+            $lineas->each->update(['estado' => 'en_cuadro', 'cuadro_id' => $cuadro->id]);
 
             return $cuadro;
         });
     }
 
     /** @param  array<int, string>  $precios  línea del requerimiento => precio unitario */
-    public function agregarCotizacion(int $cuadroId, int $proveedorPartyId, int $plazoDias, string $formaPago, ?string $evaluacion, array $precios): CotizacionProveedor
+    public function agregarCotizacion(int $cuadroId, int $proveedorPartyId, int $plazoDias, string $formaPago, ?string $evaluacion, array $precios, ?string $condiciones = null, ?string $pdf = null): CotizacionProveedor
     {
         $cuadro = CuadroComparativo::query()->findOrFail($cuadroId);
 
@@ -236,10 +242,11 @@ final readonly class ComprasService
             throw new RuntimeException('El cuadro ya se adjudicó.');
         }
 
-        return DB::transaction(function () use ($cuadro, $proveedorPartyId, $plazoDias, $formaPago, $evaluacion, $precios): CotizacionProveedor {
+        return DB::transaction(function () use ($cuadro, $proveedorPartyId, $plazoDias, $formaPago, $evaluacion, $precios, $condiciones, $pdf): CotizacionProveedor {
             // MV-027: la oferta de proveedor lleva su numeración propia (OFP-001).
             $siguiente = (int) DB::table('cuadro_cotizaciones')->count() + 1;
-            $c = $cuadro->cotizaciones()->create(['codigo' => sprintf('OFP-%03d', $siguiente), 'proveedor_party_id' => $proveedorPartyId, 'plazo_dias' => $plazoDias, 'forma_pago' => $formaPago, 'evaluacion' => $evaluacion]);
+            $c = $cuadro->cotizaciones()->create(['codigo' => sprintf('OFP-%03d', $siguiente), 'proveedor_party_id' => $proveedorPartyId, 'plazo_dias' => $plazoDias, 'forma_pago' => $formaPago, 'evaluacion' => $evaluacion,
+                'condiciones' => $condiciones, 'pdf_ruta' => $pdf, 'respondida_at' => Calendario::ahora()]);
 
             foreach ($precios as $lineaId => $precio) {
                 $c->precios()->create(['requerimiento_linea_id' => $lineaId, 'precio_unitario' => $precio]);
@@ -266,14 +273,18 @@ final readonly class ComprasService
             foreach ($cot->precios as $p) {
                 $l = RequerimientoLinea::query()->with('tipo')->findOrFail($p->requerimiento_linea_id);
                 $lineas[] = ['requerimiento_linea_id' => $l->id, 'producto_id' => $l->producto_id, 'descripcion' => $l->descripcion, 'unidad_medida_id' => $l->unidad_medida_id,
-                    'cantidad' => (string) $l->cantidad, 'precio_unitario' => (string) $p->precio_unitario, 'partida_control_id' => $l->partida_control_id, 'motivo_id' => $l->motivo_id, 'tipo' => $l->tipo];
+                    'cantidad' => (string) $l->cantidad, 'precio_unitario' => (string) $p->precio_unitario, 'partida_control_id' => $l->partida_control_id, 'motivo_id' => $l->motivo_id, 'tipo' => $l->tipo,
+                    'centro_costo_id' => $l->centro_costo_id, 'proyecto_id' => DB::table('requerimientos')->where('id', $l->requerimiento_id)->value('proyecto_id')];
                 $l->update(['estado' => 'ordenada']);
             }
 
             $tipo = $lineas[0]['tipo'];
+            // Observación 10.2: un cuadro que junta obras da una sola orden; cada línea sigue en su proyecto y partida.
+            $proyectos = array_values(array_unique(array_column($lineas, 'proyecto_id')));
+            DB::table('solicitudes_oferta')->where('cuadro_id', $cuadro->id)->whereNull('respondida_at')->update(['vence_at' => Calendario::ahora()]);
 
             return $this->guardarOrden($tipo, $cot->proveedor_party_id, (string) DB::table('parties')->where('id', $cot->proveedor_party_id)->value('razon_social'),
-                $req->id, $cuadro->id, $req->proyecto_id, $cot->forma_pago, $lugar, $entrega ?? Calendario::ahora()->addDays($cot->plazo_dias), $lineas);
+                $req->id, $cuadro->id, count($proyectos) === 1 ? $proyectos[0] : null, $cot->forma_pago, $lugar ?? ($proyectos === [null] ? 'Almacén Central' : null), $entrega ?? Calendario::ahora()->addDays($cot->plazo_dias), $lineas);
         });
     }
 
@@ -427,16 +438,23 @@ final readonly class ComprasService
             'codigo' => $this->numero('orden', $clase === 'compra' ? 'OC' : 'OS'), 'clase' => $clase, 'tipo_compra_id' => $tipo->id,
             'proveedor_party_id' => $proveedorPartyId, 'proveedor_nombre' => $proveedorNombre, 'requerimiento_id' => $reqId, 'cuadro_id' => $cuadroId,
             'proyecto_id' => $proyectoId, 'estado' => 'borrador', 'fecha' => Calendario::hoy(), 'entrega_pactada' => $entrega?->toDateString(),
-            'lugar_entrega' => $lugar, 'forma_pago' => $formaPago,
+            'lugar_entrega' => $lugar, 'forma_pago' => $formaPago, 'entrega_original' => $entrega?->toDateString(),
         ]);
 
         foreach ($lineas as $l) {
+            // Observación 10.2: si hay acuerdo de precio vigente con ese proveedor para el ítem, el precio se aplica solo.
+            $acuerdo = $proveedorPartyId !== null && ($l['producto_id'] ?? null) !== null ? app(PreciosService::class)->acuerdo($proveedorPartyId, (int) $l['producto_id']) : null;
+
+            if ($acuerdo !== null) {
+                $l['precio_unitario'] = (string) $acuerdo->precio;
+            }
+
             $orden->lineas()->create([
                 'requerimiento_linea_id' => $l['requerimiento_linea_id'] ?? null, 'producto_id' => $l['producto_id'] ?? null, 'descripcion' => $l['descripcion'],
                 'unidad_medida_id' => $l['unidad_medida_id'], 'cantidad' => $l['cantidad'], 'precio_unitario' => $l['precio_unitario'],
                 'subtotal' => bcadd(bcmul((string) $l['cantidad'], (string) $l['precio_unitario'], 4), '0.005', 2),
                 'partida_control_id' => $l['partida_control_id'] ?? null, 'centro_costo_id' => $l['centro_costo_id'] ?? null,
-                'motivo_id' => $l['motivo_id'] ?? null, 'comentario' => $l['comentario'] ?? null,
+                'motivo_id' => $l['motivo_id'] ?? null, 'comentario' => $l['comentario'] ?? null, 'acuerdo_precio_id' => $acuerdo?->id,
             ]);
         }
 

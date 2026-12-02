@@ -1301,3 +1301,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Compras, Proyectos, Postventa, Finanzas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 10.1: Almacén completo»
+
+### MV-109 · 2026-12-02 · Abastecer: ofertas por enlace, último precio, calificación, entregas, juntar, reposición, plan y acuerdos
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-10, punto 2) solicitud de oferta con enlace único sin cuenta que vence con el plazo y cuya respuesta entra sola al cuadro («en el MVP el enlace se copia» a mano; límite de envíos); último precio pagado con alerta si se aleja más de un % (parámetro, 10 %); calificación de proveedores que sale sola (a tiempo, atraso, devoluciones por fallas, precio contra el promedio, comprado en 12 meses) en el cuadro y en la ficha del proveedor, con comentario; «Mejor precio», «Mejor entrega» y recomendación, adjudicar a otro sigue pidiendo motivo; entregas atrasadas y por vencer (2 días, parámetro) con aviso en Mien, «Llamar al proveedor» y «Nueva fecha» con motivo que cuenta para la calificación; juntar requerimientos de varias obras en un cuadro y una orden, cada parte en su proyecto y partida; reposición automática bajo el mínimo (al máximo o al doble del mínimo, parámetro), en borrador y sin duplicarse; plan de compras desde el presupuesto y el cronograma, restando almacén y con el plazo habitual («si no hay cronograma por partida, usa la fecha de inicio del proyecto»); acuerdos de precio que se aplican solos, con usos y aviso un mes antes de vencer.
+- **Decisión:** lo dicho.
+- **Alcance:** cruza módulos (Compras, Almacén, Proyectos y Presupuestos, Mien, Directorio)
+- **Estado:** vigente
+- **Commit:** el de «Observación 10.2: Abastecer»

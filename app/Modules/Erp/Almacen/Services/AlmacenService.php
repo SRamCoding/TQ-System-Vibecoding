@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Almacen\Services;
 use App\Modules\Erp\Almacen\Models\ConsumoObra;
 use App\Modules\Erp\Almacen\Models\DevolucionObra;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Erp\Presupuestos\Services\DineroDelProyecto;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
@@ -141,6 +142,11 @@ final class AlmacenService
             'created_by' => auth()->id() ?? 1, 'created_at' => now(),
         ]);
 
+        // Observación 10.2: si el Almacén Central quedó bajo el mínimo, se arma solo el requerimiento de reposición.
+        if (! $entra && $almacenId === $this->central()) {
+            app(AbastecerService::class)->reponer($productoId);
+        }
+
         return $costo;
     }
 
@@ -212,6 +218,10 @@ final class AlmacenService
     {
         DB::table('stock')->updateOrInsert(['almacen_id' => $almacenId, 'producto_id' => $productoId],
             ['stock_minimo' => $minimo === null || $minimo === '' ? null : $minimo, 'stock_maximo' => $maximo === null || $maximo === '' ? null : $maximo, 'updated_at' => now()]);
+
+        if ($almacenId === $this->central()) {
+            app(AbastecerService::class)->reponer($productoId);
+        }
     }
 
     /** Las series de un ítem que están en un almacén (para elegir al despachar, transferir, devolver o vender). */

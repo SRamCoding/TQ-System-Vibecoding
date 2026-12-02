@@ -17,7 +17,7 @@ class Requerimiento extends Model
 
     protected $table = 'requerimientos';
 
-    protected $fillable = ['codigo', 'proyecto_id', 'solicitante_user_id', 'descripcion', 'fecha_necesidad', 'estado', 'motivo_exceso', 'comentario_rechazo', 'aprobado_por', 'aprobado_at'];
+    protected $fillable = ['codigo', 'proyecto_id', 'solicitante_user_id', 'descripcion', 'fecha_necesidad', 'estado', 'motivo_exceso', 'comentario_rechazo', 'aprobado_por', 'aprobado_at', 'origen'];
 
     protected function casts(): array
     {

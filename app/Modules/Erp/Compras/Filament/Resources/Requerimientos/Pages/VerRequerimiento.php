@@ -11,13 +11,16 @@ use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResou
 use App\Modules\Erp\Compras\Models\CuadroComparativo;
 use App\Modules\Erp\Compras\Models\Requerimiento;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\SolicitudesOfertaService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -50,12 +53,17 @@ final class VerRequerimiento extends ViewRecord
     {
         $r = $this->req();
 
-        return ComprasService::ESTADOS_REQ[$r->estado].' · '.DB::table('proyectos')->where('id', $r->proyecto_id)->value('codigo').' · '.$r->descripcion.' · '.$r->solicitante?->name;
+        $donde = $r->proyecto_id === null ? 'Almacén Central' : DB::table('proyectos')->where('id', $r->proyecto_id)->value('codigo');
+
+        return ComprasService::ESTADOS_REQ[$r->estado].' · '.$donde.' · '.$r->descripcion.' · '.$r->solicitante?->name;
     }
 
     private function cuadro(): ?CuadroComparativo
     {
-        return CuadroComparativo::query()->where('requerimiento_id', $this->req()->id)->where('estado', 'abierto')->first();
+        // Observación 10.2: el cuadro abierto donde están sus líneas (puede ser uno que junta varias obras).
+        $ids = $this->req()->lineas->pluck('cuadro_id')->filter()->unique()->all();
+
+        return CuadroComparativo::query()->where(fn ($q) => $q->whereIn('id', $ids)->orWhere('requerimiento_id', $this->req()->id))->where('estado', 'abierto')->orderByDesc('id')->first();
     }
 
     protected function getHeaderActions(): array
@@ -106,7 +114,7 @@ final class VerRequerimiento extends ViewRecord
                         TextInput::make('forma_pago')->label('Forma de pago')->required()->default('30 días'),
                         TextInput::make('evaluacion')->label('Evaluación (0 a 5)')->numeric(),
                     ]),
-                    ...$this->req()->lineas->where('estado', 'en_cuadro')->map(fn (RequerimientoLinea $l) => TextInput::make("precio_{$l->id}")->label("Precio unitario · {$l->descripcion}")->numeric()->required())->values()->all(),
+                    ...RequerimientoLinea::query()->where('cuadro_id', $this->cuadro()?->id ?? 0)->orderBy('id')->get()->map(fn (RequerimientoLinea $l) => TextInput::make("precio_{$l->id}")->label("Precio unitario · {$l->descripcion} · ".rtrim(rtrim((string) $l->cantidad, '0'), '.'))->numeric()->required())->values()->all(),
                 ])
                 ->action(function (array $data) use ($s): void {
                     $precios = [];
@@ -119,13 +127,42 @@ final class VerRequerimiento extends ViewRecord
 
                     $this->hacer(fn () => $s()->agregarCotizacion($this->cuadro()->id, (int) $data['proveedor'], (int) $data['plazo'], $data['forma_pago'], filled($data['evaluacion'] ?? null) ? (string) $data['evaluacion'] : null, $precios), 'Cotización agregada.');
                 }),
+            // Observación 10.2: la solicitud de oferta con enlace único (en el MVP el enlace se copia a mano).
+            Action::make('pedirOfertas')->label('Pedir ofertas')->icon('heroicon-o-paper-airplane')->color('gray')->modalWidth('lg')
+                ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->cuadro() !== null)
+                ->modalDescription('Cada proveedor recibe un enlace único, sin cuenta, para llenar su oferta; lo que envía entra solo al cuadro. Cópialo y mándalo por correo o WhatsApp.')
+                ->fillForm(fn (): array => ['vence' => Calendario::ahora()->addDays(3)->setTime(18, 0)->format('Y-m-d H:i:s')])
+                ->schema([
+                    Select::make('proveedores')->label('Proveedores')->multiple()->required()->searchable()
+                        ->options(fn (): array => app(AbastecerService::class)->proveedores(DB::table('solicitudes_oferta')->where('cuadro_id', $this->cuadro()?->id ?? 0)->pluck('proveedor_party_id')->all())),
+                    DateTimePicker::make('vence')->label('Responder hasta')->required()->seconds(false),
+                ])
+                ->action(function (array $data, Action $action): void {
+                    try {
+                        $enlaces = app(SolicitudesOfertaService::class)->pedir($this->cuadro()->id, array_map('intval', $data['proveedores']), CarbonImmutable::parse($data['vence']));
+                    } catch (RuntimeException $e) {
+                        Notification::make()->danger()->title($e->getMessage())->send();
+                        $action->halt();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title(count($enlaces) === 1 ? 'Solicitud creada: copia el enlace desde su tarjeta.' : count($enlaces).' solicitudes creadas: copia cada enlace desde su tarjeta.')->send();
+                    $this->redirect(self::getUrl(['record' => $this->record]));
+                }),
+            Action::make('juntar')->label('Juntar en un cuadro')->icon('heroicon-o-squares-plus')->color('gray')
+                ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->req()->estado === 'aprobado' && app(AbastecerService::class)->juntables($this->req()->id) !== [])
+                ->requiresConfirmation()->modalDescription('Un solo cuadro y una sola orden por el total: precio por volumen. Cada parte sigue cargada a su proyecto y partida.')
+                ->action(fn () => $this->hacer(fn () => app(AbastecerService::class)->juntar($this->req()->id), 'Cuadro abierto con las otras obras: pide las ofertas.')),
             Action::make('adjudicar')->label('Adjudicar')->icon('heroicon-o-trophy')->color('success')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && ($this->cuadro()?->cotizaciones()->exists() ?? false))
+                ->fillForm(fn (array $arguments): array => ['cotizacion' => $arguments['cotizacion'] ?? null, 'lugar' => $this->req()->proyecto_id === null ? 'Almacén Central' : 'Obra'])
+                ->modalDescription('Si no eliges la recomendada o la de mejor precio, el motivo es lo que alguien leerá dentro de seis meses.')
                 ->schema([
                     Select::make('cotizacion')->label('Proveedor elegido')->required()
                         ->options(fn (): array => $this->cuadro()?->cotizaciones->mapWithKeys(fn ($c): array => [$c->id => $c->codigo.' · '.DB::table('parties')->where('id', $c->proveedor_party_id)->value('razon_social')])->all() ?? []),
                     Textarea::make('motivo')->label('Motivo · obligatorio')->required()->rows(3)->placeholder('Menor precio, crédito a 30 días y buen historial.'),
-                    TextInput::make('lugar')->label('Lugar de entrega')->default('Obra'),
+                    TextInput::make('lugar')->label('Lugar de entrega'),
                 ])
                 ->action(function (array $data, Action $action) use ($s, $u): void {
                     try {
@@ -141,6 +178,14 @@ final class VerRequerimiento extends ViewRecord
                     $this->redirect(VerOrden::getUrl(['record' => $orden]));
                 }),
         ];
+    }
+
+    /** Observación 10.2: «Recordar» desde la tarjeta de una solicitud pendiente (el enlace se manda a mano). */
+    public function recordarAction(): Action
+    {
+        return Action::make('recordar')->label('Recordar')->modalWidth('2xl')->modalSubmitActionLabel('Anotar el recordatorio')
+            ->modalDescription(fn (array $arguments): string => 'Manda de nuevo este enlace al proveedor: '.(DB::table('solicitudes_oferta')->where('id', $arguments['solicitud'] ?? 0)->value('token') === null ? '' : SolicitudesOfertaService::enlace((string) DB::table('solicitudes_oferta')->where('id', $arguments['solicitud'])->value('token'))))
+            ->action(fn (array $arguments) => $this->hacer(fn () => app(SolicitudesOfertaService::class)->recordar((int) $arguments['solicitud']), 'Recordatorio anotado.'));
     }
 
     private function hacer(\Closure $paso, string $exito): void

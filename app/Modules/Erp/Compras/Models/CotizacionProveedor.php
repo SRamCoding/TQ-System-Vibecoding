@@ -12,7 +12,7 @@ class CotizacionProveedor extends Model
 {
     protected $table = 'cuadro_cotizaciones';
 
-    protected $fillable = ['codigo', 'cuadro_id', 'proveedor_party_id', 'plazo_dias', 'forma_pago', 'evaluacion'];
+    protected $fillable = ['codigo', 'cuadro_id', 'proveedor_party_id', 'plazo_dias', 'forma_pago', 'evaluacion', 'condiciones', 'pdf_ruta', 'respondida_at'];
 
     protected function casts(): array
     {

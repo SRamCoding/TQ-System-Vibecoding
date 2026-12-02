@@ -12,7 +12,7 @@ class RequerimientoLinea extends Model
 {
     protected $table = 'requerimiento_lineas';
 
-    protected $fillable = ['requerimiento_id', 'tipo_compra_id', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_estimado', 'partida_control_id', 'motivo_id', 'atencion', 'estado', 'orden'];
+    protected $fillable = ['requerimiento_id', 'tipo_compra_id', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_estimado', 'partida_control_id', 'motivo_id', 'atencion', 'estado', 'orden', 'centro_costo_id', 'cuadro_id'];
 
     protected function casts(): array
     {

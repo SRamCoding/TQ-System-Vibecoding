@@ -8,6 +8,7 @@ use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\OrdenResource;
 use App\Modules\Erp\Compras\Models\Orden;
 use App\Modules\Erp\Compras\Models\OrdenLinea;
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
@@ -92,6 +93,16 @@ final class VerOrden extends ViewRecord
                 ->fillForm(fn (): array => ['seguimiento' => $this->orden()->seguimiento])
                 ->schema([Textarea::make('seguimiento')->label('Seguimiento')->rows(2)->placeholder('Faltan 130 m · el proveedor confirmó para el 19/09')])
                 ->action(fn (array $data) => $this->hacer(fn () => $this->orden()->update(['seguimiento' => $data['seguimiento']]), 'Anotado.')),
+            // Observación 10.2: «Llamar al proveedor» registra la llamada; «Nueva fecha» exige motivo y cuenta para su calificación.
+            Action::make('llamar')->label('Llamar al proveedor')->icon('heroicon-o-phone')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'aprobada', 'recibida_parcial'))
+                ->modalDescription(fn (): string => 'Teléfono del proveedor: '.(DB::table('party_contactos')->where('party_id', $this->orden()->proveedor_party_id ?? 0)->whereNotNull('telefono')->orderByDesc('es_principal')->value(DB::raw("nombres || ' ' || apellidos || ' · ' || telefono")) ?? 'sin teléfono en su ficha').'. Anota lo que dijo.')
+                ->schema([Textarea::make('nota')->label('Qué dijo')->required()->rows(2)->placeholder('Confirma despacho el jueves; el NVR está en aduana.')])
+                ->action(fn (array $data) => $this->hacer(fn () => app(AbastecerService::class)->llamar($this->orden()->id, $data['nota']), 'Llamada anotada.')),
+            Action::make('nuevaFecha')->label('Nueva fecha')->icon('heroicon-o-calendar')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'aprobada', 'recibida_parcial'))
+                ->modalDescription('La fecha original se guarda: el atraso cuenta para la calificación del proveedor.')
+                ->fillForm(fn (): array => ['fecha' => $this->orden()->entrega_pactada?->addDays(3)->toDateString()])
+                ->schema([DatePicker::make('fecha')->label('Nueva fecha de entrega')->required()->format('Y-m-d'), Textarea::make('motivo')->label('Motivo')->required()->rows(2)])
+                ->action(fn (array $data) => $this->hacer(fn () => app(AbastecerService::class)->nuevaFecha($this->orden()->id, CarbonImmutable::parse($data['fecha']), $data['motivo']), 'Nueva fecha registrada.')),
             Action::make('pagar')->label('Marcar pagada')->icon('heroicon-o-banknotes')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'recibida', 'recibida_parcial'))
                 ->requiresConfirmation()
                 ->action(fn () => $this->hacer(fn () => $s()->pagar($this->orden()->id), 'Pagada.')),

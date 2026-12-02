@@ -12,7 +12,7 @@ class OrdenLinea extends Model
 {
     protected $table = 'orden_lineas';
 
-    protected $fillable = ['orden_id', 'requerimiento_linea_id', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_unitario', 'subtotal', 'partida_control_id', 'centro_costo_id', 'motivo_id', 'comentario', 'cantidad_recibida'];
+    protected $fillable = ['orden_id', 'requerimiento_linea_id', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_unitario', 'subtotal', 'partida_control_id', 'centro_costo_id', 'motivo_id', 'comentario', 'cantidad_recibida', 'acuerdo_precio_id'];
 
     protected function casts(): array
     {
