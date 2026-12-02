@@ -51,7 +51,7 @@ final readonly class DemandaService
         $celda = function (int $cat, int $m) use (&$celdas): array {
             return $celdas[$cat][$m] ??= ['necesita' => '0', 'hay' => '0', 'probable' => '0', 'fuentes' => [], 'proyectos' => []];
         };
-        $sumar = function (int $cat, int $m, string $campo, string $horas, ?string $fuente = null, ?int $proyecto = null, ?string $desde = null) use (&$celdas, $celda): void {
+        $sumar = function (int $cat, int $m, string $campo, string $horas, ?string $fuente = null, ?int $proyecto = null, ?string $desde = null, bool $porAsignacion = false) use (&$celdas, $celda): void {
             $celdas[$cat][$m] = $celda($cat, $m);
             $c = &$celdas[$cat][$m];
             $c[$campo] = bcadd($c[$campo], $horas, 2);
@@ -62,7 +62,7 @@ final readonly class DemandaService
 
             if ($proyecto !== null) {
                 $p = &$c['proyectos'][$proyecto];
-                $p ??= ['horas' => '0', 'desde' => $desde];
+                $p ??= ['horas' => '0', 'desde' => $desde, 'asignacion' => $porAsignacion];
                 $p['horas'] = bcadd($p['horas'], $horas, 2);
                 unset($p);
             }
@@ -94,7 +94,7 @@ final readonly class DemandaService
                         $h = $this->horasAsignadas($a, $ms);
 
                         if (bccomp($h, '0', 2) > 0) {
-                            $sumar((int) $a->categoria_id, $i, 'necesita', $h, null, (int) $y->id, $ms->toDateString());
+                            $sumar((int) $a->categoria_id, $i, 'necesita', $h, null, (int) $y->id, $ms->toDateString(), true);
                         }
                     }
                 }
@@ -145,9 +145,10 @@ final readonly class DemandaService
 
         // (c) Lo probable: las oportunidades abiertas con horas de mano de obra en su presupuesto, por su probabilidad.
         $portada = app(PortadaOportunidades::class);
+        $probables = [];
 
         foreach (DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->whereIn('e.codigo', array_map(fn (EtapaAbierta $x): string => $x->value, EtapaAbierta::cases()))
-            ->get(['o.id', 'o.numero', 'o.fecha_cierre_estimada', 'e.codigo']) as $o) {
+            ->get(['o.id', 'o.numero', 'o.nombre', 'o.fecha_cierre_estimada', 'e.codigo']) as $o) {
             $pre = DB::table('presupuestos')->where('oportunidad_id', $o->id)->whereNull('proyecto_id')->max('id');
             $horas = $pre === null ? [] : $this->horasManoDeObra(fn ($q) => $q->where('pr.id', $pre));
 
@@ -161,6 +162,9 @@ final readonly class DemandaService
 
             foreach ($horas as $cat => $total) {
                 $porMes = bcdiv(bcmul($total, (string) $prob, 4), (string) (100 * self::MESES_PROBABLE), 2);
+                // Para las tarjetas (11.4.3): lo que pediría si se gana, sin ponderar, en personas por mes.
+                $probables[] = ['oportunidad_id' => (int) $o->id, 'numero' => $o->numero, 'nombre' => $o->nombre, 'probabilidad' => $prob, 'categoria_id' => (int) $cat,
+                    'personas' => max(1, (int) round((float) $total / self::MESES_PROBABLE / PersonasService::HORAS_MES)), 'arranca' => $arranca->toDateString(), 'horas' => $total];
 
                 foreach ($meses as $i => $ms) {
                     if ($ms->gte($arranca) && $ms->lt($arranca->addMonths(self::MESES_PROBABLE))) {
@@ -198,12 +202,15 @@ final readonly class DemandaService
                 $brecha = max(0, (int) round((float) $falta / PersonasService::HORAS_MES));
                 $conProbable = max(0, (int) round((float) bcadd($falta, $c['probable'], 2) / PersonasService::HORAS_MES));
                 $enVacante = (int) $vacantes->where('categoria_id', $cat)->where('desde', '<=', $ms->endOfMonth()->toDateString())->sum('pendientes');
-                uasort($c['proyectos'], fn (array $a, array $b): int => bccomp($b['horas'], $a['horas'], 2));
+                // La brecha se atribuye al proyecto que la pide por su presupuesto (el de más horas); los que solo piden lo asignado,
+                // después: su gente ya está puesta.
+                uasort($c['proyectos'], fn (array $a, array $b): int => [$a['asignacion'], -(float) $a['horas']] <=> [$b['asignacion'], -(float) $b['horas']]);
                 $principal = array_key_first($c['proyectos']);
                 $fila['meses'][] = [
                     'necesita' => self::personas($c['necesita']), 'hay' => self::personas($c['hay']), 'probable' => self::personas($c['probable']),
                     'brecha' => $brecha, 'probables' => max(0, $conProbable - $brecha), 'en_vacante' => $enVacante, 'fuentes' => $c['fuentes'],
                     'proyecto_id' => $principal, 'desde' => $principal === null ? $ms->toDateString() : max($c['proyectos'][$principal]['desde'], $hoy->toDateString()),
+                    'horas_proyecto' => $principal === null ? '0' : $c['proyectos'][$principal]['horas'], 'mes' => $ms->toDateString(),
                 ];
             }
 
@@ -214,10 +221,12 @@ final readonly class DemandaService
             'meses' => array_map(fn (CarbonImmutable $m): string => ucfirst($m->locale('es')->translatedFormat('F Y')), $meses),
             'filas' => $filas,
             'avisos' => array_values(array_unique($avisos)),
+            'probables' => $probables,
             'cifras' => [
                 'activos' => $personas->count(),
                 'libres' => array_sum(array_column($filas, 'libres')),
                 'faltan' => array_sum(array_map(fn (array $f): int => $f['meses'][0]['brecha'], $filas)),
+                'faltan_90' => array_sum(array_map(fn (array $f): int => max(array_column($f['meses'], 'brecha')), $filas)),
                 'vacantes' => DB::table('vacantes')->where('estado', 'abierta')->count(),
             ],
         ];

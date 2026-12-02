@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v3, observaciones-11; la v1 quedó aprobada)
-- **Versión:** v3
+- **Estado:** en curso (v4, observaciones-11; la v1 quedó aprobada)
+- **Versión:** v4
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-117** (ficha) · Demanda y selección es una sola pantalla de tarjetas por necesidad (maqueta `lienzos/personas/demanda-seleccion.html`), con la vacante adentro; se van la tabla de demanda y la de candidatos. Reemplaza los puntos 4.3 y 4.5 de MV-116.
 - **MV-116** (cruza módulos) · Demanda real desde proyectos, asignaciones y oportunidades; personal clave para licitaciones con su hoja en PDF; selección por vacante en tarjetas; contratar con la habilitación completa; la tabla de demanda con el estilo de la app. Reemplaza la demanda de 90 días de la v2.
 - **MV-016** (cruza módulos) · Sus pantallas van en el proceso Personas; «Personas» pasa a ser «Fichas laborales».
 - **MV-015** (general) · Lo que el v4 tenía y la ruta dejó fuera también entra; flujo 9 con planilla.
@@ -46,27 +47,34 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 - **Hoja de personal clave (v3)** `/personal/hoja/{colaborador}` (PDF): nombre, «categoría · personal clave», la
   empresa y la fecha; Datos (DNI, cargo, en la empresa desde, vínculo); Experiencia (proyecto, cliente, desde, hasta,
   horas, rol); Certificaciones vigentes (certificación, emisor, vence). El CV se sirve por `/personal/cv/{colaboradores|candidatos}/{id}`.
-- **Demanda y selección** `/vacantes` (v3, MV-116), de arriba abajo:
-  - **Cuatro cifras:** Activos («personas con contrato vigente»), Libres («sin asignación hoy»), Faltan este mes (coral si
-    hay) y Vacantes abiertas.
-  - **Demanda de personas por mes:** filas por categoría (Activos, Libres hoy) y una columna por mes (el actual y los
-    dos siguientes). Cada celda: «Faltan N» en coral, «Cubierto» en verde o «—»; debajo «pide X · hay Y» (en personas
-    de 192 h, un decimal); en morado «+Z probable» y, si lo probable agrega brecha, «· faltarían M»; «N en vacante
-    abierta» si las hay; y el botón coral **Abrir vacante** cuando la brecha es mayor que lo que ya está en vacante. Al
-    pasar el puntero (o al enfocar la celda), de dónde sale: «PRY-2026-0004 arranca el 04/01 · 906 h», «Milagros se
-    libera de PRY-2026-0001 el 29/01», «Probable: OP-2026-0013 (50 %) · 124 h». Debajo, el aviso coral si algún
-    presupuesto tiene horas de un insumo sin categoría («Sin categoría»).
-  - **Vacantes:** chips Abiertas (por omisión) · Cubiertas · Todas · un chip por proyecto que tenga vacantes. Tarjetas
-    en dos columnas (una en pantallas angostas), por urgencia (las abiertas primero; la que empieza antes y le faltan
-    más, primero): categoría «× cantidad», proyecto y nombre (o «Para la empresa»), «Desde el dd/mm/aaaa · N días
-    abierta» (cubierta: «se cubrió en N días»), etiqueta «Falta N» (coral con «· empieza en N d» o «· ya empezó» si
-    empieza en 7 días o menos) o «Cubierta» en verde, el perfil, y el **embudo** en una barra (contratados en verde,
-    entrevistados, postulantes por entrevistar; descartados sin color) con su leyenda.
-  - **Clic en una tarjeta:** panel deslizante «Categoría · proyecto» con la vacante, **Agregar candidato** y cada
-    candidato (nombre, DNI, «ver CV» o «sin CV», estado, «Entrevista el … · por …», nota, «Descartado: motivo») con
-    **Entrevistar** (o «Editar entrevista»), **Contratar** y **Descartar**; esas ventanas se abren encima del panel y,
-    al cerrarlas, el panel sigue ahí con lo nuevo.
-  - Botones de la página: **Nueva vacante** y **Agregar candidato**.
+- **Demanda y selección** `/vacantes` (v4, MV-117; maqueta `docs/vibe/pedidos/lienzos/personas/demanda-seleccion.html`):
+  una sola pantalla de tarjetas, como Gerencia de proyectos. Cada tarjeta es **una necesidad de gente** (una categoría,
+  para un proyecto u oportunidad, desde una fecha) que sale del cálculo de demanda; la vacante vive dentro de su tarjeta.
+  - Botones de la página: **Nueva vacante** (para lo que no sale de un proyecto: su tarjeta dice «Para la empresa») y
+    **Agregar candidato**.
+  - **Cuatro cifras:** Faltan este mes (coral si hay), Faltan en 90 días, Vacantes abiertas, Libres hoy.
+  - **Chips** con su cantidad: Sin cubrir · Buscando · Probables · Cubiertas (tocar uno filtra; tocarlo otra vez muestra
+    todas); a la derecha, buscador por categoría o proyecto. Al filtrar, las tarjetas se reacomodan deslizándose.
+  - **Tarjetas** en dos columnas (una en pantallas angostas), por urgencia: sin vacante (la que arranca antes, primero),
+    buscando (más días abierta, primero), probables y cubiertas al final. Borde izquierdo del color de su estado. Cada
+    una: ícono de la categoría en círculo (cubierta: insignia con visto); «2 técnicos»; «PRY-2026-0005 · nombre corto»,
+    «Oportunidad · nombre (50 %)» o «Para la empresa»; insignia de estado; **barra de cobertura** y debajo «1 de 3
+    cubierto» (sin vacante) o «1 de 2 contratado(s)», con «arranca 01/02 · en 61 días» (coral a menos de 30 días sin
+    vacante) o «desde 01/12» si ya empezó.
+  - **Sin vacante** (coral): por qué falta («Milagros se libera de PRY-2026-0001 el 29/01» si hay alguien que se libera;
+    si no, «PRY-2026-0005 arranca el 01/02 · 285 h») y **Abrir vacante** con categoría, proyecto, cantidad y fecha puestas.
+  - **Buscando · N días** (ámbar): el embudo en chips (postulantes, entrevistados, contratados en verde). Si la brecha de
+    su proyecto pide más de lo que busca la vacante: «Falta 1 más sin vacante» en coral y su «Abrir vacante».
+  - **Probable** (gris): «Si se gana» y el mes en que arrancaría; sin botón hasta que se gane la oportunidad (al ganarse,
+    su proyecto la vuelve «Sin vacante» o «Buscando»).
+  - **Cubierta** (verde): quién la cubrió, «· habilitado» o «· habilitación incompleta» con «falta Inducción de
+    seguridad» en ámbar. Se cierra sola al completar la cantidad.
+  - **Clic** (o Enter): panel deslizante con la necesidad («2 técnicos desde el …», días abierta, perfil), **De dónde
+    sale** (las fuentes del cálculo), **Abrir vacante** si falta, y los **candidatos** de su vacante (nombre, DNI, CV,
+    entrevista y quién entrevistó, nota, motivo de descarte) con **Agregar candidato**, **Entrevistar**, **Contratar** y
+    **Descartar**, que se abren encima del panel. **Doble clic** en una tarjeta con vacante: la **ficha de la vacante**
+    (categoría, proyecto, cantidad, desde, perfil; arriba «Abierta desde … · N candidatos, M contratados»); sin vacante,
+    el doble clic abre el panel.
 - **Planilla** `/planilla?periodo=AAAA-MM`: subtítulo con el estado, el neto y el costo empresa del mes; tabla por
   trabajador (horas tareadas debajo, régimen, remuneración, aporte, neto, EsSalud, costo empresa) con **Boleta** por
   fila; debajo «Costo real de las horas contra su costo estándar» por proyecto. Botones: Periodo, Calcular, Cerrar
@@ -88,6 +96,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 | Requisitos por categoría (v3) | por cada categoría, las certificaciones que pide (lista de nombres, con sugerencias de las que ya existen) | — | guarda la lista; recalcula la habilitación de su gente |
 | CV (v3) | archivo (PDF, Word o imagen, hasta 10 MB) | — | el CV de la persona |
 | Abrir vacante (v3) | la de Nueva vacante, con categoría, proyecto, cantidad (la brecha menos lo que ya está en vacante) y desde puestos | cantidad ≥ 1 | vacante abierta |
+| Ficha de la vacante (v4) | categoría, proyecto (o empresa), cantidad, desde, perfil | cantidad ≥ contratados y ≥ 1 | corrige la vacante; queda cubierta si la cantidad iguala a los contratados |
 | Entrevistar (v3) | fecha, quién entrevistó (la persona por omisión), nota | ni contratado ni descartado | candidato «entrevistado» con su entrevista |
 | Personal clave (v3) | en el documento de la licitación: las personas | — | reemplaza la elección del requisito |
 | Nueva vacante | categoría, proyecto (opcional), cantidad, desde, perfil | — | vacante abierta |
@@ -141,6 +150,17 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
   «faltarían» suma lo probable. «Abrir vacante» propone el proyecto que más horas pide ese mes y su fecha (no antes de
   hoy). Demo: Técnicos en enero pide 5.7 · hay 4.0 → **Faltan 2** (+0.6 probable); en febrero pide 5.6 · hay 3.8 →
   Faltan 2, faltarían 3; diciembre «Cubierto».
+- **Necesidades (v4, MV-117):** cada brecha del cálculo de un mes se atribuye al proyecto que la pide por su
+  presupuesto (el de más horas ese mes; los que solo piden lo asignado, después). Una tarjeta por categoría y proyecto:
+  la cantidad es la mayor brecha de los tres meses y la fecha, la del primer mes con brecha; «necesarias» = horas del
+  proyecto en ese mes ÷ 192 redondeado (mínimo la brecha) y «cubiertos» = necesarias − brecha. Si hay una vacante abierta
+  de esa categoría y ese proyecto, la tarjeta es esa vacante («Buscando»); las demás vacantes abiertas tienen su propia
+  tarjeta. Probable: una por oportunidad y categoría, con las personas que pediría al mes si se gana (horas ÷ 2 meses ÷
+  192, sin ponderar). Faltan en 90 días = por categoría, la mayor brecha de los tres meses. Demo: «1 especialista ·
+  PRY-2026-0005» sin vacante (arranca 01/02, en 61 días); «2 técnicos · PRY-2026-0001» buscando 13 días (4 postulantes,
+  2 entrevistados, 1 contratado); «1 técnico · PRY-2026-0004» buscando con «Falta 1 más sin vacante» (la vacante que
+  abrió Sebastián al revisar); «1 técnico» y «2 ayudantes» probables de OP-2026-0013 (50 %, enero); «1 ayudante · Para la
+  empresa» cubierta por Elmer Sánchez, «falta Inducción de seguridad».
 - **Personal clave (v3):** aviso por cada certificado de la persona que vence antes de la fecha «Presentación de
   ofertas» del cronograma (sin fecha, antes de hoy). La hoja muestra solo certificados vigentes.
 - **Liquidación (simplificada):** remuneración × meses del año ÷ 12 × 2 (CTS y vacaciones truncas).
@@ -159,6 +179,15 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
   Ramos salió el 30/09 por renuncia (liquidación 2,250.00); planilla de octubre cerrada y la de noviembre en cálculo.
 
 ## Supuestos sin confirmar
+
+- (v4) Los chips filtran de a uno y, sin chip elegido, se ven todas las tarjetas (la maqueta muestra «Sin cubrir»
+  marcado; así se ve cada estado al entrar).
+- (v4) La brecha de un mes se atribuye entera a un solo proyecto (el que más horas pide por presupuesto); una tarjeta
+  junta los tres meses de una categoría y un proyecto.
+- (v4) Una vacante «es de» una necesidad si coincide categoría y proyecto; el título de una tarjeta con vacante es la
+  cantidad de la vacante (en la maqueta, «2 técnicos · 1 de 2 contratado»), y sin vacante, lo que falta.
+- (v4) En la tarjeta probable se cuenta lo que pediría si se gana (sin ponderar); la demanda y las cifras siguen usando lo
+  ponderado.
 
 - (v3) Un insumo de mano de obra sin categoría se cuenta en «Sin categoría» y se avisa; un mes laboral es de **192 h**
   por persona cuando no tiene jornada, y la brecha se cuenta en personas de 192 h (MV-116 pide confirmarlo).
@@ -198,6 +227,10 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 - (v3) En la demo, la oportunidad del colegio se da por ganada directo en la tabla (sin cotización aceptada) para que
   nazca PRY-2026-0004; su presupuesto solo tiene mano de obra.
 - (v3) Las entrevistas y estados de los candidatos de la demo se escriben directo en la tabla.
+- (v4) Las tarjetas se recalculan al mirar (`NecesidadesService` llama al cálculo de demanda cada vez); el panel y la
+  ficha buscan su tarjeta por una clave de texto recalculando todo.
+- (v4) En la demo, PRY-2026-0005 nace como el colegio (oportunidad ganada directo en la tabla) y la habilitación de
+  Elmer queda sin inducción para mostrar la cubierta incompleta.
 
 - Estados como texto; sin acciones registradas ni motor de estados; las pantallas consultan tablas directo (`DB`).
 - «Descartar» pasa por el servicio desde la v3 (con motivo).
@@ -208,14 +241,20 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 ## Dónde está en el código
 
 `app/Modules/Erp/Personal/` (`Services/PersonasService.php` —habilitación, selección, planilla y salida—,
-`Services/DemandaService.php`, `Services/PersonalClaveService.php`, `Services/PersonalService.php::tarear`, páginas
-`Filament/Pages/Personas.php`, `Vacantes.php`, `Planilla.php`, vistas `vacantes`, `vacante-detalle`, `ficha-laboral`,
+`Services/DemandaService.php`, `Services/NecesidadesService.php` (v4), `Services/PersonalClaveService.php`, `Services/PersonalService.php::tarear`, páginas
+`Filament/Pages/Personas.php`, `Vacantes.php`, `Planilla.php`, vistas `vacantes`, `necesidad-detalle` (v4), `ficha-laboral`,
 `hoja-personal-clave`, `boleta`, `diferencia`; rutas del PDF y del CV y el aviso de Mien en `PersonalServiceProvider`;
 migraciones `2026_11_21_200001_personas_planilla_y_salida.php` y `2026_12_02_600001_personas_demanda_y_seleccion.php`);
 en Licitaciones, `Filament/LicitacionDeOportunidad.php::documentoAction`, la vista `oportunidad/licitacion.blade.php` y
 `PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()` y `Demo\PersonasCasosSeeder`.
 
 ## Cambios desde la versión anterior
+
+- **v4** (observaciones-11 corregida, MV-117): Demanda y selección pasa a una sola pantalla de tarjetas por necesidad
+  con la vacante adentro (cuatro estados con su color, chips, buscador, barra de cobertura, clic al panel y doble clic a
+  la ficha de la vacante); se van la tabla de demanda y las tarjetas por vacante de la v3. Demo: PRY-2026-0005 (control
+  de acceso del hotel) con su brecha de especialistas sin vacante; la cubierta de Elmer con habilitación incompleta.
+  Revisada en claro y oscuro.
 
 - **v3** (observaciones-11, MV-116): la demanda pasa a ser real (proyectos, asignaciones y oportunidades, por mes, con
   brecha, de dónde sale y «Abrir vacante») con cifras arriba y el estilo de la app; la selección pasa de tabla a

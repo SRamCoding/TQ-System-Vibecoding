@@ -1,167 +1,143 @@
 {{--
-    Observación 11.4 (MV-116): Demanda y selección. Arriba las cifras; la demanda por categoría y mes (lo que piden los
-    proyectos contra la gente que hay, la brecha en coral con «Abrir vacante» y lo probable de las oportunidades en tono
-    suave; al pasar el mouse, de dónde sale); debajo las vacantes en tarjetas de dos columnas por urgencia, con chips para
-    filtrar y su embudo. Clic en una tarjeta: sus candidatos en el panel deslizante.
+    Observación 11.4.3 (MV-117, maqueta `lienzos/personas/demanda-seleccion.html`): Demanda y selección en una sola
+    pantalla de tarjetas. Arriba cuatro cifras; chips por estado con su cantidad y buscador; tarjetas en dos columnas por
+    urgencia, cada una una necesidad de gente con su vacante adentro y el borde del color de su estado (coral sin
+    vacante, ámbar buscando, gris probable, verde cubierta). Clic: panel con la necesidad y los candidatos; doble clic:
+    la ficha de la vacante.
 --}}
 @php
-    $d = $this->demanda();
-    $tarjetas = $this->tarjetas();
-    $proyectos = $this->proyectosConVacantes();
+    $n = $this->necesidades();
     $puede = auth()->user()?->can(\App\Modules\Erp\Personal\Services\PersonasService::PERMISO_PLANILLA) ?? false;
+    $insignia = ['sin_vacante' => 'Sin vacante', 'buscando' => 'Buscando', 'probable' => 'Probable', 'cubierta' => 'Cubierta'];
 @endphp
 <x-filament-panels::page>
     <div class="tq-ds">
         <style>
-            .tq-ds { --ds-elev: var(--tq-superficie-elevada, #fff); --ds-borde: var(--tq-borde, var(--gray-200)); --ds-suave: var(--tq-texto-suave, var(--gray-500));
-                --ds-acento: var(--tq-franja-de-apoyo, #6D5BD0); --ds-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F));
-                --ds-prob: #7B61C9; --ds-verde: #17785A; display: flex; flex-direction: column; gap: 1.25rem; font-size: 0.875rem; }
+            .tq-ds { --ds-elev: var(--tq-superficie-elevada, #fff); --ds-borde: var(--tq-borde, var(--gray-200)); --ds-suave: var(--tq-texto-suave, var(--gray-500)); --ds-neutro: color-mix(in oklab, var(--ds-suave) 14%, transparent);
+                --ds-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --ds-ambar: color-mix(in oklch, #B7791F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B7791F));
+                --ds-verde: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F)); --ds-gris: #8A8F98; display: flex; flex-direction: column; gap: 1.1rem; font-size: 0.875rem; }
             .dark .tq-ds { --ds-elev: var(--tq-superficie-elevada, #3A3731); --ds-borde: var(--tq-borde, #45413A); --ds-suave: var(--tq-texto-suave, #A8ADB4);
-                --ds-acento: var(--tq-franja-de-apoyo, #B7A8FF); --ds-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --ds-prob: #C3B2FF; --ds-verde: #7FD6B0; }
+                --ds-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --ds-ambar: color-mix(in oklch, #F2C46B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C46B));
+                --ds-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); --ds-gris: #A8ADB4; }
             .tq-ds-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
             @media (max-width: 900px) { .tq-ds-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-            .tq-ds-caja { background: var(--ds-elev); border: 1px solid var(--ds-borde); border-radius: 0.9rem; padding: 0.9rem 1.1rem; }
-            .tq-ds-cifra-nombre { font-size: 0.8rem; color: var(--ds-suave); font-weight: 600; }
-            .tq-ds-cifra { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 0.2rem; }
-            .tq-ds-cifra[data-mal] { color: var(--ds-coral); }
-            .tq-ds-titulo { font-weight: 700; font-size: 1rem; }
-            .tq-ds-sub { font-size: 0.78rem; color: var(--ds-suave); }
-            .tq-ds-tabla { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-            .tq-ds-tabla th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--ds-suave); padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--ds-borde); white-space: nowrap; }
-            .tq-ds-tabla th.n, .tq-ds-tabla td.n { text-align: right; font-variant-numeric: tabular-nums; }
-            .tq-ds-tabla td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--ds-borde); vertical-align: top; }
-            .tq-ds-tabla tr:last-child td { border-bottom: 0; }
-            .tq-ds-mes { position: relative; min-width: 10.5rem; }
-            .tq-ds-brecha { font-weight: 700; }
-            .tq-ds-brecha[data-falta] { color: var(--ds-coral); }
-            .tq-ds-brecha[data-ok] { color: var(--ds-verde); font-weight: 600; }
-            .tq-ds-prob { font-size: 0.75rem; color: var(--ds-prob); }
-            .tq-ds-abrir { display: inline-block; margin-top: 0.3rem; font-size: 0.75rem; font-weight: 600; color: var(--ds-coral); border: 1px solid var(--ds-coral); border-radius: 9999px; padding: 0.05rem 0.55rem;
-                background: color-mix(in oklab, var(--ds-coral) 8%, transparent); cursor: pointer; }
-            .tq-ds-abrir:hover { background: color-mix(in oklab, var(--ds-coral) 16%, transparent); }
-            .tq-ds-abrir:focus-visible, .tq-ds-chip:focus-visible, .tq-ds-tarjeta:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
-            .tq-ds-fuentes { display: none; position: absolute; z-index: 20; left: 0.5rem; top: 100%; min-width: 15rem; max-width: 20rem; padding: 0.6rem 0.75rem; border-radius: 0.6rem;
-                background: var(--ds-elev); border: 1px solid var(--ds-borde); box-shadow: 0 10px 24px rgb(0 0 0 / .14); font-size: 0.75rem; line-height: 1.5; }
-            .tq-ds-mes:hover .tq-ds-fuentes, .tq-ds-mes:focus-within .tq-ds-fuentes { display: block; }
-            .tq-ds-aviso { font-size: 0.78rem; color: var(--ds-coral); margin-top: 0.5rem; }
+            .tq-ds-cifra-caja { background: var(--ds-neutro); border-radius: 0.6rem; padding: 0.7rem 0.9rem; }
+            .tq-ds-cifra-caja span { font-size: 0.78rem; color: var(--ds-suave); }
+            .tq-ds-cifra-caja b { display: block; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+            .tq-ds-cifra-caja b[data-mal] { color: var(--ds-coral); }
             .tq-ds-barra-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-            .tq-ds-chip { font-size: 0.8rem; padding: 0.25rem 0.8rem; border-radius: 9999px; border: 1px solid var(--ds-borde); background: var(--ds-elev); color: inherit; cursor: pointer; }
-            .tq-ds-chip[data-activo] { border-color: var(--primary-600); color: var(--primary-600); background: color-mix(in oklab, var(--primary-500) 10%, transparent); font-weight: 600; }
-            .dark .tq-ds-chip[data-activo] { border-color: var(--primary-400); color: var(--primary-400); }
-            .tq-ds-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+            .tq-ds-chip { font-size: 0.8rem; padding: 0.2rem 0.75rem; border-radius: 9999px; border: 1px solid var(--ds-borde); background: transparent; color: var(--ds-suave); cursor: pointer; white-space: nowrap; }
+            .tq-ds-chip[data-activo] { color: inherit; border-color: color-mix(in oklab, currentColor 55%, transparent); font-weight: 600; }
+            .tq-ds-chip:focus-visible, .tq-ds-tarjeta:focus-visible, .tq-ds-boton:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
+            .tq-ds-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
             @media (max-width: 900px) { .tq-ds-rejilla { grid-template-columns: minmax(0, 1fr); } }
-            .tq-ds-tarjeta { display: flex; flex-direction: column; gap: 0.7rem; text-align: left; cursor: pointer; transition: box-shadow .15s ease; }
+            .tq-ds-tarjeta { --c: var(--ds-gris); display: flex; flex-direction: column; gap: 0.65rem; padding: 0.9rem 1rem; background: var(--ds-elev); border: 1px solid var(--ds-borde);
+                border-left: 3px solid var(--c); border-radius: 0.5rem; cursor: pointer; text-align: left; transition: box-shadow .15s ease; user-select: none; }
             .tq-ds-tarjeta:hover { box-shadow: 0 6px 18px rgb(0 0 0 / .08); }
-            .tq-ds-tarjeta[data-cubierta] { opacity: .8; }
-            .tq-ds-cabeza { display: flex; align-items: flex-start; gap: 0.75rem; }
-            .tq-ds-estado { margin-left: auto; white-space: nowrap; font-size: 0.72rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 9999px; border: 1px solid var(--ds-borde); color: var(--ds-suave); }
-            .tq-ds-estado[data-tono="coral"] { border-color: var(--ds-coral); color: var(--ds-coral); background: color-mix(in oklab, var(--ds-coral) 10%, transparent); }
-            .tq-ds-estado[data-tono="verde"] { border-color: var(--ds-verde); color: var(--ds-verde); background: color-mix(in oklab, var(--ds-verde) 10%, transparent); }
-            .tq-ds-embudo { display: flex; height: 0.55rem; border-radius: 9999px; overflow: hidden; background: color-mix(in oklab, var(--ds-suave) 18%, transparent); }
-            .tq-ds-embudo span { display: block; height: 100%; }
-            .tq-ds-leyenda { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.75rem; color: var(--ds-suave); font-variant-numeric: tabular-nums; }
-            .tq-ds-punto { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 9999px; margin-right: 0.3rem; vertical-align: middle; }
-            .tq-ds-vacio { padding: 1.5rem; text-align: center; color: var(--ds-suave); }
-            @media (prefers-reduced-motion: reduce) { .tq-ds-tarjeta { transition: none; } }
+            .tq-ds-tarjeta[data-estado="sin_vacante"] { --c: var(--ds-coral); }
+            .tq-ds-tarjeta[data-estado="buscando"] { --c: var(--ds-ambar); }
+            .tq-ds-tarjeta[data-estado="cubierta"] { --c: var(--ds-verde); }
+            .tq-ds-cabeza { display: flex; gap: 0.65rem; align-items: flex-start; }
+            .tq-ds-icono { width: 2.25rem; height: 2.25rem; flex: none; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: var(--c); background: color-mix(in oklab, var(--c) 14%, transparent); }
+            .tq-ds-titulo { font-weight: 600; font-size: 0.95rem; }
+            .tq-ds-sub { font-size: 0.78rem; color: var(--ds-suave); }
+            .tq-ds-insignia { margin-left: auto; font-size: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--c) 55%, transparent); color: var(--c); white-space: nowrap; }
+            .tq-ds-tarjeta[data-estado="probable"] .tq-ds-insignia { color: var(--ds-suave); border-color: var(--ds-borde); }
+            .tq-ds-barra { display: flex; height: 0.5rem; border-radius: 9999px; overflow: hidden; background: var(--ds-neutro); }
+            .tq-ds-barra span { display: block; height: 100%; background: var(--ds-verde); transition: width .3s ease; }
+            .tq-ds-fila { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+            .tq-ds-coral { color: var(--ds-coral); }
+            .tq-ds-ambar { color: var(--ds-ambar); }
+            .tq-ds-embudo { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+            .tq-ds-embudo span { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 0.4rem; background: var(--ds-neutro); color: var(--ds-suave); }
+            .tq-ds-embudo span[data-verde] { background: color-mix(in oklab, var(--ds-verde) 14%, transparent); color: var(--ds-verde); }
+            .tq-ds-boton { font-size: 0.8rem; padding: 0.2rem 0.65rem; border-radius: 0.45rem; border: 1px solid var(--ds-borde); background: var(--ds-elev); color: inherit; cursor: pointer; white-space: nowrap; }
+            .tq-ds-boton:hover { border-color: var(--ds-coral); color: var(--ds-coral); }
+            .tq-ds-vacio { padding: 2rem; text-align: center; color: var(--ds-suave); }
+            @media (prefers-reduced-motion: reduce) { .tq-ds-tarjeta, .tq-ds-barra span { transition: none; } }
         </style>
 
         <div class="tq-ds-cifras">
-            <div class="tq-ds-caja"><div class="tq-ds-cifra-nombre">Activos</div><div class="tq-ds-cifra">{{ $d['cifras']['activos'] }}</div><div class="tq-ds-sub">personas con contrato vigente</div></div>
-            <div class="tq-ds-caja"><div class="tq-ds-cifra-nombre">Libres</div><div class="tq-ds-cifra">{{ $d['cifras']['libres'] }}</div><div class="tq-ds-sub">sin asignación hoy</div></div>
-            <div class="tq-ds-caja"><div class="tq-ds-cifra-nombre">Faltan este mes</div><div class="tq-ds-cifra" @if ($d['cifras']['faltan'] > 0) data-mal @endif>{{ $d['cifras']['faltan'] }}</div><div class="tq-ds-sub">personas, contra lo que piden los proyectos</div></div>
-            <div class="tq-ds-caja"><div class="tq-ds-cifra-nombre">Vacantes abiertas</div><div class="tq-ds-cifra">{{ $d['cifras']['vacantes'] }}</div><div class="tq-ds-sub">en selección</div></div>
+            <div class="tq-ds-cifra-caja"><span>Faltan este mes</span><b @if ($n['cifras']['faltan'] > 0) data-mal @endif>{{ $n['cifras']['faltan'] }}</b></div>
+            <div class="tq-ds-cifra-caja"><span>Faltan en 90 días</span><b>{{ $n['cifras']['faltan_90'] }}</b></div>
+            <div class="tq-ds-cifra-caja"><span>Vacantes abiertas</span><b>{{ $n['cifras']['vacantes'] }}</b></div>
+            <div class="tq-ds-cifra-caja"><span>Libres hoy</span><b>{{ $n['cifras']['libres'] }}</b></div>
         </div>
 
-        <section class="tq-ds-caja" style="overflow-x: auto">
-            <div class="tq-ds-titulo">Demanda de personas por mes</div>
-            <div class="tq-ds-sub">Lo que piden los proyectos (horas de mano de obra de su presupuesto, o su gente asignada) contra la gente que hay, en personas de 192 h al mes. En morado, lo probable de las oportunidades abiertas. Pasa el mouse por un mes para ver de dónde sale.</div>
-            <table class="tq-ds-tabla">
-                <thead>
-                    <tr><th>Categoría</th><th class="n">Activos</th><th class="n">Libres hoy</th>@foreach ($d['meses'] as $m)<th>{{ $m }}</th>@endforeach</tr>
-                </thead>
-                <tbody>
-                    @foreach ($d['filas'] as $f)
-                        <tr wire:key="dem-{{ $f['categoria_id'] }}">
-                            <td style="font-weight: 600">{{ $f['categoria'] }}</td>
-                            <td class="n">{{ $f['activos'] }}</td>
-                            <td class="n">{{ $f['libres'] }}</td>
-                            @foreach ($f['meses'] as $i => $c)
-                                <td class="tq-ds-mes" tabindex="0">
-                                    @if ($c['brecha'] > 0)
-                                        <div class="tq-ds-brecha" data-falta>{{ $c['brecha'] === 1 ? 'Falta 1' : 'Faltan '.$c['brecha'] }}</div>
-                                    @elseif ((float) $c['necesita'] > 0)
-                                        <div class="tq-ds-brecha" data-ok>Cubierto</div>
-                                    @else
-                                        <div class="tq-ds-brecha tq-ds-sub">—</div>
-                                    @endif
-                                    <div class="tq-ds-sub">pide {{ $c['necesita'] }} · hay {{ $c['hay'] }}</div>
-                                    @if ((float) $c['probable'] > 0)<div class="tq-ds-prob">+{{ $c['probable'] }} probable{{ $c['probables'] > 0 ? ' · faltarían '.($c['brecha'] + $c['probables']) : '' }}</div>@endif
-                                    @if ($c['en_vacante'] > 0)<div class="tq-ds-sub">{{ $c['en_vacante'] }} en vacante abierta</div>@endif
-                                    @if ($c['brecha'] > $c['en_vacante'] && $puede && $f['categoria_id'] > 0)
-                                        <button type="button" class="tq-ds-abrir" wire:click="mountAction('vacante', { categoria: {{ $f['categoria_id'] }}, proyecto: {{ $c['proyecto_id'] ?? 'null' }}, cantidad: {{ $c['brecha'] - $c['en_vacante'] }}, desde: '{{ $c['desde'] }}' })">Abrir vacante</button>
-                                    @endif
-                                    @if ($c['fuentes'] !== [])
-                                        <div class="tq-ds-fuentes" role="tooltip">
-                                            @foreach ($c['fuentes'] as $fuente)<div>{{ $fuente }}</div>@endforeach
-                                        </div>
-                                    @endif
-                                </td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            @foreach ($d['avisos'] as $aviso)<div class="tq-ds-aviso">{{ $aviso }}</div>@endforeach
-        </section>
+        <div class="tq-ds-barra-filtros">
+            @foreach (\App\Modules\Erp\Personal\Services\NecesidadesService::ESTADOS as $clave => $nombre)
+                <button type="button" class="tq-ds-chip" @if ($this->filtro === $clave) data-activo aria-pressed="true" @else aria-pressed="false" @endif wire:click="filtrar('{{ $clave }}')">{{ $nombre }} {{ $n['cuentas'][$clave] }}</button>
+            @endforeach
+            <span style="flex: 1"></span>
+            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" style="min-width: 15rem">
+                <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Categoría o proyecto" aria-label="Buscar por categoría o proyecto" />
+            </x-filament::input.wrapper>
+        </div>
 
-        <section style="display: flex; flex-direction: column; gap: 0.9rem">
-            <div class="tq-ds-barra-filtros">
-                <span class="tq-ds-titulo" style="margin-right: 0.5rem">Vacantes</span>
-                @foreach (['abiertas' => 'Abiertas', 'cubiertas' => 'Cubiertas', 'todas' => 'Todas'] + $proyectos as $clave => $nombre)
-                    <button type="button" class="tq-ds-chip" @if ($this->filtro === (string) $clave) data-activo aria-pressed="true" @else aria-pressed="false" @endif wire:click="filtrar('{{ $clave }}')">{{ $nombre }}</button>
-                @endforeach
-            </div>
+        @foreach ($n['avisos'] as $aviso)<div class="tq-ds-sub tq-ds-coral">{{ $aviso }}</div>@endforeach
 
-            @if ($tarjetas === [])
-                <div class="tq-ds-caja tq-ds-vacio">No hay vacantes con ese filtro.</div>
-            @endif
+        @if ($n['tarjetas'] === [])
+            <div class="tq-ds-vacio">No hay necesidades con ese filtro.</div>
+        @endif
 
-            <div class="tq-ds-rejilla">
-                @foreach ($tarjetas as $t)
-                    @php
-                        $base = max(1, $t['postulantes']);
-                        $urgente = $t['estado'] === 'abierta' && $t['empieza_en'] <= 7;
-                    @endphp
-                    <article class="tq-ds-caja tq-ds-tarjeta" wire:key="vac-{{ $t['id'] }}" role="button" tabindex="0" aria-label="Vacante de {{ $t['categoria'] }}" @if ($t['estado'] === 'cubierta') data-cubierta @endif
-                        wire:click="mountAction('verVacante', { vacante: {{ $t['id'] }} })" x-on:keydown.enter.prevent="$wire.mountAction('verVacante', { vacante: {{ $t['id'] }} })">
-                        <div class="tq-ds-cabeza">
-                            <div style="min-width: 0">
-                                <div class="tq-ds-titulo">{{ $t['categoria'] }} <span class="tq-ds-sub" style="font-weight: 600">× {{ $t['cantidad'] }}</span></div>
-                                <div class="tq-ds-sub">{{ $t['proyecto'] ? $t['proyecto'].' · '.\Illuminate\Support\Str::limit($t['proyecto_nombre'], 48) : 'Para la empresa' }}</div>
-                                <div class="tq-ds-sub">Desde el {{ $t['desde'] }} · {{ $t['estado'] === 'cubierta' ? 'se cubrió en '.$t['dias'].' días' : $t['dias'].' días abierta' }}</div>
+        <div class="tq-ds-rejilla">
+            @foreach ($n['tarjetas'] as $t)
+                @php
+                    $pct = $t['necesarias'] > 0 ? min(100, round($t['cubiertos'] * 100 / $t['necesarias'])) : 0;
+                    $urgente = in_array($t['estado'], ['sin_vacante', 'buscando'], true) && $t['dias_para'] < 30;
+                    $cuando = $t['dias_para'] < 0 ? 'desde '.$t['desde_texto'] : ($t['dias_para'] === 0 ? 'arranca hoy' : 'arranca '.$t['desde_texto'].' · en '.$t['dias_para'].' días');
+                    $abrir = "mountAction('vacante', { categoria: {$t['categoria_id']}, proyecto: ".($t['proyecto_id'] ?? 'null').", cantidad: %d, desde: '%s' })";
+                @endphp
+                <article class="tq-ds-tarjeta" data-estado="{{ $t['estado'] }}" data-tq-fila="{{ $t['clave'] }}" wire:key="nec-{{ $t['clave'] }}" role="button" tabindex="0" aria-label="{{ $t['titulo'] }}, {{ $insignia[$t['estado']] }}"
+                    x-data="{ espera: null }"
+                    x-on:click="clearTimeout(espera); espera = setTimeout(() => $wire.mountAction('verNecesidad', { clave: @js($t['clave']) }), 240)"
+                    x-on:dblclick="clearTimeout(espera); {{ $t['vacante_id'] && $puede ? "\$wire.mountAction('fichaVacante', { vacante: {$t['vacante_id']} })" : "\$wire.mountAction('verNecesidad', { clave: '{$t['clave']}' })" }}"
+                    x-on:keydown.enter.prevent="$wire.mountAction('verNecesidad', { clave: @js($t['clave']) })">
+                    <div class="tq-ds-cabeza">
+                        <div class="tq-ds-icono"><x-filament::icon :icon="$t['icono']" style="width: 1.1rem; height: 1.1rem" /></div>
+                        <div style="flex: 1; min-width: 0">
+                            <div class="tq-ds-titulo">{{ $t['titulo'] }}</div>
+                            <div class="tq-ds-sub">{{ $t['origen'] }}</div>
+                        </div>
+                        <span class="tq-ds-insignia">{{ $insignia[$t['estado']] }}{{ $t['estado'] === 'buscando' ? ' · '.$t['dias_abierta'].' '.($t['dias_abierta'] === 1 ? 'día' : 'días') : '' }}</span>
+                    </div>
+                    <div class="tq-ds-barra" aria-hidden="true"><span style="width: {{ $pct }}%"></span></div>
+                    <div class="tq-ds-fila tq-ds-sub">
+                        @if ($t['estado'] === 'probable')
+                            <span>Si se gana</span><span>{{ $t['mes'] }}</span>
+                        @else
+                            <span>{{ $t['cubiertos'] }} de {{ $t['necesarias'] }} {{ $t['estado'] === 'sin_vacante' ? 'cubierto' : ($t['necesarias'] === 1 ? 'contratado' : 'contratados') }}</span>
+                            <span @class(['tq-ds-coral' => $urgente && $t['estado'] === 'sin_vacante'])>{{ $t['estado'] === 'cubierta' ? 'desde '.$t['desde_texto'] : $cuando }}</span>
+                        @endif
+                    </div>
+                    @if ($t['estado'] === 'sin_vacante')
+                        <div class="tq-ds-fila">
+                            <span class="tq-ds-sub">{{ $t['motivo'] }}</span>
+                            @if ($puede && $t['categoria_id'])<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['cantidad'], $t['desde']) }}" x-on:dblclick.stop>Abrir vacante</button>@endif
+                        </div>
+                    @elseif ($t['estado'] === 'buscando')
+                        <div class="tq-ds-embudo">
+                            <span>{{ $t['embudo']['postulantes'] }} {{ $t['embudo']['postulantes'] === 1 ? 'postulante' : 'postulantes' }}</span>
+                            <span>{{ $t['embudo']['entrevistados'] }} {{ $t['embudo']['entrevistados'] === 1 ? 'entrevistado' : 'entrevistados' }}</span>
+                            <span data-verde>{{ $t['embudo']['contratados'] }} {{ $t['embudo']['contratados'] === 1 ? 'contratado' : 'contratados' }}</span>
+                        </div>
+                        @if ($t['extra'] > 0)
+                            <div class="tq-ds-fila">
+                                <span class="tq-ds-sub tq-ds-coral">{{ $t['extra'] === 1 ? 'Falta 1 más' : 'Faltan '.$t['extra'].' más' }} sin vacante</span>
+                                @if ($puede)<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['extra'], $t['desde_brecha'] ?? $t['desde']) }}" x-on:dblclick.stop>Abrir vacante</button>@endif
                             </div>
-                            @if ($t['estado'] === 'cubierta')
-                                <span class="tq-ds-estado" data-tono="verde">Cubierta</span>
-                            @else
-                                <span class="tq-ds-estado" @if ($urgente) data-tono="coral" @endif>{{ $t['faltan'] === 1 ? 'Falta 1' : 'Faltan '.$t['faltan'] }}{{ $urgente ? ($t['empieza_en'] < 0 ? ' · ya empezó' : ' · empieza en '.$t['empieza_en'].' d') : '' }}</span>
-                            @endif
-                        </div>
-                        @if ($t['perfil'])<div class="tq-ds-sub">{{ $t['perfil'] }}</div>@endif
-                        <div class="tq-ds-embudo" aria-hidden="true">
-                            <span style="width: {{ round(($t['contratados'] / $base) * 100) }}%; background: var(--ds-verde)"></span>
-                            <span style="width: {{ round((($t['entrevistados'] - $t['contratados']) / $base) * 100) }}%; background: var(--ds-acento)"></span>
-                            <span style="width: {{ round((($t['postulantes'] - $t['entrevistados'] - $t['descartados']) / $base) * 100) }}%; background: color-mix(in oklab, var(--ds-acento) 40%, transparent)"></span>
-                        </div>
-                        <div class="tq-ds-leyenda">
-                            <span><span class="tq-ds-punto" style="background: color-mix(in oklab, var(--ds-acento) 40%, transparent)"></span>{{ $t['postulantes'] }} postulantes</span>
-                            <span><span class="tq-ds-punto" style="background: var(--ds-acento)"></span>{{ $t['entrevistados'] }} entrevistados</span>
-                            <span><span class="tq-ds-punto" style="background: var(--ds-verde)"></span>{{ $t['contratados'] }} de {{ $t['cantidad'] }} contratados</span>
-                            @if ($t['descartados'] > 0)<span>{{ $t['descartados'] }} {{ $t['descartados'] === 1 ? 'descartado' : 'descartados' }}</span>@endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        </section>
+                        @endif
+                    @elseif ($t['estado'] === 'cubierta')
+                        @foreach ($t['cubierta_por'] as $c)
+                            <div class="tq-ds-fila tq-ds-sub">
+                                <span>{{ $c['nombre'] }}{{ $c['faltan'] !== [] ? ' · habilitación incompleta' : ' · habilitado' }}</span>
+                                @if ($c['faltan'] !== [])<span class="tq-ds-ambar">falta {{ implode(', ', $c['faltan']) }}</span>@endif
+                            </div>
+                        @endforeach
+                    @endif
+                </article>
+            @endforeach
+        </div>
     </div>
     <x-filament-actions::modals />
 </x-filament-panels::page>

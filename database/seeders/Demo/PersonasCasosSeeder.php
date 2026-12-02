@@ -8,11 +8,14 @@ use App\Modules\Crm\Oportunidades\Services\DatosOportunidad;
 use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Personal\Services\PersonalClaveService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Erp\Presupuestos\Models\Insumo;
 use App\Modules\Erp\Presupuestos\Models\PartidaDePresupuesto;
 use App\Modules\Erp\Presupuestos\Models\Presupuesto;
 use App\Modules\Erp\Presupuestos\Services\ArmadoPresupuestoService;
+use App\Modules\Erp\Presupuestos\Services\DatosInsumo;
 use App\Modules\Erp\Presupuestos\Services\DatosLineaApu;
 use App\Modules\Erp\Presupuestos\Services\DatosPresupuesto;
+use App\Modules\Erp\Presupuestos\Services\InsumosService;
 use App\Modules\Erp\Proyectos\Services\DatosProyecto;
 use App\Modules\Erp\Proyectos\Services\ProyectosService;
 use App\Modules\Nucleo\Models\User;
@@ -29,10 +32,12 @@ use Illuminate\Support\Facades\Storage;
  *   certificación que pide la categoría Técnico; la habilitación de todos se recalcula.
  * - PRY-2026-0004, Colegio Los Andes del Norte, en preparación, arranca el 04/01/2027 con 2,652 h de técnicos y 672 h de
  *   ayudantes en su presupuesto: abre brecha de técnicos en enero y febrero.
+ * - MV-117: PRY-2026-0005, control de acceso del Hotel Mirador del Valle, arranca el 01/02/2027 con 600 h de
+ *   especialistas: la tarjeta «1 especialista» sin vacante. Elmer (la vacante cubierta) queda sin inducción.
  * - Milagros se libera de la Red de datos el 29/01/2027.
  * - OP-2026-0013 (CCTV perimetral, propuesta enviada, 50 %) con horas de mano de obra: demanda «probable».
  * - Vacante de 2 técnicos para la Red de datos, abierta, con Raúl contratado, Diego entrevistado, Iván postulante y Óscar
- *   descartado; la de ayudante, cubierta por Elmer.
+ *   descartado; la de ayudante, cubierta por Elmer (sin inducción).
  * - Raúl (contratado el 01/12) sin inducción ni «Trabajos en altura»: habilitación incompleta, no se le puede tarear.
  * - LIC-2026-0006 presenta el 09/12 con Julio y Marco como personal clave: el «Trabajos en altura» de Julio vence antes.
  * Idempotente: cada caso se arma solo si falta.
@@ -73,6 +78,7 @@ final class PersonasCasosSeeder extends Seeder
         DB::table('asignaciones')->where('colaborador_id', $milagros)->where('proyecto_id', DB::table('proyectos')->where('codigo', 'PRY-2026-0001')->value('id'))->whereNull('hasta')->update(['hasta' => '2027-01-29']);
 
         $this->proyectoNuevo($dev);
+        $this->proyectoDeEspecialistas($dev);
         $this->probable($dev);
         $this->vacantes($hoy, $dev);
         $this->cvs($id);
@@ -111,6 +117,43 @@ final class PersonasCasosSeeder extends Seeder
         app(ArmadoPresupuestoService::class)->traerAlProyecto($pre->id, $proyecto->id, $pre->refresh()->version, $dev);
     }
 
+    /**
+     * MV-117: PRY-2026-0005, control de acceso del Hotel Mirador del Valle, en preparación del 01/02 al 31/03/2027, con
+     * 600 h de especialistas y 80 h de técnicos: abre «1 especialista» sin vacante (Milagros se libera el 29/01).
+     */
+    private function proyectoDeEspecialistas(User $dev): void
+    {
+        $nombre = 'Control de acceso y videoportería del Hotel Mirador del Valle';
+
+        if (DB::table('proyectos')->where('nombre', $nombre)->exists()) {
+            return;
+        }
+
+        $cuenta = DB::table('cuentas as c')->join('parties as p', 'p.id', '=', 'c.party_id')->where('p.razon_social', 'like', 'Hotel Mirador%')->first(['c.id', 'c.party_id']);
+
+        if ($cuenta === null) {
+            return;
+        }
+
+        if (! DB::table('insumos')->where('codigo', 'MO-ESP')->exists()) {
+            app(InsumosService::class)->crear(new DatosInsumo('MO-ESP', 'Especialista', Insumo::MANO_OBRA, (int) DB::table('unidades_medida')->where('codigo', 'HUR')->value('id')));
+        }
+
+        DB::table('insumos')->where('codigo', 'MO-ESP')->update(['categoria_costo_hora_id' => DB::table('categorias_personal')->where('codigo', 'ESP')->value('id')]);
+        $pen = (int) DB::table('monedas')->where('codigo', 'PEN')->value('id');
+        $jefe = (int) (DB::table('proyectos')->where('codigo', 'PRY-2026-0003')->value('jefe_proyecto_user_id') ?? $dev->id);
+        $o = app(OportunidadesService::class)->crear((int) $cuenta->id, new DatosOportunidad($nombre, 'Lectoras en 40 puertas, videoportería y su integración con el sistema del hotel.', '148000.00', $pen, CarbonImmutable::parse('2026-11-30'),
+            (int) DB::table('lineas_solucion')->where('codigo', 'REDES')->value('id'), ejecutivoUserId: $dev->id, necesidadConfirmada: true, presupuestoConfirmado: true), [], $dev);
+        // Atajo de la demo, como el colegio: la oportunidad se da por ganada directo en la tabla.
+        DB::table('oportunidades')->where('id', $o->id)->update(['estado_id' => DB::table('estados')->where('documento_type', 'oportunidad')->where('codigo', 'ganada')->value('id'), 'fecha_cierre_real' => '2026-11-30']);
+        $proyecto = app(ProyectosService::class)->crearDesdeOportunidad($o->id, new DatosProyecto($nombre, $jefe, CarbonImmutable::parse('2027-02-01'), CarbonImmutable::parse('2027-03-31'), (int) $cuenta->party_id), $dev);
+        $pre = $this->presupuestoConManoDeObra($nombre, null, [
+            ['01', 'CONTROL DE ACCESO', '01.01', 'Lectora de proximidad instalada', 'NIU', '40', ['0.5', 'hora'], [['MO-TEC', '1']]],
+            ['02', 'INTEGRACIÓN', '02.01', 'Configuración e integración con el sistema del hotel', 'GLB', '1', ['0.0025', 'hora'], [['MO-ESP', '1.5']]],
+        ], $dev);
+        app(ArmadoPresupuestoService::class)->traerAlProyecto($pre->id, $proyecto->id, $pre->refresh()->version, $dev);
+    }
+
     /** OP-2026-0013: el CCTV perimetral de la planta, con su presupuesto (50 % por su etapa: demanda probable). */
     private function probable(User $dev): void
     {
@@ -135,7 +178,7 @@ final class PersonasCasosSeeder extends Seeder
     {
         $armado = app(ArmadoPresupuestoService::class);
         $pre = $armado->crear(new DatosPresupuesto($nombre, (int) DB::table('monedas')->where('codigo', 'PEN')->value('id'), '10', '8', usaApu: true, oportunidadId: $oportunidadId), $dev);
-        $precio = ['MO-TEC' => '18.00', 'MO-AYU' => '12.00'];
+        $precio = ['MO-TEC' => '18.00', 'MO-AYU' => '12.00', 'MO-ESP' => '35.00'];
         $titulos = [];
 
         foreach ($partidas as [$t, $titulo, $codigo, $desc, $und, $metrado, [$rend, $urend], $lineas]) {
@@ -172,7 +215,8 @@ final class PersonasCasosSeeder extends Seeder
             $nuevo = app(PersonasService::class)->contratar($c, '1500.00', 'onp', CarbonImmutable::parse('2026-12-01'));
             DB::table('vacantes')->where('id', $ayu->id)->update(['cubierta_el' => '2026-11-30']);
 
-            foreach ([['sctr', 'SCTR salud y pensión', '2027-11-30'], ['emo', 'Examen médico de ingreso', '2027-11-25'], ['induccion', 'Inducción de seguridad en obra', null]] as [$tipo, $nombre, $vence]) {
+            // MV-117: la cubierta de la demo muestra «falta Inducción de seguridad» (habilitación incompleta).
+            foreach ([['sctr', 'SCTR salud y pensión', '2027-11-30'], ['emo', 'Examen médico de ingreso', '2027-11-25']] as [$tipo, $nombre, $vence]) {
                 app(PersonasService::class)->documento($nuevo, $tipo, $nombre, null, $vence);
             }
         }

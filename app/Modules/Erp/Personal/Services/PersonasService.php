@@ -129,6 +129,19 @@ final readonly class PersonasService
         return (int) DB::table('vacantes')->insertGetId(['categoria_id' => $categoriaId, 'proyecto_id' => $proyectoId, 'cantidad' => $cantidad, 'desde' => $desde, 'perfil' => $perfil, 'created_at' => now(), 'updated_at' => now()]);
     }
 
+    /** MV-117: la ficha de la vacante (doble clic en su tarjeta) corrige sus datos; no baja de los ya contratados. */
+    public function editarVacante(int $vacanteId, int $categoriaId, ?int $proyectoId, int $cantidad, string $desde, ?string $perfil): void
+    {
+        $contratados = DB::table('candidatos')->where('vacante_id', $vacanteId)->where('estado', 'contratado')->count();
+
+        if ($cantidad < max(1, $contratados)) {
+            throw new RuntimeException("La vacante ya tiene {$contratados} contratados: la cantidad no puede ser menor.");
+        }
+
+        DB::table('vacantes')->where('id', $vacanteId)->update(['categoria_id' => $categoriaId, 'proyecto_id' => $proyectoId, 'cantidad' => $cantidad, 'desde' => $desde, 'perfil' => $perfil,
+            'estado' => $contratados >= $cantidad ? 'cubierta' : 'abierta', 'cubierta_el' => $contratados >= $cantidad ? Calendario::hoy() : null, 'updated_at' => now()]);
+    }
+
     public function candidato(int $vacanteId, string $nombres, string $dni, ?string $nota, ?string $cv = null): int
     {
         if (DB::table('vacantes')->where('id', $vacanteId)->value('estado') !== 'abierta') {
@@ -164,38 +177,6 @@ final readonly class PersonasService
         }
 
         DB::table('candidatos')->where('id', $candidatoId)->update(['estado' => 'descartado', 'motivo_descarte' => $motivo, 'updated_at' => now()]);
-    }
-
-    /**
-     * Observación 11.4.3 (MV-116): una tarjeta por vacante, con su embudo (postulantes → entrevistados → contratados),
-     * cuántas faltan y los días que lleva abierta; ordenadas por urgencia (la que empieza antes y le faltan más, primero).
-     * Filtro: «abiertas», «cubiertas», «todas» o el id de un proyecto.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function tarjetasVacantes(string $filtro = 'abiertas'): array
-    {
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $tarjetas = [];
-
-        foreach (DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')
-            ->when($filtro === 'abiertas', fn ($q) => $q->where('v.estado', 'abierta'))->when($filtro === 'cubiertas', fn ($q) => $q->where('v.estado', 'cubierta'))
-            ->when(ctype_digit($filtro), fn ($q) => $q->where('v.proyecto_id', (int) $filtro))
-            ->get(['v.*', 'k.nombre as categoria', 'p.codigo as proyecto', 'p.nombre as proyecto_nombre']) as $v) {
-            $cands = DB::table('candidatos')->where('vacante_id', $v->id)->get();
-            $contratados = $cands->where('estado', 'contratado')->count();
-            $cierre = $v->estado === 'cubierta' ? CarbonImmutable::parse($v->cubierta_el ?? $v->updated_at) : $hoy;
-            $desde = CarbonImmutable::parse($v->desde);
-            $tarjetas[] = ['id' => (int) $v->id, 'categoria' => $v->categoria, 'proyecto' => $v->proyecto, 'proyecto_nombre' => $v->proyecto_nombre, 'cantidad' => (int) $v->cantidad,
-                'faltan' => max(0, $v->cantidad - $contratados), 'desde' => $desde->format('d/m/Y'), 'empieza_en' => (int) $hoy->diffInDays($desde, false), 'perfil' => $v->perfil, 'estado' => $v->estado,
-                'dias' => (int) CarbonImmutable::parse($v->created_at)->startOfDay()->diffInDays($cierre->startOfDay()),
-                'postulantes' => $cands->count(), 'entrevistados' => $cands->whereIn('estado', ['entrevistado', 'contratado'])->count(), 'contratados' => $contratados,
-                'descartados' => $cands->where('estado', 'descartado')->count(), 'orden' => [$v->estado === 'cubierta' ? 1 : 0, $desde->toDateString(), -max(0, $v->cantidad - $contratados)]];
-        }
-
-        usort($tarjetas, fn (array $a, array $b): int => $a['orden'] <=> $b['orden']);
-
-        return $tarjetas;
     }
 
     /** Contrata al candidato: nace el colaborador con su contrato; la vacante se cubre (y se cierra) al completar su cantidad. */

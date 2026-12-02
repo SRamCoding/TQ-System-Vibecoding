@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
-use App\Modules\Erp\Personal\Services\DemandaService;
+use App\Modules\Erp\Personal\Services\NecesidadesService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
 use App\Modules\Nucleo\Models\User;
@@ -23,10 +23,10 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * MVP rápido (t7-personas). Observación 11.4 (MV-116): arriba las cifras (activos, libres, faltan este mes, vacantes
- * abiertas); la demanda real por categoría y por mes, desde proyectos, asignaciones y oportunidades, con la brecha y
- * «Abrir vacante»; debajo las vacantes en tarjetas por urgencia, con su embudo, y al hacer clic sus candidatos en el
- * panel deslizante (entrevistar, contratar, descartar con motivo).
+ * MVP rápido (t7-personas). Observación 11.4.3 (MV-117, maqueta `lienzos/personas/demanda-seleccion.html`): una sola
+ * pantalla de tarjetas, como Gerencia de proyectos. Cada tarjeta es una necesidad de gente que sale del cálculo de
+ * demanda (MV-116), con su vacante adentro; cuatro cifras, chips por estado y buscador. Clic: el panel con la necesidad
+ * y los candidatos (entrevistar, contratar, descartar con motivo); doble clic: la ficha de la vacante.
  */
 final class Vacantes extends Page
 {
@@ -38,8 +38,10 @@ final class Vacantes extends Page
 
     protected string $view = 'personal::vacantes';
 
-    /** abiertas | cubiertas | todas | id de un proyecto */
-    public string $filtro = 'abiertas';
+    /** El chip elegido: sin_vacante | buscando | probable | cubierta, o vacío para todas. */
+    public string $filtro = '';
+
+    public string $buscar = '';
 
     public static function canAccess(): bool
     {
@@ -48,27 +50,28 @@ final class Vacantes extends Page
         return $u instanceof User && $u->can(PersonalService::PERMISO_VER);
     }
 
+    /** Un chip se elige y, si se vuelve a tocar, se suelta (todas). */
     public function filtrar(string $filtro): void
     {
-        $this->filtro = $filtro;
+        $this->filtro = $this->filtro === $filtro ? '' : $filtro;
     }
 
-    /** @return array<string, mixed> */
-    public function demanda(): array
+    /** @return array{tarjetas: list<array<string, mixed>>, cifras: array<string, int>, avisos: list<string>, cuentas: array<string, int>} */
+    public function necesidades(): array
     {
-        return app(DemandaService::class)->demanda();
+        $n = app(NecesidadesService::class)->tarjetas();
+        $buscar = mb_strtolower(trim($this->buscar));
+        $n['cuentas'] = array_map(fn (string $e): int => count(array_filter($n['tarjetas'], fn (array $t): bool => $t['estado'] === $e)), array_combine(array_keys(NecesidadesService::ESTADOS), array_keys(NecesidadesService::ESTADOS)));
+        $n['tarjetas'] = array_values(array_filter($n['tarjetas'], fn (array $t): bool => ($this->filtro === '' || $t['estado'] === $this->filtro)
+            && ($buscar === '' || str_contains(mb_strtolower($t['categoria'].' '.$t['origen'].' '.$t['titulo']), $buscar))));
+
+        return $n;
     }
 
-    /** @return list<array<string, mixed>> */
-    public function tarjetas(): array
+    /** @return array<string, mixed>|null */
+    private function tarjeta(string $clave): ?array
     {
-        return app(PersonasService::class)->tarjetasVacantes($this->filtro);
-    }
-
-    /** @return array<string, string> los proyectos que tienen vacantes, para los chips */
-    public function proyectosConVacantes(): array
-    {
-        return DB::table('vacantes as v')->join('proyectos as p', 'p.id', '=', 'v.proyecto_id')->distinct()->orderBy('p.codigo')->pluck('p.codigo', 'p.id')->mapWithKeys(fn ($c, $id): array => [(string) $id => $c])->all();
+        return collect(app(NecesidadesService::class)->tarjetas()['tarjetas'])->firstWhere('clave', $clave);
     }
 
     private static function puede(): bool
@@ -110,21 +113,45 @@ final class Vacantes extends Page
             ->action(fn (array $data) => $this->hacer(fn () => app(PersonasService::class)->candidato((int) $data['vacante'], $data['nombres'], $data['dni'], $data['nota'] ?? null, $data['cv'] ?? null), 'Candidato agregado.'));
     }
 
-    /** Clic en una tarjeta: sus candidatos en el panel deslizante. */
-    public function verVacanteAction(): Action
+    /** Clic en una tarjeta: la necesidad (de dónde sale) y los candidatos de su vacante, en el panel deslizante. */
+    public function verNecesidadAction(): Action
     {
-        return Action::make('verVacante')->slideOver()->modalWidth('lg')
-            ->modalHeading(function (array $arguments): string {
-                $v = DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')->where('v.id', $arguments['vacante'] ?? 0)->first(['k.nombre', 'p.codigo']);
-
-                return $v === null ? 'Vacante' : "{$v->nombre} · ".($v->codigo ?? 'empresa');
-            })
+        return Action::make('verNecesidad')->slideOver()->modalWidth('lg')
+            ->modalHeading(fn (array $arguments): string => ($t = $this->tarjeta((string) ($arguments['clave'] ?? ''))) === null ? 'Necesidad' : ucfirst($t['titulo']).' · '.$t['origen'])
             // Las acciones de cada candidato se abren encima del panel (acciones del modal): al cerrarlas, el panel sigue ahí.
-            ->registerModalActions([$this->entrevistarAction(), $this->contratarAction(), $this->descartarAction(), $this->candidatoAction()->label('Agregar candidato')])
-            ->modalContent(fn (Action $action, array $arguments) => view('personal::vacante-detalle', ['action' => $action, 'v' => collect(app(PersonasService::class)->tarjetasVacantes('todas'))->firstWhere('id', (int) ($arguments['vacante'] ?? 0)),
-                'candidatos' => DB::table('candidatos')->where('vacante_id', (int) ($arguments['vacante'] ?? 0))->orderByRaw("CASE estado WHEN 'contratado' THEN 0 WHEN 'entrevistado' THEN 1 WHEN 'postulante' THEN 2 ELSE 3 END")->orderBy('nombres')->get(),
-                'puede' => self::puede()]))
+            ->registerModalActions([$this->entrevistarAction(), $this->contratarAction(), $this->descartarAction(), $this->candidatoAction()->label('Agregar candidato'), $this->vacanteAction()->label('Abrir vacante')])
+            ->modalContent(function (Action $action, array $arguments) {
+                $t = $this->tarjeta((string) ($arguments['clave'] ?? ''));
+
+                return view('personal::necesidad-detalle', ['action' => $action, 't' => $t, 'puede' => self::puede(),
+                    'candidatos' => $t === null || $t['vacante_id'] === null ? collect() : DB::table('candidatos')->where('vacante_id', $t['vacante_id'])
+                        ->orderByRaw("CASE estado WHEN 'contratado' THEN 0 WHEN 'entrevistado' THEN 1 WHEN 'postulante' THEN 2 ELSE 3 END")->orderBy('nombres')->get()]);
+            })
             ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** Doble clic en una tarjeta con vacante: la ficha de la vacante (sus datos, para corregirlos). */
+    public function fichaVacanteAction(): Action
+    {
+        return Action::make('fichaVacante')->visible(self::puede(...))
+            ->modalHeading(fn (array $arguments): string => 'Vacante · '.(DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->where('v.id', $arguments['vacante'] ?? 0)->value('k.nombre') ?? ''))
+            ->modalDescription(function (array $arguments): string {
+                $v = DB::table('vacantes')->find($arguments['vacante'] ?? 0);
+
+                if ($v === null) {
+                    return '';
+                }
+
+                $n = DB::table('candidatos')->where('vacante_id', $v->id)->selectRaw("COUNT(*) AS t, COUNT(*) FILTER (WHERE estado = 'contratado') AS c")->first();
+
+                return ($v->estado === 'cubierta' ? 'Cubierta' : 'Abierta').' desde el '.CarbonImmutable::parse($v->created_at)->format('d/m/Y')." · {$n->t} candidatos, {$n->c} contratados.";
+            })
+            ->fillForm(fn (array $arguments): array => (array) (DB::table('vacantes')->where('id', $arguments['vacante'] ?? 0)->first(['categoria_id as categoria', 'proyecto_id as proyecto', 'cantidad', 'desde', 'perfil']) ?? []))
+            ->schema([Select::make('categoria')->label('Categoría')->options(fn (): array => DB::table('categorias_personal')->pluck('nombre', 'id')->all())->required(),
+                Select::make('proyecto')->label('Proyecto')->placeholder('Para la empresa')->options(fn (): array => DB::table('proyectos')->orderBy('codigo')->pluck('codigo', 'id')->all()),
+                TextInput::make('cantidad')->label('Cantidad')->numeric()->integer()->minValue(1)->required(), DatePicker::make('desde')->label('Desde')->required()->format('Y-m-d'), TextInput::make('perfil')->label('Perfil')->maxLength(300)])
+            ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(PersonasService::class)->editarVacante((int) $arguments['vacante'], (int) $data['categoria'], filled($data['proyecto'] ?? null) ? (int) $data['proyecto'] : null,
+                (int) $data['cantidad'], $data['desde'], $data['perfil'] ?? null), 'Vacante guardada.'));
     }
 
     public function entrevistarAction(): Action

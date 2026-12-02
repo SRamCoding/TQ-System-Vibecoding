@@ -1,4 +1,4 @@
-{{-- Observación 11.4.3 (MV-116): los candidatos de una vacante en el panel deslizante, cada uno con sus acciones. --}}
+{{-- Observación 11.4.3 (MV-117): el panel de una necesidad: de dónde sale y, si tiene vacante, sus candidatos con sus acciones. --}}
 @php
     $estados = ['postulante' => ['Postulante', 'gris'], 'entrevistado' => ['Entrevistado', 'azul'], 'contratado' => ['Contratado', 'verde'], 'descartado' => ['Descartado', 'gris']];
     $motivos = \App\Modules\Erp\Personal\Services\PersonasService::MOTIVOS_DESCARTE;
@@ -18,17 +18,31 @@
         .tq-vd a { color: var(--primary-600); }
         .dark .tq-vd a { color: var(--primary-400); }
     </style>
-    @if ($v === null)
-        <p>Esa vacante ya no existe.</p>
+    @if ($t === null)
+        <p>Esa necesidad ya no está en la demanda.</p>
     @else
         <div>
-            <div>{{ $v['proyecto'] ? $v['proyecto'].' · '.$v['proyecto_nombre'] : 'Para la empresa' }}</div>
-            <div class="tq-vd-sub">{{ $v['cantidad'] }} {{ $v['cantidad'] === 1 ? 'persona' : 'personas' }} desde el {{ $v['desde'] }} · {{ $v['estado'] === 'cubierta' ? 'cubierta en '.$v['dias'].' días' : $v['dias'].' días abierta · faltan '.$v['faltan'] }}</div>
-            @if ($v['perfil'])<div class="tq-vd-sub">Perfil: {{ $v['perfil'] }}</div>@endif
+            <div>{{ $t['origen'] }}</div>
+            <div class="tq-vd-sub">{{ ucfirst($t['titulo']) }} desde el {{ \Carbon\CarbonImmutable::parse($t['desde'])->format('d/m/Y') }}@if ($t['estado'] === 'buscando') · {{ $t['dias_abierta'] }} días abierta · {{ $t['cubiertos'] }} de {{ $t['necesarias'] }} contratados @elseif ($t['estado'] === 'cubierta') · cubierta en {{ $t['dias_abierta'] }} días @endif</div>
+            @if ($t['perfil'])<div class="tq-vd-sub">Perfil: {{ $t['perfil'] }}</div>@endif
         </div>
-        @if ($puede && $v['estado'] === 'abierta')
-            <div>{{ $action->getModalAction('candidato')(['vacante' => $v['id']])->size('sm') }}</div>
+        @if ($t['fuentes'] !== [])
+            <div>
+                <div style="font-weight: 600; margin-bottom: 0.25rem">De dónde sale</div>
+                @foreach ($t['fuentes'] as $f)<div class="tq-vd-sub">· {{ $f }}</div>@endforeach
+            </div>
         @endif
+        @if ($t['estado'] === 'probable')
+            <p class="tq-vd-sub">Es probable: no se abre vacante hasta que se gane la oportunidad; al ganarse pasa a «Sin vacante» o «Buscando».</p>
+        @endif
+        @if ($puede && $t['categoria_id'] && ($t['estado'] === 'sin_vacante' || $t['extra'] > 0))
+            <div>{{ $action->getModalAction('vacante')(['categoria' => $t['categoria_id'], 'proyecto' => $t['proyecto_id'], 'cantidad' => $t['estado'] === 'sin_vacante' ? $t['cantidad'] : $t['extra'], 'desde' => $t['desde_brecha'] ?? $t['desde']])->size('sm') }}</div>
+        @endif
+        @if ($t['vacante_id'] !== null)
+            <div style="font-weight: 600">Candidatos</div>
+            @if ($puede && $t['estado'] === 'buscando')
+                <div>{{ $action->getModalAction('candidato')(['vacante' => $t['vacante_id']])->size('sm') }}</div>
+            @endif
         @forelse ($candidatos as $c)
             @php([$etiqueta, $tono] = $estados[$c->estado] ?? [$c->estado, 'gris'])
             <div class="tq-vd-cand" data-estado="{{ $c->estado }}" wire:key="cand-{{ $c->id }}">
@@ -52,8 +66,9 @@
                     </div>
                 @endif
             </div>
-        @empty
-            <p class="tq-vd-sub">Todavía no hay candidatos.</p>
-        @endforelse
+            @empty
+                <p class="tq-vd-sub">Todavía no hay candidatos.</p>
+            @endforelse
+        @endif
     @endif
 </div>
