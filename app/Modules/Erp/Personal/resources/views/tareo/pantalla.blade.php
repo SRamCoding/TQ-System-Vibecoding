@@ -160,7 +160,7 @@
                         <article class="tq-tr-tarjeta" data-sctr wire:key="hoy-f-{{ $p['id'] }}">
                             <div class="tq-tr-persona">
                                 @include('personal::avatar', ['a' => $p['avatar'], 'tam' => 44])
-                                <div><div class="tq-tr-nombre">{{ $p['nombres'] }}</div><span class="tq-tr-etiqueta" data-tono="coral">SCTR vencido</span></div>
+                                <div><div class="tq-tr-nombre">{{ $p['nombres'] }}</div><span class="tq-tr-etiqueta" data-tono="coral">Sin habilitación</span></div>
                             </div>
                         </article>
                     @endforeach
@@ -226,7 +226,7 @@
                                                     <span style="display: flex; flex-wrap: wrap; gap: 0.25rem">
                                                         <span class="tq-tr-etiqueta" @if ($p['pasa']) data-tono="coral" @endif
                                                             title="{{ collect($p['proyectos'])->map(fn ($x) => $x['codigo'].': '.$x['horas'].' h')->implode(' · ') ?: 'Sin horas esta semana' }}">{{ $p['semana_total'] }} de {{ $p['jornada_total'] }} h</span>
-                                                        @if ($p['sctr_mal'])<span class="tq-tr-etiqueta" data-tono="coral">SCTR vencido</span>@endif
+                                                        @if ($p['sctr_mal'])<span class="tq-tr-etiqueta" data-tono="coral">Sin habilitación</span>@endif
                                                     </span>
                                                 </div>
                                             </div>
@@ -283,7 +283,7 @@
                                             <div style="display: flex; flex-direction: column; gap: 0.1rem"><span class="tq-tr-nombre">{{ $p['nombres'] }}</span><span class="tq-tr-suave" style="font-size: 0.75rem">{{ $p['categoria'] }}</span></div>
                                         </div>
                                     </td>
-                                    <td colspan="{{ count($d['dias']) + 4 }}"><span class="tq-tr-etiqueta" data-tono="coral">SCTR vencido</span> <span class="tq-tr-coral" style="font-size: 0.8rem">Asignado {{ $p['dedicacion'] }} %, sin tarear</span></td>
+                                    <td colspan="{{ count($d['dias']) + 4 }}"><span class="tq-tr-etiqueta" data-tono="coral">Sin habilitación</span> <span class="tq-tr-coral" style="font-size: 0.8rem">Asignado {{ $p['dedicacion'] }} %, sin tarear</span></td>
                                 </tr>
                             @endforeach
                             @if ($d['puede'])

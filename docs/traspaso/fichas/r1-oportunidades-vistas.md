@@ -1,7 +1,7 @@
 # Ficha · Las vistas de Oportunidades
 
 - **Estado:** en curso (ronda de cambios; espera su «así me gusta»)
-- **Versión:** v12
+- **Versión:** v13
 - **Tramo de la ruta:** observaciones de Sebastián, quinta tanda
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-5.md` (puntos 3, 4 y 6) y sus lienzos copiados en
   `docs/vibe/pedidos/lienzos/` (`embudo/`, `linea-de-tiempo/`); las vistas del repo original (planes 2.21b a 2.21d).
@@ -14,6 +14,8 @@ pestañas de portada: los leads y las licitaciones por decidir son la primera et
 misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 
 ## Decisiones de Sebastián
+
+- **MV-113** (ficha) · «¿Por qué perdemos?» en torta (dona) con leyenda al lado; se mantienen los ocho motivos.
 
 - **MV-099** (cruza módulos) · Margen en la tarjeta (etiqueta, sin barrita) con el mínimo como parámetro (12 %); propuesta sin respuesta (7 días); aprobación de descuentos con motivo y «Por aprobar» en Mien; ¿ya existe? al crear; motivos y ganador al perder; quién decide, competidores y resumen sugerido en la ficha; vista «Resultados» (por qué perdemos, pronóstico, metas).
 
@@ -43,7 +45,7 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 - **Nueva oportunidad** (v12): bajo el nombre, aviso ámbar «¿Ya existe?» con «Ver esa» y «Es otra, seguir».
 - **Perdida** (v12): motivos Precio, Plazo, Experiencia, Sin presupuesto, Técnica, Otro (más los que ya había); «A qué precio (aprox.)» dice «N % menos que nosotros».
 - **Ficha, pestaña Resumen** (v12): arriba el resumen y el siguiente paso sugeridos («Programar el paso» crea la llamada para mañana 10:00; «Volver a sugerir» llama a la IA si está configurada); debajo, «Quién decide» (+ Persona: contacto del cliente o nombre nuevo, papel, postura, nota) junto a Competidores (precio aproximado).
-- **Resultados** (v12, cuarta vista): Este mes · Trimestre · Año; ¿Por qué perdemos? (barras por motivo y tabla contra quién), Metas del periodo (botón «Metas»: persona, trimestre, monto) y Pronóstico de cierres de 6 meses (ponderado sobre «si se ganara todo»).
+- **Resultados** (v12, cuarta vista): Este mes · Trimestre · Año; ¿Por qué perdemos? (v13, MV-113: **torta** de motivos, cada porción con su color —el más frecuente en coral; luego ámbar, azul, verde, morado, turquesa, rosa y gris, del ambiente—, y al lado la leyenda con color, nombre, cantidad, monto corto y porcentaje; al pasar el mouse por una porción, el monto exacto; se mantienen los ocho motivos: Precio, Plazo, Experiencia, Sin presupuesto, Técnica, No respondió, Decisión interna, Proceso desierto; debajo, la tabla contra quién), Metas del periodo (botón «Metas»: persona, trimestre, monto) y Pronóstico de cierres de 6 meses (ponderado sobre «si se ganara todo»).
 
 - **«+ Nuevo»** (v11, MV-096): botón principal a la derecha de las pestañas de las vistas; menú con Oportunidad (panel de Nueva oportunidad, entra como Prospecto), Contacto por calificar (el panel de Nuevo lead) y Licitación a mano (el panel de Registrar convocatoria).
 
@@ -199,6 +201,8 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 `OportunidadesServiceProvider::register`.
 
 ## Cambios desde la versión anterior
+
+- **v13** (MV-113): «¿Por qué perdemos?» pasa de barras a torta con leyenda. Demo: las perdidas del trimestre dan cuatro porciones (Precio 4, Plazo 1, Experiencia 1, Sin presupuesto 1). Revisada en claro y oscuro.
 
 - **v12** (MV-099): las diez mejoras de Oportunidades y la vista Resultados.
 

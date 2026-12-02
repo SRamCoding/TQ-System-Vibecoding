@@ -29,62 +29,184 @@ final readonly class PersonasService
     /** Horas de un mes de trabajo, para el costo real por hora. */
     public const int HORAS_MES = 192;
 
+    /** Observación 11.4.4 (MV-116): los documentos que habilitan a cualquiera para ir a obra. */
+    public const array HABILITACION = ['sctr' => 'SCTR', 'emo' => 'Examen médico ocupacional', 'induccion' => 'Inducción de seguridad'];
+
+    /** Los motivos para descartar a un candidato. */
+    public const array MOTIVOS_DESCARTE = ['experiencia' => 'Le falta experiencia', 'certificacion' => 'No tiene la certificación pedida', 'pretension' => 'Pretensión salarial alta',
+        'no_se_presento' => 'No se presentó a la entrevista', 'desistio' => 'Desistió', 'otro' => 'Otro candidato encajó mejor'];
+
+    /** Dónde se guardan los CV de personas y candidatos. */
+    public const string DISCO_CV = 'adjuntos';
+
     public function documento(int $colaboradorId, string $tipo, string $nombre, ?string $emisor, ?string $vence): void
     {
         DB::table('colaborador_documentos')->insert(['colaborador_id' => $colaboradorId, 'tipo' => $tipo, 'nombre' => $nombre, 'emisor' => $emisor, 'vence' => $vence, 'created_at' => now(), 'updated_at' => now()]);
         $this->recalcularHabilitacion($colaboradorId);
     }
 
-    /** La habilitación de campo vale hasta el primer vencimiento entre el último SCTR y el último examen médico. */
-    public function recalcularHabilitacion(int $colaboradorId): void
-    {
-        $sctr = DB::table('colaborador_documentos')->where('colaborador_id', $colaboradorId)->where('tipo', 'sctr')->max('vence');
-        $emo = DB::table('colaborador_documentos')->where('colaborador_id', $colaboradorId)->where('tipo', 'emo')->max('vence');
-        $hasta = $sctr === null ? null : ($emo === null ? $sctr : min($sctr, $emo));
-        Colaborador::query()->whereKey($colaboradorId)->update(['habilitado_hasta' => $hasta]);
-    }
-
     /**
-     * La demanda de los próximos 90 días por categoría: personas activas, las que ya están asignadas al 100 %, las
-     * libres y lo que piden las vacantes abiertas.
+     * Lo que pide la habilitación de una persona (SCTR, examen médico, inducción y las certificaciones de su categoría),
+     * cada uno con el documento que lo cumple: el de vencimiento más lejano con ese tipo (o ese nombre, si es certificación).
      *
-     * @return list<array{categoria: string, activos: int, ocupados: int, libres: int, pedidos: int, brecha: int}>
+     * @return list<array{requisito: string, tipo: string, vence: ?string, tiene: bool, vigente: bool}>
      */
-    public function demanda(): array
+    public function requisitos(int $colaboradorId, ?CarbonImmutable $al = null): array
     {
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $al ??= CarbonImmutable::parse(Calendario::hoy());
+        $c = DB::table('colaboradores')->find($colaboradorId);
+        $docs = DB::table('colaborador_documentos')->where('colaborador_id', $colaboradorId)->get();
+        $pedidas = json_decode((string) DB::table('categorias_personal')->where('id', $c?->categoria_id)->value('certificaciones'), true) ?: [];
+        $fila = function (string $requisito, string $tipo, $cumplen) use ($al): array {
+            $d = $cumplen->sortByDesc(fn (object $d): string => $d->vence ?? '9999-12-31')->first();
+
+            return ['requisito' => $requisito, 'tipo' => $tipo, 'vence' => $d?->vence, 'tiene' => $d !== null, 'vigente' => $d !== null && ($d->vence === null || $d->vence >= $al->toDateString())];
+        };
         $filas = [];
 
-        foreach (DB::table('categorias_personal')->orderBy('id')->get() as $cat) {
-            $activos = Colaborador::query()->where('categoria_id', $cat->id)->where('es_activo', true)->pluck('id');
-            $ocupados = $activos->filter(fn (int $id): bool => app(PersonalService::class)->dedicacion($id, $hoy->addWeek()) >= 100)->count();
-            $pedidos = (int) DB::table('vacantes')->where('categoria_id', $cat->id)->where('estado', 'abierta')->where('desde', '<=', $hoy->addDays(90)->toDateString())->sum('cantidad');
-            $libres = $activos->count() - $ocupados;
-            $filas[] = ['categoria' => $cat->nombre, 'activos' => $activos->count(), 'ocupados' => $ocupados, 'libres' => $libres, 'pedidos' => $pedidos, 'brecha' => max(0, $pedidos - $libres)];
+        foreach (self::HABILITACION as $tipo => $nombre) {
+            $filas[] = $fila($nombre, $tipo, $docs->where('tipo', $tipo));
+        }
+
+        foreach ($pedidas as $cert) {
+            $filas[] = $fila($cert, 'certificacion', $docs->where('tipo', 'certificacion')->filter(fn (object $d): bool => mb_strtolower(trim($d->nombre)) === mb_strtolower(trim($cert))));
         }
 
         return $filas;
     }
 
+    /** @return list<string> lo que le falta o ya venció («Inducción de seguridad», «Trabajos en altura (venció el 05/12)») */
+    public function faltantes(int $colaboradorId, ?CarbonImmutable $al = null): array
+    {
+        return array_values(array_map(fn (array $r): string => $r['tiene'] ? $r['requisito'].' (venció el '.CarbonImmutable::parse($r['vence'])->format('d/m').')' : $r['requisito'],
+            array_filter($this->requisitos($colaboradorId, $al), fn (array $r): bool => ! $r['vigente'])));
+    }
+
+    /**
+     * La habilitación de campo vale hasta el primer vencimiento entre su SCTR, su examen médico y las certificaciones de
+     * su categoría; si le falta alguno (también la inducción), está incompleta y queda sin fecha: no se le puede tarear.
+     */
+    public function recalcularHabilitacion(int $colaboradorId): void
+    {
+        $req = $this->requisitos($colaboradorId);
+        $completa = collect($req)->every(fn (array $r): bool => $r['tiene']);
+        $vencen = array_filter(array_column($req, 'vence'));
+        Colaborador::query()->whereKey($colaboradorId)->update(['habilitado_hasta' => $completa ? ($vencen === [] ? '2099-12-31' : min($vencen)) : null]);
+    }
+
+    /** @return list<array{id: int, nombres: string, faltan: list<string>}> las personas activas con su habilitación incompleta o vencida */
+    public function habilitacionesIncompletas(): array
+    {
+        return Colaborador::query()->where('es_activo', true)->orderBy('nombres')->get(['id', 'nombres'])
+            ->map(fn (Colaborador $c): array => ['id' => (int) $c->id, 'nombres' => $c->nombres, 'faltan' => $this->faltantes((int) $c->id)])
+            ->filter(fn (array $c): bool => $c['faltan'] !== [])->values()->all();
+    }
+
+    /** Las certificaciones que pide una categoría para habilitar a alguien. @param  list<string>  $certificaciones */
+    public function certificacionesDeCategoria(int $categoriaId, array $certificaciones): void
+    {
+        $limpias = array_values(array_unique(array_filter(array_map('trim', $certificaciones))));
+        DB::table('categorias_personal')->where('id', $categoriaId)->update(['certificaciones' => $limpias === [] ? null : json_encode($limpias, JSON_UNESCAPED_UNICODE)]);
+
+        foreach (Colaborador::query()->where('categoria_id', $categoriaId)->pluck('id') as $id) {
+            $this->recalcularHabilitacion((int) $id);
+        }
+    }
+
+    /** Guarda el CV (archivo ya subido al disco de adjuntos) de una persona o de un candidato. */
+    public function cv(string $tabla, int $id, ?string $ruta): void
+    {
+        abort_unless(in_array($tabla, ['colaboradores', 'candidatos'], true), 400);
+        DB::table($tabla)->where('id', $id)->update(['cv_ruta' => $ruta, 'updated_at' => now()]);
+    }
+
     public function vacante(int $categoriaId, ?int $proyectoId, int $cantidad, string $desde, ?string $perfil): int
     {
+        if ($cantidad < 1) {
+            throw new RuntimeException('La vacante pide al menos una persona.');
+        }
+
         return (int) DB::table('vacantes')->insertGetId(['categoria_id' => $categoriaId, 'proyecto_id' => $proyectoId, 'cantidad' => $cantidad, 'desde' => $desde, 'perfil' => $perfil, 'created_at' => now(), 'updated_at' => now()]);
     }
 
-    public function candidato(int $vacanteId, string $nombres, string $dni, ?string $nota): int
+    public function candidato(int $vacanteId, string $nombres, string $dni, ?string $nota, ?string $cv = null): int
     {
-        return (int) DB::table('candidatos')->insertGetId(['vacante_id' => $vacanteId, 'nombres' => $nombres, 'dni' => $dni, 'nota' => $nota, 'created_at' => now(), 'updated_at' => now()]);
+        if (DB::table('vacantes')->where('id', $vacanteId)->value('estado') !== 'abierta') {
+            throw new RuntimeException('Esa vacante ya está cubierta.');
+        }
+
+        return (int) DB::table('candidatos')->insertGetId(['vacante_id' => $vacanteId, 'nombres' => $nombres, 'dni' => $dni, 'nota' => $nota, 'cv_ruta' => $cv, 'created_at' => now(), 'updated_at' => now()]);
     }
 
-    /** Contrata al candidato: nace el colaborador con su contrato; la vacante se cubre al completar su cantidad. */
+    /** Anota la entrevista: el candidato pasa a «entrevistado» con la fecha, quién lo entrevistó y su nota. */
+    public function entrevistar(int $candidatoId, CarbonImmutable $fecha, string $entrevistador, ?string $nota): void
+    {
+        $c = DB::table('candidatos')->find($candidatoId) ?? throw new RuntimeException('Ese candidato no existe.');
+
+        if (in_array($c->estado, ['contratado', 'descartado'], true)) {
+            throw new RuntimeException("{$c->nombres} ya está {$c->estado}.");
+        }
+
+        DB::table('candidatos')->where('id', $candidatoId)->update(['estado' => 'entrevistado', 'entrevista' => $fecha->toDateString(), 'entrevistador' => trim($entrevistador),
+            'nota' => filled($nota) ? trim($nota) : $c->nota, 'updated_at' => now()]);
+    }
+
+    public function descartar(int $candidatoId, string $motivo): void
+    {
+        if (! isset(self::MOTIVOS_DESCARTE[$motivo])) {
+            throw new RuntimeException('Elige el motivo del descarte.');
+        }
+
+        $c = DB::table('candidatos')->find($candidatoId) ?? throw new RuntimeException('Ese candidato no existe.');
+
+        if ($c->estado === 'contratado') {
+            throw new RuntimeException("{$c->nombres} ya fue contratado.");
+        }
+
+        DB::table('candidatos')->where('id', $candidatoId)->update(['estado' => 'descartado', 'motivo_descarte' => $motivo, 'updated_at' => now()]);
+    }
+
+    /**
+     * Observación 11.4.3 (MV-116): una tarjeta por vacante, con su embudo (postulantes → entrevistados → contratados),
+     * cuántas faltan y los días que lleva abierta; ordenadas por urgencia (la que empieza antes y le faltan más, primero).
+     * Filtro: «abiertas», «cubiertas», «todas» o el id de un proyecto.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function tarjetasVacantes(string $filtro = 'abiertas'): array
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $tarjetas = [];
+
+        foreach (DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')
+            ->when($filtro === 'abiertas', fn ($q) => $q->where('v.estado', 'abierta'))->when($filtro === 'cubiertas', fn ($q) => $q->where('v.estado', 'cubierta'))
+            ->when(ctype_digit($filtro), fn ($q) => $q->where('v.proyecto_id', (int) $filtro))
+            ->get(['v.*', 'k.nombre as categoria', 'p.codigo as proyecto', 'p.nombre as proyecto_nombre']) as $v) {
+            $cands = DB::table('candidatos')->where('vacante_id', $v->id)->get();
+            $contratados = $cands->where('estado', 'contratado')->count();
+            $cierre = $v->estado === 'cubierta' ? CarbonImmutable::parse($v->cubierta_el ?? $v->updated_at) : $hoy;
+            $desde = CarbonImmutable::parse($v->desde);
+            $tarjetas[] = ['id' => (int) $v->id, 'categoria' => $v->categoria, 'proyecto' => $v->proyecto, 'proyecto_nombre' => $v->proyecto_nombre, 'cantidad' => (int) $v->cantidad,
+                'faltan' => max(0, $v->cantidad - $contratados), 'desde' => $desde->format('d/m/Y'), 'empieza_en' => (int) $hoy->diffInDays($desde, false), 'perfil' => $v->perfil, 'estado' => $v->estado,
+                'dias' => (int) CarbonImmutable::parse($v->created_at)->startOfDay()->diffInDays($cierre->startOfDay()),
+                'postulantes' => $cands->count(), 'entrevistados' => $cands->whereIn('estado', ['entrevistado', 'contratado'])->count(), 'contratados' => $contratados,
+                'descartados' => $cands->where('estado', 'descartado')->count(), 'orden' => [$v->estado === 'cubierta' ? 1 : 0, $desde->toDateString(), -max(0, $v->cantidad - $contratados)]];
+        }
+
+        usort($tarjetas, fn (array $a, array $b): int => $a['orden'] <=> $b['orden']);
+
+        return $tarjetas;
+    }
+
+    /** Contrata al candidato: nace el colaborador con su contrato; la vacante se cubre (y se cierra) al completar su cantidad. */
     public function contratar(int $candidatoId, string $remuneracion, string $regimen, CarbonImmutable $ingreso, string $sexo = 'hombre'): int
     {
         return DB::transaction(function () use ($candidatoId, $remuneracion, $regimen, $ingreso, $sexo): int {
             $c = DB::table('candidatos')->lockForUpdate()->find($candidatoId);
             $v = DB::table('vacantes')->find($c->vacante_id);
 
-            if ($c->estado === 'contratado') {
-                throw new RuntimeException('Ya fue contratado.');
+            if (in_array($c->estado, ['contratado', 'descartado'], true)) {
+                throw new RuntimeException("{$c->nombres} ya está {$c->estado}.");
             }
 
             $id = Colaborador::query()->create(['nombres' => $c->nombres, 'dni' => $c->dni, 'categoria_id' => $v->categoria_id, 'vinculo' => 'planilla', 'sexo' => $sexo, 'jornada' => TareoService::jornadaPropuesta('planilla'), 'remuneracion' => $remuneracion,
@@ -92,12 +214,16 @@ final readonly class PersonasService
             DB::table('candidatos')->where('id', $candidatoId)->update(['estado' => 'contratado', 'updated_at' => now()]);
 
             if (DB::table('candidatos')->where('vacante_id', $v->id)->where('estado', 'contratado')->count() >= $v->cantidad) {
-                DB::table('vacantes')->where('id', $v->id)->update(['estado' => 'cubierta', 'updated_at' => now()]);
+                DB::table('vacantes')->where('id', $v->id)->update(['estado' => 'cubierta', 'cubierta_el' => Calendario::hoy(), 'updated_at' => now()]);
             }
 
             if ($v->proyecto_id !== null) {
                 app(PersonalService::class)->asignar($id, $v->proyecto_id, 100, $ingreso, null);
             }
+
+            // MV-116: la ficha nace pidiendo su habilitación (SCTR, examen, inducción y lo que pida su categoría): hasta
+            // tenerla completa no se le puede tarear, y RRHH lo ve en Mien.
+            $this->recalcularHabilitacion($id);
 
             return $id;
         });

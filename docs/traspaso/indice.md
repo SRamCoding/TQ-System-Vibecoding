@@ -16,19 +16,19 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [t2-presupuesto-empresa](fichas/t2-presupuesto-empresa.md) | T2 | aprobada | v1 | `aprobado/t2-presupuesto-empresa-v1` |
 | [t3-compras](fichas/t3-compras.md) | T3 | en curso (v1 aprobada) | v3 | `aprobado/t3-compras-v1` |
 | [t3b-transicion-cielo](fichas/t3b-transicion-cielo.md) | T3b | aprobada | v1 | `aprobado/t3b-transicion-cielo-v1` |
-| [t4-personal-tareo](fichas/t4-personal-tareo.md) | T4 | aprobada | v1 | `aprobado/t4-personal-tareo-v1` |
+| [t4-personal-tareo](fichas/t4-personal-tareo.md) | T4 | en curso (v1 aprobada) | v3 | `aprobado/t4-personal-tareo-v1` |
 | [t4-valorizaciones](fichas/t4-valorizaciones.md) | T4 | aprobada | v1 | `aprobado/t4-valorizaciones-v1` |
 | [t5-finanzas](fichas/t5-finanzas.md) | T5 | en curso (v3 aprobada) | v5 | `aprobado/t5-finanzas-v3` |
 | [op-solicitudes-permiso](fichas/op-solicitudes-permiso.md) | Opcional | aprobada | v1 | `aprobado/op-solicitudes-permiso-v1` |
 | [op-asistente](fichas/op-asistente.md) | Opcional | en curso (v1 aprobada) | v4 | `aprobado/op-asistente-v1` |
 | [op-gran-momento](fichas/op-gran-momento.md) | Opcional | aprobada | v1 | `aprobado/op-gran-momento-v1` |
 | [t6-postventa](fichas/t6-postventa.md) | Flujo 8 | en curso (v1 aprobada) | v2 | `aprobado/t6-postventa-v1` |
-| [t7-personas](fichas/t7-personas.md) | Flujo 9 | en curso (v1 aprobada) | v2 | `aprobado/t7-personas-v1` |
+| [t7-personas](fichas/t7-personas.md) | Flujo 9 | en curso (v1 aprobada) | v3 | `aprobado/t7-personas-v1` |
 | [t8-tableros](fichas/t8-tableros.md) | Parte 5 | en curso (v1 aprobada) | v2 | `aprobado/t8-tableros-v1` |
 | [t9-cierre](fichas/t9-cierre.md) | Flujo 6 | aprobada | v1 | `aprobado/t9-cierre-v1` |
 | [r1-inicio-procesos](fichas/r1-inicio-procesos.md) | Ronda 1 | en curso | v26 | — |
 | [r1-personas-empresas](fichas/r1-personas-empresas.md) | Ronda 1 | en curso | v1 | — |
-| [r1-oportunidades-vistas](fichas/r1-oportunidades-vistas.md) | Observaciones 5 | en curso | v4 | — |
+| [r1-oportunidades-vistas](fichas/r1-oportunidades-vistas.md) | Observaciones 5 | en curso | v13 | — |
 
 ## Registro del repositorio
 

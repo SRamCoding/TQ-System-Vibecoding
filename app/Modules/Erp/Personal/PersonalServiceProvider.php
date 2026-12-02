@@ -8,6 +8,8 @@ use App\Modules\Erp\Personal\Filament\Pages\Asignacion;
 use App\Modules\Erp\Personal\Filament\Pages\TareoSemanal;
 use App\Modules\Erp\Personal\Models\TareoLinea;
 use App\Modules\Erp\Personal\Services\PersonalService;
+use App\Modules\Nucleo\Mien\RegistroPendientesMien;
+use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 /** MVP rápido (ficha t4-personal-tareo): personal, asignación y tareo (flujo 3). */
 final class PersonalServiceProvider extends ServiceProvider
@@ -40,6 +43,32 @@ final class PersonalServiceProvider extends ServiceProvider
 
             return Storage::disk(PersonalService::DISCO_FOTOS)->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
         })->whereNumber('colaborador');
+        // MV-116: la hoja de personal clave (PDF) y el CV de una persona o de un candidato, solo con sesión y permiso.
+        Route::middleware(['web', 'auth'])->get('personal/hoja/{colaborador}', function (int $colaborador) {
+            abort_unless(auth()->user()?->can(PersonalService::PERMISO_VER), 403);
+            $nombre = DB::table('colaboradores')->where('id', $colaborador)->value('nombres') ?? abort(404);
+
+            return response(app(Services\PersonalClaveService::class)->hoja($colaborador), 200, ['Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="hoja-personal-clave-'.Str::slug($nombre).'.pdf"']);
+        })->whereNumber('colaborador');
+        Route::middleware(['web', 'auth'])->get('personal/cv/{tabla}/{id}', function (string $tabla, int $id) {
+            abort_unless(auth()->user()?->can(PersonalService::PERMISO_VER), 403);
+            $ruta = DB::table($tabla)->where('id', $id)->value('cv_ruta');
+            abort_if($ruta === null || ! Storage::disk(Services\PersonasService::DISCO_CV)->exists($ruta), 404);
+
+            return Storage::disk(Services\PersonasService::DISCO_CV)->response($ruta);
+        })->whereIn('tabla', ['colaboradores', 'candidatos'])->whereNumber('id');
+        // MV-116: a RRHH (quien contrata), las habilitaciones incompletas o vencidas de la gente activa.
+        $this->app->make(RegistroPendientesMien::class)->registrar('personas', function (User $u): array {
+            if (! $u->can(Services\PersonasService::PERMISO_PLANILLA)) {
+                return ['cantidad' => 0, 'texto' => ''];
+            }
+
+            $items = array_map(fn (array $c): array => ['texto' => "{$c['nombres']}: habilitación incompleta", 'nota' => 'falta '.implode(', ', $c['faltan']),
+                'url' => Filament\Pages\Personas::getUrl(), 'tono' => 'danger'], app(Services\PersonasService::class)->habilitacionesIncompletas());
+
+            return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'habilitación incompleta' : 'habilitaciones incompletas', 'grupos' => [['titulo' => 'Habilitación incompleta', 'items' => $items]]];
+        });
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(PersonalService::PERMISO_VER, 'Ver personal, asignación y tareo');
         $p->declarar(PersonalService::PERMISO_TAREAR, 'Asignar personas y registrar horas');
@@ -52,7 +81,7 @@ final class PersonalServiceProvider extends ServiceProvider
         $m->registrar(new CajaModulo('asignacion', 'Personal en proyectos', '/asignacion', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-group',
             descripcion: 'Quién está en qué proyecto, con qué dedicación y cuántas horas trabajó de verdad', preguntas: ['¿Quién está sobreasignado?', '¿Quién trabajó más o menos de lo asignado?', '¿Cuántas horas se trabajaron esta semana?']));
         $m->registrar(new CajaModulo('fichas-laborales', 'Fichas laborales', '/fichas-laborales', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-identification', descripcion: 'Contratos, habilitación, certificaciones, experiencia y salida de cada persona', preguntas: ['¿A quién se le vence el SCTR?', '¿Quién tiene la certificación que pide la convocatoria?']));
-        $m->registrar(new CajaModulo('vacantes', 'Demanda y selección', '/vacantes', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-plus', descripcion: 'A quién vamos a necesitar en 90 días y cómo va la selección', preguntas: ['¿Cuántos técnicos nos faltan?']));
+        $m->registrar(new CajaModulo('vacantes', 'Demanda y selección', '/vacantes', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-plus', descripcion: 'A quién vamos a necesitar en los próximos meses, desde los proyectos, y cómo va la selección por vacante', preguntas: ['¿Cuántos técnicos nos faltan?', '¿Qué vacante es la más urgente?']));
         $m->registrar(new CajaModulo('planilla', 'Planilla', '/planilla', permiso: Services\PersonasService::PERMISO_PLANILLA, area: AreaModulo::Erp, icono: 'heroicon-o-banknotes', descripcion: 'La planilla del mes con boletas, PLAME y asientos, y el costo real de las horas', preguntas: ['¿Cuánto nos cuesta la planilla?', '¿Las horas cuestan más que lo presupuestado?']));
     }
 }

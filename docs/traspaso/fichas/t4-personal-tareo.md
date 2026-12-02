@@ -1,7 +1,7 @@
 # Ficha · Personal, asignación y tareo (flujo 3)
 
-- **Estado:** en curso (v2, observaciones-6; la v1 quedó aprobada)
-- **Versión:** v2
+- **Estado:** en curso (v3, observaciones-11; la v1 quedó aprobada)
+- **Versión:** v3
 - **Tramo de la ruta:** T4
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t4-personal-tareo-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-03.md`; `parte-8-criterios-aceptacion.md` (F3).
@@ -15,6 +15,9 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 ## Decisiones de Sebastián
 
+- **MV-116** (cruza módulos; viene de t7-personas) · La habilitación de campo es completa solo con SCTR, examen médico, inducción y las certificaciones de su categoría vigentes; si falta algo, no se tarea (salvo la autorización con motivo).
+- **MV-115** (navegación del núcleo) · Tareo conserva la barra de Gerencia de proyectos marcando «Personal en proyectos»; toda pestaña o subpantalla de una caja conserva la barra de su proceso.
+- **MV-114** (ficha y navegación) · Una sola caja «Personal en proyectos» con pestañas Asignación y Tareo; asignado contra tareado de la semana pasada con «no cuadra» desde 20 puntos.
 - **MV-070** (ficha) · El tareo como cuadrícula tipo hoja de cálculo, con tira de semanas, cifras, avisos, vistas por persona o partida, cierre con resumen y asistencia del día.
 - **MV-069** (ficha) · La jornada de cada persona y el tareo que se rellena solo, con sus atajos.
 - **MV-067** (ficha; el sexo y la foto cruzan a Personas) · Personal asignado en tarjetas con foto de perfil o avatar por defecto.
@@ -22,15 +25,21 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 ## Pantallas y navegación
 
-- **Inicio:** cajas «Personal» y «Tareo» (ERP).
+- **Inicio (v3, MV-114):** una sola caja **«Personal en proyectos»** en Gerencia de proyectos (antes «Personal asignado» y «Tareo»). Arriba de las dos pantallas, dos pestañas como las vistas de Oportunidades: **Asignación** (`/asignacion`) y **Tareo** (`/tareo`); las dos se titulan «Personal en proyectos» y conservan sus rutas (los enlaces de Mien y del asistente siguen sirviendo), sus pantallas y sus permisos (asignar, registrar horas y cerrar la semana siguen separados). En las dos pestañas se ve la barra del proceso Gerencia de proyectos con «Personal en proyectos» marcada (MV-115: `/tareo` está «dentro de» la caja `asignacion`).
 - **Personal asignado** `/asignacion` (v2, MV-067): buscador por nombre arriba a la derecha y **tarjetas en dos
   columnas** (una en pantallas angostas), una por persona activa, por nombre. Arriba: foto o avatar en círculo, nombre,
-  «categoría · vínculo» y la etiqueta «SCTR hasta dd/mm/aaaa» (coral si venció o «Sin SCTR»). Debajo, sus 4 semanas
+  «categoría · vínculo» y la etiqueta de habilitación «Habilitado hasta dd/mm/aaaa» (v3; coral «Habilitación incompleta» si le falta o venció algo, ver MV-116). Debajo, sus 4 semanas
   (esta y las tres siguientes) como barritas «Sem NN · dd/mm» con su porcentaje: gris en 0 %, turquesa hasta 100 %,
   coral con «sobreasignado» si pasa. Al filtrar, las tarjetas se reacomodan con la animación de las filas. **Clic** (o
   Enter): panel deslizante con la foto grande, el SCTR y, semana por semana, el total y cada proyecto (código, nombre,
   vigencia, %) o «Sin asignar»; al pie **Subir/Cambiar foto** (recorte cuadrado; en esa ventana, «Quitar foto»).
   Botones de la página: Nuevo colaborador (pide **sexo**), Asignar (avisa si queda sobreasignado).
+  - **Asignado contra tareado (v3, MV-114):** debajo de las cuatro semanas, una línea con la **semana pasada**: «Sem 48 ·
+    23/11 · Asignado 100 % · tareó 83 %». Lo tareado se expresa como % de la jornada semanal de la persona (sin jornada,
+    en horas). Si el total o algún proyecto se aparta **20 puntos o más** (`DESVIO_TAREO`), etiqueta coral «no
+    cuadra»; si alguna de sus semanas de tareo no está cerrada, «· sin cerrar». Sin asignación ni horas, la línea no
+    sale. Al pasar el puntero: «N h tareadas de una jornada de M h». En el **panel deslizante**, el mismo cruce
+    **proyecto por proyecto** (código, nombre, horas tareadas, asignado y tareado), con el proyecto desviado en coral.
 - **Foto y avatar (v2):** el colaborador tiene **sexo** (Hombre/Mujer, obligatorio al crearlo y al contratarlo desde
   Demanda y selección) y **foto** opcional (JPG, PNG o WebP hasta 5 MB, recortada cuadrada a 400 × 400). Sin foto se
   dibuja el avatar por defecto: busto ilustrado de hombre (pelo corto) o de mujer (pelo largo), en tonos neutros que
@@ -55,8 +64,9 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
     deshace la celda; se guarda al salir de la celda, sin recargar. Las líneas propuestas se ven suaves con la etiqueta
     «de la jornada» hasta que alguien las toca. Avisos: feriado con la columna sombreada y su nombre al pasar el
     puntero; más de 8 h en un día (sumando sus líneas) marcado «horas extra»; día en blanco de alguien asignado en un
-    día de su jornada, ya pasado o de hoy, «¿faltó?»; «faltó» si se marcó; SCTR vencido: fila coral sin poder escribir,
-    y quien está asignado con SCTR vencido sin línea aparece en coral «Asignado N %, sin tarear». Al final, la fila
+    día de su jornada, ya pasado o de hoy, «¿faltó?»; «faltó» si se marcó; sin habilitación (v3: incompleta o vencida):
+    fila coral sin poder escribir, y quien está asignado sin habilitación y sin línea aparece en coral «Sin habilitación ·
+    Asignado N %, sin tarear». Al final, la fila
     nueva (persona, partida, **Agregar fila**) y el pie con el total de cada día, de la semana y su costo. Cerrada, todo
     es de solo lectura.
   - **Por partida:** partida, personas, horas, costo de la semana y la barra de mano de obra gastada / presupuestada de
@@ -70,7 +80,7 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| Nuevo colaborador | nombres, DNI (8, único), categoría, vínculo (planilla o eventual), SCTR hasta | — | colaborador |
+| Nuevo colaborador | nombres, DNI (8, único), categoría, vínculo (planilla o eventual), sexo, jornada, su SCTR vence el (opcional) | — | colaborador; si trae SCTR, su documento SCTR (v3); la habilitación se calcula de sus documentos (MV-116) |
 | Asignar | persona, proyecto, dedicación (1 a 100 %), desde, hasta | dedicación en rango | asignación; aviso si la suma pasa de 100 % |
 | Jornada (v2) | horas Lu a Do (0 a 16; 0 = no trabaja) | rango | jornada del colaborador; al crearlo se propone por vínculo |
 | Rellenar con la jornada (v2) | — | semana abierta | por cada asignado con SCTR vigente cuyas líneas nadie tocó: una línea «de la jornada» con jornada × dedicación repartida por igual en sus días, feriados en 0, en la partida de su última semana en el proyecto (o sin partida) |
@@ -99,6 +109,12 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
   **PC-01.02 ejecutado 432.00** (72 % de 600.00). La semana del 16/11 queda abierta.
 - Marco Ruiz (especialista) 60 % en Plaza de Armas y 60 % en P8 desde el 23/11 → **120 %, sobreasignado**.
 - Tomás León tiene el SCTR vencido (31/10/2026): no se le puede tarear.
+- (v3) **Asignado contra tareado**, semana del 23/11: Julio 100 % · tareó 104 % (50 h de 48) y Luis 100 % · 100 %
+  **cuadran**; Pedro Salas está 50 % en PRY-2025-0003 y 50 % en PRY-2026-0002 pero tareó sus 44 h en PRY-2026-0002:
+  total 100 % contra 100 %, pero por proyecto 100 % contra 50 % y 0 % contra 50 % → **no cuadra**; Tomás, asignado
+  100 % sin horas → no cuadra. Carla 100 % · 83 %: cuadra (17 puntos).
+- (v3) Raúl Mendoza, contratado el 01/12, sin inducción ni «Trabajos en altura»: en la Red de datos aparece en coral
+  «Sin habilitación · Asignado 100 %, sin tarear».
 - (v2) Planilla: Lu a Vi 8 h y Sá 4 h = **44 h** (el pedido decía 48: ver supuestos). Marco 60 % de 44 h = 26.4 h →
   **4.4 h** en cada uno de sus 6 días. Horas extra: más de **8 h** en un día. Demo de la semana del 23/11 en Plaza de
   Armas: Julio 10 h el lunes (horas extra), Luis «de la jornada», Marco sin horas el lunes («¿faltó?») y en PC-01.02,
@@ -108,6 +124,8 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Supuestos sin confirmar
 
+- (v3) El desvío se mide en **puntos de dedicación** con **20** de umbral, como constante (podría ser un parámetro); la
+  comparación es solo de la **semana pasada** (MV-114 pide confirmarlo).
 - El costo del tareo es el estándar de la categoría; el real de planilla (flujo 9) no existe todavía.
 - No hay pantalla «Mis horas» para desarrollo: las horas de desarrollo se tarean igual, en la misma tabla.
 - Una semana cerrada no se corrige desde aquí (el ajuste de reclasificación es el del plan 2.8).
@@ -129,6 +147,9 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Atajos tomados
 
+- (v3) El caso de Pedro (tareo de la semana pasada en la historia clínica) se escribe directo en la tabla desde el
+  seeder: Pedro trabaja en oficina y no tiene SCTR, así que `tarear()` lo rechazaría.
+- (v3) Asignado contra tareado se calcula al mirar, con consultas directas desde `PersonalService::asignadoContraTareado`.
 - (v2) Tareo: la cuadrícula llama métodos de la página que llaman a `TareoService`; sin acciones registradas ni
   historial por celda; la jornada se guarda como JSON en el colaborador; «faltó» como JSON en la línea; las cifras se
   recalculan en cada cambio con consultas directas.
@@ -136,10 +157,14 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
   (obligatorio solo en los formularios); las fotos de demo son SVG dibujados por el seeder.
 
 - Estado como texto; sin acciones registradas ni historial; consultas directas en las pantallas.
-- La habilitación de campo es una fecha en el colaborador (no un documento con su SCTR por proyecto).
+- La habilitación de campo se guarda como fecha calculada en el colaborador (v3: sale de sus documentos y de lo que pide su categoría; ver t7-personas), no por proyecto.
 
 ## Cambios desde la versión anterior
 
+- **v3** (observaciones-11, MV-114, MV-115 y MV-116): Personal asignado y Tareo en una sola caja «Personal en
+  proyectos» con dos pestañas; asignado contra tareado de la semana pasada en la tarjeta y en el panel; Tareo dentro de
+  la barra del proceso; la habilitación para tarear pasa a ser la completa de MV-116 (los mensajes dicen «habilitación»,
+  no «SCTR»). Demo: Pedro no cuadra por proyecto; Raúl sin habilitación. Revisada en claro y oscuro.
 - **v2** (observaciones-6, MV-067): Personal asignado pasa de tabla a tarjetas con foto o avatar, buscador y panel de
   detalle; el colaborador gana sexo y foto. Demo (`Demo\FotosPersonalSeeder`): todos con sexo; 5 de 10 con foto
   ilustrada inventada (hombres y mujeres), el resto con avatar; dos colaboradoras nuevas: Milagros Torres Alva (60 % en
@@ -152,4 +177,6 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 ## Dónde está en el código
 
 `app/Modules/Erp/Personal/` (provider, migración con las categorías, `Services/PersonalService.php`,
-`Filament/Pages/Asignacion.php` y `TareoSemanal.php`); datos en `DemoSeeder::tramo4()`.
+`Filament/Pages/Asignacion.php` y `TareoSemanal.php`, vistas `asignacion/`, `tareo/` y `pestanas.blade.php`; la caja en
+`PersonalServiceProvider` y la barra en `Nucleo/Navegacion/Proceso.php`); datos en `DemoSeeder::tramo4()` y
+`Demo\TareoCasosSeeder` (v3: `asignadoContraTareado()`).

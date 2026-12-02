@@ -113,7 +113,7 @@ final readonly class PersonalService
             }
 
             $tarjetas[] = ['id' => (int) $c->id, 'nombres' => $c->nombres, 'categoria' => $c->categoria, 'vinculo' => $c->vinculo === 'planilla' ? 'Planilla' : 'Eventual',
-                'sctr' => $habil === null ? 'Sin SCTR' : 'SCTR hasta '.$habil->format('d/m/Y'), 'sctr_mal' => $habil === null || $habil->lt($hoy),
+                'sctr' => $habil === null ? 'Habilitación incompleta' : ($habil->year >= 2099 ? 'Habilitado' : 'Habilitado hasta '.$habil->format('d/m/Y')), 'sctr_mal' => $habil === null || $habil->lt($hoy),
                 'avatar' => self::avatar($c), 'jornada' => TareoService::textoJornada(TareoService::jornadaDe($c)), 'semanas' => $semanas,
                 'pasada' => $this->asignadoContraTareado($c, $hoy->startOfWeek()->subWeek())];
         }
@@ -211,7 +211,7 @@ final readonly class PersonalService
 
         // Flujo 9 (F9): con la habilitación vencida, el tareo se bloquea salvo que lo autorice, con motivo, quien tiene ese permiso.
         if (($c->habilitado_hasta === null || $c->habilitado_hasta->lt($t->semana)) && ($autorizacion === null || trim($autorizacion) === '' || ! (auth()->user()?->can(PersonasService::PERMISO_AUTORIZAR) ?? false))) {
-            throw new RuntimeException("{$c->nombres} no tiene su habilitación de campo (SCTR) vigente: no se le puede tarear en obra. Quien tiene el permiso puede autorizarlo con motivo.");
+            throw new RuntimeException("{$c->nombres} no tiene su habilitación de campo completa y vigente (SCTR, examen médico, inducción y las certificaciones de su categoría): no se le puede tarear en obra. Quien tiene el permiso puede autorizarlo con motivo.");
         }
 
         if (DB::table('partidas_control')->where('id', $partidaId)->value('proyecto_id') !== $t->proyecto_id) {

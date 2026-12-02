@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Personal\Filament\Pages;
 
 use App\Modules\Erp\Personal\Models\Colaborador;
 use App\Modules\Erp\Personal\Services\PersonalService;
+use App\Modules\Erp\Personal\Services\PersonasService;
 use App\Modules\Erp\Personal\Services\TareoService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -126,10 +127,15 @@ final class Asignacion extends Page
                             }
                         }),
                     Select::make('sexo')->label('Sexo')->required()->options(PersonalService::SEXOS),
-                    DatePicker::make('habilitado_hasta')->label('SCTR vigente hasta'),
+                    DatePicker::make('sctr')->label('Su SCTR vence el')->format('Y-m-d')->helperText('La habilitación queda completa cuando tenga también su examen médico, su inducción y las certificaciones de su categoría (en su ficha laboral).'),
                     self::campoJornada(),
                 ])
-                ->action(fn (array $data) => Colaborador::query()->create($data)),
+                ->action(function (array $data): void {
+                    $sctr = $data['sctr'] ?? null;
+                    unset($data['sctr']);
+                    $id = (int) Colaborador::query()->create($data)->id;
+                    $sctr === null ? app(PersonasService::class)->recalcularHabilitacion($id) : app(PersonasService::class)->documento($id, 'sctr', 'SCTR salud y pensión', null, $sctr);
+                }),
             Action::make('asignar')->label('Asignar')->icon('heroicon-o-plus')->visible($puede)
                 ->fillForm(fn (): array => ['desde' => Calendario::hoy(), 'porcentaje' => 100])
                 ->schema([

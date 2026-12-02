@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v2, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v2
+- **Estado:** en curso (v3, observaciones-11; la v1 quedó aprobada)
+- **Versión:** v3
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -10,16 +10,19 @@
 ## Qué hace
 
 Lleva a las personas de la necesidad a la salida, sobre el personal y el tareo de `t4-personal-tareo`. Prevé a quién
-se va a necesitar en 90 días por categoría; abre vacantes, junta candidatos y contrata (nace el colaborador con su
-remuneración, régimen e ingreso, y si la vacante es de un proyecto queda asignado al 100 %). La habilitación de campo
-deja de ser una fecha escrita: sale de los documentos con vencimiento (SCTR y examen médico ocupacional); con la
-habilitación vencida no se tarea, salvo con autorización y motivo. Las certificaciones vencen con alerta y se ven junto
-a la experiencia (los proyectos en los que estuvo), porque las convocatorias piden personal certificado. La planilla
+se va a necesitar en los próximos tres meses por categoría, desde lo que piden de verdad los proyectos (las horas de
+mano de obra de su presupuesto), las asignaciones y las oportunidades probables; abre vacantes, sigue a cada candidato
+en tarjetas por vacante y contrata (nace el colaborador con su remuneración, régimen e ingreso, y si la vacante es de
+un proyecto queda asignado al 100 %). La habilitación de campo sale de los documentos: SCTR, examen médico
+ocupacional, inducción y las certificaciones que pide su categoría; si falta o venció alguno, está incompleta y no se
+tarea, salvo con autorización y motivo, y RRHH lo ve en Mien. Cada ficha laboral junta certificaciones, experiencia y
+CV, y de ahí sale la hoja de personal clave que pide el expediente de una licitación. La planilla
 del mes sale de los contratos y del tareo, con boletas, archivo PLAME y asiento, y muestra cuánto cuestan de verdad
 las horas contra su costo estándar por proyecto. La salida arma la lista de pendientes y calcula la liquidación.
 
 ## Decisiones de Sebastián
 
+- **MV-116** (cruza módulos) · Demanda real desde proyectos, asignaciones y oportunidades; personal clave para licitaciones con su hoja en PDF; selección por vacante en tarjetas; contratar con la habilitación completa; la tabla de demanda con el estilo de la app. Reemplaza la demanda de 90 días de la v2.
 - **MV-016** (cruza módulos) · Sus pantallas van en el proceso Personas; «Personas» pasa a ser «Fichas laborales».
 - **MV-015** (general) · Lo que el v4 tenía y la ruta dejó fuera también entra; flujo 9 con planilla.
 - **MV-009** (general) · Aprobada sin revisión; los cambios vienen al final.
@@ -27,29 +30,71 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 ## Pantallas y navegación
 
 - **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales», «Demanda y selección» y «Planilla».
-- **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración, habilitación de campo («hasta
-  dd/mm/aaaa», en rojo si venció o no tiene), certificaciones con su vencimiento, experiencia («3 proyectos: …») y
-  salida (motivo y liquidación debajo). Filtro Activos / Que se fueron / Todos. Subtítulo: cuántos documentos vencen
-  en 30 días. Botones por fila: **Documento** (agrega SCTR, examen, inducción o certificación) y **Salida**.
-- **Demanda y selección** `/vacantes`: arriba la tabla de demanda (categoría, activos, ocupados al 100 % la próxima
-  semana, libres, pedidos por vacantes abiertas en 90 días, brecha «faltan N» en rojo); abajo los candidatos por
-  vacante con su estado y los botones **Contratar** y **Descartar**. Arriba: **Nueva vacante** y **Agregar candidato**.
+- **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración, jornada,
+  **habilitación de campo** («hasta dd/mm/aaaa» en verde; v3: «Habilitación incompleta» en coral con «falta SCTR,
+  Inducción de seguridad…» debajo), certificaciones con su vencimiento, experiencia («3 proyectos: …») y salida (motivo
+  y liquidación debajo). Filtro Activos / Que se fueron / Todos. Subtítulo: cuántos documentos vencen en 30 días.
+  Botón de la página (v3): **Requisitos por categoría**. Por fila: **Ficha**, **Documento** y el menú **Más** (CV, Foto,
+  Jornada, Salida). Clic en la fila abre la ficha.
+- **Ficha laboral (v3, panel deslizante):** «categoría · vínculo · DNI», «En la empresa desde»; **Habilitación de
+  campo**: recuadro verde «Habilitación completa hasta dd/mm/aaaa» o coral «Habilitación incompleta: no se le puede
+  tarear (salvo autorización con motivo)» y la lista de lo que pide (SCTR, Examen médico ocupacional, Inducción de
+  seguridad y cada certificación de su categoría con «· la pide su categoría»), cada uno con «Falta», «Venció el …»
+  (coral), «Vence el …» (ámbar si vence en 30 días; verde si no) o «Vigente»; **Certificaciones** con emisor y
+  vencimiento; **Experiencia**: tabla proyecto (código y nombre), cliente, fechas («a la fecha» si sigue), horas
+  tareadas y rol (su categoría); al pie **Hoja de personal clave** (abre el PDF) y «Ver su CV» o «Sin CV».
+- **Hoja de personal clave (v3)** `/personal/hoja/{colaborador}` (PDF): nombre, «categoría · personal clave», la
+  empresa y la fecha; Datos (DNI, cargo, en la empresa desde, vínculo); Experiencia (proyecto, cliente, desde, hasta,
+  horas, rol); Certificaciones vigentes (certificación, emisor, vence). El CV se sirve por `/personal/cv/{colaboradores|candidatos}/{id}`.
+- **Demanda y selección** `/vacantes` (v3, MV-116), de arriba abajo:
+  - **Cuatro cifras:** Activos («personas con contrato vigente»), Libres («sin asignación hoy»), Faltan este mes (coral si
+    hay) y Vacantes abiertas.
+  - **Demanda de personas por mes:** filas por categoría (Activos, Libres hoy) y una columna por mes (el actual y los
+    dos siguientes). Cada celda: «Faltan N» en coral, «Cubierto» en verde o «—»; debajo «pide X · hay Y» (en personas
+    de 192 h, un decimal); en morado «+Z probable» y, si lo probable agrega brecha, «· faltarían M»; «N en vacante
+    abierta» si las hay; y el botón coral **Abrir vacante** cuando la brecha es mayor que lo que ya está en vacante. Al
+    pasar el puntero (o al enfocar la celda), de dónde sale: «PRY-2026-0004 arranca el 04/01 · 906 h», «Milagros se
+    libera de PRY-2026-0001 el 29/01», «Probable: OP-2026-0013 (50 %) · 124 h». Debajo, el aviso coral si algún
+    presupuesto tiene horas de un insumo sin categoría («Sin categoría»).
+  - **Vacantes:** chips Abiertas (por omisión) · Cubiertas · Todas · un chip por proyecto que tenga vacantes. Tarjetas
+    en dos columnas (una en pantallas angostas), por urgencia (las abiertas primero; la que empieza antes y le faltan
+    más, primero): categoría «× cantidad», proyecto y nombre (o «Para la empresa»), «Desde el dd/mm/aaaa · N días
+    abierta» (cubierta: «se cubrió en N días»), etiqueta «Falta N» (coral con «· empieza en N d» o «· ya empezó» si
+    empieza en 7 días o menos) o «Cubierta» en verde, el perfil, y el **embudo** en una barra (contratados en verde,
+    entrevistados, postulantes por entrevistar; descartados sin color) con su leyenda.
+  - **Clic en una tarjeta:** panel deslizante «Categoría · proyecto» con la vacante, **Agregar candidato** y cada
+    candidato (nombre, DNI, «ver CV» o «sin CV», estado, «Entrevista el … · por …», nota, «Descartado: motivo») con
+    **Entrevistar** (o «Editar entrevista»), **Contratar** y **Descartar**; esas ventanas se abren encima del panel y,
+    al cerrarlas, el panel sigue ahí con lo nuevo.
+  - Botones de la página: **Nueva vacante** y **Agregar candidato**.
 - **Planilla** `/planilla?periodo=AAAA-MM`: subtítulo con el estado, el neto y el costo empresa del mes; tabla por
   trabajador (horas tareadas debajo, régimen, remuneración, aporte, neto, EsSalud, costo empresa) con **Boleta** por
   fila; debajo «Costo real de las horas contra su costo estándar» por proyecto. Botones: Periodo, Calcular, Cerrar
   planilla, Exportar a PLAME, Asientos.
-- **Tareo → Agregar horas:** campo «Autorización con motivo (solo si su habilitación venció)».
+- **Tareo → Agregar horas:** campo «Autorización con motivo (solo si su habilitación venció o está incompleta)».
+- **Licitación → Expediente (v3, MV-116):** el requisito «Certificados y experiencia del personal clave» (se reconoce por
+  «personal clave» en su nombre) muestra debajo a las personas elegidas (enlace a su hoja · categoría) y, en coral,
+  «Trabajos en altura vence el 05/12/2026, antes de la presentación» por cada certificado que vence antes de la fecha de
+  presentación del cronograma; al abrir el documento, la lista **Personal clave** con buscador para elegirlas. Al armar el
+  paquete, cada hoja va en el índice como «Hoja de personal clave · Nombre (categoría)».
+- **Mien (v3):** a quien contrata (permiso `erp.personal.planilla`), el grupo «Habilitación incompleta»: «Raúl Mendoza
+  Alayo: habilitación incompleta» con «falta Inducción de seguridad, Trabajos en altura»; lleva a Fichas laborales.
 
 ## Operaciones
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
 | Documento | tipo (sctr, emo, inducción, certificación), nombre, emisor, vence | — | documento; recalcula la habilitación |
+| Requisitos por categoría (v3) | por cada categoría, las certificaciones que pide (lista de nombres, con sugerencias de las que ya existen) | — | guarda la lista; recalcula la habilitación de su gente |
+| CV (v3) | archivo (PDF, Word o imagen, hasta 10 MB) | — | el CV de la persona |
+| Abrir vacante (v3) | la de Nueva vacante, con categoría, proyecto, cantidad (la brecha menos lo que ya está en vacante) y desde puestos | cantidad ≥ 1 | vacante abierta |
+| Entrevistar (v3) | fecha, quién entrevistó (la persona por omisión), nota | ni contratado ni descartado | candidato «entrevistado» con su entrevista |
+| Personal clave (v3) | en el documento de la licitación: las personas | — | reemplaza la elección del requisito |
 | Nueva vacante | categoría, proyecto (opcional), cantidad, desde, perfil | — | vacante abierta |
-| Agregar candidato | vacante abierta, nombres, DNI (8), nota | — | candidato «postulante» |
-| Contratar | remuneración, régimen (ONP o AFP), ingreso | no contratado antes | colaborador en planilla; candidato contratado; vacante cubierta al completar su cantidad; asignación 100 % al proyecto de la vacante |
-| Descartar | — | — | candidato descartado |
-| Tarear con autorización | las horas + autorización (texto) | habilitación vencida → exige autorización con texto y el permiso `erp.personal.autorizar` | línea de tareo con su autorización guardada |
+| Agregar candidato | vacante abierta, nombres, DNI (8), CV (v3, opcional), nota | la vacante sigue abierta | candidato «postulante» |
+| Contratar | sexo, remuneración, régimen (ONP o AFP), ingreso | ni contratado ni descartado | colaborador en planilla; candidato contratado; vacante cubierta (con su fecha) al completar su cantidad; asignación 100 % al proyecto de la vacante; v3: su habilitación nace incompleta hasta tener sus documentos |
+| Descartar | motivo (v3, de la lista: le falta experiencia, no tiene la certificación pedida, pretensión salarial alta, no se presentó a la entrevista, desistió, otro candidato encajó mejor) | no contratado | candidato descartado con su motivo |
+| Tarear con autorización | las horas + autorización (texto) | habilitación vencida o incompleta → exige autorización con texto y el permiso `erp.personal.autorizar` | línea de tareo con su autorización guardada |
 | Calcular planilla | periodo | no cerrada | rehace las líneas de los contratos vigentes en el mes (ingreso ≤ fin de mes, sin salida antes del mes) con las horas tareadas del mes |
 | Cerrar planilla | — | en cálculo | cerrada; ya no se recalcula |
 | Exportar a PLAME / Asientos | — | hay planilla | archivo de texto por trabajador (DNI, conceptos 0121, 0601, 0804); asiento (6211, 6271 contra 4031, 4032/417, 4111) |
@@ -57,7 +102,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Estados
 
-Vacante: abierta → cubierta. Candidato: postulante → entrevistado → contratado / descartado. Planilla: borrador →
+Vacante: abierta → cubierta (se cierra sola al contratar su cantidad). Candidato: postulante → entrevistado → contratado / descartado. Planilla: borrador →
 cerrada. Colaborador: activo → con salida.
 
 ## Datos
@@ -66,11 +111,18 @@ En `colaboradores`: remuneración, régimen (onp, afp), ingreso, salida, motivo 
 `tareo_lineas`: autorización. Tablas nuevas `colaborador_documentos` (tipo, nombre, emisor, vence), `vacantes`
 (categoría, proyecto, cantidad, desde, perfil, estado), `candidatos` (vacante, nombres, DNI, nota, estado), `planillas`
 (periodo único, estado, cerrada en) y `planilla_lineas` (régimen, remuneración, aporte, neto, EsSalud, costo empresa,
-horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planilla`.
+horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planilla`. v3: `categorias_personal.certificaciones` (JSON con
+los nombres que pide), `colaboradores.cv_ruta`, `candidatos.cv_ruta`, `.entrevista`, `.entrevistador`, `.motivo_descarte`,
+`vacantes.cubierta_el` y la tabla `licitacion_personal_clave` (documento de la licitación, colaborador; únicos). Los
+insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categoría de personal.
 
 ## Reglas y números
 
-- **Habilitación** = el menor entre el vencimiento del último SCTR y el del último examen médico; sin SCTR, no hay.
+- **Habilitación (v3)** = completa solo si tiene SCTR, examen médico ocupacional, inducción y cada certificación que pide
+  su categoría (por nombre, sin distinguir mayúsculas); de cada requisito cuenta el documento que vence más tarde. Vale
+  hasta el primer vencimiento entre ellos (la inducción no vence). Si falta alguno, queda incompleta y sin fecha; si
+  alguno venció, está vencida. En los dos casos no se tarea (tampoco se rellena ni se marca asistencia) salvo la
+  autorización con motivo.
 - **Planilla (simplificada):** aporte ONP 13 % o AFP 11.84 %; neto = remuneración − aporte; EsSalud 9 % a cargo de la
   empresa; costo empresa = remuneración + EsSalud. Redondeo a dos decimales.
   F9: J. Chávez 2,400.00 ONP → **312.00 / 2,088.00 / 216.00 / 2,616.00**. L. Vela 1,500.00 → 195.00 / 1,305.00 /
@@ -78,14 +130,53 @@ horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planil
 - **Costo real de la hora** = costo empresa ÷ 192 h; la diferencia por proyecto = horas × real − horas × costo estándar
   (el de la categoría, que es el que va a las partidas). Demo noviembre, Plaza de Armas: 130 h, estándar 2,064.00,
   real 1,527.12, diferencia −536.88.
-- **Demanda:** ocupado = dedicación ≥ 100 % la próxima semana; brecha = pedidos − libres (mínimo 0).
+- **Demanda (v3):** meses = el actual y los dos siguientes. Lo que **pide** cada categoría en un mes = (a) por cada
+  proyecto en preparación o en ejecución que toca el mes, las horas de mano de obra de su presupuesto vigente
+  (Σ cantidad del APU × metrado de la partida, por la categoría de su insumo) × días del proyecto en el mes ÷ días del
+  proyecto; si su presupuesto no tiene horas de mano de obra, lo que tiene asignado (dedicación × horas de la persona en
+  los días de la asignación dentro del mes). Lo que **hay** = las horas de cada persona activa en el mes (jornada
+  semanal × días ÷ 7; sin jornada, 192 h al mes), desde su ingreso y hasta su salida. Lo **probable** = horas de mano de
+  obra del último presupuesto de cada oportunidad abierta × probabilidad de su etapa, repartidas en 2 meses desde el mes
+  siguiente a su cierre estimado (o a hoy, si ya pasó). **Brecha** = redondeo de (pide − hay) ÷ 192, mínimo 0;
+  «faltarían» suma lo probable. «Abrir vacante» propone el proyecto que más horas pide ese mes y su fecha (no antes de
+  hoy). Demo: Técnicos en enero pide 5.7 · hay 4.0 → **Faltan 2** (+0.6 probable); en febrero pide 5.6 · hay 3.8 →
+  Faltan 2, faltarían 3; diciembre «Cubierto».
+- **Personal clave (v3):** aviso por cada certificado de la persona que vence antes de la fecha «Presentación de
+  ofertas» del cronograma (sin fecha, antes de hoy). La hoja muestra solo certificados vigentes.
 - **Liquidación (simplificada):** remuneración × meses del año ÷ 12 × 2 (CTS y vacaciones truncas).
-- Demo: 6 personas con contrato, documentos y certificaciones (las de Julio Chávez y Carla Ríos vencen en diciembre);
+- Demo (v3, `Demo\PersonasCasosSeeder`): MO-TEC → Técnico y MO-AYU → Ayudante; Técnico pide «Trabajos en altura».
+  **PRY-2026-0004** «Red de datos y videovigilancia del Colegio Los Andes del Norte», en preparación del 04/01 al
+  26/03/2027, con 2,652 h de técnicos y 672 h de ayudantes en su presupuesto (480 puntos de red, 48 cámaras, 12
+  gabinetes y la certificación de la red). Milagros se libera de la Red de datos el 29/01/2027. OP-2026-0013 (CCTV
+  perimetral, propuesta enviada, 50 %) con 496 h de técnicos y 736 h de ayudantes. Vacante de 2 técnicos para la Red de
+  datos abierta con Raúl contratado, Diego entrevistado (con CV), Iván postulante y Óscar descartado («No tiene la
+  certificación pedida»); la de ayudante, cubierta por Elmer Sánchez (contratado el 01/12, con su habilitación). Raúl
+  sin inducción ni «Trabajos en altura»: habilitación incompleta, sin tareo y en Mien. Julio con CV; su «Trabajos en
+  altura» vence el 05/12. LIC-2026-0006 presenta el 09/12 con Julio y Marco como personal clave: aviso coral de Julio.
+- Demo (v1): 6 personas con contrato, documentos y certificaciones (las de Julio Chávez y Carla Ríos vencen en diciembre);
   Tomás León con el SCTR vencido el 31/10 y dos días tareados con autorización; vacante de 2 técnicos para P8 con tres
   candidatos (Raúl Mendoza contratado desde el 01/12, uno por entrevistar, uno descartado) y otra de ayudante; Kevin
   Ramos salió el 30/09 por renuncia (liquidación 2,250.00); planilla de octubre cerrada y la de noviembre en cálculo.
 
 ## Supuestos sin confirmar
+
+- (v3) Un insumo de mano de obra sin categoría se cuenta en «Sin categoría» y se avisa; un mes laboral es de **192 h**
+  por persona cuando no tiene jornada, y la brecha se cuenta en personas de 192 h (MV-116 pide confirmarlo).
+- (v3) Los meses que mira la demanda son el actual y los dos siguientes.
+- (v3) Lo probable de una oportunidad arranca el mes siguiente a su cierre estimado y dura **2 meses**; se toma su último
+  presupuesto. Las horas de un proyecto se reparten por igual por día calendario.
+- (v3) Un proyecto sin horas de mano de obra en su presupuesto pide lo que tiene asignado (si no, la demanda de casi
+  todos los proyectos de la demo sería cero). Las personas sin habilitación cuentan como gente que hay.
+- (v3) La brecha se redondea (0.4 persona no abre brecha; 0.6 sí). «Abrir vacante» propone como cantidad la brecha
+  menos lo que ya está en vacantes abiertas de esa categoría con inicio hasta ese mes.
+- (v3) La urgencia de una vacante es: abiertas primero, luego por fecha de inicio y por cuántas faltan; el aviso coral
+  sale si empieza en 7 días o menos.
+- (v3) La certificación que pide una categoría se reconoce por el **nombre** del documento; el rol en la experiencia es
+  la categoría de la persona; los proyectos de la experiencia salen de asignaciones y tareo (no hay proyectos anteriores
+  a Techquk).
+- (v3) A RRHH se le reconoce por el permiso `erp.personal.planilla`; Mien muestra a toda persona activa con la
+  habilitación incompleta o vencida (no solo a las recién contratadas).
+- (v3) El requisito de personal clave se reconoce por «personal clave» en el nombre del documento del expediente.
 
 - La planilla es ilustrativa: sin asignación familiar, quinta categoría, gratificaciones, CTS mensual ni vacaciones;
   las reglas reales las valida el contador. La tasa AFP es una sola (11.84 %), sin distinguir la AFP ni la comisión.
@@ -98,19 +189,41 @@ horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planil
 
 ## Atajos tomados
 
+- (v3) La demanda se calcula al mirar, con consultas directas (`DemandaService`), sin caché ni tabla de resultados.
+- (v3) El aviso de Mien se calcula al mirar para todo el personal activo, persona por persona.
+- (v3) La habilitación se guarda como fecha calculada en `colaboradores.habilitado_hasta` (2099-12-31 si nada vence) para
+  que el tareo siga usando la misma comprobación; se recalcula al agregar un documento o cambiar los requisitos.
+- (v3) La hoja de personal clave se genera al pedirla, no se guarda; el paquete de la licitación solo la nombra en su
+  índice (no la une al PDF).
+- (v3) En la demo, la oportunidad del colegio se da por ganada directo en la tabla (sin cotización aceptada) para que
+  nazca PRY-2026-0004; su presupuesto solo tiene mano de obra.
+- (v3) Las entrevistas y estados de los candidatos de la demo se escriben directo en la tabla.
+
 - Estados como texto; sin acciones registradas ni motor de estados; las pantallas consultan tablas directo (`DB`).
-- «Descartar» actualiza la tabla desde la pantalla, sin pasar por el servicio.
-- La experiencia sale de las asignaciones; no hay CV ni proyectos anteriores a Techquk.
+- «Descartar» pasa por el servicio desde la v3 (con motivo).
+- La experiencia sale de las asignaciones y del tareo; no hay proyectos anteriores a Techquk.
 - Los asientos son un CSV, no entran a contabilidad.
 - El seeder pone estados de candidatos directo en la tabla.
 
 ## Dónde está en el código
 
-`app/Modules/Erp/Personal/` (`Services/PersonasService.php`, `Services/PersonalService.php::tarear`, páginas
-`Filament/Pages/Personas.php`, `Vacantes.php`, `Planilla.php`, vistas `resources/views/demanda`, `boleta`,
-`diferencia`, migración `2026_11_21_200001_personas_planilla_y_salida.php`); datos en `DemoSeeder::personas()`.
+`app/Modules/Erp/Personal/` (`Services/PersonasService.php` —habilitación, selección, planilla y salida—,
+`Services/DemandaService.php`, `Services/PersonalClaveService.php`, `Services/PersonalService.php::tarear`, páginas
+`Filament/Pages/Personas.php`, `Vacantes.php`, `Planilla.php`, vistas `vacantes`, `vacante-detalle`, `ficha-laboral`,
+`hoja-personal-clave`, `boleta`, `diferencia`; rutas del PDF y del CV y el aviso de Mien en `PersonalServiceProvider`;
+migraciones `2026_11_21_200001_personas_planilla_y_salida.php` y `2026_12_02_600001_personas_demanda_y_seleccion.php`);
+en Licitaciones, `Filament/LicitacionDeOportunidad.php::documentoAction`, la vista `oportunidad/licitacion.blade.php` y
+`PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()` y `Demo\PersonasCasosSeeder`.
 
 ## Cambios desde la versión anterior
+
+- **v3** (observaciones-11, MV-116): la demanda pasa a ser real (proyectos, asignaciones y oportunidades, por mes, con
+  brecha, de dónde sale y «Abrir vacante») con cifras arriba y el estilo de la app; la selección pasa de tabla a
+  tarjetas por vacante con embudo, chips y panel de candidatos (entrevista, CV, descarte con motivo); la ficha laboral
+  en panel deslizante con habilitación, certificaciones, experiencia, CV y la hoja de personal clave en PDF; la
+  habilitación pide SCTR, examen, inducción y las certificaciones de su categoría (Requisitos por categoría) y avisa en
+  Mien; el personal clave se elige en el expediente de la licitación con aviso de vencimiento. Revisada en claro y
+  oscuro.
 
 - **v2** (ronda 1, MV-016): la pantalla «Personas» pasa a llamarse «Fichas laborales» y vive en `/fichas-laborales`
   (en `/personas` chocaba con Personas y empresas y no se podía abrir). Sus cajas van en el proceso Personas (De Apoyo).

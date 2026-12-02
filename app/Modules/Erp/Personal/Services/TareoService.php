@@ -287,7 +287,7 @@ final readonly class TareoService
         $c = DB::table('colaboradores as c')->join('categorias_personal as k', 'k.id', '=', 'c.categoria_id')->where('c.id', $colaboradorId)->first(['c.*', 'k.costo_hora']);
 
         if ($c === null || ! self::habilitado($c, $t->semana)) {
-            throw new RuntimeException('Esa persona no tiene su SCTR vigente: no se le puede tarear en obra.');
+            throw new RuntimeException('Esa persona no tiene su habilitación completa y vigente (SCTR, examen médico, inducción y las certificaciones de su categoría): no se le puede tarear en obra.');
         }
 
         $this->partidaDelProyecto($partidaId, (int) $t->proyecto_id);
@@ -311,7 +311,7 @@ final readonly class TareoService
         $c = DB::table('colaboradores as c')->join('categorias_personal as k', 'k.id', '=', 'c.categoria_id')->where('c.id', $colaboradorId)->first(['c.*', 'k.costo_hora']);
 
         if ($c === null || ! self::habilitado($c, $t->semana)) {
-            throw new RuntimeException('Esa persona no tiene su SCTR vigente: no se le puede tarear en obra.');
+            throw new RuntimeException('Esa persona no tiene su habilitación completa y vigente (SCTR, examen médico, inducción y las certificaciones de su categoría): no se le puede tarear en obra.');
         }
 
         $lineas = TareoLinea::query()->where('tareo_id', $t->id)->where('colaborador_id', $colaboradorId)->orderBy('id')->get();
@@ -544,7 +544,7 @@ final readonly class TareoService
         }
 
         foreach ($d['faltantes'] as $p) {
-            $avisos[] = "SCTR vencido: {$p['nombres']} no se tarea";
+            $avisos[] = "Habilitación incompleta o vencida: {$p['nombres']} no se tarea";
         }
 
         return ['partidas' => $partidas, 'avisos' => array_values(array_unique($avisos)), 'total' => $d['costo'], 'horas' => $d['horas']];
@@ -557,7 +557,7 @@ final readonly class TareoService
         $this->abierta($t);
 
         if (! self::habilitado(DB::table('colaboradores')->where('id', $l->colaborador_id)->first(), $t->semana)) {
-            throw new RuntimeException('Su SCTR está vencido: no se le puede tarear en obra.');
+            throw new RuntimeException('Su habilitación está incompleta o vencida: no se le puede tarear en obra.');
         }
 
         return $l;

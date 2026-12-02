@@ -12,6 +12,7 @@ use App\Modules\Crm\Licitaciones\Models\Licitacion;
 use App\Modules\Crm\Licitaciones\Services\LicitacionesService;
 use App\Modules\Crm\Licitaciones\Services\PostulacionService;
 use App\Modules\Crm\Oportunidades\Pestanas\ComponentePestanaOportunidad;
+use App\Modules\Erp\Personal\Services\PersonalClaveService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
@@ -19,6 +20,7 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -27,6 +29,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Illuminate\Contracts\View\View;
@@ -217,6 +220,7 @@ final class LicitacionDeOportunidad extends ComponentePestanaOportunidad impleme
                 return $d === null ? ['estado' => 'falta'] : [
                     'nombre' => $d->nombre, 'estado' => $d->estado, 'responsable_user_id' => $d->responsable_user_id, 'vence' => $d->vence?->toDateString(),
                     'requiere_firma' => $d->requiere_firma, 'nota' => $d->nota, 'archivo' => $d->archivo,
+                    'personal' => array_column(app(PersonalClaveService::class)->elegidos($d->id, null), 'id'),
                 ];
             })
             ->schema([
@@ -228,8 +232,17 @@ final class LicitacionDeOportunidad extends ComponentePestanaOportunidad impleme
                 Toggle::make('requiere_firma')->label('Necesita firma'),
                 FileUpload::make('archivo')->label('Archivo')->disk('local')->directory('licitaciones/expedientes'),
                 TextInput::make('nota')->label('Nota')->maxLength(300),
+                // MV-116: el requisito de personal clave deja elegir a las personas; sus hojas se adjuntan al paquete.
+                CheckboxList::make('personal')->label('Personal clave')->columns(1)->searchable()
+                    ->visible(fn (Get $get): bool => PersonalClaveService::esRequisitoDePersonal((string) $get('nombre')))
+                    ->options(fn (): array => app(PersonalClaveService::class)->opciones())
+                    ->helperText(fn (): string => 'Su hoja de personal clave (datos, experiencia y certificados vigentes) se adjunta al paquete. Presentación: '.(self::postulacion()->fechaPresentacion($this->licitacion())?->format('d/m/Y') ?? 'sin fecha').'.'),
             ])
             ->action(function (array $data): void {
+                if ($this->elegido !== null && PersonalClaveService::esRequisitoDePersonal((string) $data['nombre'])) {
+                    app(PersonalClaveService::class)->elegir($this->elegido, array_map('intval', $data['personal'] ?? []));
+                }
+
                 $this->hacer(fn () => self::postulacion()->guardarDocumento($this->licitacionId(), $this->elegido, [
                     'nombre' => $data['nombre'], 'estado' => $data['estado'], 'responsable_user_id' => filled($data['responsable_user_id'] ?? null) ? (int) $data['responsable_user_id'] : null,
                     'vence' => $data['vence'] ?? null, 'requiere_firma' => (bool) ($data['requiere_firma'] ?? false), 'archivo' => $data['archivo'] ?? null, 'nota' => $data['nota'] ?? null,

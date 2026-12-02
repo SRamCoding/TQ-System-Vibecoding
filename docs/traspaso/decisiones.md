@@ -1337,3 +1337,39 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (t5-finanzas)
 - **Estado:** vigente
 - **Commit:** el de «SIAF: botón para consultar el expediente en el MEF (MV-112)»
+
+### MV-113 · 2026-12-02 · Oportunidades → Resultados: «¿Por qué perdemos?» en torta
+
+- **Ficha:** `fichas/r1-oportunidades-vistas.md`
+- **Dijo Sebastián:** (observaciones-11, punto 1) los motivos de pérdida en «un gráfico de torta (dona), que a Sebastián le resulta más natural»: cada motivo una porción con su color (el más frecuente en coral; luego ámbar, azul, verde, morado, turquesa, rosa y gris, siguiendo al ambiente), al lado la leyenda con color, nombre, cantidad, monto corto y porcentaje, y el monto exacto al pasar el mouse. «Se mantienen todos los motivos»: evaluó reducirlos a dos grupos y decidió dejarlos como están. «Contra quién perdemos», las metas y el pronóstico no cambian.
+- **Decisión:** lo dicho (lo aplicó Sebastián en su copia; la constructora lo registra y revisa claro y oscuro). Reemplaza solo las barras de MV-099.
+- **Alcance:** ficha (r1-oportunidades-vistas)
+- **Estado:** vigente
+- **Commit:** el de «Pedido: undécima tanda de observaciones» (código) y el de «Observación 11: registro y Personas» (registro)
+
+### MV-114 · 2026-12-02 · Personal asignado y Tareo en una sola caja, «Personal en proyectos», con asignado contra tareado
+
+- **Ficha:** `fichas/t4-personal-tareo.md`
+- **Dijo Sebastián:** (observaciones-11, punto 2) una sola caja «Personal en proyectos» en Gerencia de proyectos, con dos pestañas arriba (Asignación y Tareo, como las vistas de Oportunidades); cada pestaña conserva su pantalla y sus permisos; las rutas `/asignacion` y `/tareo` se mantienen; las dos se titulan «Personal en proyectos». En cada tarjeta de Asignación, la semana pasada: «Sem 48 · 23/11 · Asignado 100 % · tareó 83 %» (horas como % de la jornada semanal; sin jornada, en horas); 20 puntos o más de diferencia en el total o en un proyecto (`DESVIO_TAREO`) → «no cuadra» en coral; «· sin cerrar» si la semana no está cerrada; sin asignación ni horas, no sale. En el panel de la persona, el mismo cruce proyecto por proyecto, el desviado en coral. Datos de demo con alguien que «no cuadra» y alguien que sí.
+- **Decisión:** lo dicho (aplicado por Sebastián; la constructora lo registra, revisa claro y oscuro y agrega el caso de demo: Pedro repartió 50/50 pero tareó todo en la historia clínica).
+- **Alcance:** ficha (t4-personal-tareo) y navegación (`Proceso::cajas()` de Gerencia de proyectos)
+- **Estado:** vigente
+- **Commit:** el de «Pedido: undécima tanda de observaciones» (código) y el de «Observación 11: registro y Personas» (demo y registro)
+
+### MV-115 · 2026-12-02 · Tareo dentro de la barra de Gerencia de proyectos
+
+- **Ficha:** `fichas/t4-personal-tareo.md`
+- **Dijo Sebastián:** (observaciones-11, punto 3) al pasar a la pestaña Tareo la barra del proceso desaparecía; «que la barra se mantenga y marque “Personal en proyectos”». Regla general: «toda pantalla que sea pestaña o subpantalla de una caja conserva la barra de su proceso».
+- **Decisión:** `'/tareo' => 'asignacion'` en `Proceso::rutasDentroDe()`, como Leads y Licitaciones dentro de Oportunidades; la regla general vale para todo el sistema.
+- **Alcance:** cruza módulos (navegación del núcleo)
+- **Estado:** vigente
+- **Commit:** el de «Pedido: undécima tanda de observaciones» (código) y el de «Observación 11: registro y Personas» (registro)
+
+### MV-116 · 2026-12-02 · Personas: demanda real, personal clave, selección por vacante y contratar con la habilitación completa
+
+- **Ficha:** `fichas/t7-personas.md` (y `t4-personal-tareo.md` por la habilitación al tarear)
+- **Dijo Sebastián:** (observaciones-11, punto 4, en este orden) 4.1 la demanda por categoría y por mes (los tres próximos) sumando los proyectos en preparación o en ejecución (horas de mano de obra de su presupuesto repartidas entre su inicio y su fin; insumo → su categoría), las asignaciones (quién se libera y cuándo) y las oportunidades abiertas por la probabilidad de su etapa, aparte y en tono suave («probable»); contra la gente activa (horas según su jornada) da la brecha en personas («En febrero faltan 2 técnicos»), de dónde sale al pasar el mouse y «Abrir vacante» con categoría, proyecto y fecha puestos. 4.2 cada ficha laboral junta certificaciones con vencimiento, experiencia (proyectos del tareo y de las asignaciones con cliente, fechas, horas y rol) y CV; «Hoja de personal clave» en PDF; en la postulación, el requisito «Certificados y experiencia del personal clave» deja elegir a las personas y adjunta sus hojas, con aviso coral si un certificado vence antes de la presentación. 4.3 la selección en tarjetas de dos columnas por vacante (categoría, proyecto o empresa, cantidad y cuántas faltan, desde cuándo, días abierta, embudo postulantes → entrevistados → contratados), por urgencia, con chips (abiertas, cubiertas, por proyecto) y panel deslizante con los candidatos (nombre, DNI, CV, entrevista, quién entrevistó, nota) y sus acciones (entrevistar, contratar, descartar con motivo de una lista); cubierta → se cierra sola. 4.4 al contratar, la ficha nace pidiendo SCTR, examen médico ocupacional, inducción y las certificaciones que marque su categoría; con algo faltante, «Habilitación incompleta» y no se tarea (salvo la autorización con motivo); aviso en Mien a RRHH. 4.5 la tabla de demanda con el estilo de la app: cifras arriba (activos, libres, faltan este mes, vacantes abiertas) y la demanda debajo con la brecha en coral, en claro y oscuro. La planilla real queda fuera hasta que el contador dé tasas y topes.
+- **Decisión:** lo dicho. Reemplaza la demanda de 90 días de la v2 de t7-personas (ocupados la próxima semana contra vacantes abiertas).
+- **Alcance:** cruza módulos (Personal, Presupuestos y Proyectos por las horas, Oportunidades por lo probable, Licitaciones por el personal clave, Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 11: registro y Personas»

@@ -61,6 +61,8 @@ final class TareoCasosSeeder extends Seeder
             $t->asistencia($tareo, $id('Carla'), 'lu', false);
         }
 
+        $this->asignadoContraTareado($lunes);
+
         // Red de datos, semana del 7 de diciembre: el 8 y el 9 son feriados y van en 0.
         $diciembre = CarbonImmutable::parse('2026-12-07');
 
@@ -68,6 +70,28 @@ final class TareoCasosSeeder extends Seeder
             $tareo = $s->semana($red, $diciembre)->id;
             TareoLinea::query()->where('tareo_id', $tareo)->whereNull('partida_control_id')->update(['partida_control_id' => $partida($red, 'PC-03.03')]);
         }
+    }
+
+    /**
+     * Observación 11.2 (MV-114): asignado contra tareado. Pedro está 50 % en el sistema hospitalario y 50 % en la historia
+     * clínica, pero la semana pasada tareó toda su jornada en la historia clínica: «no cuadra» por proyecto (100 % contra
+     * 50 % y 0 % contra 50 %) aunque el total cuadre. Julio y Luis cuadran. Va directo a la tabla: Pedro trabaja en
+     * oficina y no tiene SCTR (el atajo se confiesa en t4-personal-tareo).
+     */
+    private function asignadoContraTareado(CarbonImmutable $lunes): void
+    {
+        $pedro = (int) DB::table('colaboradores')->where('nombres', 'like', 'Pedro Salas%')->value('id');
+        $hce = (int) DB::table('proyectos')->where('codigo', 'PRY-2026-0002')->value('id');
+        $pasada = $lunes->subWeek()->toDateString();
+
+        if ($pedro === 0 || $hce === 0 || DB::table('tareos')->where('proyecto_id', $hce)->where('semana', $pasada)->exists()) {
+            return;
+        }
+
+        $tareo = (int) DB::table('tareos')->insertGetId(['proyecto_id' => $hce, 'semana' => $pasada, 'estado' => 'abierto', 'created_at' => now(), 'updated_at' => now()]);
+        TareoLinea::query()->create(['tareo_id' => $tareo, 'colaborador_id' => $pedro, 'partida_control_id' => (int) DB::table('partidas_control')->where('proyecto_id', $hce)->where('codigo', 'PC-01.01')->value('id'),
+            'costo_hora' => DB::table('categorias_personal as k')->join('colaboradores as c', 'c.categoria_id', '=', 'k.id')->where('c.id', $pedro)->value('k.costo_hora'), 'de_jornada' => false,
+            'lu' => '8', 'ma' => '8', 'mi' => '8', 'ju' => '8', 'vi' => '8', 'sa' => '4', 'do' => '0']);
     }
 
     private function jornadas(): void

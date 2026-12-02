@@ -13,6 +13,7 @@
     $colorDoc = ['firmado' => 'verde', 'listo' => 'verde', 'en_revision' => 'ambar', 'falta' => 'coral', 'no_aplica' => 'gris'];
     $urgente = $diasPresentacion !== null && $diasPresentacion < P::DIAS_URGENTE;
     $actual = collect($ruta['pasos'])->firstWhere('numero', $paso);
+    $presentacionClave = app(P::class)->fechaPresentacion($l);
 @endphp
 <div class="tq-pos" data-licitacion="{{ $l->id }}">
     <style>
@@ -55,6 +56,9 @@
         .tq-pos-titulo { font-size: 18px; font-weight: 700; }
         .tq-pos-sub { font-size: 13px; color: var(--pos-suave); }
         .tq-pos-fila { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--pos-linea); }
+        .tq-pos-clave { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 11px 46px; font-size: 13px; }
+        .tq-pos-clave a { color: var(--pos-azul); font-weight: 600; }
+        .tq-pos-clave-alerta { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--pos-coral); }
         .tq-pos-fila button.tq-pos-nombre { flex: 1; text-align: start; font-size: 14px; }
         .tq-pos-pie { margin-top: auto; padding: 14px 20px; border-top: 1px solid var(--pos-borde); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--pos-pie); }
         .tq-pos-texto { padding: 0 20px 18px; font-size: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -218,6 +222,22 @@
                             @if ($d->responsable)<span class="tq-pos-av" title="{{ $d->responsable->name }}">{{ $iniciales($d->responsable->name) }}</span>@endif
                             <span class="tq-pos-tag" data-tono="{{ $colorDoc[$d->estado] ?? 'gris' }}">{{ $etiqueta }}</span>
                         </div>
+                        {{-- MV-116: el personal clave elegido, con su hoja y el aviso si un certificado vence antes de la presentación. --}}
+                        @if (\App\Modules\Erp\Personal\Services\PersonalClaveService::esRequisitoDePersonal($d->nombre))
+                            @php
+                                $clave = app(\App\Modules\Erp\Personal\Services\PersonalClaveService::class)->elegidos($d->id, $presentacionClave?->toDateString());
+                            @endphp
+                            <div class="tq-pos-clave" wire:key="clave-{{ $d->id }}">
+                                @forelse ($clave as $pc)
+                                    <div class="tq-pos-clave-persona">
+                                        <a href="{{ url('personal/hoja/'.$pc['id']) }}" target="_blank" rel="noopener">{{ $pc['nombres'] }}</a> <span class="tq-pos-sub">· {{ $pc['categoria'] }} · hoja de personal clave</span>
+                                        @foreach ($pc['alertas'] as $alerta)<div class="tq-pos-clave-alerta">{{ $alerta }}</div>@endforeach
+                                    </div>
+                                @empty
+                                    <span class="tq-pos-sub">Sin personal elegido: ábrelo para elegirlo.</span>
+                                @endforelse
+                            </div>
+                        @endif
                     @endforeach
                     <div class="tq-pos-pie">
                         @if ($docs['faltan'] > 0)

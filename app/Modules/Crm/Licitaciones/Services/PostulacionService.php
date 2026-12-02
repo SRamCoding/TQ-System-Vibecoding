@@ -11,6 +11,7 @@ use App\Modules\Crm\Licitaciones\Models\ConsultaLicitacion;
 use App\Modules\Crm\Licitaciones\Models\DocumentoLicitacion;
 use App\Modules\Crm\Licitaciones\Models\Licitacion;
 use App\Modules\Crm\Licitaciones\Models\SubsanacionLicitacion;
+use App\Modules\Erp\Personal\Services\PersonalClaveService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestosService;
 use App\Modules\Erp\Presupuestos\Services\ResumenPresupuesto;
 use App\Modules\Nucleo\Services\ParametrosService;
@@ -348,6 +349,13 @@ final readonly class PostulacionService
 
         foreach ($l->documentos->where('estado', '!=', 'no_aplica') as $d) {
             $indice[] = ['folio' => ++$folio, 'nombre' => $d->nombre, 'firma' => $d->requiere_firma, 'responsable' => $d->responsable?->name, 'archivo' => $d->archivo];
+
+            // MV-116: las hojas del personal clave elegido van adjuntas a su requisito.
+            if (PersonalClaveService::esRequisitoDePersonal($d->nombre)) {
+                foreach (app(PersonalClaveService::class)->elegidos($d->id, null) as $pc) {
+                    $indice[] = ['folio' => ++$folio, 'nombre' => "Hoja de personal clave · {$pc['nombres']} ({$pc['categoria']})", 'firma' => false, 'responsable' => null, 'archivo' => null];
+                }
+            }
         }
 
         $indice[] = ['folio' => ++$folio, 'nombre' => 'Oferta económica · S/ '.number_format((float) $l->monto_ofertado, 2), 'firma' => true, 'responsable' => null, 'archivo' => null];
