@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
-- **Estado:** en curso (v4, ronda de cambios; la v3 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, décima tanda; la v3 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -24,6 +24,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   Facturas de proveedor (Finanzas).
 - **MV-016** (cruza módulos) · Sus pantallas se reparten entre Techquk, Facturación y cobranza y Finanzas.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
+- **MV-110** (cruza módulos) · Cobranza: ficha de la factura (SIAF a mano, requisitos, descuentos, gestiones), cifras y
+  antigüedad, conciliación bancaria, estado de cuenta en PDF, notas de crédito y débito y factoring.
 
 ## Pantallas y navegación
 
@@ -54,6 +56,33 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 - **Fondos y rendiciones** `/rendiciones`: subtítulo con cada fondo abierto (entregado, rendido, saldo); tabla de
   gastos (fondo y responsable, fecha, gasto con comprobante y «leído de la foto por IA, revisar», imputación, monto,
   estado) con Aprobar y Observar. Botones: Entregar fondo, Registrar gasto, Rendir fondo.
+- **Ficha de la factura** (MV-110; `/factura/{id}`; clic en una factura de Facturas emitidas o de Cobranzas). Título
+  «serie · cliente»; subtítulo con total, emisión, vencimiento (o estado), proyecto y «cedida». Botón «Registrar cobro»
+  (fecha y cuenta; dice cuánto llega). «Más»: nota de crédito o débito, vender la factura (factoring), «La entidad pagó
+  al banco», cobrar la garantía retenida, estado de cuenta del cliente (PDF), responsable. Cuatro cajas:
+  - **Dónde está el pago en la entidad** (solo contratos públicos): «Devengado hace 6 días · falta girar», expediente SIAF
+    y cuándo se anotó; los cinco pasos con su fecha (clic en un paso lo marca); «Marcar fase» (expediente, fase, fecha;
+    vacía la quita).
+  - **Requisitos para cobrar:** cada uno con ✓ o «!» y en coral si falta, su nota y si tiene archivo; «Actualizar»
+    (entregado, nota, archivo); «+ Requisito»; «Plantilla del contrato» (uno por línea, para las próximas facturas).
+  - **De lo facturado a lo que llega:** factura con IGV, notas, detracción, retención del IGV, penalidad, garantía
+    retenida y «Llega a la cuenta corriente»; la cesión si la hay; «Descuentos de la entidad» (penalidad propuesta
+    desde el contrato, detalle, «retiene el 10 % de garantía»).
+  - **Gestión de cobranza:** fecha, tipo y nota; los compromisos con monto, fecha y estado (pendiente, venció sin
+    pago, cumplido, incumplido); «Registrar gestión» y «Compromiso».
+- **Cobranzas** (MV-110): cifras (por cobrar, vencido, garantías retenidas, cobrarás este mes con el siguiente, días
+  promedio de cobro contra la meta); barra de antigüedad por tramos (al día, 1–30, 31–60, 61–90, +90) y tabla por
+  cliente (te debe, vencido, tarda en pagar); clic en un tramo o cliente filtra la tabla («ver todas»). La tabla suma la
+  columna SIAF (fase actual).
+- **Conciliación bancaria** (MV-110; caja nueva en Facturación y cobranza, `/conciliacion`): «Subir estado de cuenta»
+  (archivo, banco, cuenta) y «Confirmar los N»; el último estado subido con cuántos abonos y cuántos se unieron solos;
+  tabla fecha, movimiento del banco (y operación), monto, se une con (factura o cuenta de detracciones), cómo (coincide,
+  probable, sin factura) y «Confirmar», «Asignar» (factura y si es cobro o detracción), «No es un cobro».
+- **Estado de cuenta en PDF** (`/estado-cuenta/{ruc}`): comprobantes del cliente con emisión, vencimiento, importe,
+  saldo y estado (pagada, vencida hace N d, en trámite, cedida, aplicada), saldo pendiente, garantías retenidas y la
+  cuenta y el CCI para depósito (parámetro).
+- **Mien (globo):** giradas (confirmar el abono), compromisos vencidos, requisitos que faltan (al responsable), facturas
+  por vencer en 5 días y garantías por reclamar de contratos culminados.
 
 ## Operaciones
 
@@ -90,6 +119,31 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   rendición de Julio Chávez (800.00) con dos gastos aprobados y el almuerzo «leído por IA» por aprobar.
 - 105 facturas de proveedor: 83 pagadas, 6 programadas para el 27/11/2026, el resto por programar. Movimientos hasta
   octubre de 2026 conciliados.
+- **SIAF:** fases conformidad, factura entregada, devengado, girado y pagado, una fecha cada una, nunca futura; solo
+  para facturas de contratos públicos. Al cobrar una factura pública sin «pagado», se marca con la fecha del cobro.
+- **Llega a la cuenta corriente** = total + notas de crédito (negativas) − detracción − retención del IGV − penalidad −
+  garantía retenida. El cobro registra ese neto en la cuenta y la detracción en la del Banco de la Nación.
+- **Retención del IGV:** 3 % del total, solo si el cliente es agente de retención (`parties.es_agente_retencion`) y la
+  factura no lleva detracción. Se calcula al emitir y al registrar descuentos.
+- **Penalidad propuesta:** las penalidades del contrato menos lo ya descontado en sus otras facturas. Baja el margen real
+  de «¿Cuánto se ganó?» (nuevo dato `penalidades`).
+- **Garantía retenida:** 10 % del total; queda «retenida» hasta cobrarla; aviso cuando el contrato está culminado.
+- **Compromisos:** vencido si su fecha pasó sin cobro; al cobrar, los pendientes quedan cumplidos (o incumplidos si la
+  fecha ya había pasado). Recordatorio desde `cobranza.recordatorio_dias` (5) antes del vencimiento.
+- **Cobrarás:** girada = fecha de giro + 3 días; si no, el compromiso; devengada = devengado + 15 días; si no, el
+  vencimiento; lo ya pasado se corre a hoy + 7 días (devengada) o + 30.
+- **Días promedio de cobro:** primer ingreso de caja menos emisión, de lo cobrado en 12 meses; meta `cobranza.meta_dias`
+  (45). Antigüedad por días desde el vencimiento.
+- **Conciliación:** solo abonos (cargos fuera); coincide = monto igual a lo que llega y RUC (o dos palabras del nombre)
+  en la descripción; probable = monto igual sin nombre, o nombre con monto menor (cobro parcial); detracción = la
+  descripción dice «DETRAC» y el monto es la detracción de una factura. Huella = fecha, monto, descripción y cuenta: lo
+  ya conciliado o por revisar no se vuelve a cargar. Confirmar: monto completo cobra la factura; uno menor baja su saldo.
+- **Notas:** la de crédito se guarda en negativo (baja lo facturado del proyecto) y baja el saldo de la factura (no más
+  que el saldo); si lo deja en cero, la factura queda cobrada (o anulada si el motivo es anulación). La de débito es otro
+  documento por cobrar a 30 días.
+- **Factoring:** base = lo que llega a la cuenta; adelanto = base × %; costo = adelanto × tasa mensual × días / 30. Al
+  ceder entra adelanto − costo; el costo se imputa (comprometido y ejecutado) a la partida de gastos generales del
+  proyecto. Al pagar la entidad entra base − adelanto y la detracción; la factura queda cobrada.
 
 ## Supuestos sin confirmar
 
@@ -102,14 +156,31 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   (sin recálculo de mayores gastos generales ni intereses). En consorcio «todo el contrato», no se separan los costos de
   los socios.
 - La comisión de la carta fianza (OS) se paga sin factura ni movimiento de banco.
+- (MV-110) Las fases del SIAF se marcan a mano: la consulta por expediente del MEF pide captcha (ver MV-110). Pendiente de
+  Sebastián: si quiere un botón que abra la consulta oficial con año, unidad ejecutora y expediente.
+- (MV-110) La «conformidad» y la «factura entregada» se tratan como fases aunque en el SIAF son documentos del devengado.
+- (MV-110) La garantía se retiene sobre el total con IGV de cada factura (10 %).
+- (MV-110) El costo del factoring se carga a la partida de gastos generales del proyecto; los intereses se descuentan del
+  adelanto el día de la cesión.
+- (MV-110) El recordatorio «N días antes» es un aviso de Mien, no una tarea de la agenda.
+- (MV-110) Las proyecciones de «Cobrarás» usan plazos fijos (3, 15, 7 y 30 días).
+- (MV-110) La penalidad baja el margen por su monto completo (sin separar IGV).
 
 ## Atajos tomados
 
 - Estados como texto, sin acciones registradas; consultas directas en las pantallas.
 - El flujo de caja y los resultados se calculan al abrir la página.
 - «Programar» siempre al viernes siguiente.
+- (MV-110) Requisitos, gestiones, fases y líneas del banco con estados como texto; la conciliación vuelve a calcular lo
+  que llega de cada factura abierta por cada abono.
+- (MV-110) El Excel del banco se lee a mano (primera hoja, sin librería); los formatos de cada banco no se probaron con
+  archivos reales: se reconocen por encabezados.
+- (MV-110) La ruta del PDF y los archivos de requisitos usan el disco local sin revisar virus.
 
 ## Dónde está en el código
+
+Cobranza (MV-110): `Finanzas/Services/{CobranzaService,ConciliacionService}.php`, páginas `FichaFactura` y `Conciliacion`,
+vistas `ficha-factura`, `cobranzas`, `conciliacion`, `pdf/estado-cuenta`, ruta `estado-cuenta/{ruc}` en `routes/web.php`.
 
 `app/Modules/Erp/Finanzas/` (provider, migración, `Services/FinanzasService.php`, `Filament/Pages/` con Comprobantes (la base común) y sus tres pantallas FacturasEmitidas, Cobranzas y
 FacturasProveedor,
@@ -117,6 +188,14 @@ TableroPagos, FlujoCaja, Rendiciones y Resultados, `Resumen/TarjetaResultado.php
 datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (décima tanda, MV-110): ficha de la factura por cobrar, Cobranzas con cifras y antigüedad, conciliación
+  bancaria, estado de cuenta en PDF, notas de crédito y débito, factoring. Tablas nuevas `siaf_fases`,
+  `requisitos_plantilla`, `factura_requisitos`, `cobranza_gestiones`, `extractos_bancarios`, `extracto_lineas`,
+  `factorings`; columnas nuevas en `comprobantes` (`expediente_siaf`, `siaf_consultado_at`, `retencion`, `penalidad`,
+  `penalidad_detalle`, `garantia_retenida`, `garantia_estado`, `garantia_cobrada`, `responsable_user_id`,
+  `referencia_id`, `motivo_nota`, `cedida`). Demo en `CobranzaCasosSeeder` y `Demo/archivos/estado-cuenta-banco-norte.csv`.
+
 
 - **v4** (ronda 1, MV-021): Comprobantes se parte en tres pantallas: Facturas emitidas y Cobranzas (nueva: lo que
   deben los clientes con su plazo) en Facturación y cobranza; Facturas de proveedor en Finanzas. El tablero de

@@ -5,6 +5,8 @@ use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
 use App\Modules\Crm\Campanias\Services\LeadsService;
 use App\Modules\Erp\Compras\Services\SolicitudesOfertaService;
+use App\Modules\Erp\Finanzas\Services\CobranzaService;
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Nucleo\Navegacion\Proceso;
 use App\Modules\Nucleo\Services\AsistenteService;
 use App\Modules\Nucleo\Services\NavegacionService;
@@ -122,3 +124,16 @@ Route::middleware(['web', 'throttle:20,10'])->match(['get', 'post'], 'oferta/{to
 
     return view('compras::oferta', $f + ['enviado' => $enviado, 'error' => $error]);
 })->name('oferta.proveedor');
+
+// Observación 10.3 (ficha t5-finanzas, MV-110): el estado de cuenta de un cliente en PDF.
+Route::middleware(['web', 'auth'])->get('estado-cuenta/{ruc}', function (Request $r, string $ruc) {
+    abort_unless($r->user()?->can(FinanzasService::PERMISO_VER), 403);
+
+    try {
+        $pdf = app(CobranzaService::class)->estadoDeCuentaPdf($ruc);
+    } catch (RuntimeException) {
+        abort(404);
+    }
+
+    return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="estado-de-cuenta-'.$ruc.'.pdf"']);
+})->name('finanzas.estado-cuenta');

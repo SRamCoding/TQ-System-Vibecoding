@@ -45,7 +45,7 @@ final readonly class FinanzasService
 
     public const array CUENTAS = ['Banco Norte · cuenta corriente', 'Banco del Pacífico · cuenta corriente', 'Banco de la Nación · detracciones', 'Caja'];
 
-    private function igv(string $subtotal): string
+    public function igv(string $subtotal): string
     {
         return bcadd(bcmul($subtotal, self::IGV, 4), '0.005', 2);
     }
@@ -85,12 +85,18 @@ final readonly class FinanzasService
         $detraccion = $c->es_publico ? bcadd(bcmul($total, self::DETRACCION, 4), '0.005', 2) : '0.00';
         $numero = app(NumeracionService::class)->siguiente('comprobante', new FormatoNumeracion('F001', ReinicioNumeracion::Nunca, 8), Calendario::ahora());
 
-        return Comprobante::query()->create([
+        $comp = Comprobante::query()->create([
             'clase' => 'venta', 'serie_numero' => $numero, 'ruc' => $cliente->numero_documento, 'razon_social' => $cliente->razon_social,
             'emision' => $emision->toDateString(), 'vencimiento' => $emision->addDays(30)->toDateString(), 'subtotal' => $subtotal, 'igv' => $igv, 'total' => $total,
             'detraccion' => $detraccion, 'proyecto_id' => $proyectoId, 'contrato_id' => $contratoId, 'valorizacion_id' => $valorizacionId, 'origen' => 'emitido',
             'estado' => 'por_cobrar', 'saldo' => $total,
         ]);
+        // Observación 10.3: la retención del IGV (si corresponde) y los requisitos que pide la entidad para pagar.
+        $cobranza = app(CobranzaService::class);
+        $comp->update(['retencion' => $cobranza->retencionQueCorresponde($comp), 'responsable_user_id' => auth()->id()]);
+        $cobranza->crearRequisitos($comp->id);
+
+        return $comp->refresh();
     }
 
     /** El cobro: entra a banco (la detracción a su cuenta del Banco de la Nación). */
@@ -103,7 +109,12 @@ final readonly class FinanzasService
                 throw new RuntimeException('Ese comprobante no está por cobrar.');
             }
 
-            $neto = bcsub((string) $c->saldo, (string) $c->detraccion, 2);
+            if ($c->cedida) {
+                throw new RuntimeException('La factura está cedida: la cobra el banco (cierra la cesión cuando pague la entidad).');
+            }
+
+            // Observación 10.3: llega a la cuenta corriente lo facturado menos detracción, retención, penalidad y garantía retenida.
+            $neto = bcsub(bcsub(bcsub(bcsub((string) $c->saldo, (string) $c->detraccion, 2), (string) $c->retencion, 2), (string) $c->penalidad, 2), (string) $c->garantia_retenida, 2);
             $this->movimiento($fecha, 'ingreso', $cuenta, $neto, "Cobro {$c->serie_numero} · {$c->razon_social}", $c->id, $c->proyecto_id);
 
             if (bccomp((string) $c->detraccion, '0', 2) > 0) {
@@ -111,6 +122,7 @@ final readonly class FinanzasService
             }
 
             $c->update(['estado' => 'cobrado', 'saldo' => 0]);
+            app(CobranzaService::class)->alCobrar($c->id, $fecha);
         });
     }
 
@@ -283,11 +295,13 @@ final readonly class FinanzasService
         $ingresos = (string) (MovimientoCaja::query()->where('proyecto_id', $proyectoId)->where('tipo', 'ingreso')->sum('monto') ?: '0');
         $egresos = (string) (MovimientoCaja::query()->where('proyecto_id', $proyectoId)->where('tipo', 'egreso')->sum('monto') ?: '0');
         $porPagar = (string) (Comprobante::query()->where('proyecto_id', $proyectoId)->where('clase', 'compra')->whereIn('estado', ['por_programar', 'programado'])->sum('saldo') ?: '0');
-        $margen = bcsub($facturado, $costo, 2);
+        // Observación 10.3: las penalidades descontadas bajan lo que de verdad se ganó (las notas de crédito ya restan en lo facturado).
+        $penalidades = bcadd((string) ((clone $ventas)->sum('penalidad') ?: '0'), '0', 2);
+        $margen = bcsub(bcsub($facturado, $penalidades, 2), $costo, 2);
 
         return [
             'vendido' => $d['venta'] ?? null, 'facturado' => $facturado, 'cobrado' => bcadd((string) ((clone $ventas)->where('estado', 'cobrado')->sum('total') ?: '0'), '0', 2),
-            'por_cobrar' => $porCobrar, 'costo' => $costo, 'pagado_costo' => $d['pagado'] ?? '0.00', 'por_pagar' => bcadd($porPagar, '0', 2), 'margen_real' => $margen,
+            'por_cobrar' => $porCobrar, 'costo' => $costo, 'pagado_costo' => $d['pagado'] ?? '0.00', 'por_pagar' => bcadd($porPagar, '0', 2), 'margen_real' => $margen, 'penalidades' => $penalidades,
             'margen_pct' => bccomp($facturado, '0', 2) > 0 ? bcmul(bcdiv($margen, $facturado, 6), '100', 1) : null, 'caja' => bcsub($ingresos, $egresos, 2),
         ];
     }

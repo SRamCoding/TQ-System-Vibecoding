@@ -1310,3 +1310,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Compras, Almacén, Proyectos y Presupuestos, Mien, Directorio)
 - **Estado:** vigente
 - **Commit:** el de «Observación 10.2: Abastecer»
+
+### MV-110 · 2026-12-02 · Facturación y cobranza: ficha de la factura, SIAF, descuentos, gestiones, cifras, conciliación, notas y factoring
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-10, punto 3) la ficha de una factura por cobrar con «Conformidad → Factura entregada → Devengado → Girado → Pagado» y el expediente SIAF; «investiga primero» si la Consulta Amigable se puede consultar «de forma automática y estable»; «si no se puede, las fases se marcan a mano con su fecha (y lo anotas). Dime qué encontraste antes de construir la consulta»; requisitos para cobrar desde una plantilla del contrato, lo que falta en coral y aviso en Mien; de lo facturado a lo que llega: detracción 4 %, retención del IGV 3 % «nunca las dos», penalidades, garantía retenida 10 % por cobrar al final con aviso; gestiones y compromisos de pago con aviso si vencen y recordatorio N días antes (5); Cobranzas con por cobrar, vencido, garantías, cobrarás este mes y el siguiente, días promedio de cobro (meta 45), antigüedad por tramos y tabla por cliente que filtran; conciliación bancaria (Excel/CSV primero) con coincide / probable / sin factura y «Confirmar los N», sin volver a proponer lo conciliado; estado de cuenta del cliente en PDF; notas de crédito y débito (XML o a mano) que ajustan lo por cobrar y el ingreso del proyecto; factoring con adelanto y costo financiero cargado al proyecto.
+- **Decisión:** lo dicho. Hallazgo sobre el SIAF (avisado antes de construir): la única consulta por expediente del MEF pide captcha; la Consulta Amigable y los datos abiertos no tienen detalle por proveedor ni expediente; no hay API para privados. Las fases se marcan a mano.
+- **Alcance:** cruza módulos (Facturación y cobranza, Finanzas, Contratos, Proyectos, Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 10.3: Facturación y cobranza»

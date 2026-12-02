@@ -51,7 +51,7 @@ abstract class Comprobantes extends Base implements HasTable
             ->defaultSort('emision', 'desc')
             ->columns([
                 TextColumn::make('serie_numero')->label('Comprobante')->fontFamily('mono')->searchable()
-                    ->description(fn (Comprobante $record): string => ['xml' => 'XML', 'manual' => 'a mano', 'emitido' => 'emitido'][$record->origen]),
+                    ->description(fn (Comprobante $record): string => (['nota_credito' => 'nota de crédito · ', 'nota_debito' => 'nota de débito · '][$record->tipo] ?? '').['xml' => 'XML', 'manual' => 'a mano', 'emitido' => 'emitido'][$record->origen].($record->cedida ? ' · cedida' : '')),
                 TextColumn::make('razon_social')->label(static::CLASE === 'venta' ? 'Cliente' : 'Proveedor')->wrap()->searchable()->description(fn (Comprobante $record): ?string => $record->ruc),
                 TextColumn::make('proyecto')->label('Proyecto')->state(fn (Comprobante $record): string => $record->proyecto_id === null ? '—' : (string) DB::table('proyectos')->where('id', $record->proyecto_id)->value('codigo')),
                 TextColumn::make('emision')->label('Emisión')->date('d/m/Y')->description(fn (Comprobante $record): string => 'vence '.$record->vencimiento->format('d/m/Y')),
@@ -70,7 +70,9 @@ abstract class Comprobantes extends Base implements HasTable
             ->filters([
                 SelectFilter::make('estado')->label('Estado')->options(array_intersect_key(self::ESTADOS, array_flip(static::CLASE === 'venta' ? ['por_cobrar', 'cobrado', 'anulado'] : ['por_programar', 'programado', 'pagado', 'anulado']))),
             ])
-            ->recordActions(static::CLASE === 'venta' ? [$this->accionCobrar()] : []);
+            ->recordActions(static::CLASE === 'venta' ? [$this->accionCobrar()] : [])
+            // Observación 10.3: clic en una factura de venta abre su ficha de cobranza.
+            ->recordUrl(static::CLASE === 'venta' ? fn (Comprobante $record): string => FichaFactura::getUrl(['comprobante' => $record->id]) : null);
     }
 
     protected function accionCobrar(): Action
