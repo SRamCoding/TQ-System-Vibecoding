@@ -47,12 +47,12 @@ final class PersonalServiceProvider extends ServiceProvider
         $p->declarar(Services\PersonasService::PERMISO_AUTORIZAR, 'Autorizar con motivo el tareo de quien tiene la habilitación vencida');
         $p->declarar(Services\PersonasService::PERMISO_PLANILLA, 'Calcular y cerrar la planilla, contratar y registrar salidas');
         $m = $this->app->make(RegistroModulos::class);
-        $m->registrar(new CajaModulo('asignacion', 'Personal', '/asignacion', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-group',
-            descripcion: 'Quién está en qué proyecto y con qué dedicación', preguntas: ['¿Quién está sobreasignado?', '¿A quién se le vence el SCTR?']));
+        // Personal asignado y tareo en una sola caja con dos pestañas: el plan (quién va a qué proyecto) y lo real (sus
+        // horas). Cada pestaña conserva su pantalla y sus permisos; el cierre del tareo sigue siendo solo de quien cierra.
+        $m->registrar(new CajaModulo('asignacion', 'Personal en proyectos', '/asignacion', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-group',
+            descripcion: 'Quién está en qué proyecto, con qué dedicación y cuántas horas trabajó de verdad', preguntas: ['¿Quién está sobreasignado?', '¿Quién trabajó más o menos de lo asignado?', '¿Cuántas horas se trabajaron esta semana?']));
         $m->registrar(new CajaModulo('fichas-laborales', 'Fichas laborales', '/fichas-laborales', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-identification', descripcion: 'Contratos, habilitación, certificaciones, experiencia y salida de cada persona', preguntas: ['¿A quién se le vence el SCTR?', '¿Quién tiene la certificación que pide la convocatoria?']));
         $m->registrar(new CajaModulo('vacantes', 'Demanda y selección', '/vacantes', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-plus', descripcion: 'A quién vamos a necesitar en 90 días y cómo va la selección', preguntas: ['¿Cuántos técnicos nos faltan?']));
         $m->registrar(new CajaModulo('planilla', 'Planilla', '/planilla', permiso: Services\PersonasService::PERMISO_PLANILLA, area: AreaModulo::Erp, icono: 'heroicon-o-banknotes', descripcion: 'La planilla del mes con boletas, PLAME y asientos, y el costo real de las horas', preguntas: ['¿Cuánto nos cuesta la planilla?', '¿Las horas cuestan más que lo presupuestado?']));
-        $m->registrar(new CajaModulo('tareo', 'Tareo', '/tareo', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-clock',
-            descripcion: 'Las horas de la gente por día y partida, que al cerrar la semana son costo', preguntas: ['¿Cuántas horas se trabajaron esta semana?', '¿Cuánto costó la mano de obra?']));
     }
 }

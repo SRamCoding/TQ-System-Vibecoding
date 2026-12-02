@@ -38,15 +38,36 @@
         {{-- ¿Por qué perdemos? --}}
         <section class="tq-res-card" style="display: flex; flex-direction: column; gap: 12px">
             <div><strong>¿Por qué perdemos?</strong> <span class="tq-res-sub">· {{ $perdemos['total'] }} {{ $perdemos['total'] === 1 ? 'perdida' : 'perdidas' }} · {{ $corto($perdemos['monto']) }}</span></div>
-            @forelse ($perdemos['motivos'] as $m)
-                <div style="display: grid; grid-template-columns: 8.5rem 1fr 3rem; gap: 10px; align-items: center; font-size: 13px" title="{{ $m['cantidad'] }} · {{ $soles($m['monto']) }}">
-                    <span>{{ $m['nombre'] }}</span>
-                    <span class="tq-res-barra"><span style="width: {{ max(3, $m['porcentaje']) }}%; background: {{ $loop->first ? $colores['coral'] : 'color-mix(in oklab, var(--primary-500) 55%, transparent)' }}"></span></span>
-                    <b style="text-align: end">{{ $m['porcentaje'] }} %</b>
-                </div>
-            @empty
+            {{-- Torta de motivos: cada porción es la parte de las perdidas por ese motivo; la leyenda da cantidad, % y monto. --}}
+            @if ($perdemos['motivos'] === [])
                 <div class="tq-res-sub">Ninguna perdida en este periodo.</div>
-            @endforelse
+            @else
+                @php
+                    $paleta = ['#D9534A', '#C98A12', '#2F6FA8', '#2F7D4F', '#7A5AA6', '#3A9AA0', '#B5617E', '#8A8478'];
+                    $acumulado = 0.0;
+                    $porciones = [];
+
+                    foreach ($perdemos['motivos'] as $i => $m) {
+                        $color = $tono($paleta[$i % count($paleta)]);
+                        $fin = $acumulado + $m['cantidad'] * 360 / max(1, $perdemos['total']);
+                        $porciones[] = $color.' '.round($acumulado, 2).'deg '.round($fin, 2).'deg';
+                        $acumulado = $fin;
+                    }
+                @endphp
+                <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap">
+                    <div role="img" aria-label="Motivos de pérdida: {{ collect($perdemos['motivos'])->map(fn ($m) => $m['nombre'].' '.$m['porcentaje'].' %')->implode(', ') }}"
+                         style="flex: none; width: 9.5rem; height: 9.5rem; border-radius: 50%; background: conic-gradient({{ implode(', ', $porciones) }}); -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%); mask: radial-gradient(circle, transparent 52%, #000 53%)"></div>
+                    <div style="flex: 1; min-width: 11rem; display: flex; flex-direction: column; gap: 6px">
+                        @foreach ($perdemos['motivos'] as $i => $m)
+                            <div style="display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; font-size: 13px" title="{{ $m['cantidad'] }} · {{ $soles($m['monto']) }}">
+                                <span style="width: 12px; height: 12px; border-radius: 3px; background: {{ $tono($paleta[$i % count($paleta)]) }}"></span>
+                                <span>{{ $m['nombre'] }} <span class="tq-res-sub">· {{ $m['cantidad'] }} · {{ $corto($m['monto']) }}</span></span>
+                                <b style="font-variant-numeric: tabular-nums">{{ $m['porcentaje'] }} %</b>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             <div style="margin-top: 6px"><strong style="font-size: 14px">Contra quién perdemos</strong></div>
             @if ($perdemos['contra'] === [])
                 <div class="tq-res-sub">Sin ganadores registrados al marcar perdida.</div>

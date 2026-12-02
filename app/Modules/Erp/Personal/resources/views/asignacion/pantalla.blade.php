@@ -6,6 +6,7 @@
 --}}
 @php($tarjetas = $this->tarjetas())
 <x-filament-panels::page>
+    @include('personal::pestanas', ['activa' => 'asignacion'])
     <div class="tq-pa">
         <style>
             .tq-pa { --tq-pa-elev: var(--tq-superficie-elevada, #fff); --tq-pa-borde: var(--tq-borde, var(--gray-200)); --tq-pa-suave: var(--tq-texto-suave, var(--gray-500));
@@ -36,6 +37,9 @@
             .tq-pa-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
             .tq-pa-semana[data-tono="libre"] .tq-pa-pct { color: var(--tq-pa-suave); font-weight: 500; }
             .tq-pa-semana[data-tono="sobre"] .tq-pa-pct { color: var(--tq-pa-coral); }
+            .tq-pa-real { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; padding-top: 0.7rem; border-top: 1px dashed var(--tq-pa-borde); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+            .tq-pa-real-aviso { font-size: 0.72rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: 9999px; color: var(--tq-pa-coral); border: 1px solid var(--tq-pa-coral);
+                background: color-mix(in oklab, var(--tq-pa-coral) 10%, transparent); }
             .tq-pa-vacio { padding: 2rem; text-align: center; color: var(--tq-pa-suave); }
             @media (prefers-reduced-motion: reduce) { .tq-pa-tarjeta, .tq-pa-lleno { transition: none; } }
         </style>
@@ -72,6 +76,16 @@
                             </div>
                         @endforeach
                     </div>
+                    {{-- Lo asignado (plan) contra lo tareado (real) de la semana pasada; las horas, como % de su jornada. --}}
+                    @php($pa = $t['pasada'])
+                    @if ($pa['tono'] !== 'libre')
+                        <div class="tq-pa-real" data-tono="{{ $pa['tono'] }}" title="{{ $pa['horas'] }} h tareadas de una jornada de {{ $pa['jornada'] }} h{{ $pa['cerrada'] ? '' : ' · semana sin cerrar' }}">
+                            <span class="tq-pa-semana-nombre">{{ $pa['etiqueta'] }}</span>
+                            <span>Asignado <b>{{ $pa['asignado'] }} %</b> · tareó <b>{{ $pa['tareado'] === null ? $pa['horas'].' h' : $pa['tareado'].' %' }}</b></span>
+                            @if ($pa['tono'] === 'desvio')<span class="tq-pa-real-aviso">no cuadra</span>@endif
+                            @unless ($pa['cerrada'])<span class="tq-pa-sub">· sin cerrar</span>@endunless
+                        </div>
+                    @endif
                 </article>
             @endforeach
         </div>

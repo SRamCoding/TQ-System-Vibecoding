@@ -30,7 +30,7 @@ final class TareoSemanal extends Page
 {
     protected static ?string $slug = 'tareo';
 
-    protected static ?string $title = 'Tareo';
+    protected static ?string $title = 'Personal en proyectos';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 

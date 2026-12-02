@@ -10,6 +10,7 @@
     $DIAS = \App\Modules\Erp\Personal\Services\TareoService::DIAS;
 @endphp
 <x-filament-panels::page>
+    @include('personal::pestanas', ['activa' => 'tareo'])
     <div class="tq-tr" x-data x-init="if (@js($this->vista === null) && window.innerWidth < 640) $wire.poner('vista', 'hoy')">
         <style>
             .tq-tr { --tq-tr-sup: var(--tq-superficie, #fff); --tq-tr-elev: var(--tq-superficie-elevada, #fff); --tq-tr-borde: var(--tq-borde, var(--gray-200)); --tq-tr-suave: var(--tq-texto-suave, var(--gray-500));

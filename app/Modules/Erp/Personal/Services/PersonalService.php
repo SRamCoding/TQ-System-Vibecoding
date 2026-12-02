@@ -114,10 +114,57 @@ final readonly class PersonalService
 
             $tarjetas[] = ['id' => (int) $c->id, 'nombres' => $c->nombres, 'categoria' => $c->categoria, 'vinculo' => $c->vinculo === 'planilla' ? 'Planilla' : 'Eventual',
                 'sctr' => $habil === null ? 'Sin SCTR' : 'SCTR hasta '.$habil->format('d/m/Y'), 'sctr_mal' => $habil === null || $habil->lt($hoy),
-                'avatar' => self::avatar($c), 'jornada' => TareoService::textoJornada(TareoService::jornadaDe($c)), 'semanas' => $semanas];
+                'avatar' => self::avatar($c), 'jornada' => TareoService::textoJornada(TareoService::jornadaDe($c)), 'semanas' => $semanas,
+                'pasada' => $this->asignadoContraTareado($c, $hoy->startOfWeek()->subWeek())];
         }
 
         return $tarjetas;
+    }
+
+    /** Diferencia (en puntos de dedicación) desde la que lo tareado se marca como desviado de lo asignado. */
+    public const int DESVIO_TAREO = 20;
+
+    /**
+     * Personal en proyectos: lo asignado (el plan) contra lo tareado (lo real) de una persona en una semana ya pasada.
+     * Las horas tareadas se expresan como % de su jornada semanal, para compararlas con la dedicación asignada; por
+     * proyecto y en total. `tono`: «libre» si no tuvo asignación ni horas, «desvio» si total o algún proyecto se aparta
+     * DESVIO_TAREO puntos o más, «normal» si no. `cerrada` dice si todas sus semanas de tareo ya están cerradas.
+     *
+     * @return array{etiqueta: string, asignado: int, horas: string, jornada: string, tareado: ?int, tono: string, cerrada: bool, proyectos: list<array{codigo: string, nombre: string, asignado: int, horas: string, tareado: ?int}>}
+     */
+    public function asignadoContraTareado(object $c, CarbonImmutable $lunes): array
+    {
+        $jornada = TareoService::totalJornada(TareoService::jornadaDe($c));
+        $pct = fn (string $horas): ?int => bccomp($jornada, '0', 1) > 0 ? (int) round((float) $horas * 100 / (float) $jornada) : null;
+
+        $asignado = DB::table('asignaciones as a')->join('proyectos as p', 'p.id', '=', 'a.proyecto_id')->where('a.colaborador_id', $c->id)
+            ->where('a.desde', '<=', $lunes->addDays(6)->toDateString())->where(fn ($q) => $q->whereNull('a.hasta')->orWhere('a.hasta', '>=', $lunes->toDateString()))
+            ->groupBy('p.id', 'p.codigo', 'p.nombre')->selectRaw('p.id, p.codigo, p.nombre, sum(a.porcentaje) as porcentaje')->get()->keyBy('id');
+        $suma = implode(' + ', array_map(fn (string $d): string => "l.{$d}", array_keys(self::DIAS)));
+        $tareado = DB::table('tareo_lineas as l')->join('tareos as t', 't.id', '=', 'l.tareo_id')->join('proyectos as p', 'p.id', '=', 't.proyecto_id')
+            ->where('l.colaborador_id', $c->id)->where('t.semana', $lunes->toDateString())
+            ->groupBy('p.id', 'p.codigo', 'p.nombre')->selectRaw("p.id, p.codigo, p.nombre, sum({$suma}) as horas, bool_and(t.estado = 'cerrado') as cerrada")->get()->keyBy('id');
+
+        $proyectos = [];
+        $desvio = false;
+
+        foreach ($asignado->keys()->merge($tareado->keys())->unique() as $id) {
+            $p = $asignado[$id] ?? $tareado[$id];
+            $horas = TareoService::limpio(bcadd((string) ($tareado[$id]->horas ?? '0'), '0', 1));
+            $fila = ['codigo' => $p->codigo, 'nombre' => $p->nombre, 'asignado' => (int) ($asignado[$id]->porcentaje ?? 0), 'horas' => $horas, 'tareado' => $pct($horas)];
+            $desvio = $desvio || ($fila['tareado'] !== null && abs($fila['tareado'] - $fila['asignado']) >= self::DESVIO_TAREO);
+            $proyectos[] = $fila;
+        }
+
+        usort($proyectos, fn (array $a, array $b): int => $b['asignado'] <=> $a['asignado'] ?: strcmp($a['codigo'], $b['codigo']));
+        $horas = TareoService::limpio(array_reduce($proyectos, fn (string $s, array $f): string => bcadd($s, $f['horas'], 1), '0'));
+        $total = (int) $asignado->sum('porcentaje');
+        $tareadoTotal = $pct($horas);
+        $desvio = $desvio || ($tareadoTotal !== null && abs($tareadoTotal - $total) >= self::DESVIO_TAREO);
+
+        return ['etiqueta' => 'Sem '.$lunes->isoWeek().' · '.$lunes->format('d/m'), 'asignado' => $total, 'horas' => $horas, 'jornada' => TareoService::limpio($jornada),
+            'tareado' => $tareadoTotal, 'tono' => $proyectos === [] ? 'libre' : ($desvio ? 'desvio' : 'normal'),
+            'cerrada' => $tareado->isNotEmpty() && $tareado->every(fn (object $t): bool => (bool) $t->cerrada), 'proyectos' => $proyectos];
     }
 
     public function asignar(int $colaboradorId, int $proyectoId, int $porcentaje, CarbonImmutable $desde, ?CarbonImmutable $hasta): Asignacion

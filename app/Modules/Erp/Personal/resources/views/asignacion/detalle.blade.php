@@ -11,6 +11,24 @@
                 <div style="font-size: 0.8rem; font-weight: 600; color: {{ $t['sctr_mal'] ? '#C2532F' : 'var(--tq-texto-suave, var(--gray-500))' }}">{{ $t['sctr'] }}</div>
             </div>
         </div>
+        {{-- Lo asignado contra lo tareado de la semana pasada, proyecto por proyecto (las horas, como % de su jornada). --}}
+        @php($pa = $t['pasada'])
+        @if ($pa['tono'] !== 'libre')
+            <section style="display: flex; flex-direction: column; gap: 0.4rem">
+                <div style="display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.85rem; font-weight: 600">
+                    <span>{{ $pa['etiqueta'] }} · asignado contra tareado</span>
+                    <span style="font-variant-numeric: tabular-nums; color: {{ $pa['tono'] === 'desvio' ? '#C2532F' : 'inherit' }}">{{ $pa['asignado'] }} % · {{ $pa['tareado'] === null ? $pa['horas'].' h' : $pa['tareado'].' %' }}</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--tq-texto-suave, var(--gray-500))">{{ $pa['horas'] }} h tareadas de una jornada de {{ $pa['jornada'] }} h{{ $pa['cerrada'] ? '' : ' · la semana aún no se cierra' }}</div>
+                @foreach ($pa['proyectos'] as $p)
+                    @php($fuera = $p['tareado'] !== null && abs($p['tareado'] - $p['asignado']) >= \App\Modules\Erp\Personal\Services\PersonalService::DESVIO_TAREO)
+                    <div style="display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; padding: 0.45rem 0.65rem; border-radius: 0.5rem; border: 1px solid {{ $fuera ? '#C2532F' : 'var(--tq-borde, var(--gray-200))' }}">
+                        <span style="min-width: 0"><span style="font-family: ui-monospace, monospace">{{ $p['codigo'] }}</span> · {{ $p['nombre'] }}<br><span style="color: var(--tq-texto-suave, var(--gray-500))">{{ $p['horas'] }} h tareadas</span></span>
+                        <span style="font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end">Asignado <b>{{ $p['asignado'] }} %</b><br>Tareó <b style="color: {{ $fuera ? '#C2532F' : 'inherit' }}">{{ $p['tareado'] === null ? '—' : $p['tareado'].' %' }}</b></span>
+                    </div>
+                @endforeach
+            </section>
+        @endif
         @foreach ($t['semanas'] as $s)
             <section style="display: flex; flex-direction: column; gap: 0.4rem">
                 <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600">

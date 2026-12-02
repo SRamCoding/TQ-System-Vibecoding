@@ -30,7 +30,7 @@ final class Asignacion extends Page
 {
     protected static ?string $slug = 'asignacion';
 
-    protected static ?string $title = 'Personal asignado';
+    protected static ?string $title = 'Personal en proyectos';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 

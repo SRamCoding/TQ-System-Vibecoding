@@ -145,7 +145,7 @@ enum Proceso: string
             // MV-035: el orden original, con Oportunidades al centro.
             self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.
-            self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal asignado', 'tareo' => 'Tareo'],
+            self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal en proyectos'],
             self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'plan-compras' => 'Plan de compras', 'acuerdos-precio' => 'Acuerdos de precio', 'herramientas' => 'Herramientas'],
             self::FacturacionCobranza => ['valorizaciones' => 'Valorizaciones', 'facturas-emitidas' => 'Facturas emitidas', 'cobranzas' => 'Cobranzas', 'conciliacion' => 'Conciliación bancaria'],
             self::Postventa => ['postventa' => 'Tickets y series', 'mantenimiento' => 'Mantenimiento preventivo', 'campo' => 'En campo', 'servicio-postventa' => 'Servicio y costo', 'suscripciones' => 'Suscripciones'],
@@ -165,7 +165,8 @@ enum Proceso: string
      */
     public static function rutasDentroDe(): array
     {
-        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades'];
+        // El tareo es la segunda pestaña de «Personal en proyectos»: dentro de él se ve la barra de Gerencia de proyectos.
+        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion'];
     }
 
     public function url(): string
