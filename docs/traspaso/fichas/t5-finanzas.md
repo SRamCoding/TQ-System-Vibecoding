@@ -24,6 +24,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   Facturas de proveedor (Finanzas).
 - **MV-016** (cruza módulos) · Sus pantallas se reparten entre Techquk, Facturación y cobranza y Finanzas.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
+- **MV-112** (ficha) · Botón «Consultar en el MEF» con año, unidad ejecutora y expediente para copiar; el captcha lo
+  resuelve la persona.
 - **MV-110** (cruza módulos) · Cobranza: ficha de la factura (SIAF a mano, requisitos, descuentos, gestiones), cifras y
   antigüedad, conciliación bancaria, estado de cuenta en PDF, notas de crédito y débito y factoring.
 
@@ -61,8 +63,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   (fecha y cuenta; dice cuánto llega). «Más»: nota de crédito o débito, vender la factura (factoring), «La entidad pagó
   al banco», cobrar la garantía retenida, estado de cuenta del cliente (PDF), responsable. Cuatro cajas:
   - **Dónde está el pago en la entidad** (solo contratos públicos): «Devengado hace 6 días · falta girar», expediente SIAF
-    y cuándo se anotó; los cinco pasos con su fecha (clic en un paso lo marca); «Marcar fase» (expediente, fase, fecha;
-    vacía la quita).
+    y cuándo se anotó; «Consultar en el MEF» (otra pestaña) con año, unidad ejecutora y expediente para copiar (MV-112); los cinco pasos con su fecha (clic en un paso lo marca); «Marcar fase» (expediente, unidad ejecutora que se guarda en el contrato, fase,
+    fecha; vacía la quita).
   - **Requisitos para cobrar:** cada uno con ✓ o «!» y en coral si falta, su nota y si tiene archivo; «Actualizar»
     (entregado, nota, archivo); «+ Requisito»; «Plantilla del contrato» (uno por línea, para las próximas facturas).
   - **De lo facturado a lo que llega:** factura con IGV, notas, detracción, retención del IGV, penalidad, garantía
@@ -156,8 +158,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   (sin recálculo de mayores gastos generales ni intereses). En consorcio «todo el contrato», no se separan los costos de
   los socios.
 - La comisión de la carta fianza (OS) se paga sin factura ni movimiento de banco.
-- (MV-110) Las fases del SIAF se marcan a mano: la consulta por expediente del MEF pide captcha (ver MV-110). Pendiente de
-  Sebastián: si quiere un botón que abra la consulta oficial con año, unidad ejecutora y expediente.
+- (MV-110) Las fases del SIAF se marcan a mano: la consulta por expediente del MEF pide captcha (ver MV-110 y MV-112).
+- (MV-112) No se comprobó si la consulta del MEF acepta los datos por el enlace: por eso se muestran para copiar. El año
+  de la consulta es el de la emisión de la factura.
 - (MV-110) La «conformidad» y la «factura entregada» se tratan como fases aunque en el SIAF son documentos del devengado.
 - (MV-110) La garantía se retiene sobre el total con IGV de cada factura (10 %).
 - (MV-110) El costo del factoring se carga a la partida de gastos generales del proyecto; los intereses se descuentan del
@@ -194,7 +197,7 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
   `requisitos_plantilla`, `factura_requisitos`, `cobranza_gestiones`, `extractos_bancarios`, `extracto_lineas`,
   `factorings`; columnas nuevas en `comprobantes` (`expediente_siaf`, `siaf_consultado_at`, `retencion`, `penalidad`,
   `penalidad_detalle`, `garantia_retenida`, `garantia_estado`, `garantia_cobrada`, `responsable_user_id`,
-  `referencia_id`, `motivo_nota`, `cedida`). Demo en `CobranzaCasosSeeder` y `Demo/archivos/estado-cuenta-banco-norte.csv`.
+  `referencia_id`, `motivo_nota`, `cedida`) y `contratos.unidad_ejecutora` (MV-112). Demo en `CobranzaCasosSeeder` y `Demo/archivos/estado-cuenta-banco-norte.csv`.
 
 
 - **v4** (ronda 1, MV-021): Comprobantes se parte en tres pantallas: Facturas emitidas y Cobranzas (nueva: lo que

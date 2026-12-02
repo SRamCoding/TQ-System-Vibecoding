@@ -1328,3 +1328,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Postventa, Proyectos, Almacén, Mien)
 - **Estado:** vigente
 - **Commit:** el de «Observación 10.4: Postventa»
+
+### MV-112 · 2026-12-02 · SIAF: botón «Consultar en el MEF» con los datos para copiar
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (a la pregunta del SIAF, opción A) «A, con el botón».
+- **Decisión:** en la ficha de la factura, un botón abre la consulta oficial del expediente en el MEF en otra pestaña y, al lado, el año, la unidad ejecutora de la entidad y el expediente SIAF, cada uno para copiar; la persona resuelve el captcha y anota la fase. La unidad ejecutora se guarda en el contrato. Completa MV-110 (las fases siguen a mano).
+- **Alcance:** ficha (t5-finanzas)
+- **Estado:** vigente
+- **Commit:** el de «SIAF: botón para consultar el expediente en el MEF (MV-112)»

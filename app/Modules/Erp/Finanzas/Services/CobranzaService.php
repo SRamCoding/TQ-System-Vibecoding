@@ -112,6 +112,29 @@ final class CobranzaService
         DB::table('siaf_fases')->updateOrInsert(['comprobante_id' => $comprobanteId, 'fase' => $fase], ['fecha' => $fecha->toDateString(), 'origen' => $origen, 'created_by' => auth()->id(), 'created_at' => now()]);
     }
 
+    /** MV-112: la consulta oficial del expediente en el MEF (pide captcha: la resuelve la persona). */
+    public const string URL_CONSULTA_MEF = 'https://apps2.mef.gob.pe/consulta-vfp-webapp/consultaExpediente.jspx';
+
+    /** @return array{anio: string, unidad: ?string, expediente: ?string} los datos que pide la consulta del MEF */
+    public function datosConsulta(Comprobante $c): array
+    {
+        return ['anio' => $c->emision->format('Y'), 'unidad' => $c->contrato_id === null ? null : DB::table('contratos')->where('id', $c->contrato_id)->value('unidad_ejecutora'), 'expediente' => $c->expediente_siaf];
+    }
+
+    public function unidadEjecutora(int $comprobanteId, ?string $codigo): void
+    {
+        $c = $this->factura($comprobanteId);
+        $codigo = $codigo === null ? null : trim($codigo);
+
+        if ($codigo !== null && $codigo !== '' && preg_match('/^\d{1,6}$/', $codigo) !== 1) {
+            throw new RuntimeException('La unidad ejecutora son hasta 6 números.');
+        }
+
+        if ($c->contrato_id !== null) {
+            DB::table('contratos')->where('id', $c->contrato_id)->update(['unidad_ejecutora' => $codigo === '' ? null : $codigo]);
+        }
+    }
+
     public function expediente(int $comprobanteId, ?string $numero): void
     {
         $numero = $numero === null ? null : trim($numero);

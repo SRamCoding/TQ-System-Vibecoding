@@ -212,14 +212,19 @@ final class FichaFactura extends Page
     {
         return Action::make('fase')->label('Marcar fase')->size('sm')->color('gray')->icon('heroicon-o-pencil-square')->visible(fn (): bool => $this->puedeCobrar())
             ->modalDescription('Mira el expediente en la consulta del MEF (pide captcha) y anota la fase con la fecha que ves. Al marcar «Girado», Mien avisa.')
-            ->fillForm(fn (array $arguments): array => ['fase' => $arguments['fase'] ?? null, 'fecha' => Calendario::hoy(), 'expediente' => $this->c()->expediente_siaf])
+            ->fillForm(fn (array $arguments): array => ['fase' => $arguments['fase'] ?? null, 'fecha' => Calendario::hoy(), 'expediente' => $this->c()->expediente_siaf,
+                'unidad' => app(CobranzaService::class)->datosConsulta($this->c())['unidad']])
             ->schema([
-                TextInput::make('expediente')->label('Expediente SIAF')->maxLength(10)->placeholder('0004821'),
+                Grid::make(2)->schema([
+                    TextInput::make('expediente')->label('Expediente SIAF')->maxLength(10)->placeholder('0004821'),
+                    TextInput::make('unidad')->label('Unidad ejecutora (de la entidad)')->maxLength(6)->placeholder('300712')->helperText('Se guarda en el contrato: sirve para todas sus facturas.'),
+                ]),
                 Select::make('fase')->label('Fase')->options(CobranzaService::FASES)->required(),
                 DatePicker::make('fecha')->label('Fecha (vacía para quitarla)')->format('Y-m-d'),
             ])
             ->action(fn (array $data) => $this->hacer(function () use ($data): void {
                 app(CobranzaService::class)->expediente($this->comprobante, $data['expediente'] ?? null);
+                app(CobranzaService::class)->unidadEjecutora($this->comprobante, $data['unidad'] ?? null);
                 app(CobranzaService::class)->marcarFase($this->comprobante, $data['fase'], filled($data['fecha']) ? CarbonImmutable::parse($data['fecha']) : null);
                 DB::table('comprobantes')->where('id', $this->comprobante)->update(['siaf_consultado_at' => Calendario::ahora()]);
             }, 'Fase anotada.'));

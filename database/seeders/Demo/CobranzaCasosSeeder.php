@@ -60,6 +60,11 @@ final class CobranzaCasosSeeder extends Seeder
             }
         };
 
+        // MV-112: la unidad ejecutora de cada entidad (códigos de demo, inventados).
+        foreach (['CT-2026-0001' => '300712', 'CT-2025-0003' => '400918', 'CT-2026-0003' => '301455'] as $codigo => $ue) {
+            DB::table('contratos')->where('codigo', $codigo)->update(['unidad_ejecutora' => $ue]);
+        }
+
         // La plantilla de requisitos del Gobierno Regional (el resto usa la de siempre).
         $cob->guardarPlantilla($contrato('CT-2026-0001'), ['Acta de conformidad', 'Informe de valorización', 'Guías de remisión', 'Panel fotográfico', 'Constancia de no adeudo (CCI)', 'Protocolo de pruebas firmado']);
 

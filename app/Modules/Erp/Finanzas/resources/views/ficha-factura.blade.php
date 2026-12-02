@@ -58,9 +58,24 @@
                         </div>
                     @endforeach
                 </div>
+                {{-- MV-112: la consulta oficial del MEF en otra pestaña, con los tres datos que pide para copiarlos. --}}
+                @php $q = $svc->datosConsulta($c); @endphp
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px">
+                    <x-filament::button size="sm" icon="heroicon-o-arrow-top-right-on-square" tag="a" :href="\App\Modules\Erp\Finanzas\Services\CobranzaService::URL_CONSULTA_MEF" target="_blank" rel="noopener">Consultar en el MEF</x-filament::button>
+                    @foreach (['Año' => $q['anio'], 'Unidad ejecutora' => $q['unidad'], 'Expediente' => $q['expediente']] as $etiqueta => $valor)
+                        @if ($valor)
+                            <button type="button" x-data="{ ok: false }" x-on:click="navigator.clipboard.writeText(@js($valor)); ok = true; setTimeout(() => ok = false, 1500)"
+                                style="border: 1px solid var(--tq-borde, var(--gray-200)); border-radius: 8px; padding: 3px 8px; background: transparent; cursor: pointer" title="Copiar">
+                                <span style="color: var(--gray-500)">{{ $etiqueta }}</span> <b style="font-family: ui-monospace, monospace">{{ $valor }}</b> <span x-text="ok ? '✓' : '⧉'"></span>
+                            </button>
+                        @else
+                            <span style="color: {{ $coral }}">falta {{ mb_strtolower($etiqueta) }}</span>
+                        @endif
+                    @endforeach
+                </div>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
                     {{ $this->faseAction }}
-                    <span class="tq-ff-sub">Se marca a mano: la consulta del expediente en el MEF pide captcha. Al marcar «Girado», avisa en Mien.</span>
+                    <span class="tq-ff-sub">La consulta del MEF pide un captcha: la resuelves tú, copias los datos y anotas aquí la fase con su fecha. Al marcar «Girado», avisa en Mien.</span>
                 </div>
             @endif
         </section>
