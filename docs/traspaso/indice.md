@@ -22,7 +22,7 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [op-solicitudes-permiso](fichas/op-solicitudes-permiso.md) | Opcional | aprobada | v1 | `aprobado/op-solicitudes-permiso-v1` |
 | [op-asistente](fichas/op-asistente.md) | Opcional | en curso (v1 aprobada) | v4 | `aprobado/op-asistente-v1` |
 | [op-gran-momento](fichas/op-gran-momento.md) | Opcional | aprobada | v1 | `aprobado/op-gran-momento-v1` |
-| [t6-postventa](fichas/t6-postventa.md) | Flujo 8 | aprobada | v1 | `aprobado/t6-postventa-v1` |
+| [t6-postventa](fichas/t6-postventa.md) | Flujo 8 | en curso (v1 aprobada) | v2 | `aprobado/t6-postventa-v1` |
 | [t7-personas](fichas/t7-personas.md) | Flujo 9 | en curso (v1 aprobada) | v2 | `aprobado/t7-personas-v1` |
 | [t8-tableros](fichas/t8-tableros.md) | Parte 5 | en curso (v1 aprobada) | v2 | `aprobado/t8-tableros-v1` |
 | [t9-cierre](fichas/t9-cierre.md) | Flujo 6 | aprobada | v1 | `aprobado/t9-cierre-v1` |

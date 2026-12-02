@@ -40,7 +40,7 @@
             @unless ($cerrada)
                 <div style="display: flex; gap: 8px; margin-top: 10px; align-items: center">
                     <select wire:model="momento" style="border-radius: 8px; border: 1px solid var(--gray-300); padding: 6px; background: transparent"><option value="antes">Antes</option><option value="despues">Después</option></select>
-                    <label style="flex: 1; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--gray-300); cursor: pointer">📷 Tomar foto<input type="file" accept="image/*" capture="environment" wire:model="foto" style="display: none"></label>
+                    <label style="flex: 1; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--gray-300); cursor: pointer; display: flex; gap: 6px; justify-content: center; align-items: center"><x-filament::icon icon="heroicon-o-camera" style="width: 20px; height: 20px" /> Tomar foto<input type="file" accept="image/*" capture="environment" wire:model="foto" style="display: none"></label>
                 </div>
                 <div wire:loading wire:target="foto" style="font-size: 13px; color: var(--gray-500)">Subiendo…</div>
             @endunless

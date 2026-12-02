@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Postventa\Services;
 use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Postventa\Models\VisitaTecnica;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
+use App\Modules\Nucleo\Excepciones\ImputacionRechazada;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Numeracion\FormatoNumeracion;
@@ -272,17 +273,25 @@ final class CampoService
             ? app(PartidasService::class)->destino($partida, null, 'Postventa en garantía: '.$v->titulo)
             : new CentroDeCosto((int) DB::table('centros_costo')->where('codigo', 'OPE')->value('id'));
         $imp = app(ImputacionService::class);
-        $imp->destinar($v, $destino, Calendario::ahora(), 'PEN');
+
+        try {
+            $imp->destinar($v, $destino, Calendario::ahora(), 'PEN');
+        } catch (ImputacionRechazada) {
+            // Supuesto (ficha): si el proyecto ya no acepta costos (cerrado), la postventa va a gasto directo de Operaciones.
+            $v->update(['en_garantia' => false]);
+            $imp->destinar($v, new CentroDeCosto((int) DB::table('centros_costo')->where('codigo', 'OPE')->value('id')), Calendario::ahora(), 'PEN');
+        }
+
         $imp->mover($v, MomentoImputacion::Comprometido, (string) $v->costo);
         $imp->mover($v, MomentoImputacion::Ejecutado, (string) $v->costo);
     }
 
-    /** La partida donde cae la postventa de un proyecto: la de garantía si existe; si no, la no presupuestada o gastos generales. */
+    /** La partida donde cae la postventa de un proyecto: la de garantía si existe; si no, gastos generales. */
     public static function partidaGarantia(int $proyectoId): ?int
     {
         $base = fn () => DB::table('partidas_control')->where('proyecto_id', $proyectoId)->where('es_hoja', true);
 
-        return ($base()->where('nombre', 'ilike', '%garant%')->value('id') ?? $base()->where('es_no_presupuestado', true)->value('id') ?? $base()->where('es_gastos_generales', true)->value('id'))
+        return ($base()->where('nombre', 'ilike', '%garant%')->where('es_no_presupuestado', false)->value('id') ?? $base()->where('es_gastos_generales', true)->value('id'))
             ?? DB::table('partidas_control')->where('proyecto_id', $proyectoId)->where('es_gastos_generales', true)->value('id');
     }
 

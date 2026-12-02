@@ -1319,3 +1319,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Facturación y cobranza, Finanzas, Contratos, Proyectos, Mien)
 - **Estado:** vigente
 - **Commit:** el de «Observación 10.3: Facturación y cobranza»
+
+### MV-111 · 2026-12-02 · Postventa: costo por proyecto, preventivo, técnico en el celular, QR, portal, encuesta, RMA, indicadores y soluciones anteriores
+
+- **Ficha:** `fichas/t6-postventa.md`
+- **Dijo Sebastián:** (observaciones-10, punto 4) cada visita en garantía (horas a su costo, repuestos, movilidad) «se carga al proyecto» del equipo y el margen real lo incluye, con tabla de margen al entregar y con postventa (coral si baja más de 2 puntos), «lo que se cobra (fuera de garantía) es ingreso, no costo»; planes de mantenimiento preventivo que crean solas sus visitas con lista de chequeo por tipo de equipo e informe en PDF (chequeos, hallazgos, fotos, firma), hallazgos que abren ticket, vencidas en coral con aviso en Mien; el técnico en el celular (su día, chequeo, fotos, materiales del almacén o de la camioneta, firma, «Cerrar visita»); QR por serie con página pública para reportar fallas y la historia si tiene sesión, etiquetas por lote; portal del cliente por enlace revocable; encuesta al cerrar el ticket (en el MVP el enlace se copia), resumen del trimestre y aviso a Gerencia con 2 o menos; RMA con seguimiento y equipo de respaldo; indicadores con meta 95 % y equipos con 3 o más fallas en 6 meses («Reclamar al fabricante» o «Cambiar equipo»); soluciones anteriores del mismo modelo y sugerencia de la IA («sugerido, lo decides tú»; en la demo ya sugeridas).
+- **Decisión:** lo dicho.
+- **Alcance:** cruza módulos (Postventa, Proyectos, Almacén, Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 10.4: Postventa»
