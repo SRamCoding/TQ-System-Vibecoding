@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v2, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v2
+- **Estado:** en curso (v3, décima tanda; la v1 quedó aprobada)
+- **Versión:** v3
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -25,6 +25,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 - **MV-003** (ficha) · El gasto de demostración se va con las órdenes: aquí se reemplaza en los costos de proyecto
   (queda solo para el gasto directo de la empresa).
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
+- **MV-108** (cruza módulos) · Almacén completo: kardex, series de Postventa, conteo con aprobación desde S/ 1,000, kits,
+  almacenes de obra, devolución de obra y al proveedor, venta de material; nunca ingreso sin orden; permiso por movimiento.
+
 
 ## Pantallas y navegación
 
@@ -47,6 +50,25 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 - **Almacén** `/almacen`: stock del Almacén Central con reservado, disponible y costo promedio; el valor del stock en
   el subtítulo.
 - **Contratos → Garantías:** la comisión muestra su orden de servicio («OS-2026-0012 › gastos generales»).
+- **Almacén** (Inicio → Abastecer → Almacén, `/almacen`): chips por almacén (central y uno por obra, con su valor) y
+  «+ Almacén de obra»; cifras: valor del stock, reservado para obras, bajo el mínimo, devoluciones de obra del mes (cuánto
+  bajaron el costo de cuántos proyectos), último conteo con su diferencia. Botones: Recibir (lleva a Órdenes: no hay
+  ingreso sin orden), Despachar a obra (lleva a Requerimientos), Devolución de obra, Transferir, Consumir en obra (solo en
+  un almacén de obra), Contar inventario, Armar kit, Devolver al proveedor, Vender material. Tabla con buscador: código,
+  ítem (etiquetas «bajo el mínimo», «contar este mes», «N dañado»), und., stock, reservado, disponible, costo promedio,
+  series o kit. Clic en la fila abre la ficha del ítem.
+- **Ficha del ítem** (`/almacen/item/{producto}`): stock por almacén, mínimo y máximo (editar), receta si es kit, kardex
+  con chips por almacén (fecha, movimiento, documento, entra, sale, saldo, costo promedio) y sus series.
+- **Conteo** (`/almacen/conteo/{n}`): una fila por ítem con lo que dice el sistema y lo contado; guardar, cerrar y, si el
+  ajuste pasa el monto, aprobar (aparece en Mien de quien tiene el permiso).
+- **Series** (`/almacen/series`, «Buscar una serie»): buscador; la tarjeta de la serie muestra dónde está, garantía (la
+  más tardía entre la nuestra y la del fabricante) y su historia (comprada, recibida, despachada, instalada, tickets).
+- **Ficha del proyecto → Más → «Series instaladas aquí»** abre las series filtradas por el proyecto.
+- **Órdenes → Recibir**: si el ítem lleva serie y va al almacén, una serie por unidad. **Requerimientos → Despachar**:
+  se marcan las series que salen. **Tickets → Nuevo ticket**: la serie se busca y trae cliente, garantía e instalación.
+- **Finanzas:** «Notas de crédito por recibir (N)» en Facturas de proveedor y «Ventas de material por facturar (N)» en
+  Facturas emitidas.
+
 
 ## Operaciones
 
@@ -103,6 +125,19 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   escenario del flujo 7.
 - Los 9 proyectos de la cartera: sus 104 costos son ahora 104 órdenes directas (100 unidades de monto ÷ 100), con los
   mismos montos de antes; 111 órdenes en total.
+- **Kardex:** costo promedio ponderado al entrar; toda salida sale al promedio vigente y nunca deja el disponible negativo.
+- **Devolución de obra:** baja el costo del proyecto en la misma partida donde se cargó y al costo con que salió (primero
+  ejecutado, luego comprometido). En buen estado vuelve disponible; dañado queda aparte, no disponible.
+- **Almacén de obra:** lo transferido no es costo del proyecto hasta que se consume (comprometido y ejecutado en la
+  partida elegida). Un proyecto no se cierra mientras su almacén de obra tenga stock (verificación de cierre que bloquea).
+- **Conteo:** ajuste total (valorizado al promedio) mayor a S/ 1,000.00 en valor absoluto espera aprobación (parámetro
+  `almacen.ajuste_con_aprobacion`); por debajo se ajusta al cerrar.
+- **Series:** las de Postventa; un ítem con serie recibido al almacén exige una por unidad y no se repiten.
+- **Devolución al proveedor:** sale del almacén al costo de la orden y deja una nota de crédito pendiente en Finanzas.
+- **Venta de material:** sale al promedio; el margen es precio menos costo; queda por facturar en Finanzas.
+- **Permisos:** uno por movimiento (`almacen.devolucion-obra`, `transferir`, `consumir`, `contar`, `aprobar-ajuste`,
+  `kits`, `devolver-proveedor`, `vender`, `crear-almacen`, `stock-minimo`).
+
 
 ## Supuestos sin confirmar
 
@@ -113,6 +148,15 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - La recepción en almacén de algo imputado a un proyecto no se maneja (lo imputado se recibe en obra).
 - Importación (embarque y prorrateo), servicios con vigencia, viáticos y combustible tienen su tipo pero no su
   comportamiento propio todavía; la reclasificación de un gasto ya hecho sigue siendo la del plan 2.8 que ya existía.
+- El stock anterior a la décima tanda no tiene series: se exigen solo donde ya hay series registradas o se escriben.
+- La garantía de una serie es la más tardía entre la de Techquk y la del fabricante.
+- Solo las pérdidas de un conteo van a gasto directo (centro SUM, rubro «Ajustes de inventario»); los sobrantes solo
+  suben el stock.
+- Desarmar un kit devuelve los componentes al costo promedio vigente.
+- «Contar este mes» marca los ítems que no se contaron en 90 días.
+- El saldo inicial anterior al kardex aparece como «Inventario inicial».
+- Un consumo en obra no se ata a un requerimiento en la pantalla.
+
 
 ## Atajos tomados
 
@@ -121,15 +165,30 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - «Marcar pagada» mueve lo pagado sin Tesorería.
 - Los proveedores de las órdenes directas de la demo van solo con su nombre (sin ficha).
 - El gasto directo de la empresa sigue entrando por el gasto de demostración.
+- (MV-108) Las vistas del Almacén consultan tablas con `DB::table` desde el servicio, y la verificación de cierre del
+  almacén de obra vive en el provider de Almacén con una consulta directa; el tipo de movimiento es texto.
+- (MV-108) La ficha del proyecto enlaza a una página de Almacén (cruce de módulos por la pantalla).
+
 
 ## Dónde está en el código
 
 `app/Modules/Erp/Compras/` (provider, migración con los tipos y el Almacén Central, modelos,
 `Services/ComprasService.php`, `Filament/Resources/Requerimientos`, `Filament/Resources/Ordenes`,
-`Filament/Pages/Almacen.php`, `resources/views/cuadro.blade.php`); la comisión en `ContratosService::registrarGarantia()`;
-datos en `DemoSeeder::compraDemo()` y `plazaDeArmas()`.
+`resources/views/cuadro.blade.php`); la comisión en `ContratosService::registrarGarantia()`;
+datos en `DemoSeeder::compraDemo()` y `plazaDeArmas()`. El Almacén en `app/Modules/Erp/Almacen/` (servicio, cuatro
+páginas, migración) y su demo en `AlmacenCasosSeeder`.
 
 ## Cambios desde la versión anterior
+
+- **v3** (décima tanda, MV-108): el Almacén deja de ser una página de Compras y pasa a su módulo
+  `app/Modules/Erp/Almacen` con kardex, series, conteos, kits, almacenes de obra, transferencias, devoluciones y venta
+  (ver Pantallas y Reglas). Tablas nuevas: `kit_componentes`, `serie_eventos`, `conteos`, `conteo_lineas`,
+  `consumos_obra`, `devoluciones_obra`, `devoluciones_proveedor`, `ventas_material`; columnas nuevas en `stock`
+  (mínimo, máximo, dañado), `movimientos_almacen` (saldo, costo promedio, partida, referencia, motivo, series),
+  `productos.es_kit` y `series` (almacén, instalada por). Demo en `AlmacenCasosSeeder`: dos almacenes de obra, series
+  con historia (una con ticket), devolución de obra, conteo cerrado y otro en curso, kit armado, transferencia,
+  devolución al proveedor con NC pendiente y una venta.
+
 
 - **v2** (ronda 1, MV-027 y MV-028):
   - **Ofertas de proveedor:** cada una lleva su código `OFP-001`, `OFP-002`… (correlativo global; las que ya existían
