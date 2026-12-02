@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Demanda y selección · maqueta (observación 11.4.3)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{--surface-2:#fff;--border:rgba(0,0,0,.1);--border-strong:rgba(0,0,0,.2);--border-stronger:rgba(0,0,0,.4);--bg-neutral:#f1efe8;--text-primary:#1f1f1f;--text-secondary:#666;--text-danger:#C2532F;--bg-danger:#fae6df;--border-danger:#e9b5a3;--text-warning:#B7791F;--bg-warning:#faeeda;--border-warning:#efcf9a;--text-success:#2F7D4F;--bg-success:#e3f1e8;--border-success:#a8d3b8;--radius:8px}
+body{font-family:Inter,system-ui,sans-serif;background:#f7f6f2;color:var(--text-primary);max-width:760px;margin:24px auto;padding:0 16px}
+.cd{background:var(--surface-2);border:0.5px solid var(--border);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pill{font-size:12px;padding:2px 10px;border-radius:999px;border:0.5px solid var(--border-strong);color:var(--text-secondary);white-space:nowrap}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--bg-neutral)}
+.sub{font-size:12px;color:var(--text-secondary)}
+.emb{display:flex;gap:6px;flex-wrap:wrap}.emb span{font-size:12px;padding:2px 8px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-secondary)}
+.ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.k{background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px}.k b{display:block;font-size:22px;font-weight:500}
+button{font:inherit;font-size:13px;border:0.5px solid var(--border-strong);background:transparent;border-radius:var(--radius);padding:4px 10px}
+</style></head><body>
+<p class="sub">Maqueta de la observación 11, punto 4.3 (Demanda y selección en tarjetas). Datos inventados. Los colores reales siguen al ambiente.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<div class="k"><span class="sub">Faltan este mes</span><b style="color:var(--text-danger)">2</b></div>
+<div class="k"><span class="sub">Faltan en 90 días</span><b>5</b></div>
+<div class="k"><span class="sub">Vacantes abiertas</span><b>3</b></div>
+<div class="k"><span class="sub">Libres hoy</span><b>4</b></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill" style="color:var(--text-primary);border-color:var(--border-stronger)">Sin cubrir 3</span><span class="pill">Buscando 2</span><span class="pill">Probables 1</span><span class="pill">Cubiertas 1</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div class="cd" style="border-left:3px solid var(--text-danger)">
+<div style="display:flex;gap:10px;align-items:flex-start"><div class="ic" style="background:var(--bg-danger);color:var(--text-danger)"><i class="ti ti-tool"></i></div>
+<div style="flex:1"><div style="font-weight:500;font-size:15px">2 técnicos</div><div class="sub">PRY-2026-0005 · Cámaras del hospital</div></div>
+<span class="pill" style="color:var(--text-danger);border-color:var(--border-danger)">Sin vacante</span></div>
+<div class="bar"><span style="width:33%;background:var(--text-success)"></span></div>
+<div style="display:flex;justify-content:space-between" class="sub"><span>1 de 3 cubierto</span><span style="color:var(--text-danger)">arranca 02/02 · en 61 días</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">Carla se libera recién el 15/03</span><button>Abrir vacante</button></div></div>
+<div class="cd" style="border-left:3px solid var(--text-warning)">
+<div style="display:flex;gap:10px;align-items:flex-start"><div class="ic" style="background:var(--bg-warning);color:var(--text-warning)"><i class="ti ti-tool"></i></div>
+<div style="flex:1"><div style="font-weight:500;font-size:15px">2 técnicos</div><div class="sub">PRY-2026-0001 · Red de datos GORE</div></div>
+<span class="pill" style="color:var(--text-warning);border-color:var(--border-warning)">Buscando · 12 días</span></div>
+<div class="bar"><span style="width:50%;background:var(--text-success)"></span></div>
+<div style="display:flex;justify-content:space-between" class="sub"><span>1 de 2 contratado</span><span>desde 01/12</span></div>
+<div class="emb"><span>3 postulantes</span><span>1 entrevistado</span><span style="background:var(--bg-success);color:var(--text-success)">1 contratado</span></div></div>
+<div class="cd" style="border-left:3px solid var(--border-stronger)">
+<div style="display:flex;gap:10px;align-items:flex-start"><div class="ic" style="background:var(--bg-neutral);color:var(--text-secondary)"><i class="ti ti-user-star"></i></div>
+<div style="flex:1"><div style="font-weight:500;font-size:15px">1 especialista</div><div class="sub">Oportunidad · Data center UNPRG (50 %)</div></div>
+<span class="pill">Probable</span></div>
+<div class="bar"></div>
+<div style="display:flex;justify-content:space-between" class="sub"><span>Si se gana</span><span>marzo</span></div></div>
+<div class="cd" style="border-left:3px solid var(--text-success)">
+<div style="display:flex;gap:10px;align-items:flex-start"><div class="ic" style="background:var(--bg-success);color:var(--text-success)"><i class="ti ti-user-check"></i></div>
+<div style="flex:1"><div style="font-weight:500;font-size:15px">1 ayudante</div><div class="sub">PRY-2026-0003 · Cimentación postes</div></div>
+<span class="pill" style="color:var(--text-success);border-color:var(--border-success)">Cubierta</span></div>
+<div class="bar"><span style="width:100%;background:var(--text-success)"></span></div>
+<div style="display:flex;justify-content:space-between" class="sub"><span>Luis Vela · habilitación incompleta</span><span style="color:var(--text-warning)">falta SCTR</span></div></div>
+</div></div></body></html>

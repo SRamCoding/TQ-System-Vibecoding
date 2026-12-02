@@ -47,3 +47,9 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 | 10.2 Abastecer | `abastecer/` | `Main.dc.html`, `Requerimiento.dc.html`, `Proveedor.dc.html`, `Entregas.dc.html`, `Plan.dc.html` |
 | 10.3 Facturación y cobranza | `cobranza/` | `Main.dc.html`, `Documentos.dc.html`, `Cobranzas.dc.html`, `Conciliacion.dc.html`. Las fases del SIAF: primero investigar |
 | 10.4 Postventa | `postventa/` | `Main.dc.html` (costo e indicadores), `Preventivo.dc.html`, `Campo.dc.html` (técnico, QR y portal), `Ticket.dc.html` (ticket, RMA y encuesta) |
+
+## Undécima tanda
+
+| Observación | Carpeta | Archivo que manda |
+|---|---|---|
+| 11.4.3 Demanda y selección en tarjetas | `personas/` | `demanda-seleccion.html` (cifras, chips, una tarjeta por necesidad de gente en sus cuatro estados) |

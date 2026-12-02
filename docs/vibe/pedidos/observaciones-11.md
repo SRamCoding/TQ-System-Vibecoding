@@ -83,24 +83,43 @@ selección, Planilla). Se construyen en este orden. La planilla real queda fuera
    postulación de una licitación, el requisito «Certificados y experiencia del personal clave» deja elegir a las
    personas y adjunta sus hojas; si un certificado vence antes de la fecha de presentación, aviso coral.
 
-3. **Selección por vacante, en tarjetas** (Demanda y selección). **Hoy:** una tabla donde la vacante se repite en cada
-   candidato. **Se quiere:** tarjetas en dos columnas, una por vacante: categoría, proyecto (o «empresa»), cantidad y
-   cuántas faltan, desde cuándo, **días abierta**, y su embudo en una barra (postulantes → entrevistados → contratados).
-   Orden por urgencia (la que empieza antes y le faltan más, primero), filtros en chips (abiertas, cubiertas, por
-   proyecto). Clic: panel deslizante con sus candidatos (nombre, DNI, CV, fecha de entrevista, quién entrevistó, nota) y
-   las acciones de cada uno (entrevistar, contratar, descartar con motivo de una lista). Al cubrirse, la tarjeta pasa a
-   «cubierta» y la vacante se cierra sola.
+3. **Demanda y selección en una sola pantalla de tarjetas, como Gerencia de proyectos** (reemplaza las dos tablas
+   de hoy; ajuste de Sebastián del 2026-12-02, maqueta en `lienzos/personas/demanda-seleccion.html`). Cada tarjeta es
+   **una necesidad de gente**: una categoría, para un proyecto (u oportunidad) y desde una fecha, que sale del cálculo
+   del punto 1. Vacante y demanda dejan de estar separadas: la vacante vive dentro de su tarjeta.
+   - **Arriba, cuatro cifras:** faltan este mes (coral si hay), faltan en 90 días, vacantes abiertas, libres hoy.
+   - **Filtros en chips** con su cantidad: Sin cubrir, Buscando, Probables, Cubiertas. Buscador por categoría o proyecto.
+   - **Tarjetas en dos columnas** (una en pantallas angostas), **orden por urgencia** (sin vacante y arranca antes,
+     primero; luego buscando con más días abierta; probables y cubiertas al final). Al filtrar, se reacomodan
+     deslizándose. Borde izquierdo con el color de su estado.
+   - **Cada tarjeta:** ícono de la categoría en círculo; «2 técnicos» (lo que falta); proyecto u oportunidad con su
+     código y nombre corto; insignia de estado; una **barra de cobertura** (cubiertos de lo necesario: «1 de 3
+     cubierto»); la fecha de inicio con cuántos días faltan («arranca 02/02 · en 61 días», coral a menos de 30 días sin
+     cubrir).
+   - **Cuatro estados**, cada uno con lo suyo abajo:
+     - **Sin vacante** (coral): por qué falta («Carla se libera recién el 15/03») y botón **«Abrir vacante»** con la
+       categoría, el proyecto, la cantidad y la fecha ya puestas.
+     - **Buscando** (ámbar): días abierta en la insignia («Buscando · 12 días») y el **embudo** en chips: postulantes,
+       entrevistados, contratados.
+     - **Probable** (gris): sale de una oportunidad abierta, con su probabilidad («Data center UNPRG (50 %)») y el mes;
+       sin botón hasta que se gane (al ganarse pasa a Sin vacante o Buscando).
+     - **Cubierta** (verde): quién la cubrió; si le falta habilitación, «falta SCTR» en ámbar (punto 4). Se cierra sola
+       al completar la cantidad.
+   - **Clic:** panel deslizante con la necesidad (de dónde sale) y los candidatos de su vacante (nombre, DNI, CV, fecha
+     de entrevista, quién entrevistó, nota) con sus acciones: entrevistar, contratar, descartar con motivo de una lista.
+     **Doble clic:** la ficha de la vacante. «+ Nueva vacante» sigue arriba para lo que no sale de un proyecto (por
+     ejemplo, una vacante de oficina: tarjeta con «empresa» en lugar de proyecto).
 
 4. **Contratar con su habilitación completa** (Demanda y selección y Fichas laborales). Al contratar, la ficha nace
    pidiendo los documentos de habilitación (SCTR, examen médico ocupacional e inducción) y las certificaciones que
    tenga marcadas su categoría; mientras falte alguno, la ficha muestra «Habilitación incompleta» y **no se puede
    tarear** (salvo la autorización con motivo que ya existe). Aviso en Mien a RRHH con lo que falta.
 
-5. **La tabla de demanda con el estilo de la app.** **Hoy:** los encabezados salen pegados y los números desalineados
-   (la vista usa clases de estilo que no se cargan). **Se quiere:** cifras arriba (activos, libres, faltan este mes,
-   vacantes abiertas) y la demanda del punto 1 debajo, con la brecha en coral, en claro y oscuro.
+5. **Fuera la tabla de demanda de hoy** (encabezados pegados, números desalineados): la reemplazan las cifras y las
+   tarjetas del punto 3, en claro y oscuro.
 
-**Datos de demo:** un proyecto en preparación que arranca el mes que viene y abre brecha de técnicos; alguien que se
+**Datos de demo:** que se vea una tarjeta de cada estado (sin vacante, buscando, probable y cubierta con habilitación
+incompleta); un proyecto en preparación que arranca el mes que viene y abre brecha de técnicos; alguien que se
 libera en dos meses; una oportunidad probable que suma demanda «probable»; dos vacantes (una abierta con tres
 candidatos en distintos pasos, otra cubierta); una persona con certificación por vencer antes de una licitación; una
 contratación con habilitación incompleta que no deja tarear.
