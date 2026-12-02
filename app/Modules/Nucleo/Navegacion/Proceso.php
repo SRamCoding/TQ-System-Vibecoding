@@ -148,7 +148,7 @@ enum Proceso: string
             self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal asignado', 'tareo' => 'Tareo'],
             self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'plan-compras' => 'Plan de compras', 'acuerdos-precio' => 'Acuerdos de precio', 'herramientas' => 'Herramientas'],
             self::FacturacionCobranza => ['valorizaciones' => 'Valorizaciones', 'facturas-emitidas' => 'Facturas emitidas', 'cobranzas' => 'Cobranzas', 'conciliacion' => 'Conciliación bancaria'],
-            self::Postventa => ['postventa' => 'Tickets y series', 'suscripciones' => 'Suscripciones'],
+            self::Postventa => ['postventa' => 'Tickets y series', 'mantenimiento' => 'Mantenimiento preventivo', 'campo' => 'En campo', 'servicio-postventa' => 'Servicio y costo', 'suscripciones' => 'Suscripciones'],
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],
             self::Finanzas => ['facturas-proveedor' => 'Facturas de proveedor', 'tablero-pagos' => 'Tablero de pagos', 'flujo-caja' => 'Flujo de caja y conciliación', 'rendiciones' => 'Rendiciones', 'servicios-vigencia' => 'Servicios con vigencia', 'exportar-contador' => 'Para el contador'],
             self::Personas => ['fichas-laborales' => 'Fichas laborales', 'vacantes' => 'Demanda y selección', 'planilla' => 'Planilla'],

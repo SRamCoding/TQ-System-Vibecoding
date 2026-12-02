@@ -26,6 +26,9 @@ final readonly class PostventaService
 
     public const string PERMISO_ATENDER = 'erp.postventa.atender';
 
+    /** Observación 10.4: quien recibe el aviso de las notas bajas de la encuesta. */
+    public const string PERMISO_GERENCIA = 'erp.postventa.gerencia';
+
     /** Horas de atención por prioridad (SLA). */
     public const array SLA = ['alta' => 8, 'media' => 24, 'baja' => 72];
 
@@ -167,7 +170,12 @@ final readonly class PostventaService
     public function cambiarEstado(int $ticketId, string $estado, ?string $solucion = null): void
     {
         DB::table('tickets_postventa')->where('id', $ticketId)->update(['estado' => $estado, 'solucion' => $solucion ?? DB::raw('solucion'),
-            'resuelto_at' => in_array($estado, ['resuelto', 'cerrado'], true) ? Calendario::ahora() : null, 'updated_at' => now()]);
+            'resuelto_at' => in_array($estado, ['resuelto', 'cerrado'], true) ? (DB::table('tickets_postventa')->where('id', $ticketId)->value('resuelto_at') ?? Calendario::ahora()) : null, 'updated_at' => now()]);
+
+        // Observación 10.4: al resolverse nace la encuesta (su enlace se copia y se manda al cliente).
+        if (in_array($estado, ['resuelto', 'cerrado'], true)) {
+            app(ServicioService::class)->encuesta($ticketId);
+        }
     }
 
     public function visita(int $ticketId, CarbonImmutable $fecha, string $tecnico, string $horas, string $materiales, ?string $nota): void

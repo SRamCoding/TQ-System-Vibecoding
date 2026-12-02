@@ -51,15 +51,16 @@ final class AlmacenService
     public const string PARAMETRO_APROBACION = 'almacen.ajuste_con_aprobacion';
 
     /** Lo que entra (suma a la cantidad) y lo que sale. Reserva y liberación no mueven la cantidad (no van al kardex). */
-    public const array ENTRADAS = ['ingreso', 'devolucion_obra', 'transferencia_entrada', 'ajuste_ingreso', 'kit_armado', 'kit_componente_vuelve'];
+    public const array ENTRADAS = ['ingreso', 'devolucion_obra', 'transferencia_entrada', 'ajuste_ingreso', 'kit_armado', 'kit_componente_vuelve', 'respaldo_vuelve'];
 
-    public const array SALIDAS = ['salida', 'consumo', 'transferencia_salida', 'ajuste_salida', 'kit_componente', 'kit_desarmado', 'devolucion_proveedor', 'venta'];
+    public const array SALIDAS = ['salida', 'consumo', 'transferencia_salida', 'ajuste_salida', 'kit_componente', 'kit_desarmado', 'devolucion_proveedor', 'venta', 'postventa', 'respaldo_prestado'];
 
     public const array NOMBRES = [
         'ingreso' => 'Ingreso por orden', 'salida' => 'Despacho a obra', 'consumo' => 'Consumo en obra', 'devolucion_obra' => 'Devolución de obra',
         'transferencia_salida' => 'Transferencia (sale)', 'transferencia_entrada' => 'Transferencia (entra)', 'ajuste_ingreso' => 'Ajuste por inventario (+)',
         'ajuste_salida' => 'Ajuste por inventario (−)', 'kit_armado' => 'Kit armado', 'kit_componente' => 'Componente a un kit', 'kit_desarmado' => 'Kit desarmado',
         'kit_componente_vuelve' => 'Componente de un kit desarmado', 'devolucion_proveedor' => 'Devolución al proveedor', 'venta' => 'Venta de material',
+        'postventa' => 'Usado en postventa', 'respaldo_prestado' => 'Equipo de respaldo prestado', 'respaldo_vuelve' => 'Equipo de respaldo devuelto',
     ];
 
     public function central(): int

@@ -56,6 +56,9 @@ final class VerProyecto extends ViewRecord
                 // Observación 10.2: qué comprar y en qué semana para este proyecto.
                 Action::make('planCompras')->label('Plan de compras')->icon('heroicon-o-calendar-days')->color('gray')
                     ->url(fn (Proyecto $record): string => PlanCompras::getUrl(['proyecto' => $record->id])),
+                // Observación 10.4: las etiquetas QR de sus equipos, para imprimir.
+                Action::make('etiquetasQr')->label('Etiquetas QR de sus equipos')->icon('heroicon-o-qr-code')->color('gray')
+                    ->url(fn (Proyecto $record): string => route('postventa.etiquetas', ['proyecto' => $record->id]), shouldOpenInNewTab: true),
                 AccionFilament::desde('erp.proyectos.quitar-foto', fn (Proyecto $record): array => ['proyecto_id' => $record->id], $this->avisarGuardado(...))
                     ->label('Quitar la foto')->icon('heroicon-o-trash')->color('gray')
                     ->requiresConfirmation()->modalDescription('La tarjeta y la cabecera vuelven al dibujo del sistema.')

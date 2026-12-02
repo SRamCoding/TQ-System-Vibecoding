@@ -73,6 +73,8 @@ final class Tickets extends Page implements HasTable
                 ->when($v === 'cerrados', fn ($q) => $q->whereIn('t.estado', ['resuelto', 'cerrado']))
                 ->orderBy('t.vence_at')->get(['t.*', 'p.razon_social as cliente'])->map(fn (object $t): array => ['__key' => (string) $t->id, ...(array) $t])->all())
             ->paginated(false)
+            // Observación 10.4: clic en un ticket abre su ficha (soluciones anteriores, RMA, visitas y encuesta).
+            ->recordUrl(fn (array $record): string => FichaTicket::getUrl(['ticket' => (int) $record['id']]))
             ->columns([
                 TextColumn::make('codigo')->label('Ticket')->fontFamily('mono')->description(fn (array $record): string => ucfirst($record['prioridad'])),
                 TextColumn::make('cliente')->label('Cliente')->wrap(),

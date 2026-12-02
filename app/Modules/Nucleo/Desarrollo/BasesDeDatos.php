@@ -31,7 +31,7 @@ final class BasesDeDatos
         'permisos_por_ambito', 'incompatibilidades_permisos', 'parametros', 'preferencias_usuario', 'estado_interfaz_usuario',
         'aplicaciones_en_escritorio', 'aplicaciones_ocultas', 'aplicaciones_orden', 'aplicaciones_principales', 'aplicaciones_propias',
         'tipos_motivo', 'motivos', 'estados', 'transiciones_estado', 'reglas_aprobacion', 'pasos_regla_aprobacion', 'alerta_tipo_roles',
-        'configuracion_pasos', 'controles_cruce', 'seace_lineas', 'seace_rubros', 'seace_sugerencias', 'seace_busqueda_cambios',
+        'configuracion_pasos', 'controles_cruce', 'seace_lineas', 'seace_rubros', 'seace_sugerencias', 'seace_busqueda_cambios', 'plantillas_chequeo',
     ];
 
     /** Lo leído del OECE: es real, va también a la base limpia. */
