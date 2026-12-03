@@ -157,6 +157,15 @@ lo que se construya después también:
   pestaña (`nucleo::filament.enlaces`). Los `redirect()` del servidor quedan para después de una acción (crear,
   aprobar), no para navegar. Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (`target="_blank"`)
   para que Mien quede abierto; lo que se resuelve ahí mismo no abre nada.
+- **Se actualiza solo la parte que cambia** (MV-132). Paginar, filtrar con chips, buscar, ordenar, cambiar de
+  pestaña interna o abrir un panel cambia la tabla, la lista o el bloque, nunca la página entera: con Livewire (una
+  propiedad y su parte de la vista) o en el navegador con Alpine cuando los datos ya están (las páginas de cada grupo
+  de Mien). La franja de carga de arriba es solo para cambiar de pantalla; lo que tarda dentro de una pantalla muestra
+  un indicador chico en su caja (filas atenuadas o una línea fina arriba). No se pierde la posición del scroll ni lo
+  escrito en otros campos. Las pestañas internas que son páginas distintas (Asignación/Tareo, Personas/Planilla, las
+  vistas de Oportunidades) son enlaces con `data-tq-interna` (o pestañas de Filament): cambian sin recargar, sin la
+  franja y sin mover el scroll. Una pestaña o un filtro nuevo nunca se hace como enlace a la misma página con
+  `?parametro=`.
 
 ## Componentes en ejecución
 

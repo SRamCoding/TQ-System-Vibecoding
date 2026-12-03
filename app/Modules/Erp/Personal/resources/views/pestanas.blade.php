@@ -9,10 +9,10 @@
         .dark .tq-pp-pestanas .fi-tabs-item:focus-visible { outline-color: var(--primary-400); }
     </style>
     <x-filament::tabs label="Personal en proyectos" contained>
-        <x-filament::tabs.item tag="a" href="/asignacion" :active="$activa === 'asignacion'" icon="heroicon-o-user-group">
+        <x-filament::tabs.item tag="a" data-tq-interna href="/asignacion" :active="$activa === 'asignacion'" icon="heroicon-o-user-group">
             Asignación
         </x-filament::tabs.item>
-        <x-filament::tabs.item tag="a" href="/tareo" :active="$activa === 'tareo'" icon="heroicon-o-clock">
+        <x-filament::tabs.item tag="a" data-tq-interna href="/tareo" :active="$activa === 'tareo'" icon="heroicon-o-clock">
             Tareo
         </x-filament::tabs.item>
     </x-filament::tabs>

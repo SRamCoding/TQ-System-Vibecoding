@@ -27,6 +27,8 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-132** (Mien y plataforma) · Cada grupo de «Para hoy» con páginas de 5 («1–5 de 12», ‹ › y puntitos hasta seis
+  páginas); el título sigue con el total; pasar de página mueve solo ese grupo, deslizando sus filas.
 - **MV-131** (plataforma) · Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (filas, botones
   «Ver», alertas de «A vigilar», la cita y las filas de «De dónde sale», el aviso de la campana); Aprobar, Programar y
   «De dónde sale» se resuelven ahí mismo.
@@ -116,6 +118,10 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 - **Resueltos hoy** = pendientes que la persona tuvo hoy y ya no tiene. **Anillo** = resueltos ÷ (resueltos +
   pendientes).
 - **Agrupar:** desde 3 del mismo tipo dentro de la misma urgencia.
+- **Páginas (MV-132):** 5 filas por página en cada grupo (una fila agrupada cuenta como una); el pie dice «6–10 de 22»
+  en filas; el título del grupo dice el total de pendientes («URGENTE · 77»). Se pasa en el navegador, sin ir al
+  servidor; el grupo conserva la altura de su primera página para que nada salte, y la página de cada grupo se
+  recuerda mientras Mien siga abierto (al resolver una fila no vuelve a la primera).
 - **Avance valorizado (Jefatura):** Σ valorizado aprobado o facturado ÷ Σ monto vigente sin IGV de los contratos
   vigentes de sus proyectos en ejecución (ponderado por monto); plazo igual (Σ tiempoPct × monto ÷ Σ monto). Color
   normal si avance ≥ plazo; ámbar hasta 10 puntos atrás; coral más. Si la persona no es jefa de ningún proyecto, se toman todos.

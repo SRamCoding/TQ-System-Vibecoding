@@ -17,6 +17,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   si en una ventana hay algo escrito sin guardar, pregunta antes de descartarlo.
 - **MV-131** (plataforma) · Ctrl + clic (Cmd + clic) y la rueda abren en otra pestaña cualquier cosa que lleve a otra
   pantalla; el clic normal sigue igual. Todo lo que navega es un enlace de verdad.
+- **MV-132** (plataforma) · Paginar, filtrar, buscar, ordenar, cambiar de pestaña interna o abrir un panel actualiza
+  solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
 
 ## Pantallas y navegación
 
@@ -35,6 +37,11 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   Almacén), cajas del inicio y de los procesos, tarjetas de Campañas, enlaces del muelle, de la campana y de los
   paneles. Las tarjetas que con un clic abren su panel y con doble clic su ficha (Contratos, Subcontratos): Ctrl + clic
   o la rueda abren la ficha en otra pestaña sin abrir el panel.
+
+- **Solo cambia esa parte (MV-132).** Las tablas de Filament y las listas propias ya paginan, filtran y ordenan sin
+  recargar. Las pestañas internas que son páginas distintas (Asignación/Tareo, Personas/Planilla en Fichas laborales,
+  las vistas de Oportunidades) cambian sin recargar, sin la franja de carga de arriba y sin mover el scroll. Si un
+  cambio interno tarda más de un segundo, el contenido se atenúa y una línea fina corre arriba de él (MV-047).
 
 ## Operaciones
 

@@ -4,9 +4,9 @@
 --}}
 <div class="tq-pp-pestanas" style="max-width: 100%; overflow-x: auto">
     <x-filament::tabs label="Fichas laborales" contained>
-        <x-filament::tabs.item tag="a" href="/fichas-laborales" :active="$activa === 'personas'" icon="heroicon-o-identification">Personas</x-filament::tabs.item>
+        <x-filament::tabs.item tag="a" data-tq-interna href="/fichas-laborales" :active="$activa === 'personas'" icon="heroicon-o-identification">Personas</x-filament::tabs.item>
         @if (\App\Modules\Erp\Personal\Services\PersonasService::puedeVerPagos())
-            <x-filament::tabs.item tag="a" href="/planilla" :active="$activa === 'planilla'" icon="heroicon-o-banknotes">Planilla</x-filament::tabs.item>
+            <x-filament::tabs.item tag="a" data-tq-interna href="/planilla" :active="$activa === 'planilla'" icon="heroicon-o-banknotes">Planilla</x-filament::tabs.item>
         @endif
     </x-filament::tabs>
 </div>

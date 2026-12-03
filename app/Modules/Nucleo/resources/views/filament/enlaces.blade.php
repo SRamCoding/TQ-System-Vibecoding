@@ -47,6 +47,17 @@
             e.preventDefault()
             conModificador(e) ? abrirAparte(e.target.dataset.tqEnlace) : window.Livewire?.navigate(e.target.dataset.tqEnlace)
         })
+        // MV-132: una pestaña interna hecha como enlace (`data-tq-interna`, o las pestañas de Filament) cambia el contenido
+        // sin mover la pantalla: se recuerda dónde estaba el scroll y se devuelve al llegar.
+        let scrollInterno = null
+        document.addEventListener('click', (e) => {
+            if (e.button === 0 && ! conModificador(e) && e.target.closest?.('[data-tq-interna], .fi-tabs a[href]')) scrollInterno = window.scrollY
+        }, true)
+        document.addEventListener('livewire:navigated', () => {
+            if (scrollInterno === null) return
+            const y = scrollInterno; scrollInterno = null
+            requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
+        })
         window.tqEnlaces = { abrirAparte }
     })()
 </script>

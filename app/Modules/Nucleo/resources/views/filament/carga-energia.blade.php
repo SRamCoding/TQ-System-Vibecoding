@@ -54,7 +54,7 @@
             let apagar = null, lento = null, interna = false
             // MV-047: un cambio dentro del mismo módulo (las cajas de la barra de un proceso o una barra lateral interna)
             // no enciende la franja; si tarda más de un segundo, una señal discreta dentro del área del contenido.
-            const INTERNOS = '.tq-proceso a, .fi-page-sub-navigation-sidebar a, .fi-page-sub-navigation-dropdown a, .fi-page-sub-navigation-select'
+            const INTERNOS = '[data-tq-interna], .fi-tabs a[href], .tq-proceso a, .fi-page-sub-navigation-sidebar a, .fi-page-sub-navigation-dropdown a, .fi-page-sub-navigation-select'
             document.addEventListener('click', (e) => { interna = !! e.target.closest?.(INTERNOS) }, true)
             document.addEventListener('livewire:navigate', (e) => {
                 if (e.detail?.cached) return

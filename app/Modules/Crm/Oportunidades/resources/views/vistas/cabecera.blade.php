@@ -29,7 +29,7 @@
 
     <x-filament::tabs label="Vistas de Oportunidades" contained class="tq-vistas-pestanas">
         @foreach ($pestanas as $pestana)
-            <x-filament::tabs.item tag="a" :href="$pestana['url']" :active="$pestana['activa']" data-vista="{{ $pestana['clave'] }}">
+            <x-filament::tabs.item tag="a" data-tq-interna :href="$pestana['url']" :active="$pestana['activa']" data-vista="{{ $pestana['clave'] }}">
                 {{ $pestana['etiqueta'] }}
             </x-filament::tabs.item>
         @endforeach

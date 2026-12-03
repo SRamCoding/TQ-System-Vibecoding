@@ -1538,3 +1538,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma (núcleo, todas las pantallas) y Mien
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.3: abrir en otra pestaña (MV-131)»
+
+### MV-132 · 2026-12-03 · Páginas por grupo en Mien; cambiar de página o de filtro actualiza solo esa parte
+
+- **Ficha:** `fichas/op-plataforma.md` (y `op-mien.md`)
+- **Dijo Sebastián:** (observaciones-15, punto 6) «Cada grupo de Mien con sus páginas: muestra 5 por grupo y, al pie
+  de cada uno, “1–5 de 12” con flechas ‹ › (o puntitos si son pocas páginas). El título del grupo sigue mostrando el
+  total.» «Solo cambia esa parte: al pasar de página en un grupo, solo ese grupo se actualiza, con una transición
+  suave dentro de su caja …; la cabecera, el anillo, los otros grupos y las cifras no se mueven ni parpadean, y la
+  página no salta de posición.» «Regla para todo el sistema: paginar, filtrar con chips, buscar, cambiar de pestaña
+  interna, ordenar o abrir un panel actualiza solo la parte que cambia …, nunca la página entera: sin la animación de
+  carga general, sin perder la posición del scroll ni lo escrito en otros campos. Mientras carga, un indicador chico en
+  esa parte … La animación de carga general queda solo para cambiar de pantalla. Escrito en ARCHITECTURE.md.»
+- **Decisión:** lo dicho.
+- **Alcance:** Mien y plataforma (todas las pantallas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.6: páginas por grupo en Mien y actualizar solo esa parte (MV-132)»

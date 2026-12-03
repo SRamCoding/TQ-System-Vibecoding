@@ -73,6 +73,17 @@
             .tq-mien-bloque-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
             .tq-mien-der { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
             .tq-mien-grupo { display: flex; flex-direction: column; gap: 8px; }
+            .tq-mien-lista { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+            .tq-mien-lista.tq-pasa[data-dir="der"] > :not([style*="display: none"]) { animation: tq-mien-pag-der .28s ease both; animation-delay: 0s !important; }
+            .tq-mien-lista.tq-pasa[data-dir="izq"] > :not([style*="display: none"]) { animation: tq-mien-pag-izq .28s ease both; animation-delay: 0s !important; }
+            @keyframes tq-mien-pag-der { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+            @keyframes tq-mien-pag-izq { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+            .tq-mien-pag { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 12px; color: var(--m-suave); font-variant-numeric: tabular-nums; }
+            .tq-mien-pag button { border: 1px solid var(--m-borde); background: var(--m-sup); color: inherit; border-radius: 7px; min-width: 26px; height: 24px; cursor: pointer; font-size: 13px; line-height: 1; }
+            .tq-mien-pag button:disabled { opacity: .4; cursor: default; }
+            .tq-mien-pag .puntos { display: inline-flex; gap: 5px; margin: 0 4px; }
+            .tq-mien-pag .puntos button { min-width: 0; width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--m-borde); }
+            .tq-mien-pag .puntos button[aria-current="true"] { background: var(--m-texto); }
             .tq-mien-grupo .tq-mien-etiqueta[data-tono="urgente"] { color: var(--m-coral); }
             .tq-mien-fila { --c: var(--m-azul); --cf: var(--m-azul-fondo); display: flex; align-items: center; gap: 12px; border: 1px solid var(--m-borde); border-radius: 12px; padding: 11px 12px; background: var(--m-sup); transition: opacity .25s ease, transform .25s ease; }
             .tq-mien-fila[data-u="urgente"] { --c: var(--m-coral); --cf: var(--m-coral-fondo); }
@@ -186,11 +197,24 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 18px">
                         @foreach ($grupos as $g)
-                            <div class="tq-mien-grupo">
+                            {{-- MV-132: cinco filas por página en cada grupo; pasar de página mueve solo ese grupo, sin ir al servidor. --}}
+                            <div class="tq-mien-grupo" wire:key="grupo-{{ $g['clave'] }}-{{ count($g['filas']) }}"
+                                x-data="{ por: 5, n: {{ count($g['filas']) }}, pag: 0, alto: null,
+                                    get paginas() { return Math.ceil(this.n / this.por) },
+                                    ver(i) { return Math.floor(i / this.por) === this.pag },
+                                    ir(p) {
+                                        if (p < 0 || p >= this.paginas || p === this.pag) return
+                                        const l = this.$refs.lista
+                                        l.dataset.dir = p > this.pag ? 'der' : 'izq'
+                                        this.entrada = false; this.pag = p; (window.tqMienPag ??= {})[@js($g['clave'])] = p
+                                        l.classList.remove('tq-pasa'); void l.offsetWidth; l.classList.add('tq-pasa')
+                                    } }"
+                                x-init="pag = Math.min((window.tqMienPag ?? {})[@js($g['clave'])] ?? 0, Math.max(0, paginas - 1)); $nextTick(() => { if (paginas > 1 && pag === 0) $refs.lista.style.minHeight = $refs.lista.offsetHeight + 'px' })">
                                 <span class="tq-mien-etiqueta" data-tono="{{ $g['clave'] }}">{{ $g['titulo'] }} · {{ $g['n'] }}</span>
+                                <div class="tq-mien-lista" x-ref="lista">
                                 @foreach ($g['filas'] as $f)
                                     @if ($f['agrupada'])
-                                        <div x-data="{ abierto: false }" wire:key="g-{{ md5($g['clave'].$f['titulo']) }}" style="display: flex; flex-direction: column; gap: 8px">
+                                        <div x-show="ver({{ $loop->index }})" x-data="{ abierto: false }" wire:key="g-{{ md5($g['clave'].$f['titulo']) }}" style="display: flex; flex-direction: column; gap: 8px">
                                             <div class="tq-mien-fila" data-u="{{ $g['clave'] }}" :data-entra="entrada ? '' : null" style="animation-delay: {{ min($k++, 12) * 90 }}ms">
                                                 <span class="tq-mien-ico"><x-filament::icon :icon="$f['icono']" /></span>
                                                 <div class="tq-mien-que"><b>{{ $f['titulo'] }} · {{ count($f['items']) }}</b><span>{{ $f['modulo'] }} · {{ \Illuminate\Support\Str::limit(collect($f['items'])->pluck('que')->take(2)->implode(' · '), 80) }}</span></div>
@@ -206,7 +230,7 @@
                                             </div>
                                         </div>
                                     @else
-                                        <div class="tq-mien-fila" data-u="{{ $g['clave'] }}" :data-entra="entrada ? '' : null" style="animation-delay: {{ min($k++, 12) * 90 }}ms" wire:key="p-{{ $f['id'] }}" x-data="{ sale: false }" :data-sale="sale ? '' : null">
+                                        <div class="tq-mien-fila" x-show="ver({{ $loop->index }})" data-u="{{ $g['clave'] }}" :data-entra="entrada ? '' : null" style="animation-delay: {{ min($k++, 12) * 90 }}ms" wire:key="p-{{ $f['id'] }}" x-data="{ sale: false }" :data-sale="sale ? '' : null">
                                             <span class="tq-mien-ico"><x-filament::icon :icon="$f['icono']" /></span>
                                             <div class="tq-mien-que"><b>{{ $f['que'] }}</b><span title="{{ $f['detalle'] }}">{{ $f['detalle'] }}</span></div>
                                             @if ($f['mien'])
@@ -217,6 +241,17 @@
                                         </div>
                                     @endif
                                 @endforeach
+                                </div>
+                                @if (count($g['filas']) > 5)
+                                    <div class="tq-mien-pag" role="navigation" aria-label="Páginas de {{ mb_strtolower($g['titulo']) }}">
+                                        <span x-text="`${pag * por + 1}–${Math.min(n, (pag + 1) * por)} de ${n}`">1–5 de {{ count($g['filas']) }}</span>
+                                        <button type="button" x-on:click="ir(pag - 1)" x-bind:disabled="pag === 0" aria-label="Página anterior">‹</button>
+                                        @if (ceil(count($g['filas']) / 5) <= 6)
+                                            <span class="puntos">@for ($pg = 0; $pg < ceil(count($g['filas']) / 5); $pg++)<button type="button" x-on:click="ir({{ $pg }})" x-bind:aria-current="pag === {{ $pg }}" aria-label="Página {{ $pg + 1 }}"></button>@endfor</span>
+                                        @endif
+                                        <button type="button" x-on:click="ir(pag + 1)" x-bind:disabled="pag >= paginas - 1" aria-label="Página siguiente">›</button>
+                                    </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
