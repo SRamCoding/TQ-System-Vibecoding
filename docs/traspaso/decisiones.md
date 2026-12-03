@@ -1628,3 +1628,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha de Mien y plataforma (servicio de clima por sede)
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.9: «Tu día» con el cielo de la hora y el clima (MV-136)»
+
+### MV-137 · 2026-12-03 · Mien anclada es pantalla compartida, también al cambiar de módulo
+
+- **Ficha:** `fichas/op-mien.md` (y `op-plataforma.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 1) «Al cambiar de módulo, la columna queda encima del contenido (se
+  superpone).» «Que la columna anclada actúe siempre como pantalla compartida, nunca encima: la reserva del espacio se
+  vuelve a aplicar después de cada navegación … o mejor, que dependa de algo que la navegación no borra. Todo lo que
+  hoy se pega al borde derecho de la ventana respeta el ancho de la columna: la barra de arriba …, los paneles
+  deslizantes de las tarjetas, las ventanas de acciones, los avisos, el muelle, el chat del asistente y cualquier
+  position: fixed; right: 0. Los paneles deslizantes salen desde el borde izquierdo de la columna … Al anclar,
+  desanclar, plegar o ensanchar, el contenido se acomoda con una transición suave, sin saltos.»
+- **Decisión:** lo dicho. Causa confirmada: `wire:navigate` copia los atributos del `<html>` de la página nueva y
+  borraba la clase `tq-mien-anclado` y el ancho; el script del `<head>` no vuelve a correr. El estado pasa a
+  `window.tqColumnaMien` y se vuelve a poner en el `<html>` apenas algo lo borra. Afina MV-135.
+- **Alcance:** plataforma (núcleo, diseño general) y ficha de Mien
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.1: Mien anclada es pantalla compartida en todas las pantallas (MV-137)»

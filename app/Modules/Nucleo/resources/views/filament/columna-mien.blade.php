@@ -15,6 +15,8 @@
         arrastrando: false,
         refrescar: null,
         init() {
+            // MV-137: al montarse (y al volver a dibujarse), la reserva del espacio según lo guardado.
+            window.tqColumnaMien?.aplicar($wire.anclado, $wire.plegado, $wire.ancho)
             window.addEventListener('resize', () => { this.estrecho = window.innerWidth < 1200 })
             document.addEventListener('livewire:navigated', () => { this.aqui = location.pathname + location.search; if ($wire.anclado) $wire.$refresh() })
             // Lo que se resuelve en otra parte de la pantalla (aprobar, programar, cerrar el tareo) se ve aquí al instante.
@@ -28,11 +30,14 @@
         arrastrar(e) {
             if (this.estrecho) return
             this.arrastrando = true
-            const mover = (ev) => document.documentElement.style.setProperty('--tq-cm-ancho', Math.max(280, Math.min(560, window.innerWidth - ev.clientX)) + 'px')
+            document.documentElement.classList.add('tq-cm-arrastrando')
+            let w = $wire.ancho
+            const mover = (ev) => { w = Math.max(280, Math.min(560, Math.round(window.innerWidth - ev.clientX))); window.tqColumnaMien.aplicar(true, false, w) }
             const soltar = () => {
                 this.arrastrando = false
+                document.documentElement.classList.remove('tq-cm-arrastrando')
                 window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar)
-                $wire.guardarAncho(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tq-cm-ancho')))
+                $wire.guardarAncho(w)
             }
             window.addEventListener('pointermove', mover); window.addEventListener('pointerup', soltar)
         },

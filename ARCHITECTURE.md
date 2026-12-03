@@ -166,6 +166,12 @@ lo que se construya después también:
   vistas de Oportunidades) son enlaces con `data-tq-interna` (o pestañas de Filament): cambian sin recargar, sin la
   franja y sin mover el scroll. Una pestaña o un filtro nuevo nunca se hace como enlace a la misma página con
   `?parametro=`.
+- **Mien anclada es pantalla compartida** (MV-135, MV-137). Con la columna anclada, `html.tq-mien-anclado` y la
+  variable `--tq-cm` (su ancho) dicen cuánto ocupa a la derecha. Todo lo que se pega al borde derecho de la ventana
+  (`position: fixed` con `right: 0` o `inset: 0`) se corre con `right: var(--tq-cm)` en
+  `nucleo::filament.columna-mien-arranque`: un panel o una ventana propia nueva se agrega a esa lista. El estado vive
+  en `window.tqColumnaMien`, no en el `<html>`, porque `wire:navigate` reemplaza los atributos del `<html>`; se vuelve a
+  poner apenas algo lo borra.
 - **El buscador de arriba encuentra todo** (MV-134). Cada módulo declara lo suyo en `RegistroBuscador` del núcleo,
   en `Buscador/Buscables<Modulo>.php`, que su provider llama en `boot()`: sus tipos (`TipoBuscable`: nombre del
   grupo, ícono, permiso de su pantalla y cómo buscar, con `RegistroBuscador::coincide()` para que no importen tildes

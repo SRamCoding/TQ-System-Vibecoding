@@ -27,6 +27,9 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-137** (plataforma y Mien) · Mien anclada es pantalla compartida siempre, también al cambiar de módulo: nada
+  queda debajo de la columna (barra de arriba, paneles deslizantes, ventanas, avisos, muelle, chat del asistente,
+  buscador, agenda del muelle) y el contenido se acomoda con una transición suave.
 - **MV-136** (Mien y plataforma) · «Tu día» con el cielo de la hora real y el clima real de la ciudad de la sede de
   la persona (Open-Meteo desde el servidor, 30 minutos), y las citas en el dorado de Mien: llena, borde o pulso.
 - **MV-135** (Mien y plataforma) · Anclar Mien: la lista de hoy en una columna a la derecha de toda la app, que se
@@ -143,6 +146,12 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
     resaltado con una barra azul («estás aquí») mientras se esté en esa pantalla.
   - **Lo nuevo** que llega mientras está anclada entra primero en su grupo con un destello dorado suave.
   - **Plegada:** una tira de 46 px con el anillo chico y el número de pendientes; un clic la despliega.
+  - **Pantalla compartida siempre (MV-137):** al cambiar de módulo, recargar, plegar, desplegar o ensanchar, la app
+    queda a la izquierda de la columna. Las ventanas y los paneles deslizantes (los de Filament, el de la oportunidad)
+    salen desde el borde izquierdo de la columna y su fondo oscuro no la cubre: la columna sigue a la vista y se puede
+    usar con una ventana abierta. El buscador, la agenda del muelle, los avisos, el muelle, el chat del asistente y la
+    franja de carga también se corren. El cambio de ancho se anima en 0,28 s (sin animación al arrastrar el borde ni con
+    movimiento reducido); tablas y tarjetas se reacomodan sin barra horizontal.
   - **Pantallas de menos de 1200 px:** anclada no ocupa lugar; la estrella abre y cierra la columna como panel por
     encima (desde debajo de la barra de arriba). Esc cierra el panel pero no desancla; en pantallas anchas Esc no la
     toca.
@@ -181,6 +190,9 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   permisos de módulos) ve «Nada pendiente para hoy».
 
 ## Supuestos sin confirmar
+
+- **MV-137:** el muñequito del asistente sigue volando por toda la ventana (puede pasar por encima de la columna, como
+  pasa por encima de todo, MV-088); el gran momento de las fechas especiales sigue ocupando la pantalla entera.
 
 - **Tu día (MV-136):** los códigos de tiempo de Open-Meteo se agrupan en tres cielos: 0 y 1 soleado; llovizna, lluvia,
   chubascos y tormenta (51–67, 80–82, 95+) llovizna; lo demás nublado. Mañana hasta las 11:00 y mediodía hasta las

@@ -21,6 +21,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
 - **MV-135** (plataforma) · La columna de Mien anclado vive en el diseño general: la app se acomoda a su izquierda
   (detalle en `op-mien.md`).
+- **MV-137** (plataforma) · Con Mien anclada, todo lo pegado al borde derecho de la ventana respeta el ancho de la
+  columna, en cada pantalla y después de cada navegación (detalle en `op-mien.md`).
 - **MV-136** (plataforma) · El clima de cada sede (Open-Meteo, desde el servidor, 30 minutos) y la preferencia «Tu
   sede» de cada persona; lo usa «Tu día» de Mien (detalle en `op-mien.md`).
 - **MV-134** (plataforma) · El buscador de arriba busca de verdad: documentos, personas, pantallas y acciones de
