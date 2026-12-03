@@ -1554,3 +1554,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** Mien y plataforma (todas las pantallas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.6: páginas por grupo en Mien y actualizar solo esa parte (MV-132)»
+
+### MV-133 · 2026-12-03 · «Mi agenda» tiene buscador y chips; el calendario del muelle también busca
+
+- **Ficha:** `fichas/t1-agenda.md`
+- **Dijo Sebastián:** (observaciones-15, punto 2) «Buscador visible arriba de la tabla, que busca mientras se escribe
+  (sin que importen tildes ni mayúsculas) en el asunto, lo que pasó (resultado), la oportunidad y la empresa o entidad
+  relacionada. Lo encontrado se resalta.» «El filtro sale del ícono y pasa a chips al lado del buscador, con su
+  cantidad: Pendientes · 15, Vencidas · 12, Hoy, Lo hecho, Todo; y chips por tipo (Llamada, Correo, Visita,
+  Reunión…). Pendientes por defecto.» «La búsqueda y los chips se recuerdan al volver. Sin resultados: “No hay
+  actividades con ‘…’” y el botón “Registrar actividad” con ese asunto ya puesto. Esc borra la búsqueda.» «Lo mismo
+  vale para el calendario de la agenda del muelle: un buscador arriba que, mientras hay texto, muestra la lista de
+  resultados; clic en uno lleva a su día.»
+- **Decisión:** lo dicho. Reemplaza el filtro «Ver» de Mi agenda.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.2: Mi agenda con buscador y chips (MV-133)»

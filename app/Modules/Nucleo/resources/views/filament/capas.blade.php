@@ -12,7 +12,8 @@
       es un formulario que debe preguntar antes de descartar lo escrito, lleva `data-tq-capa="preguntar"` (las
       ventanas de Filament preguntan siempre).
     Nadie más escucha Esc con `.window` para cerrar: el manejador lo detiene cuando hay una capa abierta. Si no hay
-    ninguna, Esc sigue su camino (por ejemplo, borra un buscador o deshace una celda).
+    ninguna, Esc sigue su camino (por ejemplo, borra un buscador o deshace una celda). Un buscador dentro de una capa
+    que debe borrarse con Esc antes de cerrarla lleva `data-esc-borra`.
 --}}
 <script>
     (() => {
@@ -83,6 +84,8 @@
             if (e.key !== 'Escape' || e.isComposing) return
             // Un selector nativo o una lista de opciones abierta (combobox) cierra la suya primero, como siempre.
             if (e.target.closest?.('[role=combobox][aria-expanded=true], select')) return
+            // Un buscador con texto (`data-esc-borra`) primero se borra; el siguiente Esc cierra la capa.
+            if (e.target.matches?.('[data-esc-borra]') && e.target.value !== '') return
             const lista = registrar()
             if (lista.length === 0) return
             // Arriba: la de turno más alto; a igual turno, la que está dentro de la otra.

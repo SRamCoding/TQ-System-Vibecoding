@@ -23,14 +23,17 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Session;
 use RuntimeException;
 
 /**
@@ -47,6 +50,71 @@ final class Agenda extends Page implements HasTable
     protected static ?string $title = 'Mi agenda';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
+
+    /** MV-133: lo que se busca y los chips; se recuerdan al volver. */
+    #[Session]
+    public string $buscar = '';
+
+    #[Session]
+    public string $vista = 'pendientes';
+
+    #[Session]
+    public ?string $tipo = null;
+
+    public function updated(string $propiedad): void
+    {
+        if (in_array($propiedad, ['buscar', 'vista', 'tipo'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function elegirVista(string $vista): void
+    {
+        $this->vista = isset(ActividadesService::VISTAS[$vista]) ? $vista : 'pendientes';
+        $this->resetPage();
+    }
+
+    public function elegirTipo(?string $tipo): void
+    {
+        $this->tipo = $tipo !== null && isset(Actividad::TIPOS[$tipo]) && $this->tipo !== $tipo ? $tipo : null;
+        $this->resetPage();
+    }
+
+    /** Lo encontrado, resaltado (sin que importen tildes ni mayúsculas). */
+    public static function resaltar(?string $texto, string $buscado): HtmlString
+    {
+        $texto = (string) $texto;
+        // Letra por letra, para que cada posición coincida con la del texto original (á → a, ñ → n; lo demás, igual).
+        $plano = implode('', array_map(fn (string $c): string => mb_strlen($a = mb_strtolower(Str::ascii($c))) === 1 ? $a : mb_strtolower($c), mb_str_split($texto)));
+        $marcas = [];
+        foreach (preg_split('/\s+/u', trim($buscado)) ?: [] as $palabra) {
+            $p = mb_strtolower(Str::ascii($palabra));
+            if ($p === '') {
+                continue;
+            }
+            for ($i = mb_strpos($plano, $p); $i !== false; $i = mb_strpos($plano, $p, $i + 1)) {
+                $marcas[] = [$i, $i + mb_strlen($p)];
+            }
+        }
+        if ($marcas === []) {
+            return new HtmlString(e($texto));
+        }
+        usort($marcas, fn (array $a, array $b): int => $a[0] <=> $b[0]);
+        $html = '';
+        $desde = 0;
+        foreach ($marcas as [$a, $b]) {
+            if ($a < $desde) {
+                $a = $desde;
+            }
+            if ($b <= $a) {
+                continue;
+            }
+            $html .= e(mb_substr($texto, $desde, $a - $desde)).'<mark class="tq-agb-marca">'.e(mb_substr($texto, $a, $b - $a)).'</mark>';
+            $desde = $b;
+        }
+
+        return new HtmlString($html.e(mb_substr($texto, $desde)));
+    }
 
     public static function canAccess(): bool
     {
@@ -65,7 +133,10 @@ final class Agenda extends Page implements HasTable
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([EmbeddedTable::make()]);
+        return $schema->components([
+            View::make('actividades::agenda-buscador')->viewData(fn (): array => ['cuentas' => app(ActividadesService::class)->contarAgenda((int) auth()->id(), $this->buscar, $this->vista, $this->tipo)]),
+            EmbeddedTable::make(),
+        ]);
     }
 
     /** @return array<int, string> oportunidades abiertas mías sin actividad pendiente */
@@ -93,7 +164,7 @@ final class Agenda extends Page implements HasTable
     {
         return Action::make('registrarActividad')->slideOver()->modalHeading('Registrar actividad')
             ->visible(fn (): bool => auth()->user()?->can(ActividadesService::PERMISO_REGISTRAR) ?? false)
-            ->fillForm(fn (): array => ['tipo' => 'llamada', 'fecha' => Calendario::ahora()->format('Y-m-d H:i'), 'relacion' => $oportunidadFija === null ? null : "o:{$oportunidadFija}", 'proxima' => 'tres_dias'])
+            ->fillForm(fn (array $arguments): array => ['tipo' => 'llamada', 'fecha' => Calendario::ahora()->format('Y-m-d H:i'), 'relacion' => $oportunidadFija === null ? null : "o:{$oportunidadFija}", 'proxima' => 'tres_dias', 'asunto' => $arguments['asunto'] ?? null])
             ->schema([
                 ToggleButtons::make('tipo')->label('Tipo')->options(Actividad::TIPOS)->icons(Actividad::ICONOS)->inline()->required(),
                 Select::make('relacion')->label('Relacionado con')->required()->searchable()->disabled($oportunidadFija !== null)->dehydrated()
@@ -143,7 +214,8 @@ final class Agenda extends Page implements HasTable
         $hoy = CarbonImmutable::parse(Calendario::hoy(), 'America/Lima');
 
         return $table
-            ->query(fn (): Builder => Actividad::query()->with(['cuenta.party', 'oportunidad'])->where('responsable_user_id', auth()->id()))
+            ->query(fn (): Builder => ActividadesService::deVista(ActividadesService::buscar(Actividad::query()->with(['cuenta.party', 'oportunidad'])->where('responsable_user_id', auth()->id()), $this->buscar), $this->vista)
+                ->when($this->tipo !== null, fn (Builder $q) => $q->where('actividades.tipo', $this->tipo)))
             ->defaultSort(fn (Builder $query): Builder => $query->orderBy('es_realizada')->orderByRaw('CASE WHEN es_realizada THEN 0 ELSE EXTRACT(EPOCH FROM fecha) END')->orderByDesc('fecha'))
             ->columns([
                 TextColumn::make('cuando')->label('Cuándo')
@@ -161,20 +233,13 @@ final class Agenda extends Page implements HasTable
                     ->weight(fn (Actividad $record): ?string => $record->es_realizada ? null : 'bold'),
                 TextColumn::make('tipo')->label('Tipo')->badge()->formatStateUsing(fn (string $state): string => Actividad::TIPOS[$state])->icon(fn (string $state): string => Actividad::ICONOS[$state])->color('gray'),
                 TextColumn::make('asunto')->label('Asunto')->wrap()
-                    ->description(fn (Actividad $record): ?string => $record->resultado),
+                    ->formatStateUsing(fn (?string $state): HtmlString => self::resaltar($state, $this->buscar))
+                    ->description(fn (Actividad $record): ?HtmlString => $record->resultado === null ? null : self::resaltar($record->resultado, $this->buscar)),
                 TextColumn::make('relacion')->label('Relacionado con')->wrap()
                     ->state(fn (Actividad $record): string => $record->oportunidad?->nombre ?? (string) $record->cuenta?->party?->razon_social)
-                    ->description(fn (Actividad $record): ?string => $record->oportunidad === null ? null : (string) $record->cuenta?->party?->razon_social)
+                    ->formatStateUsing(fn (?string $state): HtmlString => self::resaltar($state, $this->buscar))
+                    ->description(fn (Actividad $record): ?HtmlString => $record->oportunidad === null ? null : self::resaltar((string) $record->cuenta?->party?->razon_social, $this->buscar))
                     ->url(fn (Actividad $record): ?string => $record->oportunidad_id === null ? null : VerOportunidad::getUrl(['record' => $record->oportunidad_id])),
-            ])
-            ->filters([
-                SelectFilter::make('vista')->label('Ver')->default('pendientes')
-                    ->options(['pendientes' => 'Pendientes', 'hechas' => 'Lo hecho', 'todas' => 'Todo'])
-                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? 'pendientes') {
-                        'hechas' => $query->where('es_realizada', true),
-                        'todas' => $query,
-                        default => $query->where('es_realizada', false),
-                    }),
             ])
             ->recordActions([
                 Action::make('hecha')->label('Hecha')->icon('heroicon-o-check')->button()->color('success')
@@ -185,7 +250,12 @@ final class Agenda extends Page implements HasTable
                         Notification::make()->success()->title('Hecha. ¿Programas la siguiente?')->send();
                     }),
             ])
-            ->emptyStateHeading('Nada pendiente')
-            ->emptyStateDescription('Registra lo que hiciste y programa lo que sigue.');
+            ->emptyStateHeading(fn (): string => trim($this->buscar) !== '' ? 'No hay actividades con «'.trim($this->buscar).'»' : ($this->vista === 'pendientes' ? 'Nada pendiente' : 'No hay actividades aquí'))
+            ->emptyStateDescription(fn (): string => trim($this->buscar) !== '' ? 'Prueba con otra palabra o regístrala ahora.' : 'Registra lo que hiciste y programa lo que sigue.')
+            ->emptyStateActions([
+                Action::make('registrarConAsunto')->label('Registrar actividad')->icon('heroicon-o-plus')
+                    ->visible(fn (): bool => trim($this->buscar) !== '' && (auth()->user()?->can(ActividadesService::PERMISO_REGISTRAR) ?? false))
+                    ->alpineClickHandler('$wire.mountAction(\'registrarActividad\', { asunto: $wire.buscar })'),
+            ]);
     }
 }

@@ -59,7 +59,9 @@ Ninguno.
 - **Qué la abrió:** el último botón, enlace, fila o campo presionado antes de que apareciera (si no está dentro de
   ella).
 - **Escrito sin guardar:** cualquier tecleo o cambio de campo dentro de la capa desde que se abrió.
-- **No se interceptan:** un `<select>` nativo o un combobox abierto cierran su lista primero, como siempre.
+- **No se interceptan:** un `<select>` nativo o un combobox abierto cierran su lista primero, como siempre; un
+  buscador con texto marcado `data-esc-borra` (el del calendario del muelle) se borra primero y el siguiente Esc
+  cierra la capa.
 
 ## Supuestos sin confirmar
 

@@ -108,6 +108,17 @@
         @media (max-width: 900px) { .tq-ag-cuerpo { flex-direction: column; } .tq-ag-detalle { width: 100%; border-left: 0; border-top: 1px solid var(--ag-linea); } }
         .tq-ag-act { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ag-linea); }
         .tq-ag-tag { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 7px; background: var(--ag-f); color: var(--ag-c); }
+        .tq-ag-buscar { position: relative; display: inline-flex; align-items: center; }
+        .tq-ag-buscar svg { position: absolute; left: 9px; width: 15px; height: 15px; color: var(--ag-suave); pointer-events: none; }
+        .tq-ag-buscar input { height: 32px; width: 15rem; border-radius: 9px; border: 1px solid var(--ag-borde); background: var(--tq-superficie, #fff); color: inherit; font-size: 13px; padding: 0 10px 0 30px; }
+        .tq-ag-resultados { position: absolute; inset: 0; z-index: 3; overflow: auto; padding: 10px 16px 14px; background: var(--tq-superficie-elevada, #fff); display: flex; flex-direction: column; gap: 2px; }
+        .tq-ag-res-nada { font-size: 12.5px; color: var(--ag-suave); margin: 4px 0 8px; }
+        .tq-ag-res { display: flex; gap: 14px; align-items: baseline; text-align: left; padding: 9px 10px; border-radius: 9px; }
+        .tq-ag-res:hover, .tq-ag-res:focus-visible { background: color-mix(in oklab, var(--ag-azul) 8%, transparent); }
+        .tq-ag-res-cuando { flex: none; width: 8.5rem; font-size: 12.5px; color: var(--ag-suave); font-variant-numeric: tabular-nums; }
+        .tq-ag-res-que b { display: block; font-weight: 600; font-size: 13.5px; }
+        .tq-ag-res-que small { font-size: 12px; color: var(--ag-suave); }
+        .tq-ag-res mark { background: color-mix(in oklab, #F2C14E 45%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
         .tq-ag-campo { width: 100%; margin-top: 0.35rem; padding: 0.35rem 0.5rem; border-radius: 0.45rem; border: 1px solid var(--ag-borde); background: var(--tq-superficie, #fff); color: inherit; font-size: 0.85rem; }
         /* El año (MV-025): doce meses chicos, cada día con el color de sus actividades. */
         .tq-agenda-escena { transition: transform 550ms cubic-bezier(.3, .7, .2, 1), opacity 550ms ease; }
@@ -130,6 +141,12 @@
             <button type="button" class="tq-ag-btn cuad" aria-label="Anterior" x-on:click="vista === 'anio' ? $wire.moverAnio(-1) : $wire.moverMes(-1)">‹</button>
             <button type="button" class="tq-ag-btn cuad" aria-label="Siguiente" x-on:click="vista === 'anio' ? $wire.moverAnio(1) : $wire.moverMes(1)">›</button>
             <button type="button" class="tq-ag-btn" x-on:click="$wire.irAHoy(); if (vista === 'anio') acercar({{ $hoy->month }})">Hoy</button>
+            {{-- MV-133: buscar en la agenda; mientras hay texto, la lista de resultados; clic en uno lleva a su día. Esc borra. --}}
+            <span class="tq-ag-buscar">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.08 3.08a.75.75 0 1 1-1.06 1.06l-3.08-3.08A7 7 0 0 1 2 9Z" clip-rule="evenodd"/></svg>
+                <input type="text" wire:model.live.debounce.250ms="buscar" data-esc-borra placeholder="Buscar en tu agenda…" aria-label="Buscar en tu agenda" autocomplete="off"
+                    x-on:keydown.escape="if ($el.value !== '') { $event.preventDefault(); $event.stopPropagation(); $el.value = ''; $wire.set('buscar', '') }">
+            </span>
             <span style="flex: 1"></span>
             {{-- MV-026: «Año» se aleja; «Mes» se acerca al mes elegido. Semana y Lista, más adelante. --}}
             <div class="tq-ag-seg" role="group" aria-label="Vista">
@@ -142,6 +159,24 @@
 
         <div class="tq-ag-cuerpo">
             <section class="tq-ag-grande">
+                @if ($resultados !== null)
+                    <div class="tq-ag-resultados" role="list" aria-label="Resultados">
+                        @if (mb_strlen(trim($buscar)) < 2)
+                            <p class="tq-ag-res-nada">Escribe un poco más…</p>
+                        @elseif ($resultados === [])
+                            <p class="tq-ag-res-nada">No hay actividades con «{{ trim($buscar) }}».</p>
+                        @else
+                            <p class="tq-ag-res-nada">{{ count($resultados) }} {{ count($resultados) === 1 ? 'resultado' : 'resultados' }} · los más cercanos a hoy primero</p>
+                            @foreach ($resultados as $r)
+                                <button type="button" role="listitem" class="tq-ag-res" wire:key="res-{{ $r['id'] }}" x-on:click="$wire.irADia(@js($r['dia'])).then(() => { vista = 'mes' })">
+                                    <span class="tq-ag-res-cuando">{{ $r['cuando'] }}</span>
+                                    <span class="tq-ag-res-que"><b>{!! \App\Modules\Crm\Actividades\Filament\Pages\Agenda::resaltar($r['asunto'], $buscar) !!}</b>
+                                        <small>{{ $r['tipo'] }}@if ($r['relacion']) · {!! \App\Modules\Crm\Actividades\Filament\Pages\Agenda::resaltar($r['relacion'], $buscar) !!}@endif{{ $r['hecha'] ? ' · hecha' : '' }}</small></span>
+                                </button>
+                            @endforeach
+                        @endif
+                    </div>
+                @endif
                 <div x-show="vista === 'anio'" x-ref="anio" class="tq-agenda-escena" x-bind:class="moviendo && 'tq-lejos'" x-bind:style="`transform-origin: ${origen}`">
                     <div class="tq-agenda-anio">
                         @foreach ($meses as $i => $nombre)

@@ -8,6 +8,7 @@ use App\Modules\Crm\Actividades\Models\Actividad;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -205,6 +206,92 @@ final readonly class ActividadesService
         }
 
         return $grupos;
+    }
+
+    /** Las vistas de «Mi agenda» (observación 15.2, MV-133), en el orden de sus chips. */
+    public const array VISTAS = ['pendientes' => 'Pendientes', 'vencidas' => 'Vencidas', 'hoy' => 'Hoy', 'hechas' => 'Lo hecho', 'todas' => 'Todo'];
+
+    /**
+     * MV-133: busca mientras se escribe, sin que importen tildes ni mayúsculas, en el asunto, lo que pasó, la
+     * oportunidad (número y nombre) y la empresa o entidad relacionada. Cada palabra tiene que aparecer en alguno.
+     *
+     * @param  Builder<Actividad>  $consulta
+     * @return Builder<Actividad>
+     */
+    public static function buscar(Builder $consulta, string $texto): Builder
+    {
+        foreach (preg_split('/\s+/u', trim($texto)) ?: [] as $palabra) {
+            if ($palabra === '') {
+                continue;
+            }
+            $patron = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $palabra).'%';
+            $consulta->where(fn (Builder $q) => $q
+                ->whereRaw('unaccent(lower(actividades.asunto)) like unaccent(lower(?))', [$patron])
+                ->orWhereRaw("unaccent(lower(coalesce(actividades.resultado, ''))) like unaccent(lower(?))", [$patron])
+                ->orWhereExists(fn ($s) => $s->from('oportunidades')->whereColumn('oportunidades.id', 'actividades.oportunidad_id')
+                    ->whereRaw("unaccent(lower(oportunidades.nombre || ' ' || oportunidades.numero)) like unaccent(lower(?))", [$patron]))
+                ->orWhereExists(fn ($s) => $s->from('cuentas')->join('parties', 'parties.id', '=', 'cuentas.party_id')->whereColumn('cuentas.id', 'actividades.cuenta_id')
+                    ->whereRaw("unaccent(lower(coalesce(parties.razon_social, '') || ' ' || coalesce(parties.nombres, '') || ' ' || coalesce(parties.apellidos, ''))) like unaccent(lower(?))", [$patron])));
+        }
+
+        return $consulta;
+    }
+
+    /**
+     * @param  Builder<Actividad>  $consulta
+     * @return Builder<Actividad>
+     */
+    public static function deVista(Builder $consulta, string $vista): Builder
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy(), 'America/Lima');
+
+        return match ($vista) {
+            'vencidas' => $consulta->where('actividades.es_realizada', false)->where('actividades.fecha', '<', $hoy),
+            'hoy' => $consulta->whereBetween('actividades.fecha', [$hoy, $hoy->endOfDay()]),
+            'hechas' => $consulta->where('actividades.es_realizada', true),
+            'todas' => $consulta,
+            default => $consulta->where('actividades.es_realizada', false),
+        };
+    }
+
+    /**
+     * Cuántas hay en cada chip con la búsqueda puesta: las vistas (con el tipo elegido) y los tipos (con la vista).
+     *
+     * @return array{vistas: array<string, int>, tipos: array<string, int>}
+     */
+    public function contarAgenda(int $userId, string $texto, string $vista, ?string $tipo): array
+    {
+        $base = fn (): Builder => self::buscar(Actividad::query()->where('actividades.responsable_user_id', $userId), $texto);
+        $vistas = [];
+        foreach (array_keys(self::VISTAS) as $v) {
+            $vistas[$v] = self::deVista($base(), $v)->when($tipo !== null, fn (Builder $q) => $q->where('actividades.tipo', $tipo))->count();
+        }
+        $tipos = self::deVista($base(), $vista)->selectRaw('actividades.tipo, count(*) as n')->groupBy('actividades.tipo')->pluck('n', 'tipo')->map(fn ($n): int => (int) $n)->all();
+
+        return ['vistas' => $vistas, 'tipos' => $tipos];
+    }
+
+    /**
+     * El buscador del calendario del muelle (MV-133): las actividades de la persona que coinciden, las más cercanas a
+     * hoy primero, con su día para saltar a él.
+     *
+     * @return list<array{id: int, dia: string, cuando: string, tipo: string, asunto: string, relacion: ?string, hecha: bool}>
+     */
+    public function buscarMias(int $userId, string $texto, int $limite = 30): array
+    {
+        if (mb_strlen(trim($texto)) < 2) {
+            return [];
+        }
+        $hoy = CarbonImmutable::parse(Calendario::hoy(), 'America/Lima');
+
+        return self::buscar(Actividad::query()->with(['cuenta.party', 'oportunidad'])->where('actividades.responsable_user_id', $userId), $texto)
+            ->orderByRaw('abs(extract(epoch from (actividades.fecha - ?::timestamptz)))', [$hoy->toIso8601String()])->limit($limite)->get()
+            ->map(function (Actividad $a): array {
+                $f = $a->fecha->setTimezone('America/Lima');
+
+                return ['id' => (int) $a->id, 'dia' => $f->toDateString(), 'cuando' => $f->translatedFormat('D d/m').' · '.$f->format('H:i'), 'tipo' => Actividad::TIPOS[$a->tipo] ?? $a->tipo,
+                    'asunto' => (string) $a->asunto, 'relacion' => $a->oportunidad?->nombre ?? $a->cuenta?->party?->razon_social, 'hecha' => (bool) $a->es_realizada];
+            })->all();
     }
 
     /** Marca hecha una pendiente, con lo que pasó. */

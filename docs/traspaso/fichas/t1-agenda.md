@@ -1,7 +1,7 @@
 # Ficha · Agenda y actividades (CRM-05)
 
-- **Estado:** en curso (v4, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, ronda de cambios; la v1 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-agenda-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-2-crm.md` (paso 6: «Mi agenda», registro rápido, próxima acción);
@@ -17,6 +17,9 @@ Oportunidades su columna «Próxima acción» y el punto ámbar de las que no ti
 
 ## Decisiones de Sebastián
 
+- **MV-133** (ficha) · «Mi agenda» con buscador visible (asunto, lo que pasó, oportunidad, empresa; sin tildes ni
+  mayúsculas; lo encontrado resaltado) y chips con su cantidad (Pendientes, Vencidas, Hoy, Lo hecho, Todo y los
+  tipos), recordados al volver; el calendario del muelle con su buscador que lleva al día.
 - **MV-087** (ficha) · La agenda como «A · Mes con actividades»: ventana sólida centrada, lo de atrás desenfocado, mes con pastillas y detalle del día.
 
 - **MV-055** (ficha) · El ícono de la agenda en el muelle es la hoja del día, estilo aplicación.
@@ -32,8 +35,21 @@ Oportunidades su columna «Próxima acción» y el punto ámbar de las que no ti
 - **Inicio:** caja «Agenda» en el área CRM.
 - **Mi agenda** `/agenda`: subtítulo «2 vencidas · 2 oportunidades sin próxima acción». Tabla con Cuándo («Vencida ·
   16/11» en rojo, «Hoy · 10:00» en ámbar, «jue 20/11 · 09:00»), Tipo (con icono), Asunto (con lo que pasó debajo) y
-  Relacionado con (la oportunidad, que abre su ficha, con la cuenta debajo; o la cuenta). Filtro «Ver»: Pendientes
-  (por omisión), Lo hecho, Todo. En cada pendiente, botón **«Hecha»** que pide «Qué pasó».
+  Relacionado con (la oportunidad, que abre su ficha, con la cuenta debajo; o la cuenta). En cada pendiente, botón
+  **«Hecha»** que pide «Qué pasó».
+- **Buscador y chips de Mi agenda (MV-133):** arriba de la tabla, el campo «Buscar por asunto, lo que pasó,
+  oportunidad o empresa…» (busca mientras se escribe, con una pausa de 250 ms; ✕ y Esc lo borran) y los chips con su
+  cantidad según la búsqueda: **Pendientes · 18** (por omisión), **Vencidas · 12**, **Hoy · 4**, **Lo hecho · 45**,
+  **Todo · 63**, y después de una rayita los tipos **Visita · 1**, **Llamada · 9**, **Correo · 4**, **Reunión · 4**
+  (uno a la vez; tocar el activo lo quita). Lo encontrado se resalta en amarillo suave en el asunto, lo que pasó, la
+  oportunidad y la empresa. Solo la tabla se actualiza. La búsqueda y los chips se recuerdan al volver. Sin
+  resultados: «No hay actividades con «…»» y el botón «Registrar actividad», que abre el formulario con ese asunto
+  ya puesto.
+- **Buscador del calendario del muelle (MV-133):** al lado de «Hoy», «Buscar en tu agenda…». Mientras tiene texto
+  (desde 2 letras), una lista tapa el calendario: hasta 30 actividades, las más cercanas a hoy primero, con «lun.
+  23/11 · 11:00», el asunto, el tipo, la oportunidad o el cliente y «hecha» si lo está, con lo encontrado resaltado.
+  Clic en una: el calendario va a ese mes, elige ese día y deja de buscar. Esc borra la búsqueda; el siguiente Esc
+  cierra la agenda.
 - **Botones de arriba:** «Registrar actividad» (panel deslizante) y «Programar las que faltan» (lista de las
   oportunidades sin próxima acción, cada una enlazada a su ficha).
 - **Registrar actividad**, en cuatro toques como pide el v4: Tipo (Visita, Llamada, Correo, Reunión, como botones con
@@ -71,6 +87,10 @@ polimórfica (`actividable_type`) para cuentas, oportunidades, proyectos y ticke
 
 ## Supuestos sin confirmar
 
+- **Buscar (MV-133):** cada palabra escrita tiene que aparecer en alguno de los campos (asunto, lo que pasó, número o
+  nombre de la oportunidad, razón social o nombres de la empresa o persona). «Hoy» cuenta las de hoy hechas o no; las
+  cantidades de las vistas respetan el tipo elegido, y las de los tipos, la vista elegida.
+
 - **Agenda · Hecha** guarda «Qué pasó» como resultado (puede quedar vacío). Semana y Lista no se construyen (pedido).
 
 - La agenda es personal: muestra solo las actividades de quien entra (no hay vista del equipo).
@@ -95,6 +115,9 @@ polimórfica (`actividable_type`) para cuentas, oportunidades, proyectos y ticke
 `DemoSeeder::actividades()`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (observaciones-15, MV-133): el buscador y los chips de «Mi agenda» (el filtro «Ver» escondido sale) y el
+  buscador del calendario del muelle.
 
 - (MV-087): la agenda nueva, «Mes con actividades».
 

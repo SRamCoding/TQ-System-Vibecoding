@@ -38,6 +38,9 @@ final class AgendaMuelle extends Component
 
     public string $quePaso = '';
 
+    /** MV-133: el buscador de arriba; mientras tiene texto, la lista de resultados tapa el calendario. */
+    public string $buscar = '';
+
     public function mount(): void
     {
         $hoy = CarbonImmutable::parse(Calendario::hoy());
@@ -74,6 +77,17 @@ final class AgendaMuelle extends Component
         $this->hacer(fn () => app(ActividadesService::class)->cumplir($id, trim($this->quePaso) === '' ? null : trim($this->quePaso)), 'Marcada como hecha.');
         $this->cumpliendo = null;
         $this->quePaso = '';
+    }
+
+    /** Clic en un resultado: va a su día (el mes y el detalle de ese día) y deja de buscar. */
+    public function irADia(string $dia): void
+    {
+        $f = CarbonImmutable::parse($dia);
+        $this->anio = $f->year;
+        $this->mes = $f->month;
+        $this->dia = $f->toDateString();
+        $this->buscar = '';
+        $this->registrando = false;
     }
 
     public function irAHoy(): void
@@ -130,6 +144,7 @@ final class AgendaMuelle extends Component
             'delMes' => $servicio->delMes($usuario->id, $this->anio, $this->mes),
             'vencidasAntes' => $this->dia === null ? 0 : $servicio->vencidasAntesDe($usuario->id, $this->dia),
             'puedeRegistrar' => $usuario->can(ActividadesService::PERMISO_REGISTRAR),
+            'resultados' => trim($this->buscar) === '' ? null : $servicio->buscarMias($usuario->id, $this->buscar),
             'tipos' => Actividad::TIPOS,
             // Atajo del MVP: las listas del formulario se leen aquí.
             'cuentas' => $this->registrando ? DB::table('cuentas')->join('parties', 'parties.id', '=', 'cuentas.party_id')->orderBy('parties.razon_social')->limit(300)->pluck('parties.razon_social', 'cuentas.id')->all() : [],
