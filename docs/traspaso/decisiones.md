@@ -1570,3 +1570,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.2: Mi agenda con buscador y chips (MV-133)»
+
+### MV-134 · 2026-12-03 · El buscador de arriba busca de verdad
+
+- **Ficha:** `fichas/op-plataforma.md`
+- **Dijo Sebastián:** (observaciones-15, punto 7) «Que sea la forma más rápida de llegar a cualquier cosa»: que
+  encuentre, según los permisos, proyectos, contratos, oportunidades y cotizaciones, convocatorias del SEACE, personas y
+  empresas (razón social, RUC, DNI), productos, requerimientos y órdenes, facturas de proveedor y emitidas,
+  colaboradores, actividades, subcontratos, fondos, tickets, «y también pantallas (“planilla”, “tareo”, “flujo de
+  caja”) y acciones (“registrar factura”, “pedir personal”)». «Al hacer clic o con Ctrl + K (o “/”) se abre una
+  ventana centrada con el campo grande; busca mientras se escribe (sin que importen tildes ni mayúsculas, tolerando
+  errores chicos de tipeo), resultados agrupados por tipo con su ícono, el texto encontrado resaltado y un dato de
+  contexto … Máximo 5 por grupo con “Ver todos”. Vacío: las búsquedas y los registros recientes.» «Flechas para
+  moverse, Enter abre, Ctrl + Enter en otra pestaña, Esc cierra.» «Resultados en menos de medio segundo … cada módulo
+  declara qué se busca de lo suyo … Regla: todo módulo nuevo registra lo suyo en el buscador; escrito en
+  ARCHITECTURE.md.» Datos de demo: «gore», «20481», «cámaras», «planilla» y «registrar» con resultados de varios tipos.
+- **Decisión:** lo dicho. Reemplaza la búsqueda global de Filament.
+- **Alcance:** plataforma (núcleo) y todos los módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.7: el buscador de arriba busca de verdad (MV-134)»

@@ -27,6 +27,7 @@ use App\Modules\Crm\Oportunidades\Acciones\QuitarCompetidorPropio;
 use App\Modules\Crm\Oportunidades\Acciones\QuitarDeMiTablero;
 use App\Modules\Crm\Oportunidades\Acciones\QuitarFotoOportunidad;
 use App\Modules\Crm\Oportunidades\Acciones\ReasignarOportunidades;
+use App\Modules\Crm\Oportunidades\Buscador\BuscablesOportunidades;
 use App\Modules\Crm\Oportunidades\Efectos\EntraEnEtapa;
 use App\Modules\Crm\Oportunidades\Efectos\GanadaAvisaAlErp;
 use App\Modules\Crm\Oportunidades\Efectos\GanadaMarcaCuentaCliente;
@@ -66,6 +67,7 @@ use App\Modules\Crm\Oportunidades\Services\OtrosDeOrigenDeOportunidades;
 use App\Modules\Crm\Oportunidades\Services\TableroDeGemas;
 use App\Modules\Nucleo\Alertas\DefinicionAlerta;
 use App\Modules\Nucleo\Alertas\RegistroAlertas;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Catalogos\RegistroOtrosDeCatalogo;
 use App\Modules\Nucleo\Enums\Catalogo;
 use App\Modules\Nucleo\Enums\TipoParametro;
@@ -143,6 +145,8 @@ final class OportunidadesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesOportunidades::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesOportunidades::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['oportunidad' => Oportunidad::class, 'oportunidad_competidor' => OportunidadCompetidor::class, 'oportunidad_en_tablero' => OportunidadEnTablero::class]);

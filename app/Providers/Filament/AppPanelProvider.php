@@ -10,6 +10,7 @@ use App\Modules\Nucleo\Filament\AvatarIniciales;
 use App\Modules\Nucleo\Filament\BarraModulos;
 use App\Modules\Nucleo\Filament\BienvenidaConfiguracion;
 use App\Modules\Nucleo\Filament\BordeBarraLateral;
+use App\Modules\Nucleo\Filament\BuscadorGeneral;
 use App\Modules\Nucleo\Filament\CampanaAvisos;
 use App\Modules\Nucleo\Filament\Desarrollo\BarraDesarrollo;
 use App\Modules\Nucleo\Filament\GloboMien;
@@ -102,6 +103,8 @@ final class AppPanelProvider extends PanelProvider
             // MV-037: cambiar de pantalla sin recargar la página entera (Livewire navigate); lo que debe seguir vivo
             // (el muelle, el asistente, el cielo, la ambientación) se conserva con `x-persist`.
             ->spa()
+            // Observación 15.7 (MV-134): el buscador propio reemplaza la búsqueda global de Filament.
+            ->globalSearch(false)
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth(fn (): string => $this->anchoBarraLateral().'px')
             ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): string => Livewire::mount(BordeBarraLateral::class))
@@ -130,6 +133,8 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => rescue(fn (): string => $this->bienvenida(), ''))
             // Plan 1.4i, D5 y D7: la barra del modo desarrollo, solo con el modo prendido.
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => ModoDesarrollo::activo() ? Livewire::mount(BarraDesarrollo::class) : '')
+            // Observación 15.7 (MV-134): el buscador de arriba, al lado de la campana (Ctrl + K o «/»).
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): string => Filament::auth()->check() ? Livewire::mount(BuscadorGeneral::class) : '')
             // Observación 15.1 (MV-130): Esc cierra lo último que se abrió, en toda la app (una pila de capas).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.capas')->render())
             // Observación 15.3 (MV-131): Ctrl + clic o la rueda abren en otra pestaña lo que no es un <a> (filas, tarjetas).

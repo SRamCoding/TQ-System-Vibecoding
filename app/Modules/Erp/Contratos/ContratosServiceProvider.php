@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Contratos;
 
 use App\Modules\Crm\Oportunidades\Services\ContratosDeOportunidad;
+use App\Modules\Erp\Contratos\Buscador\BuscablesContratos;
 use App\Modules\Erp\Contratos\Filament\Resources\Contratos\ContratoResource;
 use App\Modules\Erp\Contratos\Mien\PendientesContratos;
 use App\Modules\Erp\Contratos\Models\Contrato;
@@ -15,6 +16,7 @@ use App\Modules\Erp\Contratos\Services\TableroContratos;
 use App\Modules\Erp\Contratos\Services\VentaDesdeElContrato;
 use App\Modules\Erp\Proyectos\Resumen\RegistroTarjetasResumen;
 use App\Modules\Erp\Proyectos\Services\VentaDelProyecto;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -37,6 +39,8 @@ final class ContratosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesContratos::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesContratos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['contrato' => Contrato::class]);

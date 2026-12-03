@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Proyectos;
 use App\Modules\Erp\Proyectos\Acciones\CambiarFotoProyecto;
 use App\Modules\Erp\Proyectos\Acciones\CrearProyectoInterno;
 use App\Modules\Erp\Proyectos\Acciones\QuitarFotoProyecto;
+use App\Modules\Erp\Proyectos\Buscador\BuscablesProyectos;
 use App\Modules\Erp\Proyectos\Efectos\AvisarCierreDelProyecto;
 use App\Modules\Erp\Proyectos\Estados\DefinicionProyecto;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\ProyectoResource;
@@ -25,6 +26,7 @@ use App\Modules\Erp\Proyectos\Tablero\FiltroJefeInactivo;
 use App\Modules\Erp\Proyectos\Tablero\FiltroVencidos;
 use App\Modules\Erp\Proyectos\Tablero\TarjetaJefeInactivo;
 use App\Modules\Erp\Proyectos\Tablero\TarjetaPlazo;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
 use App\Modules\Nucleo\Imagenes\RegistroImagenes;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -63,6 +65,8 @@ final class ProyectosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesProyectos::declarar($this->app->make(RegistroBuscador::class));
         Relation::morphMap(['proyecto' => Proyecto::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'proyectos');

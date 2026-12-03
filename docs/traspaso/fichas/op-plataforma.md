@@ -19,6 +19,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   pantalla; el clic normal sigue igual. Todo lo que navega es un enlace de verdad.
 - **MV-132** (plataforma) · Paginar, filtrar, buscar, ordenar, cambiar de pestaña interna o abrir un panel actualiza
   solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
+- **MV-134** (plataforma) · El buscador de arriba busca de verdad: documentos, personas, pantallas y acciones de
+  todos los módulos, según los permisos, en una ventana centrada con Ctrl + K o «/», agrupado y resaltado.
 
 ## Pantallas y navegación
 
@@ -43,13 +45,39 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   las vistas de Oportunidades) cambian sin recargar, sin la franja de carga de arriba y sin mover el scroll. Si un
   cambio interno tarda más de un segundo, el contenido se atenúa y una línea fina corre arriba de él (MV-047).
 
+- **Buscador (MV-134).** En la barra de arriba, al lado de la campana, un campo «Buscar… Ctrl K» (⌘ K en Mac). Clic,
+  Ctrl + K o «/» (si no se está escribiendo en otro campo) abren una ventana centrada con el campo grande y el foco en
+  él. Busca mientras se escribe (pausa de 200 ms, desde 2 letras), sin que importen tildes ni mayúsculas y tolerando
+  errores chicos de tipeo («camras» encuentra «cámaras»). Resultados agrupados por tipo, en este orden: Pantallas,
+  Acciones, Proyectos, Contratos, Oportunidades, Cotizaciones, Convocatorias del SEACE, Licitaciones, Personas y
+  empresas, Productos, Requerimientos, Órdenes de compra y servicio, Facturas de proveedor, Facturas emitidas,
+  Fondos, Colaboradores, Actividades de tu agenda, Subcontratos y Tickets de postventa. Cada resultado con el ícono
+  de su tipo, el texto encontrado resaltado en amarillo suave y un dato de contexto («Agrícola Pampa Verde S.A.C. ·
+  cerrado», «RUC 20481562300 · S/ 3,483.23 · por programar»). Máximo 5 por grupo con «Ver todos» (hasta 40 de ese
+  tipo, con «Volver»). Vacío: «Búsquedas recientes» (chips, hasta 6) y «Abiertos hace poco» (hasta 6). Flechas para
+  moverse, Enter abre (sin recargar), Ctrl + Enter en otra pestaña (la ventana queda abierta), Esc cierra; cada
+  resultado es un enlace de verdad (Ctrl + clic, rueda). La búsqueda global de Filament se apaga.
+- **A dónde lleva cada tipo:** proyecto, contrato, oportunidad, cotización, licitación, persona o empresa, producto,
+  requerimiento, orden y ticket, a su ficha; una factura, a su ficha de factura; una convocatoria, a la bandeja
+  filtrada por su nomenclatura; un fondo, a Fondos con su panel abierto; un colaborador, a Fichas laborales con su
+  panel abierto; una actividad, a su oportunidad (o a Mi agenda); un subcontrato, a su ficha.
+- **Acciones:** «Registrar factura de proveedor», «Registrar actividad», «Registrar persona o empresa», «Pedir
+  personal» y «Calcular la planilla del mes»: abren su pantalla con su ventana ya abierta. **Pantallas** además de las
+  cajas: «Flujo de caja» (Caja y bancos), «Planilla» y «Tareo».
+
 ## Operaciones
 
-Ninguna: son reglas de presentación.
+Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Datos
 
-Ninguno.
+- Lo reciente del buscador se guarda por persona en la caché (`buscador.busquedas.<id>` y `buscador.abiertos.<id>`,
+  seis de cada uno).
+- Demo (`BuscadorCasosSeeder`): el Gobierno Regional de Valle Norte lleva el nombre comercial «GORE Valle Norte»;
+  Importaciones Andinas de Seguridad S.A.C. tiene RUC 20481562300 (dígito verificador válido) y sus facturas lo
+  siguen. Así «gore» trae proyecto, contrato, oportunidades, convocatoria y la empresa; «20481», la empresa, sus
+  órdenes, su factura y una convocatoria; «cámaras», diez tipos; «planilla», la pantalla y la acción; «registrar»,
+  las acciones y convocatorias.
 
 ## Reglas y números
 
@@ -65,12 +93,21 @@ Ninguno.
 
 ## Supuestos sin confirmar
 
+- **Buscador:** cada palabra tiene que aparecer (o una parecida) en alguno de los campos del tipo; los códigos y
+  números van tal cual (PRY-2026-0001 no trae PRY-2026-0002). Las actividades son solo las de quien busca. Las
+  convocatorias del histórico no entran. Al reabrir la ventana queda lo último escrito, seleccionado (se reemplaza al
+  escribir). Se busca en la base en cada tecla, sin índice aparte: con los datos de demo responde en 50 a 200 ms.
+
 - Shift + clic también abre en otra pestaña (el navegador lo abre en otra ventana en los enlaces de verdad).
 
 - Solo las ventanas de acción (y los formularios propios marcados para eso, como «Agregar aplicación» del muelle)
   preguntan antes de descartar lo escrito; un globo, un menú, un chat o un buscador se cierran sin preguntar.
 
 ## Atajos tomados
+
+- El buscador consulta cada tabla con `ILIKE` sobre `unaccent` y `strict_word_similarity` de pg_trgm, sin índices ni
+  un índice de búsqueda aparte; el repo original puede necesitar índices trigram o un motor de búsqueda.
+- Lo reciente vive en la caché, no en una tabla.
 
 - El manejador reconoce las capas de Filament por sus clases (`.fi-modal-open`, `.fi-dropdown-panel`) y cierra la
   ventana y el desplegable con sus métodos de Alpine. En el repo original (Vue) es un servicio de capas al que cada
@@ -82,3 +119,5 @@ Ninguno.
   `AppPanelProvider`).
 - Las capas propias: `data-tq-capa` y `x-on:tq-cerrar` en sus vistas.
 - `app/Modules/Nucleo/resources/views/filament/enlaces.blade.php` (`data-tq-enlace` y `data-tq-ficha`).
+- Buscador: `app/Modules/Nucleo/Buscador/` (`RegistroBuscador`, `TipoBuscable`, `Resaltar`), el componente
+  `Nucleo/Filament/BuscadorGeneral.php` con su vista `buscador-general.blade.php` y cada `Buscador/Buscables<Modulo>.php`.

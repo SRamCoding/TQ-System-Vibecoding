@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Postventa;
 
+use App\Modules\Erp\Postventa\Buscador\BuscablesPostventa;
 use App\Modules\Erp\Postventa\Filament\Pages\Rastreo;
 use App\Modules\Erp\Postventa\Filament\Pages\Suscripciones;
 use App\Modules\Erp\Postventa\Filament\Pages\Tickets;
 use App\Modules\Erp\Postventa\Mien\PendientesPostventa;
 use App\Modules\Erp\Postventa\Services\PostventaService;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
@@ -33,6 +35,8 @@ final class PostventaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesPostventa::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesPostventa::declarar($this->app->make(RegistroPendientesMien::class));
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');

@@ -8,6 +8,7 @@ use App\Modules\Crm\Actividades\Models\Actividad;
 use App\Modules\Crm\Actividades\Services\ActividadesService;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Crm\Oportunidades\Models\Oportunidad;
+use App\Modules\Nucleo\Buscador\Resaltar;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -32,7 +33,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Session;
 use RuntimeException;
 
@@ -83,37 +83,7 @@ final class Agenda extends Page implements HasTable
     /** Lo encontrado, resaltado (sin que importen tildes ni mayúsculas). */
     public static function resaltar(?string $texto, string $buscado): HtmlString
     {
-        $texto = (string) $texto;
-        // Letra por letra, para que cada posición coincida con la del texto original (á → a, ñ → n; lo demás, igual).
-        $plano = implode('', array_map(fn (string $c): string => mb_strlen($a = mb_strtolower(Str::ascii($c))) === 1 ? $a : mb_strtolower($c), mb_str_split($texto)));
-        $marcas = [];
-        foreach (preg_split('/\s+/u', trim($buscado)) ?: [] as $palabra) {
-            $p = mb_strtolower(Str::ascii($palabra));
-            if ($p === '') {
-                continue;
-            }
-            for ($i = mb_strpos($plano, $p); $i !== false; $i = mb_strpos($plano, $p, $i + 1)) {
-                $marcas[] = [$i, $i + mb_strlen($p)];
-            }
-        }
-        if ($marcas === []) {
-            return new HtmlString(e($texto));
-        }
-        usort($marcas, fn (array $a, array $b): int => $a[0] <=> $b[0]);
-        $html = '';
-        $desde = 0;
-        foreach ($marcas as [$a, $b]) {
-            if ($a < $desde) {
-                $a = $desde;
-            }
-            if ($b <= $a) {
-                continue;
-            }
-            $html .= e(mb_substr($texto, $desde, $a - $desde)).'<mark class="tq-agb-marca">'.e(mb_substr($texto, $a, $b - $a)).'</mark>';
-            $desde = $b;
-        }
-
-        return new HtmlString($html.e(mb_substr($texto, $desde)));
+        return Resaltar::en($texto, $buscado, 'tq-agb-marca');
     }
 
     public static function canAccess(): bool

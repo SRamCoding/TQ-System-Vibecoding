@@ -166,6 +166,13 @@ lo que se construya después también:
   vistas de Oportunidades) son enlaces con `data-tq-interna` (o pestañas de Filament): cambian sin recargar, sin la
   franja y sin mover el scroll. Una pestaña o un filtro nuevo nunca se hace como enlace a la misma página con
   `?parametro=`.
+- **El buscador de arriba encuentra todo** (MV-134). Cada módulo declara lo suyo en `RegistroBuscador` del núcleo,
+  en `Buscador/Buscables<Modulo>.php`, que su provider llama en `boot()`: sus tipos (`TipoBuscable`: nombre del
+  grupo, ícono, permiso de su pantalla y cómo buscar, con `RegistroBuscador::coincide()` para que no importen tildes
+  ni mayúsculas y se toleren errores chicos de tipeo), las acciones que se piden por nombre («Registrar factura de
+  proveedor» → `/por-pagar?action=compra`) y otros nombres de sus pantallas («Flujo de caja»). Las pantallas del
+  inicio y de los procesos entran solas. Todo módulo nuevo registra lo suyo; un documento que no se encuentra por su
+  código es un error de diseño.
 
 ## Componentes en ejecución
 

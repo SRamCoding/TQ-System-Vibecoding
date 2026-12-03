@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras;
 
+use App\Modules\Erp\Compras\Buscador\BuscablesCompras;
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\OrdenResource;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
 use App\Modules\Erp\Compras\Mien\PendientesCompras;
@@ -14,6 +15,7 @@ use App\Modules\Erp\Compras\Models\RequerimientoLinea;
 use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\PreciosService;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
@@ -40,6 +42,8 @@ final class ComprasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesCompras::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesCompras::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['requerimiento' => Requerimiento::class, 'requerimiento_linea' => RequerimientoLinea::class, 'orden' => Orden::class, 'orden_linea' => OrdenLinea::class,

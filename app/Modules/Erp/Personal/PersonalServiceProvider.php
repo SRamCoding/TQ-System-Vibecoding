@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal;
 
+use App\Modules\Erp\Personal\Buscador\BuscablesPersonal;
 use App\Modules\Erp\Personal\Filament\Pages\Asignacion;
 use App\Modules\Erp\Personal\Filament\Pages\TareoSemanal;
 use App\Modules\Erp\Personal\Mien\PendientesPersonal;
 use App\Modules\Erp\Personal\Models\TareoLinea;
 use App\Modules\Erp\Personal\Services\PersonalService;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -33,6 +35,8 @@ final class PersonalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesPersonal::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesPersonal::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['tareo_linea' => TareoLinea::class, 'colaborador' => Models\Colaborador::class, 'tareo' => Models\Tareo::class]);

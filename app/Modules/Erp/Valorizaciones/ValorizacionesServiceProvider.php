@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Valorizaciones;
 
 use App\Modules\Erp\Valorizaciones\Acciones\LiberarRetencion;
+use App\Modules\Erp\Valorizaciones\Buscador\BuscablesValorizaciones;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\FichaSubcontrato;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\Subcontratos;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\ValorizacionesDeContrato;
 use App\Modules\Erp\Valorizaciones\Mien\PendientesValorizaciones;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -32,6 +34,8 @@ final class ValorizacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesValorizaciones::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesValorizaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['subcontrato_alcance' => Models\SubcontratoAlcance::class, 'valorizacion' => Models\Valorizacion::class, 'subcontrato' => Models\Subcontrato::class]);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Actividades;
 
+use App\Modules\Crm\Actividades\Buscador\BuscablesActividades;
 use App\Modules\Crm\Actividades\Filament\Pages\Agenda;
 use App\Modules\Crm\Actividades\Models\Actividad;
 use App\Modules\Crm\Actividades\Services\ActividadesService;
@@ -11,6 +12,7 @@ use App\Modules\Crm\Actividades\Services\AporteActividadesACuentas;
 use App\Modules\Crm\Actividades\Services\ProximaAccionDesdeActividades;
 use App\Modules\Crm\Cuentas\Actividad\ActividadDeCuentas;
 use App\Modules\Crm\Oportunidades\Services\ProximaAccionDeOportunidades;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
@@ -37,6 +39,8 @@ final class ActividadesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesActividades::declarar($this->app->make(RegistroBuscador::class));
         Relation::morphMap(['actividad' => Actividad::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'actividades');

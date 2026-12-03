@@ -15,6 +15,7 @@ use App\Modules\Crm\Cotizaciones\Acciones\EnlazarPresupuestoCotizacion;
 use App\Modules\Crm\Cotizaciones\Acciones\NuevaVersionCotizacion;
 use App\Modules\Crm\Cotizaciones\Acciones\QuitarLineaCotizacion;
 use App\Modules\Crm\Cotizaciones\Acciones\SolicitarAprobacionCotizacion;
+use App\Modules\Crm\Cotizaciones\Buscador\BuscablesCotizaciones;
 use App\Modules\Crm\Cotizaciones\Console\VencerCotizaciones;
 use App\Modules\Crm\Cotizaciones\Efectos\CongelarAlEmitir;
 use App\Modules\Crm\Cotizaciones\Efectos\GuardarPdfAlEmitir;
@@ -48,6 +49,7 @@ use App\Modules\Crm\Oportunidades\Requisitos\RequisitosDeEtapa;
 use App\Modules\Crm\Oportunidades\Services\CotizacionDeOportunidad;
 use App\Modules\Nucleo\Aprobaciones\PermisosQueFirman;
 use App\Modules\Nucleo\Aprobaciones\RegistroResumenesAprobacion;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\MotivoInicial;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
@@ -108,6 +110,8 @@ final class CotizacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesCotizaciones::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesCotizaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['cotizacion' => Cotizacion::class, 'cotizacion_linea' => LineaDeCotizacion::class]);

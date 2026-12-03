@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Licitaciones;
 
+use App\Modules\Crm\Licitaciones\Buscador\BuscablesLicitaciones;
 use App\Modules\Crm\Licitaciones\Filament\Resources\Licitaciones\LicitacionResource;
 use App\Modules\Crm\Licitaciones\Mien\PendientesLicitaciones;
 use App\Modules\Crm\Licitaciones\Models\Licitacion;
 use App\Modules\Crm\Licitaciones\Services\LicitacionesService;
 use App\Modules\Crm\Oportunidades\Pestanas\PestanaOportunidad;
 use App\Modules\Crm\Oportunidades\Pestanas\RegistroPestanasOportunidad;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
@@ -40,6 +42,8 @@ final class LicitacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesLicitaciones::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesLicitaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['licitacion' => Licitacion::class]);

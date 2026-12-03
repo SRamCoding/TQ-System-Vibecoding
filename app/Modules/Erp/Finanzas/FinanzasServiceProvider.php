@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Finanzas;
 
+use App\Modules\Erp\Finanzas\Buscador\BuscablesFinanzas;
 use App\Modules\Erp\Finanzas\Filament\Pages\Resultados;
 use App\Modules\Erp\Finanzas\Mien\PendientesFinanzas;
 use App\Modules\Erp\Finanzas\Resumen\TarjetaResultado;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Proyectos\Resumen\RegistroTarjetasResumen;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
@@ -36,6 +38,8 @@ final class FinanzasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesFinanzas::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesFinanzas::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['fondo_gasto' => Models\FondoGasto::class, 'comprobante' => Models\Comprobante::class, 'fondo' => Models\Fondo::class, 'factoring' => Models\Factoring::class]);

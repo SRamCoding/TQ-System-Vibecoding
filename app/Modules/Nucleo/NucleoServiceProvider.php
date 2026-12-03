@@ -140,6 +140,8 @@ use App\Modules\Nucleo\Aprobaciones\JefaturaQueSube;
 use App\Modules\Nucleo\Aprobaciones\RegistroResumenesAprobacion;
 use App\Modules\Nucleo\Aprobaciones\ReglasDeAprobacion;
 use App\Modules\Nucleo\Aprobaciones\ResolutorDeFirmante;
+use App\Modules\Nucleo\Buscador\BuscablesNucleo;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Catalogos\OtrasRedesSociales;
 use App\Modules\Nucleo\Catalogos\RegistroOtrosDeCatalogo;
 use App\Modules\Nucleo\ConfiguracionInicial\DefinicionPaso;
@@ -416,6 +418,8 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->app->singleton(RegistroTableroMien::class);
         $this->app->singleton(RegistroSeccionesMien::class);
         $this->app->singleton(RegistroPendientesMien::class);
+        // Observación 15.7 (MV-134): lo que encuentra el buscador de arriba; cada módulo registra lo suyo.
+        $this->app->singleton(RegistroBuscador::class);
         $this->app->singleton(RegistroResumenesAprobacion::class);
         $this->app->singleton(RegistroPestanasFicha::class);
         // Por petición: `once()` guarda ahí los posibles duplicados, que la portada y el filtro piden juntos (plan 1.4m).
@@ -512,6 +516,8 @@ final class NucleoServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesNucleo::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesNucleo::declarar($this->app->make(RegistroPendientesMien::class));
         $this->registrarMorphMap();

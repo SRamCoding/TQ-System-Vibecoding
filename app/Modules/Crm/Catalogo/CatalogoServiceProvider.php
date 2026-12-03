@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Catalogo;
 
+use App\Modules\Crm\Catalogo\Buscador\BuscablesCatalogo;
 use App\Modules\Crm\Catalogo\Models\Producto;
 use App\Modules\Crm\Catalogo\Services\CatalogoEnBase;
 use App\Modules\Crm\Catalogo\Services\CatalogoService;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
@@ -30,6 +32,8 @@ final class CatalogoServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
+        BuscablesCatalogo::declarar($this->app->make(RegistroBuscador::class));
         Relation::morphMap(['producto' => Producto::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         Relation::morphMap(['familia_producto' => Models\FamiliaProducto::class, 'producto_precio' => Models\PrecioProducto::class]);
