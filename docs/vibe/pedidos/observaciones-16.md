@@ -110,3 +110,15 @@ cotizar algo parecido, y tres reglas con historial de cambios.
 Alcance: fichas de Resultados, Presupuesto de la empresa, Cierre (lo aprendido), Reglas del negocio; navegación
 (Proceso::cajas() de Techquk, caja nueva Metas del año); IA (sugerencia de lecciones, con el patrón «la IA sugiere +
 una persona decide»).
+
+## 3. «Así va Techquk» es una caja más, la primera
+
+Hoy: el resumen «Así va Techquk» (cifras del año, la caja de los próximos meses, lo que viene) vive en la portada del
+proceso; al entrar a cualquier caja (¿Cuánto se ganó?, Metas, Presupuesto, Lo aprendido, Reglas) la barra del proceso
+solo muestra esas cinco y no hay cómo volver al resumen sin salir del proceso.
+Se quiere: «Así va Techquk» como caja propia, la primera de la barra del proceso (ícono de pulso o de tablero), con su
+ruta; se marca cuando se está en ella y siempre se puede volver con un clic desde cualquier caja del proceso. Al entrar
+al proceso Techquk se abre esa caja por defecto. La portada deja de tener un contenido distinto al de las cajas.
+Regla: todo proceso cuya portada tenga contenido propio lo pasa a una caja, para que nunca se pierda al navegar
+(revisar los demás procesos).
+Alcance: navegación (Proceso::cajas() de Techquk) y ficha de Resultados.
