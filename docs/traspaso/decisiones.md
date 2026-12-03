@@ -1008,7 +1008,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   dispara un evento … Filtrar · Priorizar · Avisar en Mien».
 - **Decisión:** lo dicho.
 - **Alcance:** ficha
-- **Estado:** vigente
+- **Estado:** vigente; la lectura de cada hora y la lectura al entrar reemplazadas por MV-120
 - **Commit:** el de «Observación 7.4: el SEACE se guarda entero y se lee solo lo nuevo»
 
 ### MV-078 · 2026-11-23 · Convocatorias del SEACE: la bandeja con detalle
@@ -1400,3 +1400,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (permisos del núcleo, ADR 0016)
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.4.1: sueldos solo con permiso de planilla (MV-119)»
+
+### MV-120 · 2026-12-03 · El SEACE se lee en segundo plano, nunca al entrar
+
+- **Ficha:** `fichas/t1-licitaciones.md`
+- **Dijo Sebastián:** (observaciones-13, punto 1) al entrar a Convocatorias la pantalla leía del OECE dentro de la petición y «no se puede ir a otro módulo ni a otra ventana». «Que la lectura nunca frene la navegación y que siempre haya algo reciente … la lectura sigue siendo ir a preguntar; pero todo lo demás va por eventos.» 1) «Una lectura a las 7:50 …, luego cada 30 minutos hasta las 19:00, y una sola de madrugada. Sin solaparse. Zona horaria de Lima.» 2) «Al iniciar sesión, en segundo plano»: si tiene permiso de Convocatorias y la última lectura tiene más de 30 minutos, «trabajo en cola»; si ya hay una corriendo, no otra. 3) «Al terminar, avisa»: «Llegaron 3 convocatorias nuevas» en la campana a quienes tienen el permiso, y la bandeja abierta se actualiza sola. «La pantalla nunca lee al entrar: abre al instante con lo que hay, “Última lectura 07:52” y … “Actualizando…”. El botón “Leer ahora” también encola.» En local, el comando con que se levanta la app prende el programador y la cola, y el servidor atiende varias peticiones a la vez (PHP_CLI_SERVER_WORKERS); anotarlo en el README.
+- **Decisión:** lo dicho. Reemplaza en MV-077 la lectura de cada hora y la lectura al entrar.
+- **Alcance:** cruza módulos (horario de tareas, cola y avisos de la plataforma)
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.1: el SEACE se lee en segundo plano (MV-120)»

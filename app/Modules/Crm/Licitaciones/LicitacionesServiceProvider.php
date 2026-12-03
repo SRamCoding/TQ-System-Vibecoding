@@ -16,10 +16,13 @@ use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
+use App\Modules\Nucleo\Notificaciones\DefinicionAviso;
+use App\Modules\Nucleo\Notificaciones\RegistroAvisos;
 use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -50,6 +53,16 @@ final class LicitacionesServiceProvider extends ServiceProvider
         foreach ([Listeners\FiltrarConvocatoria::class, Listeners\PriorizarConvocatoria::class, Listeners\AvisarConvocatoriaEnMien::class] as $reaccion) {
             Event::listen([Events\ConvocatoriaLlego::class, Events\ConvocatoriaCambio::class], $reaccion);
         }
+
+        // Observación 13.1 (MV-120): la lectura del SEACE va en la cola; al terminar, aviso en la campana. Al iniciar
+        // sesión quien ve Convocatorias, si la última lectura tiene más de 30 minutos, se encola otra.
+        Event::listen(Events\LecturaSeaceTermino::class, Listeners\AvisarLecturaEnCampana::class);
+        $this->app->make(RegistroAvisos::class)->registrar(new DefinicionAviso(Listeners\AvisarLecturaEnCampana::AVISO, 'comercial', icono: 'heroicon-o-inbox-arrow-down', conCorreo: false));
+        Event::listen(Login::class, function (Login $evento): void {
+            if ($evento->user instanceof User && $evento->user->can(LicitacionesService::PERMISO_VER)) {
+                Services\ConvocatoriasSeaceService::encolarSiHaceFalta('al_entrar');
+            }
+        });
 
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(LicitacionesService::PERMISO_VER, 'Ver licitaciones');

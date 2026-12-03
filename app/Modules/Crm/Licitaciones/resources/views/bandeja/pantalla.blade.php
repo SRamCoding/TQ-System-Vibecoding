@@ -24,7 +24,8 @@
     $dias = fn (?int $d) => $d === null ? 'Sin fecha' : ($d < 0 ? 'Venció' : ($d === 0 ? 'Hoy' : ($d === 1 ? '1 día' : $d.' días')));
     $d = $detalle;
 @endphp
-<div class="tq-band" wire:init="leerAlEntrar"
+{{-- Observación 13.1 (MV-120): nunca lee al entrar; se revisa sola (cada 4 s mientras hay lectura, si no cada minuto). --}}
+<div class="tq-band" wire:poll.{{ $actualizando ? '4s' : '60s' }}="revisarLectura"
     x-data
     x-on:keydown.window="if (['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName) || document.querySelector('.fi-modal-open')) return;
         if ($event.key === 'ArrowDown') { $event.preventDefault(); $wire.mover(1, @js($ids)) }
@@ -127,9 +128,15 @@
             $detalleFuera = $res === null ? '' : collect($res['fuera'])->map(fn ($n, $k) => $n.' '.($porQue[$k] ?? $k))->implode(', ');
             $titulo = $res === null ? '' : "Lectura de las {$res['hora']}: {$res['nuevas']} nuevas, {$res['actualizadas']} actualizadas; ".(array_sum($res['fuera']) > 0 ? array_sum($res['fuera']).' quedaron fuera ('.$detalleFuera.')' : 'ninguna nueva quedó fuera').'.';
         @endphp
-        <span class="tq-band-leido" title="{{ $lectura['ok']?->format('d/m/Y H:i') }}">
-            {{ $lectura['ok'] === null ? 'Sin lecturas todavía' : 'Leído '.$lectura['ok']->locale('es')->diffForHumans() }}
+        @php
+            $okLima = $lectura['ok']?->setTimezone('America/Lima');
+        @endphp
+        <span class="tq-band-leido" title="{{ $okLima === null ? '' : 'Leído '.$okLima->locale('es')->diffForHumans() }}">
+            {{ $okLima === null ? 'Sin lecturas todavía' : 'Última lectura '.($okLima->isToday() ? $okLima->format('H:i') : $okLima->format('d/m H:i')) }}
         </span>
+        @if ($actualizando)
+            <span class="tq-band-leido" style="display: inline-flex; align-items: center; gap: 4px; color: var(--b-azul, #2563eb)"><x-filament::loading-indicator class="h-3.5 w-3.5" />Actualizando…</span>
+        @endif
         {{-- Observación 9.7: el resultado de la última lectura; si el OECE no respondió, en coral con «reintentar». --}}
         @if ($lectura['fallo'] !== null)
             <button type="button" class="tq-band-leido" style="color: var(--b-coral); font-weight: 600" wire:click="leerAhora" title="{{ $lectura['fallo'] }}">El OECE no respondió · reintentar</button>
@@ -137,7 +144,7 @@
             <span class="tq-band-leido" style="font-weight: 600; cursor: help" title="{{ $titulo }}">{{ number_format($res['leidas']) }} {{ $res['leidas'] === 1 ? 'leída' : 'leídas' }} · {{ $res['entraron'] }} {{ $res['entraron'] === 1 ? 'entró' : 'entraron' }} a tu bandeja</span>
         @endif
         @if ($puede)
-            <button type="button" class="tq-band-btn" wire:click="leerAhora" wire:loading.attr="disabled" wire:target="leerAhora"><x-filament::icon icon="heroicon-o-arrow-path" class="h-4 w-4" wire:loading.class="animate-spin" wire:target="leerAhora" />Leer ahora</button>
+            <button type="button" class="tq-band-btn" wire:click="leerAhora" @disabled($actualizando)><x-filament::icon icon="heroicon-o-arrow-path" class="h-4 w-4" />Leer ahora</button>
         @endif
         <button type="button" class="tq-band-btn" wire:click="abrirBusqueda"><x-filament::icon icon="heroicon-o-adjustments-horizontal" class="h-4 w-4" />Búsqueda</button>
     </div>

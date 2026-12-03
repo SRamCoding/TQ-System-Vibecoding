@@ -9,6 +9,7 @@ use App\Modules\Crm\Cuentas\Services\DatosCuenta;
 use App\Modules\Crm\Licitaciones\Enums\TipoProcedimiento;
 use App\Modules\Crm\Licitaciones\Events\ConvocatoriaCambio;
 use App\Modules\Crm\Licitaciones\Events\ConvocatoriaLlego;
+use App\Modules\Crm\Licitaciones\Jobs\LeerSeace;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -37,8 +38,8 @@ final class ConvocatoriasSeaceService
     /** Observación 7.4: desde este valor referencial (soles) una convocatoria es prioritaria. */
     public const string PARAMETRO_PRIORIDAD = 'crm.seace_valor_prioritaria';
 
-    /** Observación 7.4: al entrar, se lee otra vez si la última lectura tiene más de estos minutos. */
-    public const int MINUTOS_FRESCA = 15;
+    /** Observación 13.1 (MV-120): al iniciar sesión, se encola otra lectura si la última tiene más de estos minutos. */
+    public const int MINUTOS_FRESCA = 30;
 
     /** Observación 9.13: dónde retomar si una lectura llegó al tope de páginas. */
     private const string CLAVE_REANUDAR = 'crm.seace.reanudar';
@@ -118,32 +119,18 @@ final class ConvocatoriasSeaceService
     }
 
     /**
-     * Observación 7.4: al entrar a la bandeja, si la última lectura tiene más de 15 minutos, lee otra (una sola a la vez).
-     * Nunca lanza: si el OECE no responde, queda anotado y la pantalla sigue con lo guardado.
-     *
-     * @return array{leidas: int, nuevas: int, actualizadas: int, a_bandeja: int}|null nulo si no hacía falta
+     * Observación 13.1 (MV-120): si la última lectura tiene más de MINUTOS_FRESCA minutos y no hay otra en curso, encola
+     * una (nunca lee dentro de la petición). Devuelve si la encoló.
      */
-    public function leerSiHaceFalta(): ?array
+    public static function encolarSiHaceFalta(string $origen): bool
     {
         $ultima = DB::table('seace_lecturas')->max('inicio');
 
         if ($ultima !== null && CarbonImmutable::parse($ultima)->greaterThan(Calendario::ahora()->subMinutes(self::MINUTOS_FRESCA))) {
-            return null;
+            return false;
         }
 
-        $candado = Cache::lock('crm.seace.lectura', 120);
-
-        if (! $candado->get()) {
-            return null;
-        }
-
-        try {
-            return $this->sincronizar('al_entrar');
-        } catch (Throwable) {
-            return null;
-        } finally {
-            $candado->release();
-        }
+        return LeerSeace::encolar($origen);
     }
 
     /**

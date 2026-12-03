@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Licitaciones\Filament\Pages;
 
+use App\Modules\Crm\Licitaciones\Jobs\LeerSeace;
 use App\Modules\Crm\Licitaciones\Services\AsistenteBusquedaSeace;
 use App\Modules\Crm\Licitaciones\Services\BandejaSeace;
 use App\Modules\Crm\Licitaciones\Services\ConvocatoriasSeaceService;
@@ -106,29 +107,23 @@ final class BandejaConvocatorias extends Page
         return auth()->user()?->can(LicitacionesService::PERMISO_GESTIONAR) ?? false;
     }
 
-    /** Observación 7.4: si la última lectura tiene más de 15 minutos, lee otra; lo nuevo aparece solo. */
-    public function leerAlEntrar(): void
-    {
-        $r = app(ConvocatoriasSeaceService::class)->leerSiHaceFalta();
-
-        if ($r !== null && $r['a_bandeja'] > 0) {
-            Notification::make()->success()->title($r['a_bandeja'] === 1 ? 'Llegó 1 convocatoria nueva.' : "Llegaron {$r['a_bandeja']} convocatorias nuevas.")->send();
-        }
-    }
-
+    /**
+     * Observación 13.1 (MV-120): «Leer ahora» encola la lectura y la pantalla sigue; mientras dura, «Actualizando…» y
+     * la bandeja se revisa sola cada pocos segundos (`revisarLectura`); al terminar, el aviso llega a la campana.
+     */
     public function leerAhora(): void
     {
         if (! self::puede()) {
             return;
         }
 
-        try {
-            $r = app(ConvocatoriasSeaceService::class)->sincronizar('a_mano');
-            Notification::make()->success()->title("Leídas {$r['leidas']}: {$r['a_bandeja']} nuevas para la bandeja y {$r['actualizadas']} actualizadas.")->send();
-        } catch (RuntimeException $e) {
-            Notification::make()->warning()->title($e->getMessage())->send();
-        }
+        LeerSeace::encolar('a_mano')
+            ? Notification::make()->info()->title('Leyendo el SEACE en segundo plano: puedes seguir trabajando.')->send()
+            : Notification::make()->info()->title('Ya hay una lectura en curso.')->send();
     }
+
+    /** Lo llama la pantalla de vez en cuando: solo vuelve a dibujarse con lo último. */
+    public function revisarLectura(): void {}
 
     public function elegir(int $id): void
     {
@@ -398,6 +393,7 @@ final class BandejaConvocatorias extends Page
             'ids' => $ids,
             'detalle' => $detalle ?? null,
             'lectura' => app(ConvocatoriasSeaceService::class)->estadoLectura(),
+            'actualizando' => LeerSeace::enCurso(),
             'porQueResultado' => $bandeja->porQue($this->porQue),
             'regionesPeru' => FiltroConvocatorias::REGIONES,
             'sugerenciasEntidad' => collect($this->buscarEntidad)->filter(fn ($q): bool => mb_strlen(trim((string) $q)) >= 3)->map(fn ($q): array => DB::table('convocatorias_seace')->whereNotNull('ruc_entidad')

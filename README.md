@@ -23,9 +23,14 @@ cp .env.example .env && php artisan key:generate
 # en .env, opcional: DEV_USER_NOMBRES, DEV_USER_APELLIDOS, DEV_USER_EMAIL (tu usuario de desarrollo)
 php artisan migrate --seed
 npm install && npm run build
-php artisan serve --port=8001              # http://localhost:8001 · usuario dev@techquk.test (o el de tu .env), clave Clave-de-prueba1
-php artisan schedule:work                  # en otra terminal: la lectura del SEACE de cada hora
+composer run dev                           # http://localhost:8001 · usuario dev@techquk.test (o el de tu .env), clave Clave-de-prueba1
 ```
+
+`composer run dev` levanta todo lo que corre en el servidor de Techquk (observación 13.1): el servidor en el 8001
+atendiendo **cuatro peticiones a la vez** (`PHP_CLI_SERVER_WORKERS=4`, con `--no-reload`: si cambias el `.env`,
+reinícialo), el **trabajador de la cola** (la lectura del SEACE y los correos van ahí) y el **programador de tareas**
+(lecturas del SEACE a las 07:50, cada 30 minutos de 08:00 a 19:00 y a las 03:00, hora de Lima), más el registro en
+vivo. Con solo `php artisan serve` la app abre, pero una pantalla lenta frena a las demás y el SEACE no se lee solo.
 
 **Modo desarrollo** (observación 9.8): necesita las tres llaves en el `.env`: `APP_ENV=local`, `APP_DEBUG=true` y
 `TECHQUK_MODO_DESARROLLO=true` (ya viene así en `.env.example`; **nunca** va al servidor). Si tu `.env` es anterior,

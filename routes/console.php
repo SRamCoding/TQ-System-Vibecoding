@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Crm\Licitaciones\Jobs\LeerSeace;
 use App\Modules\Crm\Licitaciones\Services\ConvocatoriasSeaceService;
 use App\Modules\Crm\Licitaciones\Services\HistoricoSeaceService;
 use App\Modules\Nucleo\Desarrollo\BasesDeDatos;
@@ -15,25 +16,26 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// MVP rápido (ficha t1-licitaciones; observación 7.4): cada hora, lo nuevo del SEACE (solo lo que falta leer).
+// MVP rápido (ficha t1-licitaciones; observación 7.4): lo nuevo del SEACE (solo lo que falta leer). Observación 13.1
+// (MV-120): corre como el trabajo de la cola (`LeerSeace`, con su candado y su aviso en la campana), aquí sin cola.
 Artisan::command('seace:leer', function () {
     // Observación 9.8: lo del OECE es real: también va a la base limpia del modo desarrollo, si existe.
     $bases = [DatosDemo::CONEXION_DEMO, ...(DatosDemo::limpiaLista() ? [DatosDemo::CONEXION_LIMPIA] : [])];
 
     foreach ($bases as $base) {
+        LeerSeace::dispatchSync('programada', $base);
         DB::setDefaultConnection($base);
-
-        try {
-            $r = app(ConvocatoriasSeaceService::class)->sincronizar('programada');
-            $this->info("[{$base}] Leídas {$r['leidas']}: {$r['nuevas']} nuevas ({$r['a_bandeja']} a la bandeja) y {$r['actualizadas']} actualizadas.");
-        } catch (RuntimeException $e) {
-            $this->warn("[{$base}] ".$e->getMessage());
-        }
+        $estado = app(ConvocatoriasSeaceService::class)->estadoLectura();
+        $estado['fallo'] !== null ? $this->warn("[{$base}] {$estado['fallo']}") : $this->info("[{$base}] Última lectura: {$estado['resultado']['hora']}, {$estado['resultado']['leidas']} leídas, {$estado['resultado']['entraron']} a la bandeja.");
     }
 
     DB::setDefaultConnection(DatosDemo::CONEXION_DEMO);
 })->purpose('Trae las convocatorias nuevas del SEACE (datos abiertos del OECE) a la bandeja');
-Schedule::command('seace:leer')->hourly()->withoutOverlapping();
+// Observación 13.1 (MV-120): horario de oficina en Lima: 07:50 (a las 8 todo fresco), cada 30 minutos de 08:00 a
+// 19:00 y una de madrugada (03:00). Nunca dos a la vez.
+Schedule::command('seace:leer')->dailyAt('07:50')->timezone('America/Lima')->withoutOverlapping()->name('seace-0750');
+Schedule::command('seace:leer')->everyThirtyMinutes()->between('08:00', '19:00')->timezone('America/Lima')->withoutOverlapping()->name('seace-oficina');
+Schedule::command('seace:leer')->dailyAt('03:00')->timezone('America/Lima')->withoutOverlapping()->name('seace-madrugada');
 
 // Observación 8.12 (ficha t1-licitaciones): el histórico del OECE desde sus descargas masivas. Primero el ensayo (solo
 // cuenta); la carga es retomable (sigue desde donde quedó) y se pausa desde Configuración → Histórico del SEACE.

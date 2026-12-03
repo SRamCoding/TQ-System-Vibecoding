@@ -1,7 +1,7 @@
 # Ficha · Licitaciones (CRM-04)
 
-- **Estado:** en curso (v14, ronda de cambios; la v2 quedó aprobada)
-- **Versión:** v14
+- **Estado:** en curso (v15, observaciones-13; la v2 quedó aprobada)
+- **Versión:** v15
 - **Tramo de la ruta:** T1
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t1-licitaciones-v2`
 - **Aprobada (v1):** 2026-11-19 · etiqueta `aprobado/t1-licitaciones-v1`
@@ -23,6 +23,7 @@ perdida con el ganador y su precio.
 
 ## Decisiones de Sebastián
 
+- **MV-120** (cruza módulos) · La lectura del SEACE nunca frena la navegación: horario de oficina (07:50, cada 30 min de 08:00 a 19:00, una de madrugada; Lima, sin solaparse), al iniciar sesión en la cola si la última tiene más de 30 minutos, y al terminar aviso en la campana y la bandeja se actualiza sola. La pantalla nunca lee al entrar: «Última lectura 07:52» y «Actualizando…»; «Leer ahora» también encola. En local, `composer run dev` prende cola, programador y varias peticiones a la vez. Reemplaza la lectura al entrar de MV-077.
 - **MV-107** (ficha) · Prueba de punta a punta con datos reales; arreglados: la lectura que perdía publicaciones de una misma tanda, el RUC de la entidad (venía en otro campo), una convocatoria en dos líneas, «Recuperar» una descartada y los botones de región y entidad de «¿Por qué no entró?».
 
 - **MV-101** (ficha) · Convocatorias del SEACE solo con lo leído del OECE; los ganadores anteriores ficticios quedan como dato de demo de las licitaciones de Oportunidades. Junto a «Leído hace…», «X leídas · Y entraron a tu bandeja» con su detalle, o «El OECE no respondió · reintentar».
@@ -138,7 +139,14 @@ perdida con el ganador y su precio.
     coincidió y qué la dejó fuera, con **Traer igual a la bandeja** y **Quitar la palabra negativa**); **Fuentes**
     (procedimientos del SEACE activo; contratos menores y PAC «más adelante»), «Importar archivo OCDS» y el umbral de
     prioritaria. **Guardar y volver a filtrar** aplica las líneas a todo lo guardado.
-- **Convocatorias del SEACE (v6, MV-077)** `/convocatorias`: abre al instante con lo guardado; si la última lectura
+- **Convocatorias del SEACE (v15, MV-120):** nunca lee al entrar: abre al instante con lo guardado y arriba dice
+  «Última lectura 07:52» (de otro día: «02/12 18:30»; al pasar el puntero, «Leído hace…»). Si hay una lectura en la
+  cola o leyendo, «Actualizando…» con un indicador chico, que se va solo al terminar; mientras tanto la pantalla se
+  revisa cada 4 segundos (si no, cada minuto) y lo nuevo aparece solo. **Leer ahora** encola la lectura («Leyendo el
+  SEACE en segundo plano: puedes seguir trabajando») y queda apagado mientras hay una en curso. Al terminar, en la
+  **campana** de quienes ven Convocatorias: «Llegaron 15 convocatorias nuevas» (con «Abrir» → la bandeja); sin nada
+  nuevo, no se avisa.
+- *(v6, reemplazada por v15)* **Convocatorias del SEACE (v6, MV-077)** `/convocatorias`: abre al instante con lo guardado; si la última lectura
   tiene más de 15 minutos, lee otra por detrás y lo nuevo aparece solo en la lista (con un aviso «Llegó 1 convocatoria
   nueva»). Arriba: «N nuevas · Leído hace 3 minutos» y, si la última lectura falló, «El OECE no respondió a las HH:MM:
   se muestra lo guardado». **Leer ahora** fuerza la lectura. Solo se listan las que pasan el filtro.
@@ -196,6 +204,10 @@ ofertado, fechas de presentación y resultado, oportunidad única, versión, aud
 
 ## Reglas y números
 
+- **Cuándo se lee (v15, MV-120):** horario en Lima: 07:50, cada 30 minutos de 08:00 a 19:00 y 03:00, todos los días;
+  al iniciar sesión alguien con `crm.licitaciones.ver` si la última lectura empezó hace más de 30 minutos; y «Leer
+  ahora». Siempre como trabajo en cola (el horario, en el mismo proceso del programador). Una sola lectura a la vez por
+  base (candado); una lectura en curso cuenta como tal 15 minutos como máximo (si se colgó, se puede lanzar otra).
 - **Prueba de punta a punta** (v14, MV-107): la lectura sigue desde lo más reciente mientras cada página traiga algo nuevo o una versión más nueva (no usa la fecha como marca: el OECE publica por tandas con la misma hora) y, si llega al tope de 20 páginas, la siguiente lectura retoma desde ahí; «leídas» = las que trajeron algo. El RUC de la entidad sale de `additionalIdentifiers` (PE-RUC); se rellenó en lo guardado (quedan 115 sin RUC, más antiguas que las 60 páginas releídas). Una convocatoria que pasa dos líneas aparece en las dos (`lineas_ids`; la principal es la de más coincidencias). Una descartada se puede «Recuperar» (vuelve como nueva).
 
 - **Solo lo real** (v13, MV-101): se borraron las 11 convocatorias inventadas (y sus 25 avisos de Mien) y la lectura «por publicar» de la demo; los 19 procesos anteriores ficticios quedan con `es_demo` y la bandeja, «Buscar en todo el SEACE», «¿Por qué no entró?», Ganadores anteriores del detalle y el histórico no los ven; «¿Cuánto bajar?» de la postulación sí. La licitación LP-SM-12-2026-GRVN-1 se registra a mano en la demo. La configuración de la búsqueda sigue sembrada.
@@ -264,6 +276,11 @@ ofertado, fechas de presentación y resultado, oportunidad única, versión, aud
 
 ## Supuestos sin confirmar
 
+- (v15) El horario de oficina corre todos los días, también sábados, domingos y feriados (el SEACE publica poco esos
+  días, pero no se pidió excluirlos). La lectura de madrugada a las 03:00.
+- (v15) El aviso de la campana es solo campana (sin correo) y va a todos los que tienen `crm.licitaciones.ver`.
+- (v15) La demo no siembra una lectura: «Última lectura» aparece con la primera lectura real (lo leído del OECE es
+  real, MV-101); sin ninguna, «Sin lecturas todavía».
 - **v14 · Programador de tareas:** la lectura de cada hora necesita `php artisan schedule:work` corriendo (en el README); en el entorno del agente no estaba levantado.
 
 - **v13 · Presentación sin fecha:** el listado del OECE no trae la fecha de presentación de ofertas; esas convocatorias se ven «Sin fecha» y no salen como vencidas.
@@ -311,6 +328,10 @@ ofertado, fechas de presentación y resultado, oportunidad única, versión, aud
 
 ## Atajos tomados
 
+- (v15) La bandeja se entera de que terminó la lectura revisando cada pocos segundos (sondeo de Livewire), no por un
+  evento empujado al navegador (sin websockets). En el repo original: un canal en vivo o SSE.
+- (v15) «En curso» se sabe por una marca en la caché más la fila de `seace_lecturas` sin fin; el horario corre la
+  lectura sin cola (dentro del programador).
 - **v13 · Lo inventado se reconoce** por su código (no es «ocds-dgv273-seacev3-…») y se marca con una columna `es_demo` en la misma tabla.
 
 - **v12 · Asistente** guarda con el mismo servicio de líneas, sin acción registrada propia; el historial se calcula comparando antes y después.
@@ -338,6 +359,10 @@ ofertado, fechas de presentación y resultado, oportunidad única, versión, aud
 
 ## Dónde está en el código
 
+v15: `Jobs/LeerSeace.php` (encolar, en curso, candado), `Events/LecturaSeaceTermino.php`,
+`Listeners/AvisarLecturaEnCampana.php`, el aviso y el inicio de sesión en `LicitacionesServiceProvider`,
+`ConvocatoriasSeaceService::encolarSiHaceFalta`, el horario en `routes/console.php` y los procesos de `composer run dev`
+en `app/Providers/AppServiceProvider.php`.
 `app/Modules/Crm/Licitaciones/` (provider, `Services/LicitacionesService.php`, modelos, enums,
 `Filament/Resources/Licitaciones/` con la lista, la ficha y sus cuatro pestañas); datos en
 `database/seeders/Demo/CarteraDemo.php` (`licitaciones()`, `competidores()`) y `DemoSeeder::licitaciones()`. v5:
@@ -351,6 +376,8 @@ y `paquete.blade.php`, la migración `2026_11_23_700001_postulacion_por_pasos.ph
 
 ## Cambios desde la versión anterior
 
+- **v15** (observaciones-13, punto 1, MV-120): la lectura del SEACE pasa a la cola; nunca al entrar a la pantalla;
+  horario de oficina; aviso en la campana; «Actualizando…».
 - **v14** (MV-107): arreglos de la prueba de punta a punta.
 
 - **v13** (MV-101): Convocatorias solo con datos reales y el resultado de cada lectura.
