@@ -25,12 +25,12 @@
         <style>
             .tq-mien { --m-sup: var(--tq-superficie-elevada, #fff); --m-sup2: color-mix(in oklab, var(--m-sup) 70%, var(--tq-fondo, #F7F5F0)); --m-borde: var(--tq-borde, #E8E3D9); --m-texto: var(--tq-texto, #24221E);
                 --m-suave: var(--tq-texto-suave, #716B62); --m-tenue: #A39C91; --m-oro: #936600; --m-oro-vivo: #E3A920; --m-oro-boton: #F2C14E; --m-oro-tinta: #3B2A00; --m-oro-fondo: #FFF6DF; --m-oro-linea: #F0DDA8;
-                --m-coral: #C2532F; --m-coral-fondo: #FBEAE4; --m-ambar: #B7791F; --m-ambar-fondo: #FBF1DE; --m-verde: #2F7D4F; --m-verde-fondo: #E5F3EA; --m-azul: #2F5BD3; --m-azul-fondo: #E8EDFB; --m-gris: #F0EDE7;
+                --m-coral: #C2532F; --m-coral-fondo: #FBEAE4; --m-ambar: #B45309; --m-ambar-fondo: #FBF1DE; --m-verde: #2F7D4F; --m-verde-fondo: #E5F3EA; --m-azul: #2F5BD3; --m-primario: var(--primary-600, #2F5BD3); --m-azul-fondo: #E8EDFB; --m-gris: #F0EDE7;
                 --m-sombra: 0 1px 2px rgb(60 40 0 / .04), 0 6px 20px rgb(60 40 0 / .05);
                 display: flex; flex-direction: column; gap: 18px; font-size: 14px; line-height: 1.45; color: var(--m-texto); }
             .dark .tq-mien { --m-sup: var(--tq-superficie-elevada, #2E2B26); --m-sup2: #34312B; --m-borde: var(--tq-borde, #46413A); --m-texto: var(--tq-texto, #EEEAE2); --m-suave: var(--tq-texto-suave, #ABA59B); --m-tenue: #847D72;
                 --m-oro: #F2C14E; --m-oro-vivo: #F2C14E; --m-oro-boton: #F2C14E; --m-oro-tinta: #2B1F00; --m-oro-fondo: #3A3220; --m-oro-linea: #5A4A23;
-                --m-coral: #F2A58C; --m-coral-fondo: #46302A; --m-ambar: #F2C46B; --m-ambar-fondo: #43381F; --m-verde: #8FD3A5; --m-verde-fondo: #263A2D; --m-azul: #9DB5FF; --m-azul-fondo: #2B3150; --m-gris: #38342E;
+                --m-coral: #F87171; --m-coral-fondo: #46302A; --m-ambar: #FDBA74; --m-ambar-fondo: #43381F; --m-verde: #8FD3A5; --m-verde-fondo: #263A2D; --m-azul: #9DB5FF; --m-primario: var(--primary-400, #9DB5FF); --m-azul-fondo: #2B3150; --m-gris: #38342E;
                 --m-sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .25); }
             .tq-mien .n { font-variant-numeric: tabular-nums; }
             .tq-mien :focus-visible { outline: 2px solid var(--m-oro-vivo); outline-offset: 2px; }
@@ -38,10 +38,10 @@
             .tq-mien-cab { position: relative; overflow: hidden; background: var(--m-sup); border: 1px solid var(--m-oro-linea); border-radius: 16px; padding: 26px 28px; display: flex; gap: 24px; align-items: center; justify-content: space-between; box-shadow: var(--m-sombra); }
             .tq-mien-cab::after { content: ""; position: absolute; right: -90px; top: -110px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--m-oro-vivo) 14%, transparent) 0%, transparent 70%); pointer-events: none; }
             .tq-mien-cab-texto { display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; z-index: 1; }
-            .tq-mien-fecha { color: var(--m-oro); font-size: 13px; font-weight: 600; }
+            .tq-mien-fecha { color: var(--m-suave); font-size: 13px; font-weight: 600; }
             .tq-mien-saludo { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-            .tq-mien-frase { margin: 0; color: var(--m-suave); font-size: 15px; max-width: 62ch; }
-            .tq-mien-frase b { color: var(--m-texto); font-weight: 600; }
+            .tq-mien-frase { margin: 0 0 0 1.25rem; color: var(--m-suave); font-size: 15px; max-width: 62ch; }
+            .tq-mien-frase b { color: var(--m-primario); font-weight: 600; }
             .tq-mien-anillo { position: relative; z-index: 1; width: 116px; height: 116px; flex: none; }
             .tq-mien-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
             .tq-mien-anillo .arco { stroke: var(--m-oro-vivo); stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.3,.7,.3,1); }
@@ -65,7 +65,7 @@
             .tq-mien-horas { display: flex; justify-content: space-between; margin-top: 42px; font-size: 10.5px; color: var(--m-tenue); }
             .tq-mien-globo { position: absolute; z-index: 5; top: 30px; transform: translateX(-50%); background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 12px; padding: 10px 12px; box-shadow: var(--m-sombra); width: 250px; font-size: 12.5px; text-align: left; }
             .tq-mien-globo b { display: block; font-size: 13.5px; margin-bottom: 2px; }
-            .tq-mien-globo a { color: var(--m-oro); font-weight: 600; }
+            .tq-mien-globo a { color: var(--m-azul); font-weight: 600; }
             .tq-mien-cuerpo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
             @media (max-width: 1100px) { .tq-mien-cuerpo { grid-template-columns: minmax(0, 1fr); } }
             .tq-mien-bloque { background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 16px; padding: 20px 22px; box-shadow: var(--m-sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -102,21 +102,30 @@
             .tq-mien-menu button:hover, .tq-mien-menu button[aria-current] { background: var(--m-oro-fondo); color: var(--m-oro); }
             .tq-mien-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .tq-mien-cifra { text-align: left; border: 1px solid var(--m-borde); border-radius: 12px; padding: 12px 12px 10px; background: var(--m-sup2); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; color: inherit; transition: border-color .15s, box-shadow .15s; }
-            .tq-mien-cifra:hover { border-color: var(--m-oro-linea); box-shadow: var(--m-sombra); }
+            .tq-mien-cifra:hover { border-color: color-mix(in oklab, var(--m-texto) 35%, transparent); box-shadow: var(--m-sombra); }
+            .tq-mien-cifra[data-tono="coral"] { border-color: color-mix(in oklab, var(--m-coral) 45%, transparent); }
+            .tq-mien-cifra[data-tono="coral"]:hover { border-color: var(--m-coral); }
+            .tq-mien-toca { margin: 2px 0 0; font-size: 12px; color: var(--m-tenue); }
             .tq-mien-cifra > span { font-size: 12px; color: var(--m-suave); }
             .tq-mien-cifra b { font-size: clamp(15px, 1.35vw, 20px); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .tq-mien-cifra small { font-size: 11.5px; color: var(--m-suave); }
             .tq-mien-cifra[data-tono="coral"] b, .tq-mien-cifra[data-tono="coral"] small { color: var(--m-coral); }
             .tq-mien-cifra[data-tono="ambar"] b, .tq-mien-cifra[data-tono="ambar"] small { color: var(--m-ambar); }
-            .tq-mien-cifra[data-tono="verde"] b { color: var(--m-verde); }
             .tq-mien-cifra svg { width: 100%; height: 26px; display: block; }
-            .tq-mien-cifra em { font-style: normal; font-size: 11px; color: var(--m-oro); font-weight: 600; }
-            .tq-mien-alerta { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
-            .tq-mien-alerta .linea { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+            .tq-mien-alerta { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; padding: 8px 10px; margin: 0 -10px; border-radius: 10px; transition: background .15s; }
+            .tq-mien-alerta:hover { background: var(--m-sup2); }
+            .tq-mien-alerta .linea { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 13px; }
             .tq-mien-alerta .linea b { font-weight: 600; min-width: 0; }
-            .tq-mien-barra { position: relative; height: 8px; border-radius: 999px; background: var(--m-gris); }
-            .tq-mien-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
-            .tq-mien-barra i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--m-texto); opacity: .55; }
+            .tq-mien-alerta .frase { font-size: 12.5px; color: var(--m-suave); }
+            .tq-mien-chip { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+            .tq-mien-chip[data-tono="coral"] { background: var(--m-coral-fondo); color: var(--m-coral); }
+            .tq-mien-chip[data-tono="ambar"] { background: var(--m-ambar-fondo); color: var(--m-ambar); }
+            .tq-mien-barra { position: relative; height: 20px; border-radius: 6px; background: var(--m-gris); overflow: hidden; }
+            .tq-mien-barra span { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+            .tq-mien-barra[data-tono="coral"] span { background: color-mix(in oklab, var(--m-coral) 40%, var(--m-gris)); }
+            .tq-mien-barra[data-tono="ambar"] span { background: color-mix(in oklab, var(--m-ambar) 40%, var(--m-gris)); }
+            .tq-mien-barra[data-tono="azul"] span { background: color-mix(in oklab, var(--m-azul) 32%, var(--m-gris)); }
+            .tq-mien-barra em { position: absolute; left: 8px; top: 0; bottom: 0; display: flex; align-items: center; font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--m-texto); white-space: nowrap; }
             .tq-mien-pie { text-align: center; font-size: 12px; color: var(--m-tenue); }
             .tq-mien-pie i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--m-verde); margin-right: 6px; vertical-align: 1px; }
             @media (prefers-reduced-motion: reduce) { .tq-mien *, .tq-mien *::before { animation: none !important; transition: none !important; } }
@@ -235,10 +244,11 @@
                         <div class="tq-mien-cifras">
                             @foreach ($cifras as $c)
                                 <button type="button" class="tq-mien-cifra" data-tono="{{ $c['tono'] }}" wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })" wire:key="c-{{ $this->rol }}-{{ $c['clave'] }}">
-                                    <span>{{ $c['titulo'] }}</span><b>{{ $c['valor'] }}</b><small>{{ $c['nota'] }}</small>{!! $dibujarChispa($c['serie'], $c['tono']) !!}<em>De dónde sale →</em>
+                                    <span>{{ $c['titulo'] }}</span><b>{{ $c['valor'] }}</b><small>{{ $c['nota'] }}</small>{!! $dibujarChispa($c['serie'], $c['tono']) !!}
                                 </button>
                             @endforeach
                         </div>
+                        <p class="tq-mien-toca">Toca una cifra para ver de dónde sale.</p>
                     </section>
                 @endif
 
@@ -248,15 +258,15 @@
                         <h2>A vigilar</h2>
                         @foreach ($vigilar as $i => $a)
                             <a class="tq-mien-alerta" href="{{ $a['url'] }}" @if ($i >= 5) x-show="todas" x-cloak @endif>
-                                <span class="linea"><b>{{ $a['titulo'] }}</b><span class="n" style="color: var(--m-{{ $a['tono'] }}); font-weight: 600; white-space: nowrap">{{ $a['valor'] }}</span></span>
-                                @foreach ($a['barras'] as $j => $b)
-                                    <span class="tq-mien-barra"><span style="width: {{ min(100, $b['pct']) }}%; background: var(--m-{{ $b['tono'] }})"></span>@if ($a['linea'] !== null && $j === 0)<i style="left: {{ $a['linea'] }}%" title="100 %"></i>@endif</span>
+                                <span class="linea"><b>{{ $a['titulo'] }}</b><span class="tq-mien-chip" data-tono="{{ $a['tono'] }}">{{ $a['etiqueta'] }}</span></span>
+                                <span class="frase">{{ $a['frase'] }}</span>
+                                @foreach ($a['barras'] as $b)
+                                    <span class="tq-mien-barra" data-tono="{{ $b['tono'] }}"><span style="width: {{ max(2, min(100, $b['pct'])) }}%"></span><em>{{ $b['rotulo'] }}</em></span>
                                 @endforeach
-                                <span style="font-size: 12px; color: var(--m-suave)">{{ $a['detalle'] }}</span>
                             </a>
                         @endforeach
                         @if (count($vigilar) > 5)
-                            <button type="button" x-on:click="todas = ! todas" style="align-self: flex-start; border: 0; background: none; color: var(--m-oro); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px" x-text="todas ? 'Ver menos' : 'Ver todas ({{ count($vigilar) }})'">Ver todas ({{ count($vigilar) }})</button>
+                            <button type="button" x-on:click="todas = ! todas" style="align-self: flex-start; border: 0; background: none; color: var(--m-azul); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px" x-text="todas ? 'Ver menos' : 'Ver todas ({{ count($vigilar) }})'">Ver todas ({{ count($vigilar) }})</button>
                         @endif
                     </section>
                 @endif

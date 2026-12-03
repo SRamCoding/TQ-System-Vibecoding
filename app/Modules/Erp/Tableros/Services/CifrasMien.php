@@ -126,7 +126,7 @@ final readonly class CifrasMien
             return bccomp($base, '0', 2) > 0 ? round((float) $v / (float) $base * 100, 1) : 0.0;
         }, self::semanas());
         $avanceC = ['clave' => 'avance', 'titulo' => 'Avance valorizado', 'valor' => self::pct($avance), 'tono' => $tono,
-            'nota' => self::pct($plazo).' del plazo · '.($diferencia >= 0 ? 'va '.self::pct($diferencia).' adelante' : 'va '.number_format(-$diferencia, 0).' puntos atrás'), 'serie' => $serieAvance,
+            'nota' => $diferencia >= 0 ? self::pct($plazo).' del plazo · va '.self::pct($diferencia).' adelante' : 'atrasado: va '.number_format(-$diferencia, 0).' puntos detrás del plazo ('.self::pct($plazo).')', 'serie' => $serieAvance,
             'panel' => ['titulo' => 'Avance valorizado', 'sub' => 'Jefatura · contratos vigentes de tus proyectos en ejecución',
                 'formula' => 'Lo valorizado (aprobado o facturado) de tus contratos vigentes entre la suma de sus montos vigentes sin IGV: pesa más el contrato más grande. A su lado, el plazo transcurrido pesado igual. Verde si el avance va por delante del plazo; ámbar si va hasta 10 puntos atrás; coral si va más atrás.',
                 'cuenta' => 'Valorizado <em>'.self::s($valorizado).'</em> ÷ montos sin IGV <em>'.self::s($base).'</em> <span style="white-space: nowrap">= <em>'.self::pct($avance).'</em></span>',
@@ -146,8 +146,8 @@ final readonly class CifrasMien
                 }
             }
         }
-        $partidas = ['clave' => 'partidas', 'titulo' => 'Partidas excedidas', 'valor' => (string) count($excedidas), 'tono' => $excedidas === [] ? 'verde' : 'coral',
-            'nota' => $excedidas === [] ? 'ninguna pasa lo presupuestado' : self::s($exceso).' por encima', 'serie' => null,
+        $partidas = ['clave' => 'partidas', 'titulo' => 'Partidas excedidas', 'valor' => (string) count($excedidas), 'tono' => $excedidas === [] ? '' : 'coral',
+            'nota' => $excedidas === [] ? 'ninguna pasa lo presupuestado' : 'gastan '.self::s($exceso).' más de lo presupuestado', 'serie' => null,
             'panel' => ['titulo' => 'Partidas excedidas', 'sub' => 'Jefatura · partidas de control de tus proyectos', 'formula' => 'Una partida está excedida cuando lo comprometido (órdenes aprobadas, subcontratos, planilla y gastos) pasa lo presupuestado.',
                 'cuenta' => '<em>'.count($excedidas).'</em> '.(count($excedidas) === 1 ? 'partida' : 'partidas').' · exceso total <em>'.self::s($exceso).'</em>', 'cab' => ['Partida', 'Presupuestado', 'Comprometido', 'Exceso'],
                 'filas' => array_map(fn (array $f): array => array_diff_key($f, ['pct' => 0]), $excedidas)]];
@@ -155,8 +155,8 @@ final readonly class CifrasMien
         // 4. Penalidad en riesgo
         $atrasados = $contratos->filter(fn (Contrato $c): bool => bccomp($ct->penalidadEnRiesgo($c), '0', 2) > 0);
         $riesgo = $atrasados->reduce(fn (string $a, Contrato $c): string => bcadd($a, $ct->penalidadEnRiesgo($c), 2), '0');
-        $penalidad = ['clave' => 'penalidad', 'titulo' => 'Penalidad en riesgo', 'valor' => self::s($riesgo), 'tono' => $atrasados->isEmpty() ? 'verde' : 'coral',
-            'nota' => $atrasados->isEmpty() ? 'ningún contrato atrasado' : $atrasados->count().($atrasados->count() === 1 ? ' contrato con atraso' : ' contratos con atraso'),
+        $penalidad = ['clave' => 'penalidad', 'titulo' => 'Penalidad en riesgo', 'valor' => self::s($riesgo), 'tono' => $atrasados->isEmpty() ? '' : 'ambar',
+            'nota' => $atrasados->isEmpty() ? 'ningún contrato atrasado' : 'en riesgo: '.$atrasados->count().($atrasados->count() === 1 ? ' contrato con atraso' : ' contratos con atraso'),
             'serie' => array_map(fn (CarbonImmutable $f): float => (float) $atrasados->reduce(fn (float $a, Contrato $c): float => $a + min((float) $ct->tope($c), max(0, (int) $ct->fin($c)->diffInDays($f, false)) * (float) $ct->penalidadDiaria($c)), 0.0), self::semanas()),
             'panel' => ['titulo' => 'Penalidad en riesgo', 'sub' => 'Jefatura · contratos vigentes pasados de su plazo',
                 'formula' => 'Por cada día de atraso, la penalidad diaria del contrato: 0.10 × monto vigente ÷ (factor × plazo en días), hasta el tope del contrato menos lo ya aplicado.',
@@ -169,7 +169,7 @@ final readonly class CifrasMien
 
     private static function tonoAvance(float $avance, float $plazo): string
     {
-        return $avance >= $plazo ? 'verde' : ($plazo - $avance <= 10 ? 'ambar' : 'coral');
+        return $avance >= $plazo ? '' : ($plazo - $avance <= 10 ? 'ambar' : 'coral');
     }
 
     /** @return list<array<string, mixed>> */
@@ -189,19 +189,19 @@ final readonly class CifrasMien
         $cab = ['Factura', 'Proyecto', 'Saldo', 'Vence'];
 
         return [
-            ['clave' => 'vencido', 'titulo' => 'Por pagar vencido', 'valor' => self::s($pp['cifras']['vencido']['monto']), 'tono' => $vencidas === [] ? 'verde' : 'coral', 'serie' => null,
-                'nota' => $pp['cifras']['vencido']['n'].($pp['cifras']['vencido']['n'] === 1 ? ' factura' : ' facturas'),
+            ['clave' => 'vencido', 'titulo' => 'Por pagar vencido', 'valor' => self::s($pp['cifras']['vencido']['monto']), 'tono' => $vencidas === [] ? '' : 'coral', 'serie' => null,
+                'nota' => $vencidas === [] ? 'nada vencido' : 'vencido: '.$pp['cifras']['vencido']['n'].($pp['cifras']['vencido']['n'] === 1 ? ' factura' : ' facturas'),
                 'panel' => ['titulo' => 'Por pagar vencido', 'sub' => 'Tesorería · facturas de proveedor', 'formula' => 'El saldo de las facturas de proveedor por programar o programadas cuyo vencimiento ya pasó.',
                     'cuenta' => '<em>'.self::s($pp['cifras']['vencido']['monto']).'</em> en '.count($vencidas).' facturas', 'cab' => $cab, 'filas' => array_map($fila, $vencidas)]],
             ['clave' => 'semana', 'titulo' => 'Vence esta semana', 'valor' => self::s($pp['cifras']['semana']['monto']), 'tono' => $semana === [] ? '' : 'ambar', 'serie' => null, 'nota' => count($semana).(count($semana) === 1 ? ' factura' : ' facturas'),
                 'panel' => ['titulo' => 'Vence esta semana', 'sub' => 'Tesorería · facturas de proveedor', 'formula' => 'El saldo de las facturas abiertas que vencen en los próximos 7 días.',
                     'cuenta' => '<em>'.self::s($pp['cifras']['semana']['monto']).'</em>', 'cab' => $cab, 'filas' => array_map($fila, $semana)]],
-            ['clave' => 'conciliar', 'titulo' => 'Por conciliar', 'valor' => (string) $porConciliar, 'tono' => $porConciliar > 0 ? 'ambar' : 'verde', 'serie' => null,
+            ['clave' => 'conciliar', 'titulo' => 'Por conciliar', 'valor' => (string) $porConciliar, 'tono' => $porConciliar > 0 ? 'ambar' : '', 'serie' => null,
                 'nota' => implode(' · ', array_map(fn (array $c): string => "{$c['nombre']} {$c['por_conciliar']}", array_filter($cuentas, fn (array $c): bool => $c['por_conciliar'] > 0))) ?: 'todo conciliado',
                 'panel' => ['titulo' => 'Por conciliar', 'sub' => 'Tesorería · caja y bancos', 'formula' => 'Los movimientos de cada cuenta que todavía no se cruzaron con el banco.',
                     'cuenta' => '<em>'.$porConciliar.'</em> movimientos', 'cab' => ['Cuenta', 'Saldo de hoy', 'Por conciliar'],
                     'filas' => array_map(fn (array $c): array => ['celdas' => [$c['cuenta'], self::s($c['saldo']), (string) $c['por_conciliar']], 'url' => '/caja-bancos', 'tono' => $c['por_conciliar'] > 0 ? 'ambar' : 'verde'], $cuentas)]],
-            ['clave' => 'caja', 'titulo' => 'Caja proyectada más baja', 'valor' => self::s($peor['saldo'] ?? 0), 'tono' => ($peor['saldo'] ?? 0) < 0 ? 'coral' : 'verde', 'serie' => array_map(fn (array $m): float => round($m['saldo'] / 1000, 1), array_slice($grafico, -9)),
+            ['clave' => 'caja', 'titulo' => 'Caja proyectada más baja', 'valor' => self::s($peor['saldo'] ?? 0), 'tono' => ($peor['saldo'] ?? 0) < 0 ? 'coral' : '', 'serie' => array_map(fn (array $m): float => round($m['saldo'] / 1000, 1), array_slice($grafico, -9)),
                 'nota' => $peor === null ? '' : 'en '.$peor['etiqueta'].(($peor['saldo'] ?? 0) < 0 ? ' · queda en negativo' : ''),
                 'panel' => ['titulo' => 'Caja proyectada', 'sub' => 'Tesorería · saldo acumulado de todas las cuentas', 'formula' => 'El saldo de hoy más lo que se espera cobrar menos lo que se espera pagar, mes a mes (lo vencido cae en el mes actual; servicios y planilla en los siguientes). Es el mismo cálculo del gráfico de Caja y bancos.',
                     'cuenta' => 'Mes más bajo: <em>'.($peor['etiqueta'] ?? '—').'</em> con <em>'.self::s($peor['saldo'] ?? 0).'</em>', 'cab' => ['Mes', 'Ingresos', 'Egresos', 'Saldo'],
@@ -261,10 +261,10 @@ final readonly class CifrasMien
             ['clave' => 'embudo', 'titulo' => 'Embudo ponderado', 'valor' => self::s($ponderado), 'tono' => '', 'serie' => null, 'nota' => $abiertas->count().' oportunidades abiertas',
                 'panel' => ['titulo' => 'Embudo ponderado', 'sub' => 'Comercial · oportunidades abiertas', 'formula' => 'Cada oportunidad abierta aporta su monto estimado por su probabilidad.', 'cuenta' => 'Σ monto × probabilidad = <em>'.self::s($ponderado).'</em>',
                     'cab' => ['Oportunidad', 'Etapa', 'Monto', 'Prob.'], 'filas' => $abiertas->map($op)->values()->all()]],
-            ['clave' => 'ganado', 'titulo' => 'Ganado este año', 'valor' => self::s($ganadas->sum('monto_estimado')), 'tono' => 'verde', 'serie' => null, 'nota' => $ganadas->count().' oportunidades',
+            ['clave' => 'ganado', 'titulo' => 'Ganado este año', 'valor' => self::s($ganadas->sum('monto_estimado')), 'tono' => '', 'serie' => null, 'nota' => $ganadas->count().' oportunidades',
                 'panel' => ['titulo' => 'Ganado este año', 'sub' => 'Comercial · '.$hoy->year, 'formula' => 'La suma del monto de las oportunidades ganadas este año.', 'cuenta' => '<em>'.self::s($ganadas->sum('monto_estimado')).'</em>',
                     'cab' => ['Oportunidad', 'Ganada', 'Monto'], 'filas' => $ganadas->map(fn ($o): array => ['celdas' => [Str::limit((string) $o->nombre, 44), $o->fecha_cierre_real ? CarbonImmutable::parse($o->fecha_cierre_real)->format('d/m/Y') : '—', self::s($o->monto_estimado)], 'url' => "/oportunidades/{$o->id}"])->values()->all()]],
-            ['clave' => 'sin-contacto', 'titulo' => 'Sin contacto en 30 días', 'valor' => (string) $sinContacto->count(), 'tono' => $sinContacto->isNotEmpty() ? 'ambar' : 'verde', 'serie' => null, 'nota' => 'oportunidades abiertas',
+            ['clave' => 'sin-contacto', 'titulo' => 'Sin contacto en 30 días', 'valor' => (string) $sinContacto->count(), 'tono' => $sinContacto->isNotEmpty() ? 'ambar' : '', 'serie' => null, 'nota' => 'oportunidades abiertas',
                 'panel' => ['titulo' => 'Sin contacto en 30 días', 'sub' => 'Comercial', 'formula' => 'Oportunidades abiertas sin ninguna actividad en los últimos 30 días.', 'cuenta' => '<em>'.$sinContacto->count().'</em> de '.$abiertas->count(),
                     'cab' => ['Oportunidad', 'Etapa', 'Monto', 'Prob.'], 'filas' => $sinContacto->map($op)->values()->all()]],
             ['clave' => 'seace', 'titulo' => 'Convocatorias por decidir', 'valor' => (string) $nuevas, 'tono' => $nuevas > 0 ? 'ambar' : '', 'serie' => null, 'nota' => 'nuevas en la bandeja',
@@ -301,23 +301,24 @@ final readonly class CifrasMien
             ['clave' => 'contratos', 'titulo' => 'Contratos en ejecución', 'valor' => self::s($total), 'tono' => '', 'serie' => null, 'nota' => $contratos->count().' contratos vigentes',
                 'panel' => ['titulo' => 'Contratos en ejecución', 'sub' => 'Gerencia', 'formula' => 'La suma del monto vigente (con adendas) de los contratos vigentes.', 'cuenta' => '<em>'.self::s($total).'</em>', 'cab' => ['Contrato', 'Monto vigente', 'Avance', 'Plazo'],
                     'filas' => $contratos->map(fn (Contrato $c): array => ['celdas' => ["{$c->codigo} · ".Str::limit((string) $c->objeto, 30), self::s($ct->montoVigente($c)), self::pct($ct->avancePct($c) ?? 0), self::pct($ct->tiempoPct($c))], 'url' => "/contratos/{$c->id}"])->values()->all()]],
-            ['clave' => 'margen', 'titulo' => 'Margen ponderado', 'valor' => self::pct($ponderado), 'tono' => (float) $ponderado < 10 ? 'ambar' : 'verde', 'serie' => null, 'nota' => 'proyectado sobre lo vendido',
+            ['clave' => 'margen', 'titulo' => 'Margen ponderado', 'valor' => self::pct($ponderado), 'tono' => (float) $ponderado < 0 ? 'coral' : ((float) $ponderado < 10 ? 'ambar' : ''), 'serie' => null, 'nota' => (float) $ponderado < 0 ? 'perdiendo sobre lo vendido' : ((float) $ponderado < 10 ? 'margen bajo sobre lo vendido' : 'proyectado sobre lo vendido'),
                 'panel' => ['titulo' => 'Margen ponderado', 'sub' => 'Gerencia · proyectos en ejecución', 'formula' => 'La suma de los márgenes proyectados entre la suma de lo vendido: pesa más el proyecto más grande.', 'cuenta' => 'Margen <em>'.self::s($previsto).'</em> ÷ vendido <em>'.self::s($vendido).'</em> = <em>'.self::pct($ponderado).'</em>',
                     'cab' => ['Proyecto', 'Vendido', 'Margen', '%'], 'filas' => $filas]],
-            ['clave' => 'penalidad-g', 'titulo' => 'Penalidad en riesgo', 'valor' => self::s($riesgo), 'tono' => bccomp($riesgo, '0', 2) > 0 ? 'coral' : 'verde', 'serie' => null, 'nota' => 'todos los contratos',
+            ['clave' => 'penalidad-g', 'titulo' => 'Penalidad en riesgo', 'valor' => self::s($riesgo), 'tono' => bccomp($riesgo, '0', 2) > 0 ? 'ambar' : '', 'serie' => null, 'nota' => bccomp($riesgo, '0', 2) > 0 ? 'en riesgo por atrasos' : 'ningún contrato atrasado',
                 'panel' => ['titulo' => 'Penalidad en riesgo', 'sub' => 'Gerencia · contratos pasados de plazo', 'formula' => 'Días de atraso × penalidad diaria, hasta el tope menos lo ya aplicado.', 'cuenta' => '<em>'.self::s($riesgo).'</em>', 'cab' => ['Contrato', 'Días', 'Acumulada'],
                     'filas' => $contratos->filter(fn (Contrato $c): bool => bccomp($ct->penalidadEnRiesgo($c), '0', 2) > 0)->map(fn (Contrato $c): array => ['celdas' => [$c->codigo, (string) (-$ct->diasRestantes($c)), self::s($ct->penalidadEnRiesgo($c))], 'url' => "/contratos/{$c->id}", 'tono' => 'coral'])->values()->all()]],
-            ['clave' => 'cobrar60', 'titulo' => 'Por cobrar +60 días', 'valor' => self::s($viejas->sum('saldo')), 'tono' => $viejas->isNotEmpty() ? 'ambar' : 'verde', 'serie' => null, 'nota' => $viejas->pluck('ruc')->unique()->count().' clientes',
+            ['clave' => 'cobrar60', 'titulo' => 'Por cobrar +60 días', 'valor' => self::s($viejas->sum('saldo')), 'tono' => $viejas->isNotEmpty() ? 'ambar' : '', 'serie' => null, 'nota' => $viejas->isNotEmpty() ? 'atrasado: '.$viejas->pluck('ruc')->unique()->count().' clientes sin pagar' : 'nada atrasado',
                 'panel' => ['titulo' => 'Por cobrar +60 días', 'sub' => 'Gerencia · facturas emitidas hace más de 60 días', 'formula' => 'El saldo de las facturas de venta por cobrar emitidas hace más de 60 días.', 'cuenta' => '<em>'.self::s($viejas->sum('saldo')).'</em>', 'cab' => ['Factura', 'Cliente', 'Emisión', 'Saldo'],
                     'filas' => $viejas->map(fn ($c): array => ['celdas' => [$c->serie_numero, Str::limit((string) $c->razon_social, 30), CarbonImmutable::parse($c->emision)->format('d/m/Y'), self::s($c->saldo)], 'url' => "/factura/{$c->id}", 'tono' => 'ambar'])->all()]],
         ];
     }
 
     /**
-     * «A vigilar»: alertas que no son tareas, cada una con su barra: partidas pasadas del 100 %, subcontratos que se
-     * pagan más de lo que se cobró y penalidad en riesgo contra su tope. Las más graves primero.
+     * «A vigilar» (observación 15.10, MV-127): alertas que no son tareas, cada una en una frase que se entiende sola, con
+     * una etiqueta de cuánto (coral si es mala, ámbar si es de cuidado) y, si lleva barras, con su rótulo adentro:
+     * partidas pasadas de lo presupuestado, subcontratos que se pagan antes de cobrar y penalidad contra su tope.
      *
-     * @return list<array{titulo: string, valor: string, detalle: string, url: string, tono: string, barras: list<array{pct: float, tono: string}>, linea: ?float, peso: float}>
+     * @return list<array{titulo: string, frase: string, etiqueta: string, tono: string, barras: list<array{pct: float, rotulo: string, tono: string}>, url: string, peso: float}>
      */
     public function vigilar(User $u): array
     {
@@ -332,18 +333,17 @@ final readonly class CifrasMien
                 $pres = (float) $pt['saldo']->presupuestado;
                 if ($pres > 0 && (float) $pt['saldo']->comprometido > $pres) {
                     $pct = (float) $pt['saldo']->comprometido / $pres * 100;
-                    $escala = max(130, ceil($pct / 10) * 10 + 10);
-                    $alertas[] = ['titulo' => "{$pt['codigo']} {$pt['nombre']} · {$p->codigo}", 'valor' => number_format($pct, 0).' %', 'detalle' => 'Presupuestado '.self::s($pres).' · comprometido '.self::s($pt['saldo']->comprometido),
-                        'url' => "/proyectos/{$p->id}", 'tono' => 'coral', 'barras' => [['pct' => $pct / $escala * 100, 'tono' => 'coral']], 'linea' => 100 / $escala * 100, 'peso' => $pct];
+                    $alertas[] = ['titulo' => Str::limit((string) $pt['nombre'], 34).' · '.$p->codigo, 'frase' => 'Gastó '.self::s($pt['saldo']->comprometido).' · presupuesto '.self::s($pres),
+                        'etiqueta' => $pct >= 200 ? number_format($pct / 100, 1).' veces' : '+'.number_format($pct - 100, 0).' %', 'tono' => 'coral', 'barras' => [], 'url' => "/proyectos/{$p->id}", 'peso' => $pct];
                 }
             }
         }
         if ($u->can('erp.valorizaciones.ver')) {
             foreach (app(SubcontratosService::class)->estados() as $e) {
                 if ($e['alarma']) {
-                    $alertas[] = ['titulo' => "{$e['codigo']} {$e['subcontratista']}", 'valor' => 'pagas '.number_format((float) $e['avance'], 0).' · cobras '.number_format((float) $e['cliente'], 0),
-                        'detalle' => 'Al subcontratista le pagaste el '.number_format((float) $e['avance'], 0).' % de su avance; al cliente le cobraste el '.number_format((float) $e['cliente'], 0).' %', 'url' => '/subcontratos',
-                        'tono' => 'ambar', 'barras' => [['pct' => (float) $e['avance'], 'tono' => 'ambar'], ['pct' => (float) $e['cliente'], 'tono' => 'verde']], 'linea' => null, 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
+                    $alertas[] = ['titulo' => "{$e['codigo']} {$e['subcontratista']}", 'frase' => 'Al subcontratista le pagas más de lo que ya le cobraste al cliente.', 'etiqueta' => 'pagas antes de cobrar', 'tono' => 'ambar',
+                        'barras' => [['pct' => (float) $e['avance'], 'rotulo' => 'Le pagaste '.number_format((float) $e['avance'], 0).' %', 'tono' => 'ambar'], ['pct' => (float) $e['cliente'], 'rotulo' => 'Cobraste '.number_format((float) $e['cliente'], 0).' %', 'tono' => 'azul']],
+                        'url' => '/subcontratos', 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
                 }
             }
         }
@@ -351,8 +351,10 @@ final readonly class CifrasMien
             $r = (float) $ct->penalidadEnRiesgo($c);
             if ($r > 0) {
                 $tope = max(1, (float) $ct->tope($c));
-                $alertas[] = ['titulo' => "Penalidad · {$c->codigo}", 'valor' => (-$ct->diasRestantes($c)).' días · '.self::s($r), 'detalle' => 'Tope '.self::s($tope).' · lleva el '.number_format($r / $tope * 100, 0).' % del tope',
-                    'url' => "/contratos/{$c->id}", 'tono' => 'coral', 'barras' => [['pct' => min(100, $r / $tope * 100), 'tono' => 'coral']], 'linea' => null, 'peso' => 100 + $r / $tope * 100];
+                $dias = -$ct->diasRestantes($c);
+                $alertas[] = ['titulo' => "Penalidad · {$c->codigo}", 'frase' => "{$dias} ".($dias === 1 ? 'día' : 'días').' de atraso · ya suma '.self::s($r).' de un tope de '.self::s($tope),
+                    'etiqueta' => self::s($r), 'tono' => 'coral', 'barras' => [['pct' => min(100, $r / $tope * 100), 'rotulo' => 'Lleva '.number_format($r / $tope * 100, 0).' % del tope', 'tono' => 'coral']],
+                    'url' => "/contratos/{$c->id}", 'peso' => 100 + $r / $tope * 100];
             }
         }
         usort($alertas, fn (array $a, array $b): int => $b['peso'] <=> $a['peso']);

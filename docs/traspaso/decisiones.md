@@ -1463,3 +1463,32 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (núcleo: registro de pendientes y regla de arquitectura; todos los módulos declaran sus tipos; Tableros)
 - **Estado:** vigente
 - **Commit:** el de «Observación 14.1: Mien, la mesa de trabajo de la mañana (MV-126)»
+
+### MV-127 · 2026-12-03 · Mien: el color de una cifra dice si está bien o mal; «A vigilar» en frases
+
+- **Ficha:** `fichas/op-mien.md`
+- **Dijo Sebastián:** (observaciones-15, punto 10) «El color de una cifra dice si está bien o mal, nunca es adorno.
+  Cifras en el color normal del texto; coral si es mala (margen negativo, partida excedida), ámbar si es de cuidado
+  (penalidad en riesgo, por cobrar a más de 60 días); y la nota de abajo dice por qué en el mismo color (“perdiendo
+  sobre lo vendido”). Una cifra mala lleva además el borde de su tarjeta en coral suave. El dorado nunca va en cifras
+  ni en textos: queda solo para el anillo, la marca “ahora”, los botones urgentes y la píldora del rol.» «Sin “De dónde
+  sale →” en cada tarjeta: toda la tarjeta se puede tocar … y una sola nota chica abajo del bloque.» «“A vigilar” en
+  frases, sin barras que haya que descifrar»: partida excedida con «Gastó … · presupuesto …» y una etiqueta coral
+  («+38 %» o «5.5 veces»), sin barra; subcontrato con etiqueta ámbar «pagas antes de cobrar» y dos barras con su
+  rótulo adentro; las demás alertas, una frase que se entienda sola y, si hay barra, con su nombre adentro.
+- **Decisión:** lo dicho. Afina MV-126 (cifras y «A vigilar»).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 15.10 y 15.8: Mien, cifras sin dorado, A vigilar en frases y la frase en azul (MV-127, MV-128)»
+
+### MV-128 · 2026-12-03 · Mien: la frase de la cabecera con sangría y lo resaltado en azul
+
+- **Ficha:** `fichas/op-mien.md`
+- **Dijo Sebastián:** (observaciones-15, punto 8) «La frase con sangría: empieza un poco más a la derecha que el
+  saludo (≈1.25 rem)». «Lo resaltado en azul (el azul principal de la app, primary-600; primary-400 en oscuro), en
+  semibold: el número de pendientes y lo que hay que hacer primero. El resto de la frase sigue en gris suave. Lo mismo
+  en el globo de Mien donde aplique.»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 15.10 y 15.8: Mien, cifras sin dorado, A vigilar en frases y la frase en azul (MV-127, MV-128)»

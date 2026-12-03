@@ -1,7 +1,8 @@
 # Ficha · Mien, la mesa de trabajo de la mañana
 
 - **Estado:** en curso
-- **Versión:** v1 (2026-12-03, observaciones-14, MV-126)
+- **Versión:** v2 (2026-12-03, observaciones-15: cifras sin dorado y «A vigilar» en frases, frase de la cabecera
+  con sangría y en azul). v1: observaciones-14, MV-126.
 - **Tramo de la ruta:** ronda de cambios (observaciones-14)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-14.md` (punto 1) y su lienzo
   `docs/vibe/pedidos/lienzos/mien/mien.html`, hecho por el agente y aprobado por Sebastián («Así me gusta,
@@ -21,6 +22,11 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «Para hoy» por urgencia, «Cómo va lo tuyo» con «De dónde sale», «A vigilar»), sobre un registro único de pendientes
   que cada módulo llena, con «Qué alimenta Mien» en Configuración. Reemplaza las tarjetas de Mien y el tablero de rol
   con pestañas (MV-017).
+- **MV-127** (ficha) · El color de una cifra dice si está bien o mal (normal, coral si es mala, ámbar si es de cuidado,
+  con la nota del porqué en el mismo color y borde coral si es mala); el dorado nunca en cifras ni textos (solo anillo,
+  «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
+  abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
+- **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
 - **MV-052** (núcleo) · La estrella abre un globo con Mien resumido (sigue; sale del mismo registro).
 - **MV-032** (núcleo) · La estrella de Mien cuenta lo pendiente (sigue; sale del mismo registro).
 
@@ -101,11 +107,17 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   pendientes).
 - **Agrupar:** desde 3 del mismo tipo dentro de la misma urgencia.
 - **Avance valorizado (Jefatura):** Σ valorizado aprobado o facturado ÷ Σ monto vigente sin IGV de los contratos
-  vigentes de sus proyectos en ejecución (ponderado por monto); plazo igual (Σ tiempoPct × monto ÷ Σ monto). Verde si
-  avance ≥ plazo; ámbar hasta 10 puntos atrás; coral más. Si la persona no es jefa de ningún proyecto, se toman todos.
+  vigentes de sus proyectos en ejecución (ponderado por monto); plazo igual (Σ tiempoPct × monto ÷ Σ monto). Color
+  normal si avance ≥ plazo; ámbar hasta 10 puntos atrás; coral más. Si la persona no es jefa de ningún proyecto, se toman todos.
 - **Partida excedida:** comprometido > presupuestado. **Penalidad en riesgo:** `ContratosService::penalidadEnRiesgo`.
 - **Tendencias:** fin de cada una de las últimas 6 semanas (hoy la última).
-- **A vigilar:** partidas pasadas del 100 %, subcontratos con alarma (pagado > cobrado), penalidad contra su tope;
+- **Color de las cifras (MV-127):** coral = mala (margen < 0, partida excedida, por pagar vencido, caja proyectada
+  negativa, avance más de 10 puntos detrás del plazo); ámbar = de cuidado (margen entre 0 y 10 %, penalidad en riesgo,
+  por cobrar a más de 60 días, por conciliar, sin contacto en 30 días); lo demás en el color del texto. Nunca verde ni
+  dorado en una cifra.
+- **A vigilar:** partidas pasadas del 100 % («Gastó S/ x · presupuesto S/ y», etiqueta «+38 %» o «5.5 veces» desde el
+  doble), subcontratos con alarma (pagado > cobrado; etiqueta «pagas antes de cobrar» y barras «Le pagaste N %» y
+  «Cobraste N %»), penalidad contra su tope (días de atraso, lo acumulado y barra «Lleva N % del tope");
   peso = % de la partida, 100 + diferencia del subcontrato, 100 + % del tope; solo para quien tiene algún rol.
 - **Demo:** el usuario de desarrollo (todos los roles) ve unos 177 pendientes de unas 50 fuentes, con dos o más urgentes y
   grupos (gastos de fondos · 4, pagos vencidos · 15…), tres citas hoy (9:00, 11:30, 16:00; más la reunión de las
