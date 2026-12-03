@@ -1427,3 +1427,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.5: Personas y empresas con menú a la izquierda (MV-122)»
+
+### MV-123 · 2026-12-03 · El asistente se puede lanzar y rebota como bola de billar
+
+- **Ficha:** `fichas/op-asistente.md`
+- **Dijo Sebastián:** (observaciones-13, punto 2) «Que si la sueltas con impulso, salga disparada con la velocidad y la dirección del gesto, rebote en los bordes de la ventana como bola de billar y vaya frenando por roce hasta quedarse quieta.» La velocidad de «los últimos ~80 ms del arrastre»; baja, se queda; con tope. «Rebota con ~75 % de la velocidad», el roce la detiene «en uno o dos segundos con un tiro normal», en los cuatro bordes, «no se sale nunca», con requestAnimationFrame. «En el aire va con cara de sorpresa; en cada choque se aplasta un poco contra el borde y se recupera; si rebotó fuerte varias veces, al detenerse queda mareada un par de segundos (ojitos en espiral)». «Un clic sin arrastrar sigue abriendo el chat; con el chat abierto no se lanza; con movimiento reducido o animaciones apagadas, no hay vuelo. No debe terminar tapando el muelle de la derecha.»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.2: el asistente se lanza y rebota (MV-123)»

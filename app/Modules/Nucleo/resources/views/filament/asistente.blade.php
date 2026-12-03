@@ -17,9 +17,16 @@
     #tq-asis.dormido svg { animation: tq-respira 4s ease-in-out infinite; }
     /* MV-064: la «Gota de miel». Cada gesto es una cara; pasa de una a otra con un fundido corto. */
     #tq-asis .cara { opacity: 0; transition: opacity 260ms ease; }
-    #tq-asis:not(.dormido):not(.cara-saluda):not(.cara-habla):not(.cara-escucha) .cara-tranquilo,
+    #tq-asis:not(.dormido):not(.cara-saluda):not(.cara-habla):not(.cara-escucha):not(.cara-sorpresa):not(.cara-mareado) .cara-tranquilo,
     #tq-asis.cara-saluda:not(.dormido) .cara-saluda, #tq-asis.cara-habla:not(.dormido) .cara-habla,
-    #tq-asis.cara-escucha:not(.dormido) .cara-escucha, #tq-asis.dormido .cara-duerme { opacity: 1; }
+    #tq-asis.cara-escucha:not(.dormido) .cara-escucha, #tq-asis.dormido .cara-duerme,
+    #tq-asis.cara-sorpresa:not(.dormido) .cara-sorpresa, #tq-asis.cara-mareado:not(.dormido) .cara-mareado { opacity: 1; }
+    /* MV-123: lanzado vuela sin flotar; en cada choque se aplasta contra el borde y se recupera; mareado, los ojitos giran. */
+    #tq-asis.volando svg { animation: none; transition: transform 140ms cubic-bezier(.3,1.6,.5,1); transform-origin: var(--tq-aplasta-origen, center); }
+    #tq-asis.volando.aplasta-x svg { transform: scale(.72, 1.18); transition-duration: 60ms; }
+    #tq-asis.volando.aplasta-y svg { transform: scale(1.2, .74); transition-duration: 60ms; }
+    #tq-asis .espiral { transform-box: fill-box; transform-origin: center; animation: tq-asis-gira 0.9s linear infinite; }
+    @keyframes tq-asis-gira { to { transform: rotate(360deg); } }
     #tq-asis .mano-saluda { opacity: 0; transition: opacity 260ms ease; }
     #tq-asis.cara-saluda:not(.dormido) .mano-saluda { opacity: 1; }
     #tq-asis.cara-saluda:not(.dormido) .brazo-d { opacity: 0; }
@@ -83,6 +90,8 @@
         <g class="cara cara-habla"><path d="M38 61 Q45 56 52 59 M68 59 Q75 56 82 61" style="stroke: var(--tq-a-rasgo)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><g class="ojos"><g class="parpado"><ellipse cx="45" cy="70" rx="5.4" ry="7.2" style="fill: var(--tq-a-rasgo)"/><ellipse cx="43.2" cy="66.8" rx="2" ry="2.4" fill="#FFFFFF"/><circle cx="47" cy="73.5" r=".9" fill="#FFFFFF" opacity=".7"/><ellipse cx="75" cy="70" rx="5.4" ry="7.2" style="fill: var(--tq-a-rasgo)"/><ellipse cx="73.2" cy="66.8" rx="2" ry="2.4" fill="#FFFFFF"/><circle cx="77" cy="73.5" r=".9" fill="#FFFFFF" opacity=".7"/></g></g><ellipse cx="34" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="86" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse class="habla" cx="60" cy="86" rx="5.5" ry="4" style="fill: var(--tq-a-rasgo)"/><ellipse class="habla" cx="60" cy="88" rx="3" ry="1.6" fill="#E8604F"/></g>
         <g class="cara cara-escucha"><path d="M38 57 Q45 52 52 55 M68 55 Q75 52 82 57" style="stroke: var(--tq-a-rasgo)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><g class="ojos"><g class="parpado"><ellipse cx="45" cy="70" rx="5.4" ry="7.2" style="fill: var(--tq-a-rasgo)"/><ellipse cx="43.2" cy="66.8" rx="2" ry="2.4" fill="#FFFFFF"/><circle cx="47" cy="73.5" r=".9" fill="#FFFFFF" opacity=".7"/><ellipse cx="75" cy="70" rx="5.4" ry="7.2" style="fill: var(--tq-a-rasgo)"/><ellipse cx="73.2" cy="66.8" rx="2" ry="2.4" fill="#FFFFFF"/><circle cx="77" cy="73.5" r=".9" fill="#FFFFFF" opacity=".7"/></g></g><ellipse cx="34" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="86" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="60" cy="86" rx="3.2" ry="3.8" style="fill: var(--tq-a-rasgo)"/></g>
         <g class="cara cara-duerme"><path d="M38 71 Q45 76 52 71 M68 71 Q75 76 82 71" style="stroke: var(--tq-a-rasgo)" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="86" cy="82" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><path d="M56 85 Q60 87 64 85" style="stroke: var(--tq-a-rasgo)" stroke-width="2.2" fill="none" stroke-linecap="round"/><g fill="#8A6A1F" font-family="Inter, sans-serif" font-weight="700"><text class="z" x="96" y="40" font-size="12">z</text><text class="z b" x="104" y="28" font-size="9">z</text></g></g>
+        <g class="cara cara-sorpresa"><path d="M37 56 Q45 50 53 55 M67 55 Q75 50 83 56" style="stroke: var(--tq-a-rasgo)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="45" cy="70" r="7" fill="#FFFFFF"/><circle cx="45" cy="70" r="4" style="fill: var(--tq-a-rasgo)"/><circle cx="75" cy="70" r="7" fill="#FFFFFF"/><circle cx="75" cy="70" r="4" style="fill: var(--tq-a-rasgo)"/><ellipse cx="34" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".45"/><ellipse cx="86" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".45"/><ellipse cx="60" cy="90" rx="5" ry="6.5" style="fill: var(--tq-a-rasgo)"/></g>
+        <g class="cara cara-mareado"><path class="espiral" d="M45 70 m0 0 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0" style="stroke: var(--tq-a-rasgo)" stroke-width="2" fill="none" stroke-linecap="round"/><path class="espiral" d="M75 70 m0 0 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0" style="stroke: var(--tq-a-rasgo)" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="86" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><path d="M50 88 Q55 84 60 88 Q65 92 70 88" style="stroke: var(--tq-a-rasgo)" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
     </svg>
 </div>
 <div id="tq-asis-menu" role="menu"></div>
@@ -128,7 +137,7 @@
     let relojCara = null
     const cara = (nombre, ms = 0) => {
         clearTimeout(relojCara)
-        el.classList.remove('cara-saluda', 'cara-habla', 'cara-escucha')
+        el.classList.remove('cara-saluda', 'cara-habla', 'cara-escucha', 'cara-sorpresa', 'cara-mareado')
         if (nombre !== 'tranquilo') el.classList.add('cara-' + nombre)
         if (ms) relojCara = setTimeout(() => cara(document.activeElement && chat.contains(document.activeElement) ? 'escucha' : 'tranquilo'), ms)
     }
@@ -268,20 +277,78 @@
     addEventListener('storage', (e) => { if (e.key === 'tq-asis-modo') { ultimaActividad = Date.now(); aplicarModo() } })
 
     // Un clic: lo devuelve a lo normal; si ya estaba normal, abre el chat. Se puede arrastrar.
-    let inicio = null
-    el.addEventListener('pointerdown', (e) => { if (e.button === 0) inicio = { x: e.clientX, y: e.clientY, t: Date.now() } })
+    // MV-123: y lanzar. La velocidad sale de los últimos ~80 ms del arrastre; si pasa el umbral, vuela, rebota en los
+    // cuatro bordes como bola de billar (75 % de la velocidad en cada choque) y el roce lo frena en uno o dos segundos.
+    const LANZA = { umbral: 650, tope: 2600, rebote: 0.75, roce: 2.4, quieto: 25, fuerte: 450 }
+    let inicio = null, muestras = [], vuelo = null
+    const ponerEn = (x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px' }
+    const limites = () => ({ x0: 0, y0: 0, x1: innerWidth - el.offsetWidth, y1: innerHeight - el.offsetHeight })
+    const aplastar = (eje, origen) => {
+        el.style.setProperty('--tq-aplasta-origen', origen)
+        el.classList.remove('aplasta-x', 'aplasta-y'); void el.offsetWidth; el.classList.add('aplasta-' + eje)
+        setTimeout(() => el.classList.remove('aplasta-' + eje), 70)
+    }
+    // Si se detiene encima del muelle de la derecha, se corre hacia afuera.
+    const salirDelMuelle = () => {
+        const m = document.querySelector('[data-tq-muelle-agarre]')?.parentElement, r = m?.getBoundingClientRect(), a = el.getBoundingClientRect()
+        if (! r || r.width === 0 || a.right < r.left || a.left > r.right || a.bottom < r.top || a.top > r.bottom) return
+        el.style.transition = 'left .45s cubic-bezier(.3,1.3,.5,1), top .45s cubic-bezier(.3,1.3,.5,1)'
+        ponerEn(r.left > innerWidth / 2 ? Math.max(8, r.left - a.width - 12) : Math.min(innerWidth - a.width - 8, r.right + 12), a.top)
+        setTimeout(() => { el.style.transition = 'none' }, 500)
+    }
+    const terminarVuelo = () => {
+        const fuertes = vuelo?.fuertes ?? 0
+        vuelo = null; el.classList.remove('volando', 'aplasta-x', 'aplasta-y'); el.style.transition = 'none'
+        salirDelMuelle()
+        if (fuertes >= 2) { cara('mareado', 2400); setTimeout(() => { el.style.transition = '' }, 2400) }
+        else { cara('tranquilo'); el.style.transition = '' }
+        setTimeout(() => { arrastrando = false }, 60000)
+    }
+    const volar = (t) => {
+        if (! vuelo) return
+        const dt = Math.min(0.05, (t - vuelo.t) / 1000); vuelo.t = t
+        const f = Math.exp(-LANZA.roce * dt); vuelo.vx *= f; vuelo.vy *= f
+        let x = vuelo.x + vuelo.vx * dt, y = vuelo.y + vuelo.vy * dt
+        const L = limites()
+        const choque = (v, eje, origen) => { if (Math.abs(v) > LANZA.fuerte) vuelo.fuertes++; aplastar(eje, origen); return -v * LANZA.rebote }
+        if (x < L.x0) { x = L.x0; vuelo.vx = choque(vuelo.vx, 'x', 'left center') } else if (x > L.x1) { x = L.x1; vuelo.vx = choque(vuelo.vx, 'x', 'right center') }
+        if (y < L.y0) { y = L.y0; vuelo.vy = choque(vuelo.vy, 'y', 'center top') } else if (y > L.y1) { y = L.y1; vuelo.vy = choque(vuelo.vy, 'y', 'center bottom') }
+        vuelo.x = x; vuelo.y = y; ponerEn(x, y)
+        if (Math.hypot(vuelo.vx, vuelo.vy) < LANZA.quieto) return terminarVuelo()
+        requestAnimationFrame(volar)
+    }
+    const lanzar = () => {
+        const ahora = performance.now(), recientes = muestras.filter((m) => ahora - m.t <= 80)
+        if (recientes.length < 2 || reducido() || chat.style.display === 'flex') return false
+        const a = recientes[0], b = recientes[recientes.length - 1], dt = (b.t - a.t) / 1000
+        if (dt <= 0) return false
+        let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt, v = Math.hypot(vx, vy)
+        if (v < LANZA.umbral) return false
+        if (v > LANZA.tope) { vx *= LANZA.tope / v; vy *= LANZA.tope / v }
+        const r = el.getBoundingClientRect()
+        vuelo = { x: r.left, y: r.top, vx, vy, t: performance.now(), fuertes: 0 }
+        cerrarGlobo(); el.style.transition = 'none'; el.classList.add('volando'); cara('sorpresa')
+        requestAnimationFrame(volar)
+        return true
+    }
+    el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return
+        if (vuelo) { vuelo = null; el.classList.remove('volando'); cara('tranquilo') }
+        inicio = { x: e.clientX, y: e.clientY, t: Date.now() }; muestras = [{ x: e.clientX, y: e.clientY, t: performance.now() }]
+    })
     addEventListener('pointermove', (e) => {
         if (! inicio) return
-        if (Math.abs(e.clientX - inicio.x) + Math.abs(e.clientY - inicio.y) > 6) {
-            arrastrando = true; el.style.transition = 'none'; el.style.left = (e.clientX - 32) + 'px'; el.style.top = (e.clientY - 36) + 'px'
+        muestras.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (muestras.length > 12) muestras.shift()
+        if (inicio.movido || Math.abs(e.clientX - inicio.x) + Math.abs(e.clientY - inicio.y) > 6) {
+            inicio.movido = true; arrastrando = true; el.style.transition = 'none'; el.style.left = (e.clientX - 32) + 'px'; el.style.top = (e.clientY - 36) + 'px'
         }
     })
     addEventListener('pointerup', () => {
         if (! inicio) return
-        if (arrastrando) { el.style.transition = ''; setTimeout(() => { arrastrando = false }, 60000) }
+        if (inicio.movido) { if (! lanzar()) { el.style.transition = ''; setTimeout(() => { arrastrando = false }, 60000) } }
         else if (modo() !== 'normal' || el.classList.contains('dormido')) { guardar('modo', null); ultimaActividad = Date.now(); aplicarModo(); decir('¡Aquí estoy!'); cara('saluda', 2200) }
         else abrirChat()
-        inicio = null
+        inicio = null; muestras = []
     })
 
     // D3: curioso, sigue al mouse con los ojos; D2: si escribe, al lado contrario.
@@ -313,7 +380,7 @@
     setTimeout(ciclo, 1200)
     setInterval(iniciativa, 20000)
     document.addEventListener('livewire:navigated', () => setTimeout(meta, 600))
-    window.tqAsistente = { decir, abrirChat, meta, iniciativa, probarFrase, cara, ambar }
+    window.tqAsistente = { decir, abrirChat, meta, iniciativa, probarFrase, cara, ambar, lanzarDesde: (vx, vy) => { const r = el.getBoundingClientRect(); arrastrando = true; vuelo = { x: r.left, y: r.top, vx, vy, t: performance.now(), fuertes: 0 }; el.style.transition = 'none'; el.classList.add('volando'); cara('sorpresa'); requestAnimationFrame(volar) } }
 })()
 </script>
 @endif

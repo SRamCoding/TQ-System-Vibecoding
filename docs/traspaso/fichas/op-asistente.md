@@ -1,7 +1,7 @@
 # Ficha · Asistente de ayuda «n_n» (opcional, plan 1.14)
 
-- **Estado:** en curso (v2, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, observaciones-13; la v1 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** opcionales (MV-014)
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/op-asistente-v1`
 - **Fuentes del diseño:** `docs/planes/activos/2026-10-29-ayuda-asistente.md` (D1 a D9).
@@ -17,6 +17,7 @@ abre si la persona lo confirma. Clic derecho: descansar o callar por un rato. Nu
 
 ## Decisiones de Sebastián
 
+- **MV-123** (ficha) · La carita se puede lanzar: soltada con impulso sale con la velocidad y dirección del gesto, rebota en los cuatro bordes como bola de billar y frena por roce; en el aire, sorpresa; en cada choque se aplasta; tras rebotes fuertes, mareada un par de segundos. Clic sin arrastrar abre el chat; con el chat abierto o sin animaciones, no vuela; no se queda encima del muelle.
 - **MV-088** (cruza módulos) · Siempre encima de todo, también de paneles, ventanas, la agenda y el velo del cielo; con un panel del costado se corre al otro lado.
 - **MV-064** (ficha) · La carita es la «Gota de miel», con gestos naturales; se vuelve ámbar con 2 h de trabajo seguido.
 - **MV-063** (ficha) · El asistente vuelve a funcionar; una frase se fuerza con `tqAsistente.probarFrase()`.
@@ -47,6 +48,15 @@ abre si la persona lo confirma. Clic derecho: descansar o callar por un rato. Nu
 
 ## Reglas y números
 
+- **Lanzar (v5, MV-123):** la velocidad sale de los puntos del arrastre de los últimos 80 ms. Desde 650 px/s se lanza
+  (menos: se queda donde la soltaste); tope 2,600 px/s. Cada choque devuelve el 75 % de la velocidad en ese eje; el
+  roce la multiplica por e^(−2.4·t) (un tiro normal se detiene en 1 a 2 s); se detiene bajo 25 px/s. Rebota en los
+  cuatro bordes de la ventana visible, nunca sale. Un choque es fuerte a más de 450 px/s; con 2 o más, al detenerse
+  queda mareada 2.4 s (ojitos en espiral) y vuelve a lo normal. En el aire, cara de sorpresa y sin flotar; en cada
+  choque se aplasta contra ese borde (~70 ms) y se recupera. Si se detiene encima del muelle de la derecha, se corre
+  hacia afuera (12 px). Agarrarla en el aire la detiene. Un clic sin arrastrar abre el chat (v5 arregla que tras un
+  arrastre los clics no lo abrían durante un minuto). Con el chat abierto, movimiento reducido o «sin animaciones», no
+  vuela. Solo en el navegador; sin servidor ni base.
 - Cuándo habla (D4): nunca con movimiento reducido, con el chat abierto, dormido, si se escribió hace menos de 90 s,
   con «Ahora no» vigente; máximo 3 veces por hora y 10 min entre una y otra; no repite una frase en la misma pantalla.
 - Qué dice (D5): frases de ayuda de 8 pantallas y, una de cada cinco veces más o menos, 4 «de la vida» con respuestas.
@@ -54,6 +64,8 @@ abre si la persona lo confirma. Clic derecho: descansar o callar por un rato. Nu
 
 ## Supuestos sin confirmar
 
+- (v5) «Rebotó fuerte varias veces» = 2 o más choques a más de 450 px/s (con 3, en una ventana normal casi nunca se
+  mareaba). Umbral de lanzamiento 650 px/s y roce 2.4 elegidos probando.
 - El personaje es SVG y CSS propios (no Rive); sin gestos de hablar, pensar o contento distintos del tranquilo.
 - Descansar, callar, el silencio y las frases ya dichas viven en el navegador (localStorage), no como preferencias
   registradas de la persona; el catálogo de frases está en el código (no editable).
@@ -73,6 +85,8 @@ cuerpo en `AppPanelProvider`), `Nucleo/Services/AsistenteService.php`, `Nucleo/F
 
 ## Cambios desde la versión anterior
 
+- **v5** (observaciones-13, punto 2, MV-123): lanzar la carita con rebotes de bola de billar, caras de sorpresa y
+  mareo, aplastón en los choques.
 - **v2** (MV-038, MV-039, MV-040): ícono propio; sin el texto que explicaba la pantalla; **franja fija de filtros**
   arriba de la lista:
   - **Estado como pestañas con contador:** Pendientes (sin atender + en curso; se abre al entrar), Sin atender, En curso,
