@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
+use App\Modules\Erp\Personal\Filament\Concerns\PanelFichaLaboral;
 use App\Modules\Erp\Personal\Services\PersonalClaveService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
@@ -13,16 +14,11 @@ use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -36,6 +32,7 @@ use Illuminate\Support\Facades\DB;
 final class Personas extends Page implements HasTable
 {
     use InteractsWithTable;
+    use PanelFichaLaboral;
 
     protected static ?string $slug = 'fichas-laborales';
 
@@ -78,7 +75,8 @@ final class Personas extends Page implements HasTable
 
     public function content(Schema $schema): Schema
     {
-        return $schema->components([EmbeddedTable::make()]);
+        // MV-124: arriba, las pestañas Personas y Planilla.
+        return $schema->components([View::make('personal::pestanas-fichas')->viewData(['activa' => 'personas']), EmbeddedTable::make()]);
     }
 
     public function table(Table $table): Table
@@ -111,44 +109,10 @@ final class Personas extends Page implements HasTable
                 TextColumn::make('salida')->label('Salida')->date('d/m/Y')->placeholder('—')->description(fn (array $record): ?string => $record['motivo_salida'] ? $record['motivo_salida'].($record['liquidacion'] !== null ? ' · liquidación '.number_format((float) $record['liquidacion'], 2) : '') : null),
             ])
             ->filters([SelectFilter::make('vista')->label('Ver')->default('activos')->options(['activos' => 'Activos', 'salidas' => 'Que se fueron', 'todos' => 'Todos'])->query(fn ($q) => $q)])
+            // MV-124: clic en una persona, su panel; sus acciones (foto, jornada, documento, CV, sueldo, salida) viven ahí.
             ->recordAction('ficha')
             ->recordActions([
-                // MV-116: la ficha laboral en el panel deslizante: habilitación, certificaciones, experiencia, CV y la hoja de personal clave.
-                Action::make('ficha')->label('Ficha')->color('gray')->icon('heroicon-o-identification')->slideOver()->modalWidth('2xl')
-                    ->modalHeading(fn (array $record): string => $record['nombres'])
-                    ->modalContent(fn (array $record) => view('personal::ficha-laboral', ['c' => (object) $record, 'requisitos' => app(PersonasService::class)->requisitos((int) $record['id']),
-                        'certificaciones' => app(PersonalClaveService::class)->certificaciones((int) $record['id']), 'experiencia' => app(PersonalClaveService::class)->experiencia((int) $record['id'])]))
-                    ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar'),
-                Action::make('documento')->label('Documento')->color('gray')->visible(fn (): bool => auth()->user()?->can(PersonalService::PERMISO_TAREAR) ?? false)
-                    ->schema([Select::make('tipo')->label('Tipo')->options(self::TIPOS_DOC)->required(), TextInput::make('nombre')->label('Nombre')->required(), TextInput::make('emisor')->label('Emisor'), DatePicker::make('vence')->label('Vence')->format('Y-m-d')])
-                    ->action(fn (array $record, array $data) => app(PersonasService::class)->documento((int) $record['id'], $data['tipo'], $data['nombre'], $data['emisor'] ?? null, $data['vence'] ?? null)),
-                ActionGroup::make([
-                    Action::make('cv')->label('CV')->color('gray')->icon('heroicon-o-paper-clip')->visible(fn (): bool => auth()->user()?->can(PersonalService::PERMISO_TAREAR) ?? false)
-                        ->modalHeading(fn (array $record): string => "CV de {$record['nombres']}")
-                        ->fillForm(fn (array $record): array => ['cv' => $record['cv_ruta'] ?? null])
-                        ->schema([FileUpload::make('cv')->label('CV (PDF, Word o imagen)')->disk(PersonasService::DISCO_CV)->directory('personal/cv')->maxSize(10240)
-                            ->acceptedFileTypes(['application/pdf', 'image/*', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])])
-                        ->action(fn (array $record, array $data) => app(PersonasService::class)->cv('colaboradores', (int) $record['id'], $data['cv'] ?? null)),
-                    Action::make('foto')->label('Foto')->color('gray')->icon('heroicon-o-camera')->visible(fn (): bool => auth()->user()?->can(PersonalService::PERMISO_TAREAR) ?? false)
-                        ->modalHeading(fn (array $record): string => "Foto de {$record['nombres']}")
-                        ->fillForm(fn (array $record): array => ['sexo' => $record['sexo'] ?? null])
-                        ->schema([Select::make('sexo')->label('Sexo')->options(PersonalService::SEXOS)->required(), Asignacion::campoFoto()->required(false)->helperText('')])
-                        ->action(function (array $record, array $data): void {
-                            DB::table('colaboradores')->where('id', $record['id'])->update(['sexo' => $data['sexo'], 'updated_at' => now()]);
-                            Asignacion::guardarFoto((int) $record['id'], $data['foto'] ?? null);
-                        }),
-                    Action::make('jornada')->label('Jornada')->color('gray')->icon('heroicon-o-clock')->visible(fn (): bool => auth()->user()?->can(PersonalService::PERMISO_TAREAR) ?? false)
-                        ->modalHeading(fn (array $record): string => "Jornada de {$record['nombres']}")
-                        ->fillForm(fn (array $record): array => ['jornada' => TareoService::jornadaDe($record)])
-                        ->schema([Asignacion::campoJornada()])
-                        ->action(fn (array $record, array $data) => app(TareoService::class)->cambiarJornada((int) $record['id'], $data['jornada'] ?? [])),
-                    Action::make('salida')->label('Salida')->color('danger')->hidden(fn (array $record): bool => ! $record['es_activo'] || ! (auth()->user()?->can(PersonasService::PERMISO_PLANILLA) ?? false))
-                        ->modalHeading(fn (array $record): string => "Salida de {$record['nombres']}")
-                        ->modalDescription(fn (array $record): string => 'Lo que hay que resolver: '.collect(app(PersonasService::class)->pendientesDeSalida((int) $record['id']))->map(fn (array $p): string => ($p['resuelto'] ? '✓ ' : '• ')."{$p['que']} ({$p['detalle']})")->implode('; ').'. Al registrar: se liberan sus asignaciones, se revoca su acceso y se calcula su liquidación.')
-                        ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
-                        ->schema([DatePicker::make('fecha')->label('Fecha de salida')->required()->format('Y-m-d'), TextInput::make('motivo')->label('Motivo y nota de traspaso')->required()->maxLength(200)])
-                        ->action(fn (array $record, array $data) => Notification::make()->success()->title('Salida registrada · liquidación '.number_format((float) app(PersonasService::class)->salida((int) $record['id'], CarbonImmutable::parse($data['fecha']), $data['motivo']), 2))->send()),
-                ])->label('Más')->icon('heroicon-o-ellipsis-horizontal')->color('gray')->button(),
+                $this->fichaAction('datos'),
             ]);
     }
 }

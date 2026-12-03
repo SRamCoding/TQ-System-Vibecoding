@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Personal\Services;
 
 use App\Modules\Erp\Personal\Models\Colaborador;
+use App\Modules\Nucleo\Services\EmpresaService;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -221,6 +223,8 @@ final readonly class PersonasService
 
             $id = Colaborador::query()->create(['nombres' => $c->nombres, 'dni' => $c->dni, 'categoria_id' => $v->categoria_id, 'vinculo' => 'planilla', 'sexo' => $sexo, 'jornada' => TareoService::jornadaPropuesta('planilla'), 'remuneracion' => $remuneracion,
                 'regimen' => $regimen, 'ingreso' => $ingreso->toDateString(), 'es_activo' => true])->id;
+            DB::table('colaborador_remuneraciones')->insert(['colaborador_id' => $id, 'desde' => $ingreso->toDateString(), 'remuneracion' => $remuneracion, 'regimen' => $regimen,
+                'motivo' => 'Ingreso', 'created_at' => now(), 'updated_at' => now()]);
             DB::table('candidatos')->where('id', $candidatoId)->update(['estado' => 'contratado', 'updated_at' => now()]);
 
             if (DB::table('candidatos')->where('vacante_id', $v->id)->where('estado', 'contratado')->count() >= $v->cantidad) {
@@ -255,17 +259,116 @@ final readonly class PersonasService
             $fin = CarbonImmutable::create($y, $m, 1)->endOfMonth()->toDateString();
 
             foreach (Colaborador::query()->whereNotNull('remuneracion')->where(fn ($q) => $q->whereNull('salida')->orWhere('salida', '>=', "{$periodo}-01"))->where(fn ($q) => $q->whereNull('ingreso')->orWhere('ingreso', '<=', $fin))->get() as $c) {
-                $rem = (string) $c->remuneracion;
-                $aporte = bcadd(bcmul($rem, self::APORTE[$c->regimen] ?? self::APORTE['onp'], 4), '0.005', 2);
+                // MV-124: el sueldo y el régimen que regían al cierre del mes, de su historia.
+                $vigente = $this->remuneracionAl((int) $c->id, $fin);
+                $rem = $vigente['remuneracion'];
+                $regimen = $vigente['regimen'];
+                $aporte = bcadd(bcmul($rem, self::APORTE[$regimen] ?? self::APORTE['onp'], 4), '0.005', 2);
                 $essalud = bcadd(bcmul($rem, self::ESSALUD, 4), '0.005', 2);
                 $horas = DB::table('tareo_lineas as l')->join('tareos as t', 't.id', '=', 'l.tareo_id')->where('l.colaborador_id', $c->id)->whereYear('t.semana', $y)->whereMonth('t.semana', $m)
                     ->selectRaw('COALESCE(SUM(lu + ma + mi + ju + vi + sa), 0) AS h')->value('h');
-                DB::table('planilla_lineas')->insert(['planilla_id' => $id, 'colaborador_id' => $c->id, 'regimen' => $c->regimen, 'remuneracion' => $rem, 'aporte' => $aporte,
+                DB::table('planilla_lineas')->insert(['planilla_id' => $id, 'colaborador_id' => $c->id, 'regimen' => $regimen, 'remuneracion' => $rem, 'aporte' => $aporte,
                     'neto' => bcsub($rem, $aporte, 2), 'essalud' => $essalud, 'costo_empresa' => bcadd($rem, $essalud, 2), 'horas_tareadas' => $horas]);
             }
 
             return $id;
         });
+    }
+
+    /**
+     * MV-124: el sueldo y el régimen que regían en una fecha (la última fila de su historia desde esa fecha o antes; si
+     * no tiene historia, los de su ficha).
+     *
+     * @return array{remuneracion: string, regimen: string}
+     */
+    public function remuneracionAl(int $colaboradorId, string $fecha): array
+    {
+        $h = DB::table('colaborador_remuneraciones')->where('colaborador_id', $colaboradorId)->where('desde', '<=', $fecha)->orderByDesc('desde')->first();
+        $c = $h ?? DB::table('colaboradores')->find($colaboradorId);
+
+        return ['remuneracion' => (string) ($c->remuneracion ?? '0.00'), 'regimen' => (string) ($c->regimen ?? 'onp')];
+    }
+
+    /**
+     * MV-124: un cambio de sueldo o de régimen desde una fecha, con su motivo. Queda en la historia; si ya rige (desde
+     * hoy o antes) y es el último, pasa también a su ficha.
+     */
+    public function cambiarRemuneracion(int $colaboradorId, string $remuneracion, string $regimen, CarbonImmutable $desde, ?string $motivo): void
+    {
+        if (bccomp($remuneracion, '0', 2) <= 0) {
+            throw new RuntimeException('El sueldo tiene que ser mayor que cero.');
+        }
+        if (! isset(self::APORTE[$regimen])) {
+            throw new RuntimeException('Régimen desconocido.');
+        }
+
+        DB::transaction(function () use ($colaboradorId, $remuneracion, $regimen, $desde, $motivo): void {
+            DB::table('colaborador_remuneraciones')->updateOrInsert(['colaborador_id' => $colaboradorId, 'desde' => $desde->toDateString()],
+                ['remuneracion' => $remuneracion, 'regimen' => $regimen, 'motivo' => $motivo, 'created_at' => now(), 'updated_at' => now()]);
+            $vigente = $this->remuneracionAl($colaboradorId, Calendario::hoy());
+            DB::table('colaboradores')->where('id', $colaboradorId)->update(['remuneracion' => $vigente['remuneracion'], 'regimen' => $vigente['regimen'], 'updated_at' => now()]);
+        });
+    }
+
+    /**
+     * MV-124: la pestaña Pagos de la ficha laboral, solo con el permiso de planilla (sin él, nulo): sueldo y régimen
+     * vigentes con su historia, sus boletas de las planillas cerradas (periodo, neto, horas) y vacaciones y CTS
+     * acumuladas, ilustrativas mientras la planilla sea de ejemplo (proporcionales al tiempo).
+     *
+     * @return array{vigente: array{remuneracion: string, regimen: string, desde: ?string}, historia: list<array{desde: string, remuneracion: string, regimen: string, motivo: ?string}>, boletas: list<array{linea: int, periodo: string, neto: string, horas: string, cerrada: bool}>, vacaciones: array{meses: int, dias: string, monto: string, desde: string}, cts: array{meses: int, monto: string, desde: string}}|null
+     */
+    public function pagos(int $colaboradorId): ?array
+    {
+        if (! self::puedeVerPagos()) {
+            return null;
+        }
+        $c = DB::table('colaboradores')->find($colaboradorId);
+        if ($c === null || $c->remuneracion === null) {
+            return null;
+        }
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $historia = DB::table('colaborador_remuneraciones')->where('colaborador_id', $colaboradorId)->orderByDesc('desde')->get()
+            ->map(fn (object $h): array => ['desde' => (string) $h->desde, 'remuneracion' => (string) $h->remuneracion, 'regimen' => (string) $h->regimen, 'motivo' => $h->motivo])->all();
+        $vigente = $this->remuneracionAl($colaboradorId, $hoy->toDateString());
+        $rem = $vigente['remuneracion'];
+        $ingreso = CarbonImmutable::parse($c->ingreso ?? $hoy->toDateString());
+        $hasta = $c->salida ? CarbonImmutable::parse($c->salida) : $hoy;
+
+        // Vacaciones: 30 días por año, 2.5 por mes completo desde su último aniversario de ingreso; a sueldo ÷ 30 por día.
+        $aniversario = $ingreso->setYear($hasta->year);
+        $aniversario = $aniversario->greaterThan($hasta) ? $aniversario->subYear() : $aniversario;
+        $aniversario = $aniversario->lessThan($ingreso) ? $ingreso : $aniversario;
+        $mesesVac = (int) $aniversario->diffInMonths($hasta);
+        $dias = bcmul((string) $mesesVac, '2.5', 1);
+        // CTS: (sueldo + 1/6 de la gratificación) ÷ 12 por mes completo desde el último depósito (1 de mayo o de noviembre).
+        $deposito = $hasta->month >= 11 ? $hasta->setDate($hasta->year, 11, 1) : ($hasta->month >= 5 ? $hasta->setDate($hasta->year, 5, 1) : $hasta->setDate($hasta->year - 1, 11, 1));
+        $deposito = $deposito->lessThan($ingreso) ? $ingreso : $deposito;
+        $mesesCts = (int) $deposito->diffInMonths($hasta);
+        $base = bcadd($rem, bcdiv($rem, '6', 4), 4);
+
+        return [
+            'vigente' => [...$vigente, 'desde' => $historia[0]['desde'] ?? $c->ingreso],
+            'historia' => $historia,
+            'boletas' => DB::table('planilla_lineas as l')->join('planillas as p', 'p.id', '=', 'l.planilla_id')->where('l.colaborador_id', $colaboradorId)->orderByDesc('p.periodo')
+                ->get(['l.id', 'p.periodo', 'p.estado', 'l.neto', 'l.horas_tareadas'])
+                ->map(fn (object $b): array => ['linea' => (int) $b->id, 'periodo' => (string) $b->periodo, 'neto' => (string) $b->neto, 'horas' => (string) $b->horas_tareadas, 'cerrada' => $b->estado === 'cerrada'])->all(),
+            'vacaciones' => ['meses' => $mesesVac, 'dias' => $dias, 'monto' => bcadd(bcmul(bcdiv($rem, '30', 6), $dias, 4), '0.005', 2), 'desde' => $aniversario->toDateString()],
+            'cts' => ['meses' => $mesesCts, 'monto' => bcadd(bcmul(bcdiv($base, '12', 6), (string) $mesesCts, 4), '0.005', 2), 'desde' => $deposito->toDateString()],
+        ];
+    }
+
+    /** MV-124: la boleta de un mes en PDF; solo con el permiso de planilla. */
+    public function boletaPdf(int $lineaId): string
+    {
+        if (! self::puedeVerPagos()) {
+            throw new RuntimeException('Sin permiso para ver boletas.');
+        }
+        $l = DB::table('planilla_lineas as l')->join('planillas as p', 'p.id', '=', 'l.planilla_id')->join('colaboradores as c', 'c.id', '=', 'l.colaborador_id')
+            ->join('categorias_personal as k', 'k.id', '=', 'c.categoria_id')->where('l.id', $lineaId)
+            ->first(['l.*', 'p.periodo', 'p.estado', 'c.nombres', 'c.dni', 'k.nombre as categoria']) ?? throw new RuntimeException('Esa boleta no existe.');
+
+        return Pdf::loadView('personal::boleta-pdf', ['l' => $l, 'periodo' => $l->periodo, 'cerrada' => $l->estado === 'cerrada', 'hoy' => CarbonImmutable::parse(Calendario::hoy())->format('d/m/Y'),
+            'empresa' => app(EmpresaService::class)->datos()?->razonSocial ?? 'Techquk'])->output();
     }
 
     public function cerrarPlanilla(int $planillaId): void

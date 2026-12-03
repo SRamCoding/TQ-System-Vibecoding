@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-124** (cruza módulos) · La Planilla vive dentro de Fichas laborales: una caja con las pestañas Personas y Planilla (esta con permiso de planilla); clic en una persona, su panel con Datos, Habilitación, Experiencia y Pagos (Pagos con permiso de planilla: sueldo con su historia, boletas en PDF sin salir, vacaciones y CTS ilustrativas); la caja Planilla sale del inicio y del mapa. Reemplaza el punto 1 de la tanda 12, que no se construyó.
 - **MV-121** (ficha) · Demanda y selección: «Pedir personal» reemplaza «Nueva vacante» y «Abrir vacante» (en cada tarjeta sin pedido con todo puesto, y arriba vacío); «Agregar candidato» sale de arriba y va en cada tarjeta ámbar y su panel, ya sabiendo su pedido; el título del formulario dice lo que se pide y la vacante se llama «pedido de personal» en pantalla.
 - **MV-119** (cruza módulos) · Remuneración, régimen y todo dato de pago (liquidación incluida) solo con el permiso de planilla (`erp.personal.planilla`), en Fichas laborales y en cualquier otra pantalla, panel, tarjeta o exportación que los muestre.
 - **MV-117** (ficha) · Demanda y selección es una sola pantalla de tarjetas por necesidad (maqueta `lienzos/personas/demanda-seleccion.html`), con la vacante adentro; se van la tabla de demanda y la de candidatos. Reemplaza los puntos 4.3 y 4.5 de MV-116.
@@ -32,14 +33,37 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Pantallas y navegación
 
-- **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales», «Demanda y selección» y «Planilla».
+- **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales» y «Demanda y selección» (v5, MV-124:
+  la caja «Planilla» salió del inicio y del mapa de procesos; `/planilla` es la pestaña Planilla de Fichas laborales y
+  la barra del proceso marca «Fichas laborales»).
+- **Fichas laborales (v5, MV-124): una caja, dos pestañas** arriba, como Asignación y Tareo: **Personas**
+  (`/fichas-laborales`) y **Planilla** (`/planilla`, solo con el permiso de planilla; sin él la pestaña no aparece y la
+  dirección da 403). Las dos abren el **mismo panel de la persona** al hacer clic en una fila; ningún enlace lleva a
+  otra pantalla.
 - **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración (v5, MV-119: la
   columna, el régimen y la liquidación solo con el permiso de planilla; sin él no llegan ni a la pantalla), jornada,
   **habilitación de campo** («hasta dd/mm/aaaa» en verde; v3: «Habilitación incompleta» en coral con «falta SCTR,
   Inducción de seguridad…» debajo), certificaciones con su vencimiento, experiencia («3 proyectos: …») y salida (motivo
   y liquidación debajo). Filtro Activos / Que se fueron / Todos. Subtítulo: cuántos documentos vencen en 30 días.
-  Botón de la página (v3): **Requisitos por categoría**. Por fila: **Ficha**, **Documento** y el menú **Más** (CV, Foto,
-  Jornada, Salida). Clic en la fila abre la ficha.
+  Botón de la página (v3): **Requisitos por categoría**. v5 (MV-124): por fila solo **Ficha**; clic en la fila abre el
+  panel de la persona; las acciones de antes (Documento, CV, Foto, Jornada, Salida) pasaron al panel.
+- **Panel de la persona (v5, MV-124; reemplaza la ficha laboral v3):** panel deslizante con el nombre arriba; su foto
+  (64 px), «categoría · vínculo», «DNI · en la empresa desde dd/mm/aaaa» y una insignia «Habilitado hasta el …» (verde)
+  o «Habilitación incompleta · falta …» (coral). Pestañas:
+  - **Datos:** vínculo, categoría, ingreso, jornada, salida (si se fue, con motivo) y CV («Ver su CV» lo abre encima;
+    o «Sin CV»). Botones **Foto**, **Cambiar jornada**, **Subir CV** y **Registrar salida** (esta solo con permiso de
+    planilla y si sigue activo).
+  - **Habilitación:** lo de la ficha v3 (recuadro verde o coral, la lista SCTR / examen médico / inducción /
+    certificaciones de su categoría con su estado, y sus certificaciones con emisor y vencimiento) y **Agregar
+    documento**.
+  - **Experiencia:** la tabla de proyectos de la v3 y **Hoja de personal clave** (el PDF se abre encima del panel).
+  - **Pagos** (solo con el permiso de planilla; sin él la pestaña no aparece): tres cifras —**Sueldo vigente** («S/
+    2,400.00», «ONP · desde 01/10/2026»), **Vacaciones acumuladas** («22.5 días», «S/ 1,800.00 · desde 01/03/2026») y
+    **CTS acumulada** («S/ 233.33», «1 mes desde 01/11/2026»), estas dos con la marca «ilustrativo»—; **Historia del
+    sueldo** (desde, sueldo, régimen, motivo; la primera «· vigente») con **Cambiar sueldo** (sueldo, régimen, desde,
+    motivo); **Boletas** mes a mes (periodo, neto, horas tareadas, «· en cálculo» si la planilla no está cerrada) con
+    **Ver boleta**, que abre el PDF encima sin salir; y la nota de cómo se calculan vacaciones y CTS.
+  - Las acciones y los PDF se abren encima del panel; al cerrarlos, el panel sigue ahí.
 - **Ficha laboral (v3, panel deslizante):** «categoría · vínculo · DNI», «En la empresa desde»; **Habilitación de
   campo**: recuadro verde «Habilitación completa hasta dd/mm/aaaa» o coral «Habilitación incompleta: no se le puede
   tarear (salvo autorización con motivo)» y la lista de lo que pide (SCTR, Examen médico ocupacional, Inducción de
@@ -88,9 +112,10 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
     **Descartar**, que se abren encima del panel. **Doble clic** en una tarjeta con vacante: la **ficha de la vacante**
     (categoría, proyecto, cantidad, desde, perfil; arriba «Abierta desde … · N candidatos, M contratados»); sin vacante,
     el doble clic abre el panel.
-- **Planilla** `/planilla?periodo=AAAA-MM`: subtítulo con el estado, el neto y el costo empresa del mes; tabla por
-  trabajador (horas tareadas debajo, régimen, remuneración, aporte, neto, EsSalud, costo empresa) con **Boleta** por
-  fila; debajo «Costo real de las horas contra su costo estándar» por proyecto. Botones: Periodo, Calcular, Cerrar
+- **Planilla** `/planilla?periodo=AAAA-MM` (v5: pestaña Planilla de Fichas laborales): subtítulo con el estado, el neto
+  y el costo empresa del mes; tabla por trabajador (horas tareadas debajo, régimen, remuneración, aporte, neto, EsSalud,
+  costo empresa); v5: clic en una persona abre ahí mismo su panel en la pestaña **Pagos**, y **Boleta** por fila abre
+  el PDF encima; debajo «Costo real de las horas contra su costo estándar» por proyecto. Botones: Periodo, Calcular, Cerrar
   planilla, Exportar a PLAME, Asientos.
 - **Tareo → Agregar horas:** campo «Autorización con motivo (solo si su habilitación venció o está incompleta)».
 - **Licitación → Expediente (v3, MV-116):** el requisito «Certificados y experiencia del personal clave» (se reconoce por
@@ -133,13 +158,24 @@ En `colaboradores`: remuneración, régimen (onp, afp), ingreso, salida, motivo 
 `tareo_lineas`: autorización. Tablas nuevas `colaborador_documentos` (tipo, nombre, emisor, vence), `vacantes`
 (categoría, proyecto, cantidad, desde, perfil, estado), `candidatos` (vacante, nombres, DNI, nota, estado), `planillas`
 (periodo único, estado, cerrada en) y `planilla_lineas` (régimen, remuneración, aporte, neto, EsSalud, costo empresa,
-horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planilla`. v3: `categorias_personal.certificaciones` (JSON con
+horas tareadas). Permisos nuevos `erp.personal.autorizar` y `erp.personal.planilla`. v5: tabla `colaborador_remuneraciones`
+(colaborador, desde, remuneración, régimen, motivo; única por colaborador y fecha). v3: `categorias_personal.certificaciones` (JSON con
 los nombres que pide), `colaboradores.cv_ruta`, `candidatos.cv_ruta`, `.entrevista`, `.entrevistador`, `.motivo_descarte`,
 `vacantes.cubierta_el` y la tabla `licitacion_personal_clave` (documento de la licitación, colaborador; únicos). Los
 insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categoría de personal.
 
 ## Reglas y números
 
+- **Sueldo por mes (v5, MV-124):** la historia del sueldo (`colaborador_remuneraciones`: desde, sueldo, régimen,
+  motivo) manda; la planilla de un mes usa el sueldo y el régimen que regían al cierre de ese mes. Un cambio que ya rige
+  pasa también a la ficha. Sueldo mayor que cero; régimen ONP o AFP.
+- **Vacaciones (v5, ilustrativo):** 2.5 días por mes completo desde su último aniversario de ingreso (30 por año); monto
+  = sueldo ÷ 30 × días. **CTS (v5, ilustrativo):** (sueldo + sueldo ÷ 6) ÷ 12 × meses completos desde el último
+  depósito (1 de mayo o 1 de noviembre; o el ingreso si es posterior). Ejemplo: Julio, S/ 2,400.00, ingreso 01/03/2025,
+  al 03/12/2026: 9 meses → 22.5 días, S/ 1,800.00; CTS 1 mes → S/ 233.33.
+- **Boleta (v5):** PDF por línea de planilla (`/personal/boleta/{línea}`, solo con permiso de planilla, si no 403):
+  trabajador, DNI, categoría, régimen, horas tareadas, remuneración, aporte, neto y EsSalud, con la marca «ejemplo
+  ilustrativo».
 - **Datos de pago (v5, MV-119):** remuneración, régimen y liquidación son datos de pago; sin `erp.personal.planilla`
   el servicio los entrega vacíos (no solo se ocultan en la vista). El costo estándar por hora de cada categoría no es
   dato de pago (es costo del proyecto) y sigue a la vista. Demo: `jefe.demo@techquk.test` (Martín Arévalo Quiroz, rol
@@ -197,6 +233,12 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Supuestos sin confirmar
 
+- (v5) Las dos pestañas son dos direcciones (`/fichas-laborales` y `/planilla`) unidas por las pestañas, como Asignación
+  y Tareo; el panel es el mismo en las dos.
+- (v5) Vacaciones y CTS proporcionales al tiempo hasta que el contador dé las reglas (lo pidió Sebastián); sin
+  descontar vacaciones gozadas ni depósitos hechos.
+- (v5) Las boletas incluyen la planilla del mes en cálculo, marcada «en cálculo».
+- (v5) «Cambiar sueldo» y «Registrar salida» piden el permiso de planilla; foto, jornada, CV y documentos, el de tarear.
 - (v4) Los chips filtran de a uno y, sin chip elegido, se ven todas las tarjetas (la maqueta muestra «Sin cubrir»
   marcado; así se ve cada estado al entrar).
 - (v4) La brecha de un mes se atribuye entera a un solo proyecto (el que más horas pide por presupuesto); una tarjeta
@@ -235,6 +277,9 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Atajos tomados
 
+- (v5) El sueldo vigente vive repetido en `colaboradores` (para lo que ya lo leía) y en su historia; se sincroniza al
+  guardar un cambio, no cuando llega la fecha de uno futuro.
+- (v5) El visor de PDF es un iframe dentro de una ventana; la dirección se limita a `/personal/…`.
 - (v5) Los datos de pago se esconden con el permiso de planilla, como pidió Sebastián, y no con el grupo sensible
   «Remuneraciones» del ADR 0016 (`campos.ver-remuneracion`). En el repo original hay que decidir si son el mismo
   permiso o si el grupo sensible manda.
@@ -266,12 +311,17 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 `hoja-personal-clave`, `boleta`, `diferencia`; rutas del PDF y del CV y el aviso de Mien en `PersonalServiceProvider`;
 migraciones `2026_11_21_200001_personas_planilla_y_salida.php` y `2026_12_02_600001_personas_demanda_y_seleccion.php`);
 en Licitaciones, `Filament/LicitacionDeOportunidad.php::documentoAction`, la vista `oportunidad/licitacion.blade.php` y
-`PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()`, `Demo\PersonasCasosSeeder` y `Demo\FichasLaboralesCasosSeeder` (v5).
+`PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()`, `Demo\PersonasCasosSeeder` y `Demo\FichasLaboralesCasosSeeder` (v5: el jefe sin
+planilla, la historia de sueldos y Julio con su aumento y las planillas de agosto y septiembre cerradas). v5: el panel
+en `Filament/Concerns/PanelFichaLaboral.php` con la vista `ficha-laboral`, las pestañas en `pestanas-fichas`, la boleta
+en `boleta-pdf` y `PersonasService::{remuneracionAl, cambiarRemuneracion, pagos, boletaPdf}`; migración
+`2026_12_03_100001_historia_de_remuneraciones.php`.
 Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDatosDePago()` (v5).
 
 ## Cambios desde la versión anterior
 
-- **v5** (observaciones-13): 3 (MV-121) «Pedir personal» y «Agregar candidato» en las tarjetas; la vacante se llama
+- **v5** (observaciones-13): 4.2-4.5 (MV-124) la Planilla pasa a ser una pestaña de Fichas laborales; panel de la
+  persona con pestañas y Pagos; historia del sueldo; boletas en PDF. 3 (MV-121) «Pedir personal» y «Agregar candidato» en las tarjetas; la vacante se llama
   «pedido de personal» en pantalla. 4.1 (MV-119) los sueldos, el régimen y la liquidación dejan de verse sin el permiso de
   planilla.
 - **v4** (observaciones-11 corregida, MV-117): Demanda y selección pasa a una sola pantalla de tarjetas por necesidad

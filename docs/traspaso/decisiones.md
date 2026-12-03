@@ -1436,3 +1436,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.2: el asistente se lanza y rebota (MV-123)»
+
+### MV-124 · 2026-12-03 · La Planilla vive dentro de Fichas laborales
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-13, punto 4.2 a 4.5; reemplaza el punto 1 de la tanda 12, que no se construyó: «no quiere saltar de una pantalla a otra») «Dos cajas; la Planilla pasa a ser una pestaña de Fichas laborales.» 4.2 «Una caja, dos pestañas (como Asignación y Tareo …): Personas y Planilla. La pestaña Planilla solo aparece con el permiso de planilla. La caja “Planilla” sale del inicio y del mapa de procesos; su ruta lleva a la pestaña (y la barra del proceso Personas se mantiene, marcando Fichas laborales).» 4.3 «Clic en una persona: panel deslizante en la misma pantalla con foto, categoría, vínculo y estado de habilitación, y pestañas Datos (contrato, jornada, ingreso), Habilitación (SCTR, examen médico, inducción y certificaciones con vencimiento), Experiencia (proyectos …) y Pagos (solo con permiso de planilla …). Las acciones de hoy (foto, jornada, documento, salida) pasan al panel.» 4.4 «Pestaña Pagos del panel: sueldo y régimen vigentes con su historia de cambios; sus boletas mes a mes (periodo, neto, horas tareadas) que se abren como PDF sin salir de la pantalla; y vacaciones y CTS acumuladas, marcadas “ilustrativo” mientras la planilla sea de ejemplo.» 4.5 «Pestaña Planilla: lo que hoy es la pantalla de Planilla … Clic en una persona: se abre el mismo panel, ahí mismo, en su pestaña Pagos. Ningún enlace lleva a otra pantalla.» Supuesto suyo: «vacaciones y CTS proporcionales al tiempo hasta que el contador dé las reglas».
+- **Decisión:** lo dicho. La historia de cambios del sueldo es una tabla propia y la planilla de cada mes usa el sueldo que regía ese mes.
+- **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` de Personas; permisos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.4: la Planilla dentro de Fichas laborales (MV-124)»

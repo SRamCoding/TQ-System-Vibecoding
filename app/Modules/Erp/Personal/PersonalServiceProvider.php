@@ -51,6 +51,12 @@ final class PersonalServiceProvider extends ServiceProvider
             return response(app(Services\PersonalClaveService::class)->hoja($colaborador), 200, ['Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline; filename="hoja-personal-clave-'.Str::slug($nombre).'.pdf"']);
         })->whereNumber('colaborador');
+        // MV-124: la boleta de un mes en PDF, solo con el permiso de planilla (se abre dentro de la ficha laboral).
+        Route::middleware(['web', 'auth'])->get('personal/boleta/{linea}', function (int $linea) {
+            abort_unless(Services\PersonasService::puedeVerPagos(), 403);
+
+            return response(app(Services\PersonasService::class)->boletaPdf($linea), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="boleta-'.$linea.'.pdf"']);
+        })->whereNumber('linea');
         Route::middleware(['web', 'auth'])->get('personal/cv/{tabla}/{id}', function (string $tabla, int $id) {
             abort_unless(auth()->user()?->can(PersonalService::PERMISO_VER), 403);
             $ruta = DB::table($tabla)->where('id', $id)->value('cv_ruta');
@@ -82,6 +88,6 @@ final class PersonalServiceProvider extends ServiceProvider
             descripcion: 'Quién está en qué proyecto, con qué dedicación y cuántas horas trabajó de verdad', preguntas: ['¿Quién está sobreasignado?', '¿Quién trabajó más o menos de lo asignado?', '¿Cuántas horas se trabajaron esta semana?']));
         $m->registrar(new CajaModulo('fichas-laborales', 'Fichas laborales', '/fichas-laborales', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-identification', descripcion: 'Contratos, habilitación, certificaciones, experiencia y salida de cada persona', preguntas: ['¿A quién se le vence el SCTR?', '¿Quién tiene la certificación que pide la convocatoria?']));
         $m->registrar(new CajaModulo('vacantes', 'Demanda y selección', '/vacantes', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-plus', descripcion: 'A quién vamos a necesitar en los próximos meses, desde los proyectos, y cómo va la selección por vacante', preguntas: ['¿Cuántos técnicos nos faltan?', '¿Qué vacante es la más urgente?']));
-        $m->registrar(new CajaModulo('planilla', 'Planilla', '/planilla', permiso: Services\PersonasService::PERMISO_PLANILLA, area: AreaModulo::Erp, icono: 'heroicon-o-banknotes', descripcion: 'La planilla del mes con boletas, PLAME y asientos, y el costo real de las horas', preguntas: ['¿Cuánto nos cuesta la planilla?', '¿Las horas cuestan más que lo presupuestado?']));
+        // MV-124: la Planilla ya no tiene caja: es la pestaña Planilla de Fichas laborales (`/planilla`).
     }
 }

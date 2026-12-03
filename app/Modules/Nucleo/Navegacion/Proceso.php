@@ -87,7 +87,7 @@ enum Proceso: string
             self::Postventa => 'Tickets, series y suscripciones',
             self::PresupuestarCotizar => 'Presupuestos y cotizaciones',
             self::Finanzas => 'Facturas de proveedor, pagos, caja, rendiciones y lo del contador',
-            self::Personas => 'Fichas laborales, demanda y selección, y planilla',
+            self::Personas => 'Fichas laborales con su planilla, y demanda y selección',
             self::Directorio => 'Personas y empresas, productos, listas y organigrama',
             self::Sistema => 'Usuarios, configuración, solicitudes de permiso y tickets de ayuda',
         };
@@ -151,7 +151,7 @@ enum Proceso: string
             self::Postventa => ['postventa' => 'Tickets y series', 'mantenimiento' => 'Mantenimiento preventivo', 'campo' => 'En campo', 'servicio-postventa' => 'Servicio y costo', 'suscripciones' => 'Suscripciones'],
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],
             self::Finanzas => ['facturas-proveedor' => 'Facturas de proveedor', 'tablero-pagos' => 'Tablero de pagos', 'flujo-caja' => 'Flujo de caja y conciliación', 'rendiciones' => 'Rendiciones', 'servicios-vigencia' => 'Servicios con vigencia', 'exportar-contador' => 'Para el contador'],
-            self::Personas => ['fichas-laborales' => 'Fichas laborales', 'vacantes' => 'Demanda y selección', 'planilla' => 'Planilla'],
+            self::Personas => ['fichas-laborales' => 'Fichas laborales', 'vacantes' => 'Demanda y selección'],
             self::Directorio => ['personas' => 'Personas y empresas', 'catalogo' => 'Catálogo de productos', 'listas' => 'Listas', 'organigrama' => 'Organigrama'],
             self::Sistema => ['usuarios' => 'Usuarios', 'configuracion' => 'Configuración', 'solicitudes-permiso' => 'Solicitudes de permiso', 'tickets-ayuda' => 'Tickets de ayuda'],
         };
@@ -166,7 +166,8 @@ enum Proceso: string
     public static function rutasDentroDe(): array
     {
         // El tareo es la segunda pestaña de «Personal en proyectos»: dentro de él se ve la barra de Gerencia de proyectos.
-        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion'];
+        // MV-124: la planilla es la segunda pestaña de «Fichas laborales».
+        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion', '/planilla' => 'fichas-laborales'];
     }
 
     public function url(): string

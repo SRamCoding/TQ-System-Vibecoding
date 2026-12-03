@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
+use App\Modules\Erp\Personal\Filament\Concerns\PanelFichaLaboral;
 use App\Modules\Erp\Personal\Services\PersonasService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -21,6 +22,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,6 +34,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class Planilla extends Page implements HasTable
 {
     use InteractsWithTable;
+    use PanelFichaLaboral;
 
     protected static ?string $slug = 'planilla';
 
@@ -71,7 +74,8 @@ final class Planilla extends Page implements HasTable
     {
         $p = $this->planilla();
 
-        return $schema->components([EmbeddedTable::make(), View::make('personal::diferencia')->viewData(['filas' => $p === null ? [] : app(PersonasService::class)->diferenciaPorProyecto($p->id)])]);
+        // MV-124: es la pestaña Planilla de Fichas laborales.
+        return $schema->components([View::make('personal::pestanas-fichas')->viewData(['activa' => 'planilla']), EmbeddedTable::make(), View::make('personal::diferencia')->viewData(['filas' => $p === null ? [] : app(PersonasService::class)->diferenciaPorProyecto($p->id)])]);
     }
 
     public function table(Table $table): Table
@@ -87,9 +91,13 @@ final class Planilla extends Page implements HasTable
                 TextColumn::make('regimen')->label('Régimen')->formatStateUsing(fn (string $state): string => strtoupper($state)),
                 $m('remuneracion', 'Remuneración'), $m('aporte', 'Aporte'), $m('neto', 'Neto'), $m('essalud', 'EsSalud 9 %'), $m('costo_empresa', 'Costo empresa'),
             ])
+            // MV-124: clic en una persona, su panel ahí mismo, en su pestaña Pagos; la boleta, en PDF sin salir.
+            ->recordAction('ficha')
             ->recordActions([
-                Action::make('boleta')->label('Boleta')->color('gray')->modalSubmitAction(false)->modalCancelActionLabel('Cerrar')->modalHeading(fn (array $record): string => "Boleta de pago · {$this->periodo}")
-                    ->modalContent(fn (array $record) => view('personal::boleta', ['l' => (object) $record, 'periodo' => $this->periodo])),
+                $this->fichaAction('pagos'),
+                Action::make('boleta')->label('Boleta')->color('gray')->icon('heroicon-o-document-text')->modalWidth('5xl')->modalSubmitAction(false)->modalCancelActionLabel('Cerrar')
+                    ->modalHeading(fn (array $record): string => "Boleta de pago · {$this->periodo} · {$record['nombres']}")
+                    ->modalContent(fn (array $record) => new HtmlString('<iframe src="'.e(url('personal/boleta/'.$record['id'])).'" title="Boleta" style="width: 100%; height: 75vh; border: 0; border-radius: 0.5rem; background: #fff"></iframe>')),
             ])
             ->emptyStateHeading('Sin calcular');
     }
