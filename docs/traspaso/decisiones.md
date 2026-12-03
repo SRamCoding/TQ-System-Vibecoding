@@ -283,7 +283,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   los dos papeles es un solo registro que aparece en las dos. La coherencia de datos se trabaja después».
 - **Decisión:** lo dicho. La coherencia de datos entre los dos papeles queda para después.
 - **Alcance:** cruza módulos
-- **Estado:** vigente
+- **Estado:** vigente; las dos cajas internas al entrar reemplazadas por MV-122 (menú a la izquierda)
 - **Commit:** el de «Ronda 1 · paso 3: Cuentas dentro de Personas y empresas»
 
 ### MV-023 · 2026-11-20 · La licitación es una sección de la oportunidad
@@ -1418,3 +1418,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.3: Pedir personal y Agregar candidato en las tarjetas (MV-121)»
+
+### MV-122 · 2026-12-03 · Personas y empresas: sin las dos cajas, con un menú a la izquierda
+
+- **Ficha:** `fichas/r1-personas-empresas.md`
+- **Dijo Sebastián:** (observaciones-13, punto 5) «Sin las dos cajas: se entra directo a la lista, en Clientes y entidades por defecto (y si la persona ya eligió una antes, la última que usó). Las dos opciones, una debajo de la otra, a la izquierda de la tabla, como un menú lateral angosto: ícono, nombre y su cantidad; la elegida resaltada (fondo suave y texto del color del proceso). La tabla ocupa el resto del ancho a la derecha. Las pestañas por tipo, los avisos de calidad, el buscador y los filtros de hoy siguen igual … Una empresa que es cliente y proveedor sigue apareciendo en las dos. En pantallas angostas, el menú pasa arriba de la tabla, una opción al lado de la otra.»
+- **Decisión:** lo dicho. Reemplaza en MV-022 las dos cajas internas al entrar.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.5: Personas y empresas con menú a la izquierda (MV-122)»

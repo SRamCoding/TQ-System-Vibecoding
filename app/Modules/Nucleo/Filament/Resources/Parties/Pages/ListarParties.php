@@ -13,10 +13,14 @@ use App\Modules\Nucleo\Tiempo\Calendario;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 
@@ -41,31 +45,60 @@ final class ListarParties extends ListRecords
     public array $avisos = ['incompletas' => [], 'totalIncompletas' => 0, 'duplicados' => 0];
 
     /**
-     * MV-022: al entrar, dos cajas internas; cada una muestra solo las fichas con esos papeles. Una empresa con los dos
-     * papeles es un solo registro y sale en las dos.
+     * MV-022: cada papel muestra solo las fichas con esos roles. Una empresa con los dos papeles es un solo registro y
+     * sale en las dos. MV-122: ya no hay cajas al entrar: los dos papeles son un menú a la izquierda de la tabla.
      */
     public const array PAPELES = [
         'clientes' => ['nombre' => 'Clientes y entidades', 'roles' => ['cliente', 'entidad'], 'icono' => 'heroicon-o-building-office', 'descripcion' => 'Los clientes privados y las entidades públicas, con su cuenta comercial'],
         'proveedores' => ['nombre' => 'Proveedores y colaboradores', 'roles' => ['proveedor', 'colaborador'], 'icono' => 'heroicon-o-truck', 'descripcion' => 'A quién le compramos y con quién trabajamos'],
     ];
 
-    /** clientes | proveedores | null (las dos cajas) */
+    /** clientes | proveedores (MV-122: al entrar sin elegir, el último que usó la persona; si nunca eligió, clientes) */
     #[Url]
     public ?string $papel = null;
 
     public function getTitle(): string
     {
-        return self::PAPELES[$this->papel ?? '']['nombre'] ?? 'Personas y empresas';
+        return 'Personas y empresas';
     }
 
     public function mount(): void
     {
         if (! isset(self::PAPELES[$this->papel ?? ''])) {
-            $this->papel = null;
+            $ultimo = Cache::get(self::claveUltimo());
+            $this->papel = is_string($ultimo) && isset(self::PAPELES[$ultimo]) ? $ultimo : 'clientes';
         }
+        Cache::forever(self::claveUltimo(), $this->papel);
 
         parent::mount();
         $this->calcularAvisos();
+    }
+
+    /** MV-122: elegir en el menú de la izquierda; la tabla cambia en el sitio, en «Todos» y en su primera página. */
+    public function elegirPapel(string $papel): void
+    {
+        if (! isset(self::PAPELES[$papel])) {
+            return;
+        }
+        $this->papel = $papel;
+        Cache::forever(self::claveUltimo(), $papel);
+        $this->activeTab = 'todos';
+        $this->resetPage();
+        $this->flushCachedTableRecords();
+    }
+
+    private static function claveUltimo(): string
+    {
+        return 'nucleo.personas.papel.'.(auth()->id() ?? 0);
+    }
+
+    /** @return array<string, int> cuántas fichas activas tiene cada papel */
+    private static function cuentasPapeles(): array
+    {
+        $hoy = Calendario::hoy();
+
+        return array_map(fn (array $p): int => Party::query()->where('es_activo', true)
+            ->where(fn (Builder $q) => collect($p['roles'])->each(fn (string $r) => $q->orWhere(fn (Builder $o) => $o->scopes(['conRolVigente' => [$r, $hoy]]))))->count(), self::PAPELES);
     }
 
     /**
@@ -107,23 +140,21 @@ final class ListarParties extends ListRecords
 
     public function content(Schema $schema): Schema
     {
-        if ($this->papel === null) {
-            return $schema->components([
-                View::make('nucleo::filament.parties.papeles')->viewData(fn (): array => ['papeles' => self::PAPELES]),
-            ]);
-        }
-
         return $schema->components([
-            View::make('nucleo::filament.parties.papeles-pestanas')->viewData(fn (): array => ['papeles' => self::PAPELES, 'actual' => $this->papel]),
-            $this->getTabsContentComponent(),
-            View::make('nucleo::filament.parties.avisos')->viewData(fn (): array => [...$this->avisos, 'filtroCalidad' => $this->filtroCalidad()]),
-            EmbeddedTable::make(),
-            View::make('nucleo::filament.parties.ultimos-cambios')->viewData(fn (): array => [
-                'cambios' => array_map(fn (array $c): array => [
-                    ...$c,
-                    'url' => $c['party_id'] === null ? null : VerParty::getUrl(['record' => $c['party_id']]),
-                ], app(CalidadPartiesService::class)->ultimosCambios()),
-            ]),
+            Flex::make([
+                View::make('nucleo::filament.parties.papeles-menu')->viewData(fn (): array => ['papeles' => self::PAPELES, 'actual' => $this->papel, 'cuentas' => self::cuentasPapeles()])->grow(false),
+                Group::make([
+                    $this->getTabsContentComponent(),
+                    View::make('nucleo::filament.parties.avisos')->viewData(fn (): array => [...$this->avisos, 'filtroCalidad' => $this->filtroCalidad()]),
+                    EmbeddedTable::make(),
+                    View::make('nucleo::filament.parties.ultimos-cambios')->viewData(fn (): array => [
+                        'cambios' => array_map(fn (array $c): array => [
+                            ...$c,
+                            'url' => $c['party_id'] === null ? null : VerParty::getUrl(['record' => $c['party_id']]),
+                        ], app(CalidadPartiesService::class)->ultimosCambios()),
+                    ]),
+                ])->grow()->extraAttributes(['style' => 'min-width: 0; display: flex; flex-direction: column; gap: 1.5rem']),
+            ])->from('md')->verticalAlignment(VerticalAlignment::Start),
         ]);
     }
 
