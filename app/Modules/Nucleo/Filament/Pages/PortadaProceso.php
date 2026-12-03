@@ -34,6 +34,12 @@ final class PortadaProceso extends Page
     public function mount(string $proceso): void
     {
         $this->proceso = $proceso;
+        // MV-138: un proceso con portada propia (Techquk) entra a ella.
+        if (($portada = Proceso::tryFrom($proceso)?->portada()) !== null) {
+            $this->redirect($portada, navigate: true);
+
+            return;
+        }
         $datos = $this->datos();
         abort_if($datos === null, 404);
         $this->redirect(NavegacionService::cajaDelMedio($datos['internas'])->url, navigate: true);

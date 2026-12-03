@@ -190,7 +190,7 @@
         @foreach ($datos['internas'] as $interna)
             <a href="{{ $interna->url }}" wire:navigate class="tq-proceso-caja" role="listitem" data-caja="{{ $interna->clave }}"
                 data-rutas="{{ json_encode([parse_url($interna->url, PHP_URL_PATH), ...array_keys(array_filter(\App\Modules\Nucleo\Navegacion\Proceso::rutasDentroDe(), fn ($c) => $c === $interna->clave))]) }}"
-                @if ($interna->clave === $datos['actual']->clave) aria-current="page" @endif
+                @if ($interna->clave === $datos['actual']?->clave) aria-current="page" @endif
                 draggable="false"
                 x-on:dragstart.prevent
                 x-on:pointerdown="presionar($event, @js($interna->clave))"

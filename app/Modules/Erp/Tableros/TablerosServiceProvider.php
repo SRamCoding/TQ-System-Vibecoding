@@ -15,12 +15,13 @@ final class TablerosServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [MiTablero::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [MiTablero::class, Filament\Pages\AsiVaTechquk::class]);
     }
 
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/resources/views', 'tableros');
+        $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $tablero = $this->app->make(RegistroTableroMien::class);
         $tablero->cifras(fn (User $u): array => app(Services\CifrasMien::class)->roles($u), fn (User $u, string $rol): array => app(Services\CifrasMien::class)->cifras($u, $rol));
         $tablero->vigilar(fn (User $u): array => app(Services\CifrasMien::class)->vigilar($u));

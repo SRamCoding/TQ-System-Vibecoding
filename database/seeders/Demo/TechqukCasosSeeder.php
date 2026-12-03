@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders\Demo;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Observación 16.2 (MV-138 en adelante): los datos de demo del proceso Techquk. Las metas del año (ventas, margen,
+ * cobranza) con un cambio en su historial. Se puede correr otra vez: deja lo mismo.
+ */
+final class TechqukCasosSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $gerente = DB::table('users')->where('email', 'dev@techquk.test')->value('id');
+        foreach ([['ventas', '4500000.00', '4000000.00'], ['margen', '15.00', '12.00'], ['cobranza', '45.00', null]] as [$clave, $valor, $antes]) {
+            if (DB::table('metas_empresa')->where('anio', 2026)->where('clave', $clave)->whereNull('linea_solucion_id')->whereNull('sede_id')->exists()) {
+                continue;
+            }
+            $id = DB::table('metas_empresa')->insertGetId(['anio' => 2026, 'clave' => $clave, 'valor' => $valor, 'created_by' => $gerente, 'updated_by' => $gerente, 'created_at' => '2026-01-12 09:00:00', 'updated_at' => '2026-07-01 09:00:00']);
+            DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => null, 'despues' => $antes ?? $valor, 'motivo' => 'Metas del año', 'user_id' => $gerente, 'created_at' => '2026-01-12 09:00:00']);
+            if ($antes !== null) {
+                DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => $antes, 'despues' => $valor, 'motivo' => 'Revisión de medio año', 'user_id' => $gerente, 'created_at' => '2026-07-01 09:00:00']);
+            }
+        }
+    }
+}

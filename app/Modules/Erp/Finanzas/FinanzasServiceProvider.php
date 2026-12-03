@@ -66,6 +66,8 @@ final class FinanzasServiceProvider extends ServiceProvider
         $par = $this->app->make(RegistroParametros::class);
         $par->declarar(new DefinicionParametro('cobranza', 'meta_dias', TipoParametro::Entero, 45, 'Meta de días promedio de cobro (de la emisión al cobro) que muestra Cobranzas.'));
         $par->declarar(new DefinicionParametro('cobranza', 'recordatorio_dias', TipoParametro::Entero, 5, 'Días antes del vencimiento en que Mien recuerda gestionar el cobro de una factura.'));
+        // Observación 16.2 (MV-138): el colchón de caja; la portada de Techquk marca el mes en que el saldo proyectado queda debajo.
+        $par->declarar(new DefinicionParametro('finanzas', 'colchon_caja', TipoParametro::Decimal, '50000.00', 'Saldo mínimo de caja (S/): avisar cuando el saldo proyectado de un mes baje de este monto.'));
         $par->declarar(new DefinicionParametro('cobranza', 'cuenta_cobro', TipoParametro::Texto, 'Banco Norte · cta. cte. soles 305-0012345-0-21 · CCI 008-305-000123450210-77',
             'La cuenta y el CCI para depósito que van al pie del estado de cuenta del cliente.'));
 

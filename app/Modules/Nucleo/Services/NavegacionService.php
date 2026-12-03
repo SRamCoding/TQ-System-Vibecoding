@@ -217,6 +217,13 @@ final class NavegacionService
 
         $alias = Proceso::rutasDentroDe();
 
+        // MV-138: la portada propia de un proceso lleva su barra, sin caja marcada.
+        foreach ($this->procesos($usuario) as $proceso) {
+            if ($proceso['proceso']->portada() !== null && $ruta === '/'.trim($proceso['proceso']->portada(), '/').'/') {
+                return [...$proceso, 'actual' => null];
+            }
+        }
+
         foreach ($this->procesos($usuario) as $proceso) {
             foreach ($proceso['internas'] as $interna) {
                 $urls = ['/'.trim((string) parse_url($interna->url, PHP_URL_PATH), '/').'/'];

@@ -1645,3 +1645,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma (núcleo, diseño general) y ficha de Mien
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.1: Mien anclada es pantalla compartida en todas las pantallas (MV-137)»
+
+### MV-138 · 2026-12-03 · Techquk, el lugar de Gerencia: su portada «Así va Techquk»
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-16, punto 2 y 2.1; diseño validado con una maqueta) «Que Techquk sea el lugar de
+  Gerencia para ver la empresa entera y decidir (Mien es “lo mío de hoy”; Techquk es “la empresa”), con el lenguaje
+  visual de la app: cifras arriba, chips con su cantidad, tarjetas, panel deslizante al clic, colores que dicen bien o
+  mal (coral malo, ámbar de cuidado, verde bueno, el resto en el color normal del texto; el dorado nunca en cifras),
+  toda cifra con su “De dónde sale” al tocarla. Claro y oscuro. Cinco cajas: ¿Cuánto se ganó?, Metas del año (nueva),
+  Presupuesto de la empresa, Lo aprendido, Reglas del negocio.» Portada «Así va Techquk · 2026»: cuatro cifras del año
+  con barra fina y nota (Vendido contra la meta, Facturado, Cobrado con lo de más de 60 días en ámbar, Margen real
+  contra la meta), «La caja de los próximos 6 meses» con el mes bajo el colchón («el colchón es una regla del
+  negocio») y «Lo que viene».
+- **Decisión:** lo dicho. La entrada del proceso Techquk deja de llevar a su caja del medio: lleva a su portada.
+- **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` y `portada()`; Tableros, Finanzas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.1: la portada «Así va Techquk» (MV-138)»
