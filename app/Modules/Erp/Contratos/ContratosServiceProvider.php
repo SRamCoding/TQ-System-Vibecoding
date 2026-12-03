@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Contratos;
 
 use App\Modules\Crm\Oportunidades\Services\ContratosDeOportunidad;
 use App\Modules\Erp\Contratos\Filament\Resources\Contratos\ContratoResource;
+use App\Modules\Erp\Contratos\Mien\PendientesContratos;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Resumen\TarjetaContrato;
 use App\Modules\Erp\Contratos\Services\ContratosDesdeElErp;
@@ -36,6 +37,8 @@ final class ContratosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesContratos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['contrato' => Contrato::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'contratos');
@@ -65,6 +68,6 @@ final class ContratosServiceProvider extends ServiceProvider
                 ['titulo' => 'Contratos por vencer o vencidos', 'items' => $a['plazos']],
                 ['titulo' => 'Contratos atrasados', 'items' => $a['atrasos']],
             ]];
-        });
+        }, 'Contratos', 'Quien ve contratos (erp.contratos.ver)', 'heroicon-o-document-check');
     }
 }

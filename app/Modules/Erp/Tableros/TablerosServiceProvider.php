@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Tableros;
 
 use App\Modules\Erp\Tableros\Filament\Pages\MiTablero;
-use App\Modules\Nucleo\Mien\RegistroPendientesMien;
-use App\Modules\Nucleo\Mien\RegistroSeccionesMien;
+use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 
 /** MVP rápido (ficha t8-tableros): el tablero de inicio de cada rol (v4, parte 5). */
@@ -23,9 +21,10 @@ final class TablerosServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/resources/views', 'tableros');
-        // MV-017: el tablero por rol vive ahora dentro de Mien, debajo de sus tarjetas; /mi-tablero lleva allá.
-        // MV-052: lo que el tablero de su rol muestra en sus listas también entra al globo de Mien.
-        $this->app->make(RegistroPendientesMien::class)->registrar('tablero-rol', fn (User $u): array => ['cantidad' => 0, 'texto' => '', 'grupos' => MiTablero::gruposParaMien($u)]);
-        $this->app->make(RegistroSeccionesMien::class)->registrar('tablero-rol', fn (User $usuario, ?string $rol): ?HtmlString => MiTablero::seccionParaMien($usuario, $rol));
+        $tablero = $this->app->make(RegistroTableroMien::class);
+        $tablero->cifras(fn (User $u): array => app(Services\CifrasMien::class)->roles($u), fn (User $u, string $rol): array => app(Services\CifrasMien::class)->cifras($u, $rol));
+        $tablero->vigilar(fn (User $u): array => app(Services\CifrasMien::class)->vigilar($u));
+        // MV-126: el tablero de rol con pestañas salió de Mien: sus cifras son «Cómo va lo tuyo» (CifrasMien) y lo útil de sus
+        // listas son tipos de pendiente de cada módulo o alertas de «A vigilar».
     }
 }

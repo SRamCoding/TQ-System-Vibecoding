@@ -45,6 +45,7 @@ use App\Modules\Erp\Presupuestos\Filament\PresupuestoDeProyecto;
 use App\Modules\Erp\Presupuestos\Filament\Resources\Presupuestos\PresupuestoResource;
 use App\Modules\Erp\Presupuestos\Imputacion\DestinoPartida;
 use App\Modules\Erp\Presupuestos\Imputacion\DestinosDePresupuestos;
+use App\Modules\Erp\Presupuestos\Mien\PendientesPresupuestos;
 use App\Modules\Erp\Presupuestos\Models\ArbolPartidas;
 use App\Modules\Erp\Presupuestos\Models\Insumo;
 use App\Modules\Erp\Presupuestos\Models\LineaApu;
@@ -82,6 +83,7 @@ use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\MotivoInicial;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
 use App\Modules\Nucleo\Imputacion\FuenteDeDestinos;
+use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
@@ -132,6 +134,8 @@ final class PresupuestosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesPresupuestos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap([
             'arbol_partidas' => ArbolPartidas::class,
             'partida_control' => PartidaControl::class,

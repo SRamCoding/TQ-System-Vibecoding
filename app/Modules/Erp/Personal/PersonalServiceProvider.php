@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Personal;
 
 use App\Modules\Erp\Personal\Filament\Pages\Asignacion;
 use App\Modules\Erp\Personal\Filament\Pages\TareoSemanal;
+use App\Modules\Erp\Personal\Mien\PendientesPersonal;
 use App\Modules\Erp\Personal\Models\TareoLinea;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
@@ -32,6 +33,8 @@ final class PersonalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesPersonal::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['tareo_linea' => TareoLinea::class, 'colaborador' => Models\Colaborador::class, 'tareo' => Models\Tareo::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'personal');
@@ -74,7 +77,7 @@ final class PersonalServiceProvider extends ServiceProvider
                 'url' => Filament\Pages\Personas::getUrl(), 'tono' => 'danger'], app(Services\PersonasService::class)->habilitacionesIncompletas());
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'habilitación incompleta' : 'habilitaciones incompletas', 'grupos' => [['titulo' => 'Habilitación incompleta', 'items' => $items]]];
-        });
+        }, 'Personas', 'Quien lleva la planilla (erp.personal.planilla)', 'heroicon-o-identification');
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(PersonalService::PERMISO_VER, 'Ver personal, asignación y tareo');
         $p->declarar(PersonalService::PERMISO_TAREAR, 'Asignar personas y registrar horas');

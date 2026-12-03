@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Finanzas;
 
 use App\Modules\Erp\Finanzas\Filament\Pages\Resultados;
+use App\Modules\Erp\Finanzas\Mien\PendientesFinanzas;
 use App\Modules\Erp\Finanzas\Resumen\TarjetaResultado;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Proyectos\Resumen\RegistroTarjetasResumen;
@@ -35,6 +36,8 @@ final class FinanzasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesFinanzas::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['fondo_gasto' => Models\FondoGasto::class, 'comprobante' => Models\Comprobante::class, 'fondo' => Models\Fondo::class, 'factoring' => Models\Factoring::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'finanzas');
@@ -81,7 +84,7 @@ final class FinanzasServiceProvider extends ServiceProvider
             $n = array_sum(array_map(fn (array $g): int => count($g['items']), $grupos));
 
             return ['cantidad' => $n, 'texto' => $n === 1 ? 'pendiente de cobranza' : 'pendientes de cobranza', 'grupos' => $grupos];
-        });
+        }, 'Facturación y cobranza', 'Quien factura y cobra (erp.finanzas.facturar)', 'heroicon-o-hand-raised');
 
         $m = $this->app->make(RegistroModulos::class);
         foreach ([

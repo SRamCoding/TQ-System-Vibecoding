@@ -12,15 +12,18 @@ use App\Modules\Crm\Actividades\Services\ProximaAccionDesdeActividades;
 use App\Modules\Crm\Cuentas\Actividad\ActividadDeCuentas;
 use App\Modules\Crm\Oportunidades\Services\ProximaAccionDeOportunidades;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
-use App\Modules\Nucleo\Mien\RegistroTarjetasMien;
-use App\Modules\Nucleo\Mien\TarjetaMien;
+use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
+use App\Modules\Nucleo\Tiempo\Calendario;
+use Carbon\CarbonImmutable;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 /** MVP rápido (ficha t1-agenda): Agenda y actividades (CRM-05). Va antes de Oportunidades en la lista de providers. */
@@ -62,9 +65,12 @@ final class ActividadesServiceProvider extends ServiceProvider
                 ['titulo' => 'Actividades de hoy', 'items' => $items($a['hoy'], 'info')],
                 ['titulo' => 'Actividades por vencer', 'items' => $items($a['por_vencer'], 'warning')],
             ]];
-        });
-        $this->app->make(RegistroTarjetasMien::class)->registrar(new TarjetaMien(
-            'mi-agenda', 'Mi agenda', ActividadesService::PERMISO_VER, Filament\Muelle\TarjetaMiAgenda::class, 5,
-        ));
+        }, 'Agenda', 'El responsable de la actividad', 'heroicon-o-calendar-days');
+        // MV-126: la tarjeta «Mi agenda» de Mien salió: la reemplaza la línea del día (las actividades de hoy de la persona).
+        $this->app->make(RegistroTableroMien::class)->agenda(fn (User $u): array => ! $u->can(ActividadesService::PERMISO_VER) ? [] : DB::table('actividades as a')
+            ->leftJoin('cuentas as c', 'c.id', '=', 'a.cuenta_id')->leftJoin('parties as p', 'p.id', '=', 'c.party_id')->where('a.responsable_user_id', $u->id)
+            ->whereDate('a.fecha', Calendario::hoy())->orderBy('a.fecha')->get(['a.*', 'p.razon_social'])
+            ->map(fn ($a): array => ['hora' => CarbonImmutable::parse($a->fecha)->format('G:i'), 'titulo' => Str::limit((string) $a->asunto, 22), 'sub' => ucfirst((string) $a->tipo).($a->razon_social ? ' · '.$a->razon_social : ''),
+                'detalle' => (string) $a->asunto.($a->es_realizada ? ' · hecha' : ''), 'url' => '/agenda', 'hecha' => (bool) $a->es_realizada])->all());
     }
 }

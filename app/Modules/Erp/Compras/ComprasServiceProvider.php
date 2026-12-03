@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Compras;
 
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\OrdenResource;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
+use App\Modules\Erp\Compras\Mien\PendientesCompras;
 use App\Modules\Erp\Compras\Models\Orden;
 use App\Modules\Erp\Compras\Models\OrdenLinea;
 use App\Modules\Erp\Compras\Models\Requerimiento;
@@ -39,6 +40,8 @@ final class ComprasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesCompras::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['requerimiento' => Requerimiento::class, 'requerimiento_linea' => RequerimientoLinea::class, 'orden' => Orden::class, 'orden_linea' => OrdenLinea::class,
             'cuadro_comparativo' => Models\CuadroComparativo::class, 'recepcion' => Models\Recepcion::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
@@ -80,7 +83,7 @@ final class ComprasServiceProvider extends ServiceProvider
             $n = count($entregas) + count($reposiciones) + count($acuerdos);
 
             return ['cantidad' => $n, 'texto' => $n === 1 ? 'pendiente de abastecimiento' : 'pendientes de abastecimiento', 'grupos' => $grupos];
-        });
+        }, 'Abastecer', 'Compras (erp.compras.comprar)', 'heroicon-o-truck');
 
         $modulos = $this->app->make(RegistroModulos::class);
         $modulos->registrar(new CajaModulo('requerimientos', 'Requerimientos', '/requerimientos', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp,

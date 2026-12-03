@@ -218,9 +218,9 @@ use App\Modules\Nucleo\Listeners\ReiniciarEleccionDeModulos;
 use App\Modules\Nucleo\Listeners\RevisarClaveAlEntrar;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroSeccionesMien;
+use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Mien\RegistroTarjetasMien;
-use App\Modules\Nucleo\Mien\TarjetaMien;
-use App\Modules\Nucleo\Mien\Tarjetas\TarjetaMisAprobaciones;
+use App\Modules\Nucleo\Mien\Tipos\PendientesNucleo;
 use App\Modules\Nucleo\Models\Adjunto;
 use App\Modules\Nucleo\Models\AlertaEmitida;
 use App\Modules\Nucleo\Models\AlertaTipo;
@@ -413,6 +413,7 @@ final class NucleoServiceProvider extends ServiceProvider
         // Observación 9.5 (2): quién más puede firmar una transición, por permiso.
         $this->app->singleton(Aprobaciones\PermisosQueFirman::class);
         $this->app->singleton(RegistroTarjetasMien::class);
+        $this->app->singleton(RegistroTableroMien::class);
         $this->app->singleton(RegistroSeccionesMien::class);
         $this->app->singleton(RegistroPendientesMien::class);
         $this->app->singleton(RegistroResumenesAprobacion::class);
@@ -511,22 +512,16 @@ final class NucleoServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesNucleo::declarar($this->app->make(RegistroPendientesMien::class));
         $this->registrarMorphMap();
         // MV-118: ninguna búsqueda de tabla da un error 500.
         BusquedaSegura::registrar();
         $this->registrarMacroAuditoria();
         // Plan 2.0, D5: lo escrito en «Otra red».
         $this->app->make(RegistroOtrosDeCatalogo::class)->registrar(Catalogo::RedesSociales, OtrasRedesSociales::class);
-        // Plan 2.22, P6: la bandeja de firmas de cada persona, en su tablero.
-        // MV-032: lo que espera la firma de la persona cuenta para la estrella de Mien.
-        $this->app->make(RegistroPendientesMien::class)->registrar('firmas', function (User $u): array {
-            $bandeja = app(AprobacionesService::class)->bandeja($u, app(RegistroResumenesAprobacion::class));
-
-            return ['cantidad' => count($bandeja), 'texto' => 'esperan tu firma', 'grupos' => [['titulo' => 'Esperan tu firma', 'items' => array_map(fn ($p): array => [
-                'texto' => "{$p->documento} espera tu firma", 'nota' => 'S/ '.number_format((float) $p->montoSoles, 2).' · '.$p->solicitante, 'url' => $p->enlace ?? '/mis-aprobaciones', 'tono' => 'warning',
-            ], $bandeja)]]];
-        });
-        $this->app->make(RegistroTarjetasMien::class)->registrar(new TarjetaMien('mis-aprobaciones', 'Mis aprobaciones', null, TarjetaMisAprobaciones::class, 10));
+        // MV-126: las firmas que esperan a la persona son el tipo de pendiente «nucleo.firma» (PendientesNucleo); la
+        // tarjeta «Mis aprobaciones» de Mien salió.
         $acciones = $this->app->make(RegistroAcciones::class);
         $acciones->registrar(MostrarBarraModulos::class);
         $acciones->registrar(ElegirModulos::class);
@@ -734,7 +729,7 @@ final class NucleoServiceProvider extends ServiceProvider
     {
         $this->app->make(RegistroPantallas::class)->registrar(
             'app',
-            paginas: [Configuracion::class, Filament\Clusters\Listas::class, Filament\Clusters\ReglasNegocio::class, Catalogos::class, Alertas::class, InteligenciaArtificial::class, Seguridad::class, MisPreferencias::class, VistaPreviaFechas::class, RenovarClave::class, FaltaGerenteGeneral::class, MisDatos::class, Mien::class, Filament\Pages\PortadaProceso::class, MisAvisos::class, MisAprobaciones::class, SaludDelSistema::class, ConfiguracionInicial::class, RolesPermisos::class, Filament\Pages\SolicitudesPermiso::class, Filament\Pages\TicketsAyuda::class],
+            paginas: [Configuracion::class, Filament\Pages\QueAlimentaMien::class, Filament\Clusters\Listas::class, Filament\Clusters\ReglasNegocio::class, Catalogos::class, Alertas::class, InteligenciaArtificial::class, Seguridad::class, MisPreferencias::class, VistaPreviaFechas::class, RenovarClave::class, FaltaGerenteGeneral::class, MisDatos::class, Mien::class, Filament\Pages\PortadaProceso::class, MisAvisos::class, MisAprobaciones::class, SaludDelSistema::class, ConfiguracionInicial::class, RolesPermisos::class, Filament\Pages\SolicitudesPermiso::class, Filament\Pages\TicketsAyuda::class],
             recursos: [ParametroResource::class, Filament\Resources\Parametros\ParametroNegocioResource::class, TipoCambioResource::class, EstadoResource::class, MotivoResource::class, SerieDocumentoResource::class, ReglaAprobacionResource::class, PartyResource::class, UsuarioResource::class, UnidadOrganizativaResource::class, ConflictoResource::class, IncompatibilidadResource::class],
         );
     }

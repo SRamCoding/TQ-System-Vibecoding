@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Postventa;
 use App\Modules\Erp\Postventa\Filament\Pages\Rastreo;
 use App\Modules\Erp\Postventa\Filament\Pages\Suscripciones;
 use App\Modules\Erp\Postventa\Filament\Pages\Tickets;
+use App\Modules\Erp\Postventa\Mien\PendientesPostventa;
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
@@ -32,6 +33,8 @@ final class PostventaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesPostventa::declarar($this->app->make(RegistroPendientesMien::class));
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'postventa');
         $p = $this->app->make(RegistroPermisos::class);
@@ -65,7 +68,7 @@ final class PostventaServiceProvider extends ServiceProvider
             $n = array_sum(array_map(fn (array $g): int => count($g['items']), $grupos));
 
             return ['cantidad' => $n, 'texto' => $n === 1 ? 'pendiente de postventa' : 'pendientes de postventa', 'grupos' => $grupos];
-        });
+        }, 'Postventa', 'Quien atiende postventa o su gerencia', 'heroicon-o-wrench-screwdriver');
         $m = $this->app->make(RegistroModulos::class);
         $m->registrar(new CajaModulo('postventa', 'Postventa', '/postventa', permiso: PostventaService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-wrench',
             descripcion: 'Los reclamos de los clientes por equipo, con su garantía y su plazo de atención', preguntas: ['¿Qué ticket vence primero?', '¿Este equipo sigue en garantía?', '¿A quién se le compró esta cámara?']));

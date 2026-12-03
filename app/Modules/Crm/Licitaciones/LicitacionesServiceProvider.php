@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Licitaciones;
 
 use App\Modules\Crm\Licitaciones\Filament\Resources\Licitaciones\LicitacionResource;
+use App\Modules\Crm\Licitaciones\Mien\PendientesLicitaciones;
 use App\Modules\Crm\Licitaciones\Models\Licitacion;
 use App\Modules\Crm\Licitaciones\Services\LicitacionesService;
 use App\Modules\Crm\Oportunidades\Pestanas\PestanaOportunidad;
@@ -39,6 +40,8 @@ final class LicitacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesLicitaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['licitacion' => Licitacion::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
 
@@ -92,7 +95,7 @@ final class LicitacionesServiceProvider extends ServiceProvider
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'aviso del SEACE' : 'avisos del SEACE', 'grupos' => [
                 ['titulo' => 'Convocatorias del SEACE', 'items' => $items],
             ]];
-        });
+        }, 'Conseguir el negocio', 'Quien ve licitaciones (crm.licitaciones.ver)', 'heroicon-o-inbox-arrow-down');
 
         // Observación 7.3: cada fecha del cronograma que se acerca y lo que le falta a cada paso de la postulación.
         $this->app->make(RegistroPendientesMien::class)->registrar('licitaciones', function (User $u): array {
@@ -105,7 +108,7 @@ final class LicitacionesServiceProvider extends ServiceProvider
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'paso de licitación' : 'pasos de licitaciones', 'grupos' => [
                 ['titulo' => 'Licitaciones: lo que toca', 'items' => $items],
             ]];
-        });
+        }, 'Licitaciones', 'Quien gestiona licitaciones (crm.licitaciones.gestionar)', 'heroicon-o-trophy');
         $this->app->make(RegistroPestanasOportunidad::class)->registrar(new PestanaOportunidad(
             'licitacion', 'Licitación', LicitacionesService::PERMISO_VER, Filament\LicitacionDeOportunidad::class, 'heroicon-o-building-library', orden: 5,
             aplicaA: fn (int $id): bool => Filament\LicitacionDeOportunidad::tieneLicitacion($id),

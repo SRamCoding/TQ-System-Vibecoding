@@ -1,0 +1,145 @@
+# Ficha · Mien, la mesa de trabajo de la mañana
+
+- **Estado:** en curso
+- **Versión:** v1 (2026-12-03, observaciones-14, MV-126)
+- **Tramo de la ruta:** ronda de cambios (observaciones-14)
+- **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-14.md` (punto 1) y su lienzo
+  `docs/vibe/pedidos/lienzos/mien/mien.html`, hecho por el agente y aprobado por Sebastián («Así me gusta,
+  constrúyelo»); el inventario `docs/vibe/pedidos/inventario-pendientes-mien.md`. Antes: plan 1.4l (tarjetas de Mien),
+  MV-017 (absorbe «Mi tablero»), MV-032 (la estrella), MV-052 (el globo).
+
+## Qué hace
+
+Responde «¿qué tengo que hacer hoy?» en segundos. Junta todo lo que espera a la persona, de cualquier módulo y según sus
+permisos, en un solo lugar: lo urgente arriba, con su acción a la mano. Al lado, cómo va lo suyo (cuatro cifras de su
+rol, cada una con «De dónde sale») y lo que conviene vigilar. Es el centro de control: cada módulo declara sus tipos de
+pendiente en un registro único del núcleo y Mien los junta; nada queda fuera sin una razón escrita.
+
+## Decisiones de Sebastián
+
+- **MV-126** (cruza módulos) · Mien como la mesa de trabajo de la mañana (cabecera con saludo y anillo, línea del día,
+  «Para hoy» por urgencia, «Cómo va lo tuyo» con «De dónde sale», «A vigilar»), sobre un registro único de pendientes
+  que cada módulo llena, con «Qué alimenta Mien» en Configuración. Reemplaza las tarjetas de Mien y el tablero de rol
+  con pestañas (MV-017).
+- **MV-052** (núcleo) · La estrella abre un globo con Mien resumido (sigue; sale del mismo registro).
+- **MV-032** (núcleo) · La estrella de Mien cuenta lo pendiente (sigue; sale del mismo registro).
+
+## Pantallas y navegación
+
+- **Mien** `/mien` (caja del área Personal, como antes). Sin encabezado propio. De arriba abajo:
+  1. **Cabecera:** tarjeta ancha con borde dorado suave y un círculo dorado tenue en la esquina. A la izquierda, la
+     fecha y la hora en dorado («Jueves 3 de diciembre · 13:09», hora de Lima), «Buenos días / Buenas tardes / Buenas
+     noches, <nombre de la persona>» (antes de 12, antes de 19, después) y «Te quedan 9 cosas para hoy. Empieza por
+     <el primer pendiente>: lleva 2 días esperando» (o el detalle si no se sabe desde cuándo; sin pendientes: «No te
+     queda nada para hoy. Buen trabajo.»). A la derecha, el anillo dorado «2/7 resueltos», que se llena al entrar y
+     avanza al resolver.
+  2. **La línea del día:** barra de 8:00 a 19:00, las actividades de hoy de la persona como puntos (hora y asunto
+     corto; las pasadas en gris), lo transcurrido en dorado claro y la marca «ahora» que avanza sola cada 30 segundos.
+     Arriba a la derecha: «3 en tu agenda · 2 por delante» o «Nada en tu agenda hoy». Clic en una cita: su globo (tipo,
+     cliente, asunto, «Abrir la agenda →»). En pantallas angostas, solo la hora.
+  3. **Para hoy** (columna ancha, a la izquierda): «N pendientes» y grupos **URGENTE · N** (coral), **ESTA SEMANA ·
+     N** y **PARA SABER · N**. Cada pendiente es una fila redondeada: el ícono de su módulo en un cuadrito del color de
+     su urgencia, qué es en negrita, debajo en tenue su módulo y el detalle, y a la derecha su acción: en los urgentes,
+     botón dorado lleno; en los demás, con borde. Si el pendiente se puede resolver ahí mismo (aprobar un gasto,
+     firmar, ver un aviso) se resuelve con un clic y la fila se va con una animación corta; si pide datos (programar
+     un pago: fecha y cuenta) abre una ventana chica; si no, el botón lleva a su pantalla. Tres o más del mismo tipo
+     dentro de una urgencia se juntan en una fila («Gastos de fondos por aprobar · 4», con «Ver los 4» que los abre
+     todos, cada uno con su acción): ninguno se esconde. Al entrar, las filas aparecen una tras otra (90 ms; las
+     primeras 12). Sin pendientes: la carita contenta y «Nada pendiente para hoy».
+  4. **Cómo va lo tuyo** (columna derecha): solo si la persona tiene algún rol de tablero. Píldora dorada con el rol
+     («Jefatura ▾»; si tiene varios, menú para elegir; se recuerda el último). Cuatro cifras de 2 × 2: título, valor
+     (coral, ámbar o verde según cómo va), nota corta y, cuando hay, la tendencia de las últimas 6 semanas; «De dónde
+     sale →». Clic: panel deslizante «De dónde sale» con el rol, el título, la fórmula en palabras, la cuenta con los
+     números de hoy y la tabla «Fila por fila» (cada fila con «Abrir →» a su contrato, proyecto, orden o pantalla) y el
+     total. Las cifras por rol:
+     - **Jefatura:** En ejecución · Avance valorizado (con «87.7 % del plazo · va 14 puntos atrás») · Partidas
+       excedidas · Penalidad en riesgo.
+     - **Tesorería:** Por pagar vencido · Vence esta semana · Por conciliar · Caja proyectada más baja.
+     - **Comercial:** Embudo ponderado · Ganado este año · Sin contacto en 30 días · Convocatorias por decidir.
+     - **Almacén:** Por recibir · Despachos pendientes · Recepciones en 7 días (con tendencia) · Inventario.
+     - **Gerencia:** Contratos en ejecución · Margen ponderado · Penalidad en riesgo · Por cobrar +60 días.
+  5. **A vigilar** (debajo, en la columna derecha): hasta cinco alertas, las más graves primero; «Ver todas (9)» muestra
+     el resto. Cada una: título, valor en su color, barra (una partida con su línea del 100 %; un subcontrato con dos
+     barras, lo pagado y lo cobrado; la penalidad contra su tope) y una línea de detalle; clic lleva a su ficha.
+  6. **Pie:** «● Revisado hace un momento · 58 fuentes» (se revisa sola cada 2 minutos; la hora exacta al pasar el
+     puntero).
+  - Si no hay columna derecha (persona sin roles de tablero), «Para hoy» ocupa todo el ancho. En pantallas angostas,
+    los bloques uno debajo del otro, «Para hoy» primero.
+- **Configuración → Qué alimenta Mien** `/configuracion/que-alimenta-mien` (`roles.gestionar`): cifras «Fuentes»,
+  «Pendientes hoy, entre todos» y «Personas con algo pendiente»; tabla por módulo: tipo de pendiente (con su clave y de
+  qué estado nace), a quién le llega, acción, cuántos hay hoy y a cuántas personas les llega (los ceros en gris).
+- La **estrella** y su **globo** cuentan y agrupan lo mismo que «Para hoy».
+
+## Operaciones
+
+| Operación | Datos | Validaciones | Resultado |
+|---|---|---|---|
+| Resolver ahí mismo | el pendiente | sigue pendiente para la persona; permiso de su acción | lo resuelve su módulo (aprobar gasto, firmar, marcar aviso leído) y sale de la lista |
+| Programar un pago desde Mien | fecha (el viernes siguiente propuesto) y cuenta | las de Por pagar | la factura pasa a Programado |
+| Elegir rol | rol | uno de los suyos | se recuerda por persona |
+| Ver de dónde sale una cifra | la cifra | — | panel con fórmula, cuenta y filas |
+
+## Datos
+
+- Sin tablas nuevas. El registro vive en memoria: `RegistroPendientesMien` (tipos declarados por cada módulo en
+  `Mien/Pendientes<Modulo>.php` y las fuentes de antes por `registrar`), `AccionMien` para lo que se resuelve ahí mismo y
+  `RegistroTableroMien` (roles y cifras de Tableros, alertas, agenda de Actividades).
+- Cada pendiente: id estable («finanzas.gasto:12»), tipo, módulo, ícono, qué, detalle, url, urgencia (urgente, esta
+  semana, para saber), desde, acción y, si se resuelve en Mien, su acción con argumentos.
+- En caché: el último rol elegido por persona y los pendientes vistos hoy por persona (para «resueltos»).
+- La lista de tipos y de dónde nace cada uno: `docs/vibe/pedidos/inventario-pendientes-mien.md`.
+
+## Reglas y números
+
+- **Regla para todo lo que venga:** un estado nuevo que espera la acción de alguien declara su tipo de pendiente
+  (ARCHITECTURE.md, «Pendientes de Mien»). Un pendiente sale de Mien solo cuando se resuelve en su módulo (o lo
+  resuelve otra persona y sale para todos).
+- **Orden:** urgente, esta semana, para saber; dentro, lo que espera desde hace más tiempo primero.
+- **Fuentes de antes:** su tono pasa a urgencia (rojo → urgente; ámbar o sin tono → esta semana; info o verde → para
+  saber).
+- **Resueltos hoy** = pendientes que la persona tuvo hoy y ya no tiene. **Anillo** = resueltos ÷ (resueltos +
+  pendientes).
+- **Agrupar:** desde 3 del mismo tipo dentro de la misma urgencia.
+- **Avance valorizado (Jefatura):** Σ valorizado aprobado o facturado ÷ Σ monto vigente sin IGV de los contratos
+  vigentes de sus proyectos en ejecución (ponderado por monto); plazo igual (Σ tiempoPct × monto ÷ Σ monto). Verde si
+  avance ≥ plazo; ámbar hasta 10 puntos atrás; coral más. Si la persona no es jefa de ningún proyecto, se toman todos.
+- **Partida excedida:** comprometido > presupuestado. **Penalidad en riesgo:** `ContratosService::penalidadEnRiesgo`.
+- **Tendencias:** fin de cada una de las últimas 6 semanas (hoy la última).
+- **A vigilar:** partidas pasadas del 100 %, subcontratos con alarma (pagado > cobrado), penalidad contra su tope;
+  peso = % de la partida, 100 + diferencia del subcontrato, 100 + % del tope; solo para quien tiene algún rol.
+- **Demo:** el usuario de desarrollo (todos los roles) ve unos 177 pendientes de unas 50 fuentes, con dos o más urgentes y
+  grupos (gastos de fondos · 4, pagos vencidos · 15…), tres citas hoy (9:00, 11:30, 16:00; más la reunión de las
+  12:00) y nueve alertas; el jefe de proyecto de demo, 127; Lucía Paredes Ríos (`sin.pendientes@techquk.test`, sin
+  permisos de módulos) ve «Nada pendiente para hoy».
+
+## Supuestos sin confirmar
+
+- Tipos que quedan para la siguiente pasada (en el inventario, «Lo que queda fuera»): cuenta con ejecutivo inactivo,
+  oportunidad estancada, jefe de proyecto inactivo, partida sin responsable, requerimiento rechazado, retención por
+  liberar, visita programada de hoy, respaldo prestado, equipo que falla seguido, penalidades pendientes de una
+  factura, garantía por devolver tras el cierre.
+- Las acciones que se resuelven ahí mismo son tres (aprobar gasto de fondo, programar pago, firmar) más «ver aviso»;
+  las demás llevan a su pantalla.
+- «Cómo va lo tuyo» de Jefatura toma todos los proyectos si la persona no es jefa de ninguno.
+- El dueño de los avisos de la campana que piden algo es la campana: en Mien entran como «para saber» y al verlos se
+  marcan leídos.
+- Lo vencido de las fuentes de antes es «urgente»; con todos los permisos, el usuario de desarrollo tiene muchos
+  urgentes. Con permisos reales cada persona ve mucho menos.
+
+## Atajos tomados
+
+- Los pendientes se calculan en cada visita recorriendo todos los tipos (sin tabla ni cola); «Qué alimenta Mien»
+  recorre a todas las personas activas al abrirse.
+- «Resueltos hoy» se recuerda en la caché, no en la base.
+- Varias fuentes de antes siguen devolviendo grupos con texto y tono en vez de declarar un tipo por estado.
+- Tableros lee tablas de otros módulos directamente (como ya hacía) para sus cifras y paneles.
+
+## Dónde está en el código
+
+Núcleo: `Nucleo/Mien/{TipoPendiente,AccionMien,RegistroPendientesMien,RegistroTableroMien}.php`,
+`Nucleo/Mien/Tipos/PendientesNucleo.php`, la página `Nucleo/Filament/Pages/Mien.php` con la vista
+`nucleo::filament.mien.mesa` y el panel `mien.de-donde-sale`; `Nucleo/Filament/Pages/QueAlimentaMien.php` y su vista
+`mien.que-alimenta`. Cifras y alertas: `Erp/Tableros/Services/CifrasMien.php` (registradas en `TablerosServiceProvider`).
+Agenda: `ActividadesServiceProvider`. Tipos por módulo: `*/Mien/Pendientes<Modulo>.php` (Compras, Almacén, Finanzas,
+Postventa, Contratos, Valorizaciones, Personal, Presupuestos, Cierre, Cotizaciones, Oportunidades, Campañas,
+Licitaciones). Datos: `Demo/MienCasosSeeder.php`.

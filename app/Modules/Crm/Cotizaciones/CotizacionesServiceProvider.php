@@ -29,6 +29,7 @@ use App\Modules\Crm\Cotizaciones\Filament\CotizacionesDeOportunidad;
 use App\Modules\Crm\Cotizaciones\Filament\Resources\Cotizaciones\CotizacionResource;
 use App\Modules\Crm\Cotizaciones\Impedimentos\AceptadaImpideAnular;
 use App\Modules\Crm\Cotizaciones\Impedimentos\AceptadaImpidePerder;
+use App\Modules\Crm\Cotizaciones\Mien\PendientesCotizaciones;
 use App\Modules\Crm\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Cotizaciones\Models\LineaDeCotizacion;
 use App\Modules\Crm\Cotizaciones\Parametros\ValidadorDiasCotizacion;
@@ -50,8 +51,7 @@ use App\Modules\Nucleo\Aprobaciones\RegistroResumenesAprobacion;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\MotivoInicial;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
-use App\Modules\Nucleo\Mien\RegistroTarjetasMien;
-use App\Modules\Nucleo\Mien\TarjetaMien;
+use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Navegacion\AnimacionCaja;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
@@ -108,6 +108,8 @@ final class CotizacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesCotizaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['cotizacion' => Cotizacion::class, 'cotizacion_linea' => LineaDeCotizacion::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'cotizaciones');
@@ -199,7 +201,7 @@ final class CotizacionesServiceProvider extends ServiceProvider
         // jefatura que dice la regla) y ver la tarjeta «Por aprobar» de Mien.
         $permisos->declarar(self::PERMISO_APROBAR_MARGEN, 'Aprobar o rechazar descuentos bajo el margen mínimo');
         $this->app->make(PermisosQueFirman::class)->registrar('cotizacion', DefinicionCotizacion::APROBAR, self::PERMISO_APROBAR_MARGEN);
-        $this->app->make(RegistroTarjetasMien::class)->registrar(new TarjetaMien('por-aprobar-margen', 'Por aprobar', self::PERMISO_APROBAR_MARGEN, Filament\TarjetaPorAprobarMargen::class, 5));
+        // MV-126: la tarjeta «Por aprobar» de Mien salió: la cotización por aprobar llega a «Para hoy» como firma (nucleo.firma).
         $permisos->nombrar(CotizacionesService::PERMISO_CREAR, 'Crear cotizaciones');
         $permisos->nombrar(CotizacionesService::PERMISO_EDITAR, 'Editar el borrador de cotizaciones');
         $permisos->nombrar(CotizacionesService::PERMISO_NUEVA_VERSION, 'Hacer versiones nuevas de cotizaciones');

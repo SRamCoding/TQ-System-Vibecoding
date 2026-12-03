@@ -114,6 +114,13 @@ en `Acciones/` con nombre, campos tipados, permiso requerido y un método que ll
 Filament, las pruebas y, en el futuro, la API móvil y el agente de voz. Toda acción se puede ejecutar
 y probar sin interfaz.
 
+**Pendientes de Mien** (observación 14.1, MV-126). Todo estado que espera la acción de alguien declara su tipo de
+pendiente en `RegistroPendientesMien` del núcleo (`TipoPendiente`: qué es, de qué módulo, a quién le llega, de qué estado
+nace, qué lo resuelve y cómo encontrar los de una persona), en la clase `Mien/Pendientes<Modulo>.php` de su módulo, que
+su provider llama en `boot()`. Si se puede resolver en el mismo Mien, registra además su `AccionMien`. Un pendiente
+sale de Mien solo cuando se resuelve en su módulo. La lista completa se ve en Configuración → «Qué alimenta Mien». Un
+estado nuevo que espera a alguien sin su tipo declarado es un error de diseño. Cada ficha lo dice en «Datos».
+
 Y uno que usa el módulo que lo necesita: **plantillas** (ADR 0022). El núcleo guarda, versiona, da permisos y pone la
 pantalla común (`Nucleo/Plantillas`, `PlantillasService`, el panel `nucleo::filament.plantillas.panel`); cada módulo
 registra sus tipos (`DefinicionPlantilla`) y dice qué se captura de su documento y cómo se aplica, siempre copiando a

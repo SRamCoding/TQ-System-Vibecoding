@@ -8,63 +8,131 @@ use App\Modules\Nucleo\Models\User;
 use Closure;
 
 /**
- * MV-032: cuántas cosas esperan a la persona, para el número de la estrella de Mien. Cada módulo registra lo suyo con
- * una función que devuelve la cantidad y cómo se dice («esperan tu firma»), salida de lo mismo que sus tarjetas.
+ * El registro único de lo que espera a cada persona (MV-032, MV-052; observación 14.1, MV-126). Cada módulo declara
+ * sus tipos de pendiente (TipoPendiente) y, si se puede resolver ahí mismo, su AccionMien; el registro los junta para
+ * cada persona: Mien («Para hoy»), la estrella y su globo salen de aquí. Las fuentes de antes (`registrar`, que
+ * devuelven grupos con texto, nota, url y tono) siguen entrando: cada grupo pasa a ser un tipo de pendiente.
  */
 final class RegistroPendientesMien
 {
-    /**
-     * Cada fuente devuelve su cantidad y cómo se dice y, para el globo de Mien en la barra lateral (MV-052), sus grupos
-     * con cada pendiente y adónde lleva: `grupos` => list<{titulo, items: list<{texto, nota?, url, tono?}>}>.
-     *
-     * @var array<string, Closure(User): array<string, mixed>>
-     */
+    /** @var array<string, TipoPendiente> */
+    private array $tipos = [];
+
+    /** @var array<string, array{contar: Closure(User): array<string, mixed>, modulo: string, aQuien: string, icono: string}> */
     private array $fuentes = [];
 
-    /** @param  Closure(User): array{cantidad: int, texto: string}  $contar */
-    public function registrar(string $clave, Closure $contar): void
+    /** @var array<string, AccionMien> */
+    private array $acciones = [];
+
+    public function declarar(TipoPendiente $tipo): void
     {
-        $this->fuentes[$clave] = $contar;
+        $this->tipos[$tipo->clave] = $tipo;
     }
 
     /**
-     * MV-052: todo lo pendiente de la persona, agrupado, sin omitir ninguno.
+     * Una fuente de antes: devuelve `grupos` => list<{titulo, items: list<{texto, nota?, url, tono?}>}>. El tono pasa a
+     * urgencia: danger → urgente; warning o sin tono → esta semana; info o success → para saber.
+     *
+     * @param  Closure(User): array<string, mixed>  $contar
+     */
+    public function registrar(string $clave, Closure $contar, string $modulo = '', string $aQuien = '', string $icono = 'heroicon-o-bell'): void
+    {
+        $this->fuentes[$clave] = ['contar' => $contar, 'modulo' => $modulo, 'aQuien' => $aQuien, 'icono' => $icono];
+    }
+
+    public function registrarAccion(AccionMien $accion): void
+    {
+        $this->acciones[$accion->clave] = $accion;
+    }
+
+    public function accion(string $clave): ?AccionMien
+    {
+        return $this->acciones[$clave] ?? null;
+    }
+
+    /**
+     * Todos los tipos declarados y las fuentes de antes (para «Qué alimenta Mien» y el pie de Mien).
+     *
+     * @return list<array{clave: string, modulo: string, nombre: string, aQuien: string, accion: string, desde: string, fuente: bool}>
+     */
+    public function catalogo(): array
+    {
+        $lista = array_map(fn (TipoPendiente $t): array => ['clave' => $t->clave, 'modulo' => $t->modulo, 'nombre' => $t->nombre, 'aQuien' => $t->aQuien, 'accion' => $t->accion, 'desde' => $t->desde, 'fuente' => false], array_values($this->tipos));
+
+        foreach ($this->fuentes as $clave => $f) {
+            $lista[] = ['clave' => $clave, 'modulo' => $f['modulo'] ?: ucfirst($clave), 'nombre' => 'Varios (fuente agrupada)', 'aQuien' => $f['aQuien'], 'accion' => 'Abrir', 'desde' => '', 'fuente' => true];
+        }
+
+        return $lista;
+    }
+
+    /**
+     * MV-126: todo lo pendiente de la persona, de urgente a para saber y lo que más espera primero; sin repetir.
+     *
+     * @return list<array{id: string, tipo: string, modulo: string, icono: string, que: string, detalle: string, url: string, urgencia: string, accion: string, desde: ?string, mien: ?array{accion: string, args: array<string, mixed>}, grupo: string}>
+     */
+    public function pendientesDe(User $usuario): array
+    {
+        $items = [];
+
+        foreach ($this->tipos as $tipo) {
+            foreach (rescue(fn (): array => ($tipo->items)($usuario), [], true) as $i) {
+                $items[(string) $i['id']] = ['id' => (string) $i['id'], 'tipo' => $tipo->clave, 'modulo' => $tipo->modulo, 'icono' => $tipo->icono, 'que' => (string) $i['que'],
+                    'detalle' => (string) ($i['detalle'] ?? $tipo->modulo), 'url' => (string) ($i['url'] ?? '/mien'), 'urgencia' => self::urgencia($i['urgencia'] ?? 'semana'),
+                    'accion' => (string) ($i['accion'] ?? $tipo->accion), 'desde' => $i['desde'] ?? null, 'mien' => $i['mien'] ?? null, 'grupo' => (string) ($i['grupo'] ?? $tipo->nombre)];
+            }
+        }
+
+        foreach ($this->fuentes as $clave => $f) {
+            $r = rescue(fn (): array => ($f['contar'])($usuario), [], true);
+            foreach ($r['grupos'] ?? [] as $g) {
+                foreach ($g['items'] ?? [] as $i) {
+                    $id = $clave.':'.substr(md5((string) $g['titulo'].'|'.$i['texto'].'|'.($i['url'] ?? '')), 0, 12);
+                    $items[$id] = ['id' => $id, 'tipo' => $clave, 'modulo' => $f['modulo'] ?: ucfirst($clave), 'icono' => $f['icono'], 'que' => (string) $i['texto'],
+                        'detalle' => trim(($f['modulo'] ?: ucfirst($clave)).' · '.$g['titulo'].(filled($i['nota'] ?? null) ? ' · '.$i['nota'] : '')), 'url' => (string) ($i['url'] ?? '/mien'),
+                        'urgencia' => match ($i['tono'] ?? null) {
+                            'danger' => 'urgente', 'info', 'success' => 'saber', default => 'semana'
+                        },
+                        'accion' => ($i['tono'] ?? null) === 'danger' ? 'Resolver' : 'Revisar', 'desde' => null, 'mien' => null, 'grupo' => (string) $g['titulo']];
+                }
+            }
+        }
+
+        $orden = ['urgente' => 0, 'semana' => 1, 'saber' => 2];
+        $items = array_values($items);
+        usort($items, fn (array $a, array $b): int => [$orden[$a['urgencia']], $a['desde'] ?? '9999'] <=> [$orden[$b['urgencia']], $b['desde'] ?? '9999']);
+
+        return $items;
+    }
+
+    private static function urgencia(string $u): string
+    {
+        return isset(TipoPendiente::URGENCIAS[$u]) ? $u : 'semana';
+    }
+
+    /**
+     * MV-052: todo lo pendiente de la persona, agrupado, sin omitir ninguno (el globo de la estrella).
      *
      * @return list<array{titulo: string, items: list<array{texto: string, nota: ?string, url: string, tono: ?string}>}>
      */
     public function detalle(User $usuario): array
     {
         $grupos = [];
-
-        foreach ($this->fuentes as $contar) {
-            $r = rescue(fn (): array => $contar($usuario), [], false);
-
-            foreach ($r['grupos'] ?? [] as $g) {
-                if (($g['items'] ?? []) !== []) {
-                    $grupos[] = ['titulo' => (string) $g['titulo'], 'items' => array_map(fn (array $i): array => ['texto' => (string) $i['texto'], 'nota' => $i['nota'] ?? null, 'url' => (string) $i['url'], 'tono' => $i['tono'] ?? null], $g['items'])];
-                }
-            }
+        foreach ($this->pendientesDe($usuario) as $p) {
+            $grupos[$p['grupo']]['titulo'] = $p['grupo'];
+            $grupos[$p['grupo']]['items'][] = ['texto' => $p['que'], 'nota' => $p['detalle'], 'url' => $p['url'], 'tono' => ['urgente' => 'danger', 'semana' => 'warning', 'saber' => null][$p['urgencia']]];
         }
 
-        return $grupos;
+        return array_values($grupos);
     }
 
     /** @return array{total: int, resumen: string} */
     public function de(User $usuario): array
     {
-        $total = 0;
-        $partes = [];
+        $pendientes = $this->pendientesDe($usuario);
+        $total = count($pendientes);
+        $urgentes = count(array_filter($pendientes, fn (array $p): bool => $p['urgencia'] === 'urgente'));
 
-        foreach ($this->fuentes as $contar) {
-            $r = rescue(fn (): array => $contar($usuario), ['cantidad' => 0, 'texto' => ''], false);
-            $r['cantidad'] ??= 0;
-            $total += $r['cantidad'];
-
-            if ($r['cantidad'] > 0) {
-                $partes[] = "{$r['cantidad']} {$r['texto']}";
-            }
-        }
-
-        return ['total' => $total, 'resumen' => $total === 0 ? 'Todo al día' : ($total === 1 ? '1 pendiente' : "{$total} pendientes").' · '.implode(' · ', $partes)];
+        return ['total' => $total, 'resumen' => $total === 0 ? 'Todo al día' : ($total === 1 ? '1 pendiente' : "{$total} pendientes").($urgentes > 0 ? " · {$urgentes} ".($urgentes === 1 ? 'urgente' : 'urgentes') : '')];
     }
 }

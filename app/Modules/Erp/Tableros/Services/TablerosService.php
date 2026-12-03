@@ -233,7 +233,7 @@ final readonly class TablerosService
         $riesgo = $atrasados->reduce(fn (string $a, Contrato $c): string => bcadd($a, bcmul($ct->penalidadDiaria($c), (string) $ct->fin($c)->diffInDays($hoy), 2), 2), '0');
         $viejas = DB::table('comprobantes')->where('clase', 'venta')->where('estado', 'por_cobrar')->where('emision', '<', $hoy->subDays(60)->toDateString());
         $flujo = $fin->flujo($hoy->format('Y-m'), 4);
-        $firmas = DB::table('ordenes')->where('estado', 'por_aprobar')->count() + DB::table('requerimientos')->where('estado', 'por_aprobar')->count();
+        $firmas = DB::table('ordenes')->where('estado', 'borrador')->count() + DB::table('requerimientos')->where('estado', 'por_aprobar')->count();
         $porCotizar = DB::table('cotizaciones as c')->join('estados as e', 'e.id', '=', 'c.estado_id')->where('e.codigo', 'por_aprobar')->get(['c.*']);
 
         return [

@@ -6,6 +6,7 @@ namespace App\Modules\Crm\Campanias;
 
 use App\Modules\Crm\Campanias\Filament\Resources\Campanias\CampaniaResource;
 use App\Modules\Crm\Campanias\Filament\Resources\Leads\LeadResource;
+use App\Modules\Crm\Campanias\Mien\PendientesCampanias;
 use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Models\Lead;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
@@ -36,6 +37,8 @@ final class CampaniasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesCampanias::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['campania' => Campania::class, 'lead' => Lead::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'campanias');
@@ -53,7 +56,7 @@ final class CampaniasServiceProvider extends ServiceProvider
             $items = app(CampaniasService::class)->avisos();
 
             return ['cantidad' => count($items), 'texto' => 'campañas con contactos sin atender', 'grupos' => [['titulo' => 'Campañas', 'items' => $items]]];
-        });
+        }, 'Campañas', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-megaphone');
 
         // Observación 9.3: la entrada de la landing, con su límite de envíos por minuto y dirección.
         RateLimiter::for('entrada-leads', fn (Request $r) => Limit::perMinute(max(1, (int) config('services.entrada_leads.por_minuto', 10)))->by((string) $r->ip()));
@@ -67,7 +70,7 @@ final class CampaniasServiceProvider extends ServiceProvider
             $items = app(LeadsService::class)->avisosDeLaWeb();
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'contacto nuevo de la página web' : 'contactos nuevos de la página web', 'grupos' => [['titulo' => 'Desde la página web', 'items' => $items]]];
-        });
+        }, 'Campañas', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-globe-alt');
 
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(LeadsService::PERMISO_VER, 'Ver campañas y leads');

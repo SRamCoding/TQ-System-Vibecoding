@@ -226,7 +226,7 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Decisión:** en el inicio, Mien es una caja ancha encima de las franjas. El tablero por rol deja de ser una caja y
   se ve dentro de Mien, debajo de sus tarjetas, con las mismas pestañas por rol.
 - **Alcance:** cruza módulos
-- **Estado:** vigente
+- **Estado:** vigente; el tablero de rol debajo de las tarjetas reemplazado por MV-126 (cifras en «Cómo va lo tuyo», listas como pendientes)
 - **Commit:** el de «Ronda 1 · paso 1: el inicio por procesos»
 
 ### MV-018 · 2026-11-20 · Las franjas se reparten solas en dos columnas
@@ -1454,3 +1454,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` de Finanzas; el flujo lo usan los tableros)
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.7: Finanzas en cinco cajas (MV-125)»
+
+### MV-126 · 2026-12-03 · Mien responde «¿qué tengo que hacer hoy?», sobre un registro único de pendientes
+
+- **Ficha:** `fichas/op-mien.md` (y `t8-tableros.md`)
+- **Dijo Sebastián:** (observaciones-14, punto 1) en Mien «no se entiende nada»; «Mien como la mesa de trabajo de la mañana: bonito, cálido (el dorado de Mien como acento), pero profesional y que se entienda en segundos». Cabecera con saludo, por dónde empezar y anillo dorado de avance del día; la línea del día de 8:00 a 19:00 con la agenda y «ahora»; «Para hoy» agrupado por urgencia (URGENTE, ESTA SEMANA, PARA SABER), cada fila con su acción (dorada en las urgentes), que se hace ahí mismo o abre su panel, agrupando los muchos del mismo tipo «sin esconder ninguno»; «Cómo va lo tuyo» con cuatro cifras de su rol, tendencia o nota, píldora para elegir rol, y en cada cifra «De dónde sale» (fórmula en palabras con los números de hoy, el desglose fila por fila y su enlace; para Jefatura: en ejecución, avance valorizado ponderado al lado del plazo, partidas excedidas y penalidad en riesgo); «A vigilar» con máximo cinco alertas con barras. «Mien es el centro de control: ahí está todo lo pendiente, nada se queda fuera»: un registro de pendientes único en el núcleo que cada módulo llena; la regla para lo que venga en ARCHITECTURE.md y en cada ficha; un pendiente solo sale cuando se resuelve; los avisos de la campana que piden acción también aparecen; «Qué alimenta Mien» en Configuración; pie «Revisado hace un momento · N fuentes». Fuera las tres tarjetas y el tablero de rol con pestañas. Sobre el lienzo: «Así me gusta, constrúyelo».
+- **Decisión:** lo dicho, como el lienzo `lienzos/mien/mien.html`. El inventario de tipos con lo que queda fuera y por qué: `docs/vibe/pedidos/inventario-pendientes-mien.md`. Reemplaza en MV-017 el tablero de rol debajo de las tarjetas.
+- **Alcance:** cruza módulos (núcleo: registro de pendientes y regla de arquitectura; todos los módulos declaran sus tipos; Tableros)
+- **Estado:** vigente
+- **Commit:** el de «Observación 14.1: Mien, la mesa de trabajo de la mañana (MV-126)»

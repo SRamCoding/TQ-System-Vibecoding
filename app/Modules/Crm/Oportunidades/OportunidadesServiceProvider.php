@@ -38,6 +38,7 @@ use App\Modules\Crm\Oportunidades\Filament\PanelesOportunidad;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\OportunidadResource;
 use App\Modules\Crm\Oportunidades\Impedimentos\ImpedimentosDeOportunidad;
 use App\Modules\Crm\Oportunidades\Listeners\TraspasaOportunidadesAlReasignarCuenta;
+use App\Modules\Crm\Oportunidades\Mien\PendientesOportunidades;
 use App\Modules\Crm\Oportunidades\Models\Oportunidad;
 use App\Modules\Crm\Oportunidades\Models\OportunidadCompetidor;
 use App\Modules\Crm\Oportunidades\Models\OportunidadEnTablero;
@@ -142,6 +143,8 @@ final class OportunidadesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesOportunidades::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['oportunidad' => Oportunidad::class, 'oportunidad_competidor' => OportunidadCompetidor::class, 'oportunidad_en_tablero' => OportunidadEnTablero::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
 
@@ -153,7 +156,7 @@ final class OportunidadesServiceProvider extends ServiceProvider
                 'url' => Filament\Resources\Oportunidades\Pages\VerOportunidad::getUrl(['record' => $o->id]), 'tono' => 'danger'])->values()->all();
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'propuesta sin respuesta' : 'propuestas sin respuesta', 'grupos' => [['titulo' => 'Propuestas sin respuesta', 'items' => $items]]];
-        });
+        }, 'Oportunidades', 'El ejecutivo de la oportunidad', 'heroicon-o-presentation-chart-line');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'oportunidades');
         // Plan 2.0, D5: lo escrito en el origen «Otro».
         $this->app->make(RegistroOtrosDeCatalogo::class)->registrar(Catalogo::OrigenesComerciales, OtrosDeOrigenDeOportunidades::class);

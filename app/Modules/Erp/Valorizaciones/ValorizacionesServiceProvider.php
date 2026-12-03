@@ -8,6 +8,7 @@ use App\Modules\Erp\Valorizaciones\Acciones\LiberarRetencion;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\FichaSubcontrato;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\Subcontratos;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\ValorizacionesDeContrato;
+use App\Modules\Erp\Valorizaciones\Mien\PendientesValorizaciones;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
@@ -31,6 +32,8 @@ final class ValorizacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesValorizaciones::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['subcontrato_alcance' => Models\SubcontratoAlcance::class, 'valorizacion' => Models\Valorizacion::class, 'subcontrato' => Models\Subcontrato::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'valorizaciones');
@@ -40,7 +43,7 @@ final class ValorizacionesServiceProvider extends ServiceProvider
         $p->declarar(ValorizacionesService::PERMISO_VER, 'Ver valorizaciones y subcontratos');
         $p->declarar(ValorizacionesService::PERMISO_GESTIONAR, 'Armar y aprobar valorizaciones y subcontratos');
         $p->nombrar(SubcontratosService::PERMISO_LIBERAR, 'Liberar la retención de un subcontrato terminado');
-        $this->app->make(RegistroPendientesMien::class)->registrar('subcontratos', fn (User $u): array => self::pendientesMien($u));
+        $this->app->make(RegistroPendientesMien::class)->registrar('subcontratos', fn (User $u): array => self::pendientesMien($u), 'Valorizaciones', 'Quien ve valorizaciones (erp.valorizaciones.ver)', 'heroicon-o-calculator');
         $m = $this->app->make(RegistroModulos::class);
         $m->registrar(new CajaModulo('valorizaciones', 'Valorizaciones', '/valorizaciones', permiso: ValorizacionesService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-chart-bar-square',
             descripcion: 'El avance de cada periodo con su reajuste, amortizaciones y retención: lo que se factura', preguntas: ['¿Cuánto facturamos este mes?', '¿Cuánto falta amortizar del adelanto?']));

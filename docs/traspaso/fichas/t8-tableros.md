@@ -1,7 +1,8 @@
 # Ficha · Tableros de inicio por rol
 
-- **Estado:** en curso (v2, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v2
+- **Estado:** en curso (v3, observaciones-14; la v1 quedó aprobada)
+- **Versión:** v3 (2026-12-03, MV-126: el tablero de rol con pestañas sale de Mien; sus cifras pasan a «Cómo va lo
+  tuyo» de Mien con su «De dónde sale», y lo útil de sus listas a «Para hoy» o «A vigilar»)
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t8-tableros-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-5-interfaz-roles.md` («Los tableros de inicio»: Jefatura de
@@ -16,12 +17,17 @@ que las pantallas de cada módulo (dinero del proyecto, contratos, flujo de caja
 
 ## Decisiones de Sebastián
 
+- **MV-126** (cruza módulos) · El tablero de rol con pestañas sale de Mien: cuatro cifras por rol en «Cómo va lo tuyo» (con «De dónde sale» y tendencia) y alertas en «A vigilar»; las listas, como tipos de pendiente de cada módulo. Ver la ficha `op-mien`. Reemplaza en MV-017 el tablero debajo de las tarjetas.
 - **MV-017** (cruza módulos) · Mien absorbe el tablero por rol: se ve dentro de Mien, debajo de sus tarjetas.
 - **MV-015** (general) · Lo que el v4 tenía y la ruta dejó fuera también entra; tableros por rol.
 - **MV-009** (general) · Aprobada sin revisión; los cambios vienen al final.
 
 ## Pantallas y navegación
 
+- **v3 (MV-126):** en Mien ya no se ve «El tablero de tu rol»: sus cifras son «Cómo va lo tuyo» y sus alertas «A
+  vigilar» (ficha `op-mien`, con cada cifra por rol). `/mi-tablero` sigue llevando a `/mien`. Arreglado: la gerencia
+  contaba órdenes en un estado que no existe (`por_aprobar`); ahora cuenta las de `borrador`. Lo que sigue describe
+  la v2.
 - **Inicio:** ya no tiene caja propia (MV-017): el tablero se ve dentro de Mien, debajo de sus tarjetas, con el título
   «El tablero de tu rol»; `/mi-tablero` lleva a `/mien`.
 - **Mi tablero** `/mi-tablero?rol=…`: subtítulo con el rol y la fecha; pestañas con los roles que la persona puede ver
@@ -88,5 +94,6 @@ Sin tablas nuevas. Qué pestañas ve cada quien sale de los permisos de ver que 
 
 ## Cambios desde la versión anterior
 
+- **v3** (observaciones-14, MV-126): sale de Mien como tablero con pestañas; sus cifras y alertas pasan a Mien.
 - **v2** (ronda 1, MV-017): «Mi tablero» deja de ser caja del inicio. El tablero por rol se ve dentro de Mien
   (`/mien`), debajo de sus tarjetas, con las mismas pestañas (`/mien?rol=…`). `/mi-tablero` lleva a Mien.

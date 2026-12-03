@@ -8,6 +8,7 @@ use App\Modules\Erp\Almacen\Filament\Pages\ConteoAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\FichaItem;
 use App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\SeriesAlmacen;
+use App\Modules\Erp\Almacen\Mien\PendientesAlmacen;
 use App\Modules\Erp\Almacen\Models\ConsumoObra;
 use App\Modules\Erp\Almacen\Models\DevolucionObra;
 use App\Modules\Erp\Almacen\Services\AlmacenService;
@@ -40,6 +41,8 @@ final class AlmacenServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesAlmacen::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['consumo_obra' => ConsumoObra::class, 'devolucion_obra' => DevolucionObra::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'almacen');
@@ -63,7 +66,7 @@ final class AlmacenServiceProvider extends ServiceProvider
                 'nota' => null, 'url' => ConteoAlmacen::getUrl(['conteo' => $c['id']]), 'tono' => 'danger'], app(AlmacenService::class)->conteosPorAprobar());
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'ajuste de inventario por aprobar' : 'ajustes de inventario por aprobar', 'grupos' => [['titulo' => 'Almacén', 'items' => $items]]];
-        });
+        }, 'Almacén', 'Quien aprueba ajustes (almacen.aprobar-ajuste)', 'heroicon-o-archive-box');
 
         // Observación 10.1: lo que queda en el almacén de una obra se devuelve o se transfiere antes de cerrar el proyecto.
         $this->app->make(VerificacionesCierre::class)->registrar('almacen-obra', function (int $id): array {

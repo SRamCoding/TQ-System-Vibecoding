@@ -6,11 +6,13 @@ namespace App\Modules\Erp\Cierre;
 
 use App\Modules\Erp\Cierre\Filament\CierreDelProyecto;
 use App\Modules\Erp\Cierre\Filament\Pages\LoAprendido;
+use App\Modules\Erp\Cierre\Mien\PendientesCierre;
 use App\Modules\Erp\Cierre\Services\CierreService;
 use App\Modules\Erp\Proyectos\Condiciones\VerificacionesCierre;
 use App\Modules\Erp\Proyectos\Events\ProyectoCerrado;
 use App\Modules\Erp\Proyectos\Pestanas\PestanaProyecto;
 use App\Modules\Erp\Proyectos\Pestanas\RegistroPestanasProyecto;
+use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
@@ -29,6 +31,8 @@ final class CierreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
+        PendientesCierre::declarar($this->app->make(RegistroPendientesMien::class));
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'cierre');
         CierreService::registrarVerificaciones($this->app->make(VerificacionesCierre::class));
