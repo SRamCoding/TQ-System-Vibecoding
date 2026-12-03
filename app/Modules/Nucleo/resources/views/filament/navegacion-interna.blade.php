@@ -150,6 +150,8 @@
                 window.Livewire ? window.Livewire.navigate('/mien') : (location.href = '/mien')
                 return
             }
+            // MV-135: con Mien anclado en una pantalla angosta, la estrella abre y cierra su columna (no el globo).
+            if (document.documentElement.classList.contains('tq-mien-anclado') && window.innerWidth < 1200) { window.dispatchEvent(new CustomEvent('tq-columna-mien-alternar')); return }
             relojEstrella = setTimeout(() => abrirGlobo(enlace), 260)
         }, true)
         document.addEventListener('keydown', (e) => {

@@ -108,22 +108,69 @@ final class RegistroPendientesMien
     }
 
     /**
-     * Lo de hoy de la persona, lo mismo para Mien, su globo y la columna anclada: los pendientes, cuántos son urgentes y
-     * cuántos resolvió hoy (los que tuvo hoy y ya no están: se resolvieron en su módulo, en Mien o los resolvió otra
-     * persona; se recuerda por persona y día). Anillo = resueltos ÷ (resueltos + pendientes).
+     * Lo de hoy de la persona, lo mismo para Mien, su globo y la columna anclada (MV-126, MV-135): los pendientes,
+     * cuántos son urgentes y lo hecho hoy. Hecho hoy = lo que la persona tuvo hoy y ya no está (se resolvió en su
+     * módulo, en Mien o lo resolvió otra persona; se recuerda por persona y día con su frase, para listarlo) más lo que
+     * marcó a mano hoy en la columna (sigue pendiente para el sistema). Lo marcado a mano un día anterior que el sistema
+     * todavía ve pendiente vuelve, con su nota («Lo marcaste, pero sigue pendiente en Finanzas»), y la marca se borra.
+     * Anillo = hechos ÷ (hechos + pendientes sin marcar).
      *
-     * @return array{pendientes: list<array<string, mixed>>, urgentes: int, resueltos: int, resueltosIds: list<string>}
+     * @return array{pendientes: list<array<string, mixed>>, urgentes: int, resueltos: int, resueltosIds: list<string>, hechos: list<array<string, mixed>>, marcados: list<string>, siguen: list<string>}
      */
     public function hoy(User $usuario): array
     {
         $pendientes = $this->pendientesDe($usuario);
         $actuales = array_column($pendientes, 'id');
-        $clave = 'mien.vistos.'.$usuario->id.'.'.Calendario::hoy();
+        $dia = Calendario::hoy();
+        $clave = 'mien.vistos.'.$usuario->id.'.'.$dia;
         $vistos = array_values(array_unique([...(array) Cache::get($clave, []), ...$actuales]));
         Cache::put($clave, $vistos, now()->addDays(2));
 
+        // La frase de cada pendiente visto hoy, para listar lo hecho cuando ya no está.
+        $claveDatos = 'mien.datos.'.$usuario->id.'.'.$dia;
+        $datos = (array) Cache::get($claveDatos, []);
+        foreach ($pendientes as $pp) {
+            $datos[$pp['id']] = ['id' => $pp['id'], 'que' => $pp['que'], 'icono' => $pp['icono'], 'modulo' => $pp['modulo'], 'url' => $pp['url'], 'urgencia' => $pp['urgencia']];
+        }
+        Cache::put($claveDatos, $datos, now()->addDays(2));
+        $resueltosIds = array_values(array_diff($vistos, $actuales));
+
+        // Lo marcado a mano: hoy cuenta como hecho; de otro día y aún pendiente, vuelve con su nota.
+        $claveMarcas = 'mien.marcados.'.$usuario->id;
+        $marcas = (array) Cache::get($claveMarcas, []);
+        $marcados = [];
+        $siguen = [];
+        foreach ($marcas as $id => $fecha) {
+            if (! in_array($id, $actuales, true)) {
+                unset($marcas[$id]);
+            } elseif ($fecha === $dia) {
+                $marcados[] = (string) $id;
+            } else {
+                $siguen[] = (string) $id;
+                unset($marcas[$id]);
+            }
+        }
+        Cache::forever($claveMarcas, $marcas);
+        if ($siguen !== []) {
+            Cache::put('mien.siguen.'.$usuario->id.'.'.$dia, array_values(array_unique([...(array) Cache::get('mien.siguen.'.$usuario->id.'.'.$dia, []), ...$siguen])), now()->addDays(2));
+        }
+
         return ['pendientes' => $pendientes, 'urgentes' => count(array_filter($pendientes, fn (array $p): bool => $p['urgencia'] === 'urgente')),
-            'resueltos' => count(array_diff($vistos, $actuales)), 'resueltosIds' => array_values(array_diff($vistos, $actuales))];
+            'resueltos' => count($resueltosIds) + count($marcados), 'resueltosIds' => $resueltosIds,
+            'hechos' => array_values(array_filter(array_map(fn (string $id): ?array => $datos[$id] ?? null, $resueltosIds))),
+            'marcados' => $marcados, 'siguen' => (array) Cache::get('mien.siguen.'.$usuario->id.'.'.$dia, [])];
+    }
+
+    /** MV-135: marcar a mano en la columna (algo resuelto fuera del sistema) o desmarcarlo. */
+    public function marcar(User $usuario, string $id, bool $hecho): void
+    {
+        $marcas = (array) Cache::get('mien.marcados.'.$usuario->id, []);
+        if ($hecho) {
+            $marcas[$id] = Calendario::hoy();
+        } else {
+            unset($marcas[$id]);
+        }
+        Cache::forever('mien.marcados.'.$usuario->id, $marcas);
     }
 
     private static function urgencia(string $u): string

@@ -71,6 +71,9 @@
             .tq-mien-bloque { background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 16px; padding: 20px 22px; box-shadow: var(--m-sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
             .tq-mien-bloque h2 { margin: 0; font-size: 17px; font-weight: 700; }
             .tq-mien-bloque-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+            .tq-mien-anclar { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--m-borde); background: var(--m-sup); color: var(--m-suave); border-radius: 8px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+            .tq-mien-anclar:hover { color: var(--m-texto); border-color: color-mix(in oklab, var(--m-texto) 35%, transparent); }
+            html.tq-mien-anclado .tq-mien-anclar { display: none; }
             .tq-mien-der { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
             .tq-mien-grupo { display: flex; flex-direction: column; gap: 8px; }
             .tq-mien-lista { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
@@ -188,7 +191,8 @@
         <div class="tq-mien-cuerpo" @if ($roles === [] && $vigilar === []) style="grid-template-columns: minmax(0, 1fr)" @endif>
             {{-- 3 · Para hoy --}}
             <section class="tq-mien-bloque" id="para-hoy" aria-label="Para hoy" style="scroll-margin-top: 80px">
-                <div class="tq-mien-bloque-cab"><h2>Para hoy</h2><span class="tq-mien-etiqueta">{{ $total === 0 ? '' : $total.($total === 1 ? ' pendiente' : ' pendientes') }}</span></div>
+                <div class="tq-mien-bloque-cab"><h2>Para hoy</h2><span style="display: inline-flex; align-items: center; gap: 12px"><span class="tq-mien-etiqueta">{{ $total === 0 ? '' : $total.($total === 1 ? ' pendiente' : ' pendientes') }}</span>
+                    <button type="button" class="tq-mien-anclar" x-on:click="Livewire.dispatch('tq-mien-anclar')" title="Anclar la lista de hoy al costado, para tenerla a la vista en todos los módulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 15px; height: 15px"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5Z"/><path d="M12 14v6"/></svg> Anclar</button></span></div>
                 @if ($total === 0)
                     <div class="tq-mien-vacio">
                         <svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="tq-mien-g" cx="38%" cy="30%"><stop offset="0" stop-color="#FFF5C8"/><stop offset="1" stop-color="#E3A920" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="64" r="44" fill="#F5C842"/><circle cx="60" cy="64" r="44" fill="url(#tq-mien-g)" opacity=".5"/><path d="M42 62 Q48 54 54 62 M66 62 Q72 54 78 62" stroke="#3B2A00" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M47 76 Q60 90 73 76" stroke="#3B2A00" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="6" ry="3.5" fill="#FF8A7A" opacity=".4"/><ellipse cx="82" cy="74" rx="6" ry="3.5" fill="#FF8A7A" opacity=".4"/></svg>

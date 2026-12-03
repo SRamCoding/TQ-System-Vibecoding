@@ -19,6 +19,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   pantalla; el clic normal sigue igual. Todo lo que navega es un enlace de verdad.
 - **MV-132** (plataforma) · Paginar, filtrar, buscar, ordenar, cambiar de pestaña interna o abrir un panel actualiza
   solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
+- **MV-135** (plataforma) · La columna de Mien anclado vive en el diseño general: la app se acomoda a su izquierda
+  (detalle en `op-mien.md`).
 - **MV-134** (plataforma) · El buscador de arriba busca de verdad: documentos, personas, pantallas y acciones de
   todos los módulos, según los permisos, en una ventana centrada con Ctrl + K o «/», agrupado y resaltado.
 

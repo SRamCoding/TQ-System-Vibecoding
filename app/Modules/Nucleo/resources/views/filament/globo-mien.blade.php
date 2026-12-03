@@ -86,8 +86,11 @@
                 @endif
             @endif
             <div class="tq-globo-pie">
-                <span style="color: var(--g-suave); font-size: 12px">Toca un número para verlo en Mien</span>
-                <a href="/mien" wire:navigate>Abrir Mien</a>
+                <span style="color: var(--g-suave); font-size: 12px">Toca un número para verlo</span>
+                <span style="display: inline-flex; gap: 12px; align-items: center">
+                    <button type="button" x-on:click="Livewire.dispatch('tq-mien-anclar'); cerrar()" style="display: inline-flex; gap: 4px; align-items: center; color: var(--g-suave); font-weight: 600; background: none; border: 0; cursor: pointer; font-size: 13px" title="Anclar la lista de hoy al costado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 15px; height: 15px"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5Z"/><path d="M12 14v6"/></svg> Anclar</button>
+                    <a href="/mien" wire:navigate>Abrir Mien</a>
+                </span>
             </div>
         </div>
     </div>

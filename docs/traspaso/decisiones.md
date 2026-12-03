@@ -1589,3 +1589,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma (núcleo) y todos los módulos
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.7: el buscador de arriba busca de verdad (MV-134)»
+
+### MV-135 · 2026-12-03 · Anclar Mien: la lista del día al costado mientras se navega
+
+- **Ficha:** `fichas/op-mien.md` (y `op-plataforma.md`)
+- **Dijo Sebastián:** (observaciones-15, punto 5) «Poder anclar los pendientes de Mien a un costado de la pantalla,
+  como pantalla compartida, y seguir navegando por los demás módulos con la lista siempre a la vista». «Botón
+  “Anclar” (ícono de chincheta) en Mien y en el globo de Mien. Se abre una columna angosta a la derecha (≈320 px; se
+  puede ensanchar arrastrando el borde) y el resto de la app se acomoda a su izquierda: no tapa nada. Queda anclada al
+  cambiar de módulo y al recargar … Se puede plegar a una tira delgada con el número de pendientes y el anillo.»
+  «Arriba, el anillo dorado del día y “3 de 7 hechos”; debajo, los pendientes de hoy … cada uno con una casilla, su
+  ícono de módulo y su frase corta.» Se marca solo (al resolverse en su módulo: se tacha, el anillo avanza y baja a
+  «Hechos hoy») o a mano («marcado por ti»); «Decidido por Sebastián: si el sistema todavía lo ve pendiente, al día
+  siguiente vuelve a aparecer con la nota “Lo marcaste, pero sigue pendiente en Finanzas”; desmarcar lo devuelve en
+  el momento». «Clic en un pendiente: abre su pantalla en el lado grande … y lo resalta (“estás aquí”). Su acción
+  rápida … también se puede hacer desde la columna.» Lo nuevo entra con un destello. «En pantallas angostas (menos de
+  ≈1200 px), anclada se vuelve un panel que se abre y cierra desde la estrella … Esc no la desancla.»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha de Mien y plataforma (la columna vive en el diseño general de la app)
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.5: anclar Mien al costado (MV-135)»

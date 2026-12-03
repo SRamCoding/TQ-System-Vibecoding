@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Pages;
 
-use App\Modules\Nucleo\Mien\AccionMien;
+use App\Modules\Nucleo\Filament\Concerns\ResuelvePendientesMien;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Mien\TipoPendiente;
@@ -13,12 +13,9 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
-use RuntimeException;
-use Throwable;
 
 /**
  * «Mien» (plan 1.4l; observación 14.1, MV-126, lienzo `docs/vibe/pedidos/lienzos/mien/mien.html`): la mesa de trabajo de
@@ -28,6 +25,8 @@ use Throwable;
  */
 final class Mien extends Page
 {
+    use ResuelvePendientesMien;
+
     protected static ?string $slug = 'mien';
 
     protected static ?string $title = 'Mien';
@@ -53,6 +52,18 @@ final class Mien extends Page
     public function getHeading(): string
     {
         return '';
+    }
+
+    /** Lo que hace el trait al resolver: las filas ya no entran animadas. */
+    protected function alResolver(): void
+    {
+        $this->entrada = false;
+    }
+
+    /** MV-131: desde Mien, lo que lleva a otra pantalla se abre en otra pestaña; Mien queda abierto. */
+    protected function abrirDestino(string $url): void
+    {
+        $this->js('window.open('.json_encode($url).", '_blank')");
     }
 
     private function usuario(): User
@@ -128,75 +139,6 @@ final class Mien extends Page
             'roles' => $roles, 'cifras' => $this->rol === null ? [] : $tablero->cifrasDe($u, $this->rol),
             'vigilar' => $tablero->vigilarDe($u), 'fuentes' => count($registro->catalogo()), 'revisado' => $ahora->format('H:i'),
         ];
-    }
-
-    /** El pendiente con ese id, si todavía le toca a la persona. */
-    private function pendiente(string $id): ?array
-    {
-        return collect(app(RegistroPendientesMien::class)->pendientesDe($this->usuario()))->firstWhere('id', $id);
-    }
-
-    /** Resolver un pendiente que no pide nada (aprobar un gasto, firmar): ahí mismo, sin ventana. */
-    public function resolverYa(string $id): void
-    {
-        $this->entrada = false;
-        $p = $this->pendiente($id);
-        $accion = $p === null || $p['mien'] === null ? null : app(RegistroPendientesMien::class)->accion((string) $p['mien']['accion']);
-        if ($accion === null) {
-            return;
-        }
-        if (($accion->formulario)($p['mien']['args']) !== []) {
-            $this->mountAction('resolver', ['id' => $id]);
-
-            return;
-        }
-        $this->ejecutar($accion, $p['mien']['args'], []);
-        if ($p['mien']['accion'] === 'nucleo.leer-aviso') {
-            // MV-131: desde Mien, lo que lleva a otra pantalla se abre en otra pestaña; Mien queda abierto.
-            $this->js('window.open('.json_encode((string) $p['mien']['args']['url']).", '_blank')");
-        }
-    }
-
-    private function ejecutar(AccionMien $accion, array $args, array $data): void
-    {
-        if ($accion->permiso !== null && ! $this->usuario()->can($accion->permiso)) {
-            Notification::make()->danger()->title('No tienes permiso para hacerlo aquí.')->send();
-
-            return;
-        }
-        try {
-            ($accion->hacer)($args, $data);
-            if ($accion->exito !== '') {
-                Notification::make()->success()->title($accion->exito)->send();
-            }
-        } catch (RuntimeException $e) {
-            Notification::make()->danger()->title($e->getMessage())->send();
-        } catch (Throwable $e) {
-            report($e);
-            Notification::make()->danger()->title('No se pudo: '.mb_substr($e->getMessage(), 0, 120))->send();
-        }
-    }
-
-    /** Resolver un pendiente que pide datos (programar un pago: fecha y cuenta), en una ventana chica. */
-    public function resolverAction(): Action
-    {
-        $def = function (array $arguments): array {
-            $p = $this->pendiente((string) ($arguments['id'] ?? ''));
-
-            return [$p, $p === null || $p['mien'] === null ? null : app(RegistroPendientesMien::class)->accion((string) $p['mien']['accion'])];
-        };
-
-        return Action::make('resolver')->modalWidth('md')
-            ->modalHeading(fn (array $arguments): string => ($def($arguments)[1]?->titulo ?? 'Resolver'))
-            ->modalDescription(fn (array $arguments): string => (string) ($def($arguments)[0]['detalle'] ?? 'Ya no está pendiente.'))
-            ->schema(fn (array $arguments): array => ($a = $def($arguments)) && $a[1] !== null ? ($a[1]->formulario)($a[0]['mien']['args']) : [])
-            ->action(function (array $arguments, array $data) use ($def): void {
-                [$p, $accion] = $def($arguments);
-                if ($accion !== null) {
-                    $this->ejecutar($accion, $p['mien']['args'], $data);
-                }
-                $this->entrada = false;
-            });
     }
 
     /** Clic en una cifra: de dónde sale (la fórmula con los números de hoy y las filas que la forman). */

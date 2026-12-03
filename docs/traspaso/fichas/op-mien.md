@@ -27,6 +27,8 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-135** (Mien y plataforma) · Anclar Mien: la lista de hoy en una columna a la derecha de toda la app, que se
+  marca sola al resolverse en su módulo o a mano con la casilla, y sigue anclada al cambiar de módulo y al recargar.
 - **MV-132** (Mien y plataforma) · Cada grupo de «Para hoy» con páginas de 5 («1–5 de 12», ‹ › y puntitos hasta seis
   páginas); el título sigue con el total; pasar de página mueve solo ese grupo, deslizando sus filas.
 - **MV-131** (plataforma) · Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (filas, botones
@@ -107,6 +109,26 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 - En caché: el último rol elegido por persona y los pendientes vistos hoy por persona (para «resueltos»).
 - La lista de tipos y de dónde nace cada uno: `docs/vibe/pedidos/inventario-pendientes-mien.md`.
 
+- **Mien anclado (MV-135).** Botón «Anclar» (chincheta) en el encabezado de «Para hoy» de Mien y en el pie del globo
+  de la estrella. Se abre una columna a la derecha (320 px; arrastrando su borde izquierdo, de 280 a 560 px) y toda
+  la app se acomoda a su izquierda (la barra de arriba, el contenido; el muelle, el chat del asistente y los avisos se
+  corren): no tapa nada. Queda anclada al cambiar de módulo y al recargar, hasta que se toca «Desanclar» (chincheta
+  tachada). Arriba: el anillo dorado y «3 de 7 hechos», «Abrir Mien» (estrella), «Plegar» (›) y «Desanclar». Debajo,
+  los pendientes de hoy en los grupos de «Para hoy» (Urgente, Esta semana, Para saber), cinco por página con
+  «1–5 de 77» y ‹ ›, cada uno con su casilla, el ícono de su módulo y su frase (hasta dos líneas); si se resuelve ahí
+  mismo, su botón (Aprobar, Programar; dorado en los urgentes). Al final, «Hechos hoy · N», tachados.
+  - **Se marca solo:** al resolverse algo en otra parte de la pantalla (cualquier acción de Livewire) o cada 45 s, la
+    columna se actualiza: lo resuelto deja su grupo y aparece en «Hechos hoy» con un tachado animado; el anillo avanza.
+  - **A mano:** la casilla lo tacha con «✋ marcado por ti» y cuenta como hecho; tocarla otra vez lo devuelve. Si al
+    día siguiente el sistema todavía lo ve pendiente, vuelve con «Lo marcaste, pero sigue pendiente en <módulo>».
+  - **Clic en un pendiente:** abre su pantalla en el lado grande (sin recargar; Ctrl + clic en otra pestaña) y queda
+    resaltado con una barra azul («estás aquí») mientras se esté en esa pantalla.
+  - **Lo nuevo** que llega mientras está anclada entra primero en su grupo con un destello dorado suave.
+  - **Plegada:** una tira de 46 px con el anillo chico y el número de pendientes; un clic la despliega.
+  - **Pantallas de menos de 1200 px:** anclada no ocupa lugar; la estrella abre y cierra la columna como panel por
+    encima (desde debajo de la barra de arriba). Esc cierra el panel pero no desancla; en pantallas anchas Esc no la
+    toca.
+
 ## Reglas y números
 
 - **Regla para todo lo que venga:** un estado nuevo que espera la acción de alguien declara su tipo de pendiente
@@ -141,6 +163,10 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   permisos de módulos) ve «Nada pendiente para hoy».
 
 ## Supuestos sin confirmar
+
+- **Columna anclada (MV-135):** lo marcado a mano cuenta en el anillo de Mien y de su globo también (son el mismo
+  anillo), pero sigue en «Para hoy» de Mien, porque para el sistema está pendiente. La preferencia (anclada, plegada,
+  ancho) es por persona, no por equipo. En la columna los pendientes van uno por uno (sin juntar los del mismo tipo).
 
 - Tipos que quedan para la siguiente pasada (en el inventario, «Lo que queda fuera»): cuenta con ejecutivo inactivo,
   oportunidad estancada, jefe de proyecto inactivo, partida sin responsable, requerimiento rechazado, retención por

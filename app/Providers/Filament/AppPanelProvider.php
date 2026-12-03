@@ -12,6 +12,7 @@ use App\Modules\Nucleo\Filament\BienvenidaConfiguracion;
 use App\Modules\Nucleo\Filament\BordeBarraLateral;
 use App\Modules\Nucleo\Filament\BuscadorGeneral;
 use App\Modules\Nucleo\Filament\CampanaAvisos;
+use App\Modules\Nucleo\Filament\ColumnaMien;
 use App\Modules\Nucleo\Filament\Desarrollo\BarraDesarrollo;
 use App\Modules\Nucleo\Filament\GloboMien;
 use App\Modules\Nucleo\Filament\GranMomentoEnPantalla;
@@ -135,6 +136,9 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => ModoDesarrollo::activo() ? Livewire::mount(BarraDesarrollo::class) : '')
             // Observación 15.7 (MV-134): el buscador de arriba, al lado de la campana (Ctrl + K o «/»).
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): string => Filament::auth()->check() ? Livewire::mount(BuscadorGeneral::class) : '')
+            // Observación 15.5 (MV-135): Mien anclado: su lugar en el diseño (en el <head>, sin salto) y la columna, viva entre pantallas.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => ($u = $this->usuario()) === null ? '' : view('nucleo::filament.columna-mien-arranque', ['prefs' => ColumnaMien::preferencias($u)])->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => Filament::auth()->check() ? self::persistir('tq-columna-mien', Livewire::mount(ColumnaMien::class)) : '')
             // Observación 15.1 (MV-130): Esc cierra lo último que se abrió, en toda la app (una pila de capas).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.capas')->render())
             // Observación 15.3 (MV-131): Ctrl + clic o la rueda abren en otra pestaña lo que no es un <a> (filas, tarjetas).
