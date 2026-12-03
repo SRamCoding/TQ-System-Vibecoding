@@ -308,7 +308,7 @@ final readonly class FinanzasService
 
     /**
      * El flujo de caja por mes: lo real (movimientos) y lo proyectado (por cobrar y por pagar según su vencimiento o
-     * fecha programada).
+     * fecha programada; MV-125: en los meses siguientes, también servicios recurrentes y planilla).
      *
      * @return list<array{mes: string, ingresos: string, egresos: string, neto: string, proyectado: bool}>
      */
@@ -325,16 +325,40 @@ final readonly class FinanzasService
             $ing = $real('ingreso');
             $egr = $real('egreso');
 
+            // MV-125: en los meses que vienen (después de este) también salen los servicios recurrentes y la planilla
+            // (el costo empresa de la última planilla calculada).
+            if ($clave > $hoy) {
+                $egr = bcadd($egr, $this->serviciosDelMes($mes), 2);
+                $egr = bcadd($egr, (string) (DB::table('planilla_lineas')->where('planilla_id', DB::table('planillas')->orderByDesc('periodo')->value('id'))->sum('costo_empresa') ?: '0'), 2);
+            }
+
             if ($clave >= $hoy) {
-                $ing = bcadd($ing, (string) (Comprobante::query()->where('clase', 'venta')->where('estado', 'por_cobrar')->whereYear('vencimiento', $y)->whereMonth('vencimiento', $m)->sum('saldo') ?: '0'), 2);
+                // MV-125: lo vencido sin cobrar ni pagar cae en el mes actual (es cuando toca cobrarlo o pagarlo).
+                $enMes = fn (string $col) => $clave === $hoy ? "{$col} <= ?" : "to_char({$col}, 'YYYY-MM') = ?";
+                $valor = $clave === $hoy ? $mes->endOfMonth()->toDateString() : $clave;
+                $ing = bcadd($ing, (string) (Comprobante::query()->where('clase', 'venta')->where('estado', 'por_cobrar')->whereRaw($enMes('vencimiento'), [$valor])->sum('saldo') ?: '0'), 2);
                 $egr = bcadd($egr, (string) (Comprobante::query()->where('clase', 'compra')->whereIn('estado', ['por_programar', 'programado'])
-                    ->whereRaw('EXTRACT(YEAR FROM COALESCE(pago_programado, vencimiento)) = ? AND EXTRACT(MONTH FROM COALESCE(pago_programado, vencimiento)) = ?', [$y, $m])->sum('saldo') ?: '0'), 2);
+                    ->whereRaw($enMes('COALESCE(pago_programado, vencimiento)'), [$valor])->sum('saldo') ?: '0'), 2);
             }
 
             $filas[] = ['mes' => $clave, 'ingresos' => bcadd($ing, '0', 2), 'egresos' => bcadd($egr, '0', 2), 'neto' => bcsub($ing, $egr, 2), 'proyectado' => $clave >= $hoy];
         }
 
         return $filas;
+    }
+
+    /** MV-125: lo que cuestan en un mes los servicios recurrentes vigentes (los anuales, en el mes en que empezaron). */
+    private function serviciosDelMes(CarbonImmutable $mes): string
+    {
+        $total = '0';
+        foreach (DB::table('servicios_vigencia')->where('desde', '<=', $mes->endOfMonth()->toDateString())->where('hasta', '>=', $mes->toDateString())->get() as $s) {
+            $toca = match ($s->periodicidad) {
+                'mensual' => true, 'anual' => CarbonImmutable::parse($s->desde)->month === $mes->month, default => false,
+            };
+            $total = $toca ? bcadd($total, (string) $s->monto_periodo, 2) : $total;
+        }
+
+        return $total;
     }
 
     private function movimiento(CarbonImmutable $fecha, string $tipo, string $cuenta, string $monto, string $concepto, ?int $comprobanteId, ?int $proyectoId, ?int $fondoId = null): void

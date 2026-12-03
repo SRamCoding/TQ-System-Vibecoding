@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Erp\Finanzas\Filament\Pages;
+
+use App\Modules\Erp\Finanzas\Models\MovimientoCaja;
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use BackedEnum;
+
+/**
+ * Observación 13.7 (MV-125): Caja y bancos (une Flujo de caja y Conciliación). Una tarjeta por cuenta con su saldo de
+ * hoy y lo que falta conciliar; el gráfico de barras del flujo por mes (lo proyectado en tono suave, la línea del saldo
+ * acumulado, el mes en que se vuelve negativo en coral), con zoom para acercar y alejar; y los movimientos de la cuenta
+ * elegida con «Por conciliar» y «Conciliados»: conciliar es un clic en la fila.
+ */
+final class CajaBancos extends Base
+{
+    protected static ?string $slug = 'caja-bancos';
+
+    protected static ?string $title = 'Caja y bancos';
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-library';
+
+    protected string $view = 'finanzas::tesoreria.caja-bancos';
+
+    public string $cuenta = FinanzasService::CUENTAS[0];
+
+    public bool $conciliados = false;
+
+    public function elegirCuenta(string $cuenta): void
+    {
+        if (in_array($cuenta, FinanzasService::CUENTAS, true)) {
+            $this->cuenta = $cuenta;
+        }
+    }
+
+    /** Clic en una fila: la concilia (o, en «Conciliados», la devuelve a por conciliar). */
+    public function alternar(int $id): void
+    {
+        if (! self::puede(FinanzasService::PERMISO_PAGAR)) {
+            return;
+        }
+        app(FinanzasService::class)->conciliar($id, ! $this->conciliados);
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        $t = app(TesoreriaService::class);
+        $cuentas = $t->cuentas();
+        $actual = collect($cuentas)->firstWhere('cuenta', $this->cuenta);
+
+        return ['cuentas' => $cuentas, 'grafico' => $t->grafico(), 'movimientos' => $t->movimientos($this->cuenta, $this->conciliados),
+            'porConciliar' => $actual['por_conciliar'] ?? 0, 'conciliadosN' => MovimientoCaja::query()->where('cuenta', $this->cuenta)->where('conciliado', true)->count(),
+            'puede' => self::puede(FinanzasService::PERMISO_PAGAR)];
+    }
+}

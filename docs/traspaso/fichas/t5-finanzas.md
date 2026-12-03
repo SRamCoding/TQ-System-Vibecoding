@@ -1,11 +1,13 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
-- **Estado:** en curso (v5, décima tanda; la v3 quedó aprobada)
-- **Versión:** v5
+- **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
+- **Versión:** v6
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v1`
+- **Fuentes del diseño (v6):** lienzo `docs/vibe/pedidos/lienzos/finanzas/finanzas.html` (hecho por el agente y
+  aprobado por Sebastián: «así me gusta»).
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-04.md` a `flujo-07.md`; `docs/vibe/ruta-mvp.md` (tramo 5).
 
 ## Qué hace
@@ -20,6 +22,7 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-125** (cruza módulos) · Finanzas cuenta el camino del dinero que sale en cinco cajas con el lenguaje de Gerencia de proyectos (cifras, chips, tarjetas, panel, colores por estado): Por pagar (tablero arrastrable), Caja y bancos (cuentas, gráfico del flujo con zoom para acercar y alejar, movimientos por conciliar), Fondos y rendiciones, Servicios recurrentes y Para el contador. Reemplaza las seis cajas de antes.
 - **MV-021** (cruza módulos) · Comprobantes se parte: Facturas emitidas y Cobranzas (Facturación y cobranza) y
   Facturas de proveedor (Finanzas).
 - **MV-016** (cruza módulos) · Sus pantallas se reparten entre Techquk, Facturación y cobranza y Finanzas.
@@ -32,8 +35,57 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 ## Pantallas y navegación
 
 - **Inicio (MV-016, MV-021):** «¿Cuánto se ganó?» en Techquk; «Facturas emitidas» y «Cobranzas» en Facturación y
-  cobranza; «Facturas de proveedor», «Tablero de pagos», «Flujo de caja y conciliación», «Rendiciones», «Servicios con
-  vigencia» y «Para el contador» en Finanzas.
+  cobranza; v6 (MV-125): en Finanzas, cinco cajas: «Por pagar», «Caja y bancos», «Fondos y rendiciones», «Servicios
+  recurrentes» y «Para el contador» (la portada del proceso con su barra y sus cinco cajas). Las direcciones de las
+  cajas de antes (`/facturas-proveedor`, `/tablero-pagos`, `/flujo-caja`, `/rendiciones`, `/servicios-vigencia`)
+  llevan a las nuevas.
+- **Lenguaje de las cinco cajas (v6):** cuatro cifras arriba donde aplica, chips de filtro con su cantidad, tarjetas
+  con borde del color de su estado (coral vencido, ámbar por vencer, azul programado o abierto, verde pagado,
+  conciliado o rendido), panel deslizante al clic, montos «S/ 1,234.56» con cifras alineadas. Sin tablas sueltas salvo
+  la lista de movimientos. Claro y oscuro, con estilos propios (ninguna clase que la app no carga).
+- **Por pagar** `/por-pagar` (v6): cifras **Vencido** (saldo y cuántas facturas abiertas con vencimiento pasado),
+  **Vence esta semana** (próximos 7 días), **Programado** y **Pagado este mes** (egresos del mes con factura de compra).
+  Chips Todas · Vencidas · Por vencer · No cuadra y buscador por proveedor, número o proyecto. Tablero de tres columnas
+  con su cantidad y total: **Por programar** (en el orden que dejó Tesorería; si no, por vencimiento), **Programado**
+  (por fecha) y **Pagado · últimos 30 días**. Cada tarjeta: proveedor, número · proyecto (o «Gasto directo»), monto y
+  «venció hace 4 días» (coral), «vence en 3 días» (ámbar hasta 7 días) o «vence en 16 días»; en Programado «Pago 04/12 ·
+  Banco Norte» (y «venció hace…» si ya venció); en Pagado «Op. 0048213 · 01/12». Si el cruce de tres vías no cuadra, el
+  aviso coral «El cruce de tres vías no cuadra · …. No se paga hasta resolverlo.». **Arrastrar**: a Programado pide
+  fecha de pago (el viernes siguiente propuesto) y cuenta; a Pagado, número de operación y fecha; de Programado a Por
+  programar vuelve sin fecha ni cuenta; dentro de Por programar se ordena y el orden se guarda; una pagada no vuelve.
+  **Clic**: panel con la factura (proveedor, RUC, origen, proyecto, orden, emisión, vencimiento, subtotal, IGV, total,
+  detracción, pago programado, operación; **cruce de tres vías** por línea con pedido, recibido —coral si falta— e
+  importe; guías de remisión; notas de crédito; pago). Botones arriba: **Leer factura por XML**, **Registrar factura**
+  y **Notas de crédito por recibir (N)**.
+- **Caja y bancos** `/caja-bancos` (v6): una tarjeta por cuenta (Banco Norte, Banco del Pacífico, Banco de la Nación ·
+  detracciones, Caja) con su saldo de hoy (entradas menos salidas; negativo en coral) y «N movimientos por conciliar» o
+  «Todo conciliado»; la elegida resaltada. **Gráfico de barras del flujo por mes**: ingresos (verde) y egresos (coral),
+  lo proyectado en tono suave y con «*», la línea azul del saldo acumulado de todas las cuentas; el primer mes
+  proyectado con saldo negativo, sombreado y en coral con «El saldo se vuelve negativo en feb. 27: − S/ 139,205.07».
+  **Zoom** (pedido de Sebastián): botones +, − y Todo, rueda del ratón (acerca o aleja alrededor del puntero), pellizco
+  en pantallas táctiles y arrastrar para moverse por los meses; de 3 meses a los 19 que hay (12 atrás y 6 adelante);
+  abre en 12 meses (5 atrás, el actual y 6 adelante). Al pasar el puntero, cada barra y punto dice su monto. Debajo, los
+  movimientos de la cuenta elegida con chips **Por conciliar N** y **Conciliados N**: fecha, movimiento, con qué
+  cuadra (comprobante y si es cobro o pago, el fondo, o «Sin documento»), monto con signo; un clic en la fila concilia
+  (en Conciliados, la devuelve a por conciliar).
+- **Fondos y rendiciones** `/fondos` (v6): cifras Entregado y abierto, Por rendir (con cuántos gastos por aprobar),
+  Abiertos hace más de 15 días (y el primero) y Rendido este mes. Chips Todos · Abiertos · Por rendir · Rendidos. Una
+  tarjeta por fondo: a quién, código · proyecto (y «caja chica»), barra de lo gastado, «Gastado S/ … de S/ …», «Saldo
+  S/ …», «Abierto hace N días» (coral si pasa de 15) o «Rendido en N días», y «N gastos por aprobar». **Clic**: panel
+  con cifras (entregado, gastado, saldo), **Registrar gasto** (fecha, gasto, comprobante, monto, partida, foto),
+  **Leer nota por foto** (partida y foto: la IA llena el resto, queda por aprobar) y **Rendir fondo** (sin gastos por
+  aprobar); la lista de gastos con su foto (o un ícono de comprobante), fecha, comprobante, «leído de la foto por IA,
+  revisar», monto y **Observar** / **Aprobar** o su estado. Arriba, **Entregar fondo**.
+- **Servicios recurrentes** `/servicios-recurrentes` (v6, antes «Servicios con vigencia»): chips Todos · Vencen en 30
+  días · Pago este mes; una tarjeta por servicio: descripción, tipo · proveedor · proyecto o «Empresa», «S/ 850.00 /
+  mes» (o «/ año», «/ una vez»), «Próximo pago dd/mm/aaaa» (azul si es este mes) o «Sin pagos pendientes», «Contrato
+  hasta el …» (coral e insignia «Vence en N días» si faltan menos de 30) y **Orden del periodo** (confirma y emite la
+  orden aprobada y conforme). Arriba, **Nuevo servicio**.
+- **Para el contador** `/exportar-contador` (v6): una tarjeta por mes (los seis anteriores al actual) con ventas,
+  compras y movimientos (cuántos y total), insignia **Exportado** (verde, «Exportado el 05/11 por …») o **Pendiente**
+  (ámbar; «Bajado: ventas; faltan los demás» si se bajó alguno), el aviso «Antes de exportar: 3 movimientos sin
+  conciliar · 1 factura de compra sin XML» y los botones **Ventas**, **Compras** y **Movimientos** (CSV, como antes).
+- *(Lo que sigue hasta «Proyecto → Resumen» describe las pantallas de Finanzas de la v5, reemplazadas por la v6.)*
 - **¿Cuánto se ganó?** `/resultados`: por proyecto, vendido, facturado, por cobrar, costo real, por pagar, **margen
   real** (con su %; rojo si pierde) y caja neta. Cada fila abre el proyecto.
 - **Proyecto → Resumen:** tarjeta **«Resultado real»** (facturado, por cobrar, costo real, por pagar a proveedores,
@@ -104,6 +156,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Datos
 
+- v6: `comprobantes.orden_pago` (orden en «Por programar»), `.cuenta_pago`, `.operacion`; `fondo_gastos.foto_ruta`;
+  tabla `exportaciones_contador` (mes, libro, usuario, cuándo).
 Tablas nuevas `comprobantes` (clase venta o compra, tipo, serie y número, RUC, razón social, emisión, vencimiento,
 subtotal, IGV, total, detracción, proyecto, contrato, valorización, orden, origen, SUNAT, cruce, estado, pago
 programado, saldo; único por clase, RUC y número), `movimientos_caja` (fecha, ingreso o egreso, cuenta, monto,
@@ -112,6 +166,18 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Reglas y números
 
+- **Flujo (v6):** lo vencido sin cobrar ni pagar cae en el mes actual; en los meses siguientes al actual se suman a
+  los egresos los servicios recurrentes vigentes (los mensuales cada mes; los anuales en el mes en que empezaron) y el
+  costo empresa de la última planilla calculada. El saldo acumulado parte de todos los movimientos anteriores al primer
+  mes del gráfico. Es el mismo cálculo que usa el tablero (`FinanzasService::flujo`).
+- **Saldo de una cuenta (v6):** ingresos menos egresos hasta hoy en esa cuenta.
+- **Próximo pago de un servicio (v6):** el día de su inicio en el mes siguiente a su última orden (al año, si es anual);
+  sin orden, este mes (o el de su inicio, si es futuro); ninguno si pasa el fin del contrato.
+- **Mes exportado (v6):** cuando se bajaron sus tres libros; se anota quién y cuándo cada vez.
+- **Fondo por rendir (v6):** abierto con gastos por aprobar; lo gastado no cuenta los observados.
+- **Demo (v6):** F007-00012874 vence en 3 días; F002-00001190 de Importaciones Andinas cobra 20 cámaras y la guía
+  recibió 18 (no cuadra); dos facturas pagadas este mes con su operación; la compra F001-00007731 de S/ 896,800.00 vence
+  el 16/02/2027 y deja el saldo proyectado de febrero en − S/ 139,205.07; octubre exportado, noviembre pendiente.
 - **Margen real** = facturado (sin IGV) − costo ejecutado (órdenes recibidas, horas cerradas, subcontratos y
   rendiciones aprobadas). **Caja neta** = ingresos − egresos del proyecto.
 - Demo: P1 vendido = facturado 1,872,370.44 (con la penalidad), costo 1,978,015.94 → **margen real −105,645.50
@@ -149,6 +215,11 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- (v6) Lo vencido por cobrar cuenta como ingreso del mes actual en la proyección (puede ser optimista).
+- (v6) «Pagado · últimos 30 días» en la tercera columna; «Por rendir» = abierto con gastos por aprobar.
+- (v6) El panel de la factura no muestra PDF: el sistema no guarda el PDF ni el XML de las compras (pendiente de
+  decidir dónde se guardan).
+- (v6) Para el contador muestra los seis meses anteriores al actual.
 - La validación con SUNAT es real pero se activa con las credenciales de la empresa (`SUNAT_CLIENT_ID`,
   `SUNAT_CLIENT_SECRET`, `SUNAT_RUC`); sin ellas queda «Simulado». La lectura de notas por foto llama a la IA solo con
   `IA_CLAVE_ANTHROPIC`; sin ella, el gasto se escribe a mano.
@@ -171,6 +242,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Atajos tomados
 
+- (v6) Las cifras y filtros de las cajas se calculan en PHP sobre las tarjetas ya armadas (no en la base).
+- (v6) La vista de «Por pagar» guarda el orden mandando la lista completa de la columna en cada arrastre.
+- (v6) El gráfico se dibuja en el navegador con SVG propio, sin librería.
 - Estados como texto, sin acciones registradas; consultas directas en las pantallas.
 - El flujo de caja y los resultados se calculan al abrir la página.
 - «Programar» siempre al viernes siguiente.
@@ -182,6 +256,13 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Dónde está en el código
 
+v6: `Finanzas/Services/TesoreriaService.php`, páginas `PorPagar`, `CajaBancos`, `Fondos`, `ServiciosRecurrentes` y
+`ExportarContador` (reescrita), `Filament/Concerns/AccionesFacturaProveedor.php`, vistas `tesoreria/*` (estilos, por-pagar,
+panel-factura, caja-bancos, fondos, panel-fondo, servicios, contador), migración `2026_12_03_200001_finanzas_en_tarjetas.php`,
+redirecciones y foto del gasto en `FinanzasServiceProvider`, datos en `Demo/FinanzasCasosSeeder.php`. Se borraron
+`FacturasProveedor`, `TableroPagos`, `FlujoCaja`, `Rendiciones`, `ServiciosVigencia` y las vistas `tablero-pagos`, `flujo` y
+`exportar`.
+
 Cobranza (MV-110): `Finanzas/Services/{CobranzaService,ConciliacionService}.php`, páginas `FichaFactura` y `Conciliacion`,
 vistas `ficha-factura`, `cobranzas`, `conciliacion`, `pdf/estado-cuenta`, ruta `estado-cuenta/{ruc}` en `routes/web.php`.
 
@@ -192,6 +273,9 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v6** (observaciones-13, punto 7, MV-125): Finanzas de seis cajas a cinco con el estilo de la app; tablero
+  arrastrable; Caja y bancos con gráfico con zoom; fondos en tarjetas con panel; servicios recurrentes; Para el contador
+  por mes con su estado; la proyección del flujo suma lo vencido, servicios y planilla.
 - **v5** (décima tanda, MV-110): ficha de la factura por cobrar, Cobranzas con cifras y antigüedad, conciliación
   bancaria, estado de cuenta en PDF, notas de crédito y débito, factoring. Tablas nuevas `siaf_fases`,
   `requisitos_plantilla`, `factura_requisitos`, `cobranza_gestiones`, `extractos_bancarios`, `extracto_lineas`,

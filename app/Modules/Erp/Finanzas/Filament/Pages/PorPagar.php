@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Erp\Finanzas\Filament\Pages;
+
+use App\Modules\Erp\Almacen\Services\AlmacenService;
+use App\Modules\Erp\Finanzas\Filament\Concerns\AccionesFacturaProveedor;
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Tiempo\Calendario;
+use BackedEnum;
+use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Observación 13.7 (MV-125): Por pagar (une Facturas de proveedor y Tablero de pagos). Cuatro cifras, chips, y un tablero
+ * de tres columnas (Por programar, Programado, Pagado) cuyas tarjetas se arrastran: a Programado pide fecha y cuenta, a
+ * Pagado el número de operación; dentro de «Por programar», el orden que deja Tesorería se guarda. Clic: el panel con la
+ * factura (detalle, orden, guía, notas de crédito y pago).
+ */
+final class PorPagar extends Base
+{
+    use AccionesFacturaProveedor;
+
+    protected static ?string $slug = 'por-pagar';
+
+    protected static ?string $title = 'Por pagar';
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-arrow-down';
+
+    protected string $view = 'finanzas::tesoreria.por-pagar';
+
+    /** todas | vencidas | por_vencer | no_cuadra */
+    public string $filtro = 'todas';
+
+    public string $buscar = '';
+
+    public function filtrar(string $filtro): void
+    {
+        $this->filtro = $this->filtro === $filtro ? 'todas' : $filtro;
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        $datos = app(TesoreriaService::class)->porPagar();
+        $todas = array_merge(...array_values($datos['columnas']));
+        $abiertas = array_filter($todas, fn (array $t): bool => $t['estado'] !== 'pagado');
+        $cumple = fn (array $t): bool => match ($this->filtro) {
+            'vencidas' => $t['estado'] !== 'pagado' && $t['dias'] < 0,
+            'por_vencer' => $t['estado'] !== 'pagado' && $t['dias'] >= 0 && $t['dias'] <= TesoreriaService::DIAS_SEMANA,
+            'no_cuadra' => $t['no_cuadra'],
+            default => true,
+        };
+        $q = mb_strtolower(trim($this->buscar));
+        $busca = fn (array $t): bool => $q === '' || str_contains(mb_strtolower($t['proveedor'].' '.$t['numero'].' '.$t['proyecto']), $q);
+
+        return [
+            'cifras' => $datos['cifras'],
+            'columnas' => array_map(fn (array $col): array => array_values(array_filter($col, fn (array $t): bool => $cumple($t) && $busca($t))), $datos['columnas']),
+            'cuentas' => [
+                'todas' => count($todas), 'vencidas' => count(array_filter($abiertas, fn (array $t): bool => $t['dias'] < 0)),
+                'por_vencer' => count(array_filter($abiertas, fn (array $t): bool => $t['dias'] >= 0 && $t['dias'] <= TesoreriaService::DIAS_SEMANA)),
+                'no_cuadra' => count(array_filter($todas, fn (array $t): bool => $t['no_cuadra'])),
+            ],
+            'puede' => self::puede(FinanzasService::PERMISO_PAGAR),
+        ];
+    }
+
+    /** Se soltó una tarjeta en una columna; `$orden` es cómo quedó «Por programar» de arriba abajo. */
+    public function soltar(int $id, string $columna, array $orden = []): void
+    {
+        if (! self::puede(FinanzasService::PERMISO_PAGAR)) {
+            return;
+        }
+        $estado = (string) DB::table('comprobantes')->where('id', $id)->where('clase', 'compra')->value('estado');
+
+        match (true) {
+            $columna === 'programado' && $estado !== 'programado' && $estado !== 'pagado' => $this->mountAction('programarPago', ['id' => $id]),
+            $columna === 'pagado' && $estado !== 'pagado' => $this->mountAction('pagarFactura', ['id' => $id]),
+            $columna === 'por_programar' && $estado === 'programado' => $this->hacer(fn () => app(TesoreriaService::class)->desprogramar($id), 'Vuelve a «Por programar».'),
+            $columna === 'por_programar' && $estado === 'por_programar' => app(TesoreriaService::class)->reordenar($orden),
+            $estado === 'pagado' && $columna !== 'pagado' => Notification::make()->warning()->title('Una factura pagada no vuelve atrás.')->send(),
+            default => null,
+        };
+
+        if ($columna === 'por_programar' && $estado === 'programado' && $orden !== []) {
+            app(TesoreriaService::class)->reordenar($orden);
+        }
+    }
+
+    private static function resumen(array $arguments): string
+    {
+        $c = DB::table('comprobantes')->find($arguments['id'] ?? 0);
+
+        return $c === null ? '' : "{$c->razon_social} · {$c->serie_numero} · S/ ".number_format((float) $c->saldo, 2);
+    }
+
+    public function programarPagoAction(): Action
+    {
+        return Action::make('programarPago')->modalHeading('Programar el pago')->modalDescription(fn (array $arguments): string => self::resumen($arguments))
+            ->modalWidth('md')->modalSubmitActionLabel('Programar')
+            ->fillForm(fn (): array => ['fecha' => CarbonImmutable::parse(Calendario::hoy())->next(CarbonImmutable::FRIDAY)->toDateString(), 'cuenta' => FinanzasService::CUENTAS[0]])
+            ->schema([DatePicker::make('fecha')->label('Fecha de pago')->required()->format('Y-m-d'),
+                Select::make('cuenta')->label('Cuenta')->options(array_combine(FinanzasService::CUENTAS, FinanzasService::CUENTAS))->required()])
+            ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(TesoreriaService::class)->programar((int) $arguments['id'], CarbonImmutable::parse($data['fecha']), $data['cuenta']),
+                'Programado para el '.CarbonImmutable::parse($data['fecha'])->format('d/m').'.'));
+    }
+
+    public function pagarFacturaAction(): Action
+    {
+        return Action::make('pagarFactura')->modalHeading('Marcar como pagada')->modalDescription(fn (array $arguments): string => self::resumen($arguments))
+            ->modalWidth('md')->modalSubmitActionLabel('Pagada')
+            ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
+            ->schema([TextInput::make('operacion')->label('Número de operación')->required()->maxLength(40)->placeholder('0048301'),
+                DatePicker::make('fecha')->label('Fecha del pago')->required()->format('Y-m-d')])
+            ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(TesoreriaService::class)->pagar((int) $arguments['id'], (string) $data['operacion'], CarbonImmutable::parse($data['fecha'])),
+                'Pagada: sale del banco y pasa a pagado en sus partidas.'));
+    }
+
+    /** Clic en una tarjeta: el panel con la factura. */
+    public function verFacturaAction(): Action
+    {
+        return Action::make('verFactura')->slideOver()->modalWidth('xl')
+            ->modalHeading(fn (array $arguments): string => (string) DB::table('comprobantes')->where('id', $arguments['id'] ?? 0)->value('serie_numero'))
+            ->modalContent(fn (array $arguments) => view('finanzas::tesoreria.panel-factura', app(TesoreriaService::class)->factura((int) ($arguments['id'] ?? 0))))
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [...$this->accionesDeProveedor(), $this->notasCreditoAction()];
+    }
+
+    /** Observación 10.1: lo devuelto al proveedor deja una nota de crédito pendiente hasta que llega y se registra. */
+    private function notasCreditoAction(): Action
+    {
+        $pendientes = fn (): array => app(AlmacenService::class)->notasCreditoPendientes();
+
+        return Action::make('notasCredito')->color('warning')->icon('heroicon-o-receipt-refund')->modalWidth('2xl')
+            ->label(fn (): string => 'Notas de crédito por recibir ('.count($pendientes()).')')
+            ->hidden(fn (): bool => $pendientes() === [])
+            ->modalHeading('Notas de crédito por recibir')
+            ->schema([
+                Select::make('devolucion')->label('Devolución')->required()
+                    ->options(fn (): array => collect($pendientes())->mapWithKeys(fn (array $d): array => [$d['id'] => "{$d['codigo']} · {$d['proveedor_nombre']} · {$d['descripcion']} · S/ ".number_format((float) $d['monto'], 2)])->all()),
+                TextInput::make('numero')->label('N.° de la nota de crédito')->required()->maxLength(40)->placeholder('FC01-000123'),
+            ])
+            ->action(function (array $data): void {
+                app(AlmacenService::class)->registrarNotaCredito((int) $data['devolucion'], (string) $data['numero']);
+                Notification::make()->success()->title('Nota de crédito registrada.')->send();
+            });
+    }
+}

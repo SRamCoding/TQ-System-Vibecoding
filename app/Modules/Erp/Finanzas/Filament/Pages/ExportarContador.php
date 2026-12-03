@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
-use App\Modules\Nucleo\Tiempo\Calendario;
+use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use BackedEnum;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -15,6 +13,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * MVP rápido (ficha t5-finanzas v2): lo que el contador necesita cada mes, en CSV para Excel: registro de ventas,
  * registro de compras y movimientos de caja y bancos, con la cuenta contable sugerida por plantilla (atajo: plantilla
  * fija en el código, no configurable).
+ *
+ * Observación 13.7 (MV-125): Para el contador. Una tarjeta por mes (los últimos seis) con cuántas ventas, compras y
+ * movimientos lleva, sus totales, su estado (pendiente o exportado: cuándo y quién) y los tres archivos para bajar;
+ * avisa si el mes tiene algo sin conciliar o facturas de compra sin XML.
  */
 final class ExportarContador extends Base
 {
@@ -24,20 +26,26 @@ final class ExportarContador extends Base
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-arrow-down-tray';
 
-    protected string $view = 'finanzas::exportar';
+    protected string $view = 'finanzas::tesoreria.contador';
 
     /** Plantilla de asientos: cuenta del PCGE por libro. */
     public const array CUENTAS = ['venta' => ['12121 Facturas por cobrar', '40111 IGV', '70321 Ventas de servicios'], 'compra' => ['60xx / 63xx Compras y servicios', '40111 IGV', '42121 Facturas por pagar'], 'caja' => ['10411 Cuentas corrientes', '1013 Caja']];
 
-    protected function getHeaderActions(): array
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
     {
-        $meses = collect(range(0, 17))->mapWithKeys(fn (int $i): array => [($m = Calendario::ahora()->subMonths($i))->format('Y-m') => $m->translatedFormat('F Y')])->all();
+        return ['meses' => app(TesoreriaService::class)->mesesContador()];
+    }
 
-        return collect(['ventas' => 'Registro de ventas', 'compras' => 'Registro de compras', 'caja' => 'Caja y bancos'])->map(fn (string $nombre, string $libro) => Action::make("exportar_{$libro}")
-            ->label($nombre)->icon('heroicon-o-arrow-down-tray')->color($libro === 'ventas' ? 'primary' : 'gray')
-            ->fillForm(fn (): array => ['mes' => Calendario::ahora()->subMonth()->format('Y-m')])
-            ->schema([Select::make('mes')->label('Mes')->options($meses)->required()])
-            ->action(fn (array $data): StreamedResponse => $this->descargar($libro, $data['mes'])))->values()->all();
+    /** MV-125: descargar un libro de un mes desde su tarjeta; queda anotado quién y cuándo. */
+    public function exportar(string $mes, string $libro): ?StreamedResponse
+    {
+        if (preg_match('/^\d{4}-\d{2}$/', $mes) !== 1 || ! in_array($libro, ['ventas', 'compras', 'caja'], true)) {
+            return null;
+        }
+        app(TesoreriaService::class)->registrarExportacion($mes, $libro);
+
+        return $this->descargar($libro, $mes);
     }
 
     private function descargar(string $libro, string $mes): StreamedResponse

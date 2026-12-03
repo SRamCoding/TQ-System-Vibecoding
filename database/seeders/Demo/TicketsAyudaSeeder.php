@@ -21,9 +21,9 @@ final class TicketsAyudaSeeder extends Seeder
         $hoy = CarbonImmutable::parse(Calendario::hoy())->setTime(9, 0);
         $gente = DB::table('users')->where('es_sistema', false)->orderBy('id')->pluck('id')->all();
         $lista = [
-            ['/flujo-caja', 'El flujo de caja de diciembre no suma la factura de la Municipalidad', 'sin_atender', 9],
+            ['/caja-bancos', 'El flujo de caja de diciembre no suma la factura de la Municipalidad', 'sin_atender', 9],
             ['/ordenes/1', 'No me deja recibir la orden: dice que la cantidad supera lo pedido', 'sin_atender', 4],
-            ['/tablero-pagos', 'Programé un pago para el viernes y no aparece en la columna', 'en_curso', 3],
+            ['/por-pagar', 'Programé un pago para el viernes y no aparece en la columna', 'en_curso', 3],
             ['/oportunidades', 'La oportunidad de la Universidad no sale en «Mías»', 'sin_atender', 1],
             ['/planilla', 'La boleta de noviembre muestra el aporte a la AFP equivocada', 'en_curso', 6],
             ['/herramientas', 'Quiero registrar una herramienta sin número de serie', 'resuelto', 12],

@@ -1445,3 +1445,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` de Personas; permisos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.4: la Planilla dentro de Fichas laborales (MV-124)»
+
+### MV-125 · 2026-12-03 · Finanzas en cinco cajas con el estilo de la app, y el gráfico del flujo con zoom
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-13, punto 7) Finanzas «no se entiende»: seis cajas de tablas sueltas o vistas mínimas. «Que Finanzas cuente el camino del dinero que sale —llega la factura → se programa → se paga → se concilia con el banco → va al contador— con el mismo lenguaje visual de Gerencia de proyectos y Demanda y selección»; «de seis cajas a cinco»: 1. Por pagar (tablero de tres columnas que se arrastran, a Programado con fecha y cuenta, a Pagado con número de operación, orden guardado, panel de la factura), 2. Caja y bancos (tarjetas por cuenta, gráfico de barras del flujo con lo proyectado suave, la línea del saldo y el mes negativo en coral, movimientos con «Por conciliar» y «Conciliados»), 3. Fondos y rendiciones, 4. Servicios recurrentes, 5. Para el contador (una tarjeta por mes, estado, descargas y avisos). Sobre el lienzo (`lienzos/finanzas/finanzas.html`): «Así me gusta, constrúyelo; en el gráfico de barras que se puedan hacer zoom, acercar y alejar».
+- **Decisión:** lo dicho, como el lienzo, con zoom en el gráfico (botones, rueda, pellizco y arrastrar). Reemplaza las seis cajas de Finanzas (MV-021 en lo que toca a Facturas de proveedor).
+- **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` de Finanzas; el flujo lo usan los tableros)
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.7: Finanzas en cinco cajas (MV-125)»

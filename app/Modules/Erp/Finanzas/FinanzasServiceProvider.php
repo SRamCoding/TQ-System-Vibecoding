@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Finanzas;
 
-use App\Modules\Erp\Finanzas\Filament\Pages\FlujoCaja;
-use App\Modules\Erp\Finanzas\Filament\Pages\Rendiciones;
 use App\Modules\Erp\Finanzas\Filament\Pages\Resultados;
-use App\Modules\Erp\Finanzas\Filament\Pages\TableroPagos;
 use App\Modules\Erp\Finanzas\Resumen\TarjetaResultado;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Proyectos\Resumen\RegistroTarjetasResumen;
@@ -23,6 +20,9 @@ use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
 /** MVP rápido (ficha t5-finanzas): el ciclo del dinero (flujos 4 a 7). */
@@ -30,7 +30,7 @@ final class FinanzasServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\FacturasEmitidas::class, Filament\Pages\Cobranzas::class, Filament\Pages\FichaFactura::class, Filament\Pages\Conciliacion::class, Filament\Pages\FacturasProveedor::class, TableroPagos::class, FlujoCaja::class, Rendiciones::class, Resultados::class, Filament\Pages\ExportarContador::class, Filament\Pages\ServiciosVigencia::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\FacturasEmitidas::class, Filament\Pages\Cobranzas::class, Filament\Pages\FichaFactura::class, Filament\Pages\Conciliacion::class, Filament\Pages\PorPagar::class, Filament\Pages\CajaBancos::class, Filament\Pages\Fondos::class, Resultados::class, Filament\Pages\ExportarContador::class, Filament\Pages\ServiciosRecurrentes::class]);
     }
 
     public function boot(): void
@@ -38,6 +38,18 @@ final class FinanzasServiceProvider extends ServiceProvider
         Relation::morphMap(['fondo_gasto' => Models\FondoGasto::class, 'comprobante' => Models\Comprobante::class, 'fondo' => Models\Fondo::class, 'factoring' => Models\Factoring::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'finanzas');
+        // MV-125: las direcciones de las cajas de antes llevan a las nuevas.
+        foreach (['facturas-proveedor' => 'por-pagar', 'tablero-pagos' => 'por-pagar', 'flujo-caja' => 'caja-bancos', 'rendiciones' => 'fondos', 'servicios-vigencia' => 'servicios-recurrentes'] as $antes => $ahora) {
+            Route::middleware(['web', 'auth'])->get($antes, fn () => redirect('/'.$ahora));
+        }
+        // MV-125: la foto de la nota de un gasto de fondo, solo con sesión y permiso de ver Finanzas.
+        Route::middleware(['web', 'auth'])->get('finanzas/gastos/{gasto}/foto', function (int $gasto) {
+            abort_unless(auth()->user()?->can(FinanzasService::PERMISO_VER), 403);
+            $ruta = DB::table('fondo_gastos')->where('id', $gasto)->value('foto_ruta');
+            abort_if($ruta === null || ! Storage::disk('adjuntos')->exists($ruta), 404);
+
+            return Storage::disk('adjuntos')->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
+        })->whereNumber('gasto');
         $this->app->make(RegistroTarjetasResumen::class)->registrar(new TarjetaResultado);
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(FinanzasService::PERMISO_VER, 'Ver comprobantes, pagos, caja y resultados');
@@ -78,12 +90,12 @@ final class FinanzasServiceProvider extends ServiceProvider
             ['facturas-emitidas', 'Facturas emitidas', '/facturas-emitidas', 'heroicon-o-document-text', 'Las facturas que emite Techquk, desde sus valorizaciones aprobadas', ['¿Qué falta facturar?']],
             ['cobranzas', 'Cobranzas', '/cobranzas', 'heroicon-o-hand-raised', 'Lo que deben los clientes, lo vencido primero, y lo cobrado', ['¿Quién nos debe y desde cuándo?']],
             ['conciliacion', 'Conciliación bancaria', '/conciliacion', 'heroicon-o-scale', 'Se sube el estado de cuenta del banco y cada abono se une con su factura', ['¿Qué abonos no sé de quién son?']],
-            ['facturas-proveedor', 'Facturas de proveedor', '/facturas-proveedor', 'heroicon-o-document-arrow-down', 'Las facturas de proveedor con su cruce de tres vías: orden, recepción y factura', ['¿Qué facturas tienen diferencia con lo recibido?']],
-            ['tablero-pagos', 'Tablero de pagos', '/tablero-pagos', 'heroicon-o-view-columns', 'Tesorería ordena y paga las facturas de proveedores', ['¿Qué pagamos este viernes?', '¿Qué está vencido?']],
-            ['flujo-caja', 'Flujo de caja', '/flujo-caja', 'heroicon-o-arrows-up-down', 'Lo que entra y sale por mes, real y proyectado, y la conciliación', ['¿Nos alcanza la caja el próximo mes?', '¿Qué falta conciliar?']],
-            ['exportar-contador', 'Para el contador', '/exportar-contador', 'heroicon-o-arrow-down-tray', 'Registros de ventas y compras y caja y bancos del mes, para Excel', ['¿Qué le mando al contador este mes?']],
-            ['servicios-vigencia', 'Servicios con vigencia', '/servicios-vigencia', 'heroicon-o-shield-check', 'SCTR, pólizas, alquileres y licencias con su vencimiento', ['¿Qué póliza vence este mes?']],
-            ['rendiciones', 'Rendiciones', '/rendiciones', 'heroicon-o-receipt-percent', 'Fondos por proyecto y su rendición con comprobantes', ['¿Quién tiene fondos sin rendir?']],
+            // MV-125: Finanzas en cinco cajas: el camino del dinero que sale.
+            ['por-pagar', 'Por pagar', '/por-pagar', 'heroicon-o-document-arrow-down', 'Las facturas de proveedor: llegan, se programan y se pagan, con su cruce de tres vías', ['¿Qué pagamos este viernes?', '¿Qué está vencido?']],
+            ['caja-bancos', 'Caja y bancos', '/caja-bancos', 'heroicon-o-building-library', 'El saldo de cada cuenta, el flujo por mes y lo que falta conciliar', ['¿Nos alcanza la caja el próximo mes?', '¿Qué falta conciliar?']],
+            ['fondos', 'Fondos y rendiciones', '/fondos', 'heroicon-o-wallet', 'Los fondos entregados por proyecto y su rendición con comprobantes', ['¿Quién tiene fondos sin rendir?']],
+            ['servicios-recurrentes', 'Servicios recurrentes', '/servicios-recurrentes', 'heroicon-o-arrow-path', 'Alquileres, seguros, SCTR e internet: su próximo pago y su vencimiento', ['¿Qué contrato vence este mes?']],
+            ['exportar-contador', 'Para el contador', '/exportar-contador', 'heroicon-o-arrow-down-tray', 'Ventas, compras y movimientos de cada mes, listos para el contador', ['¿Qué le mando al contador este mes?']],
         ] as [$clave, $nombre, $url, $icono, $desc, $preguntas]) {
             $m->registrar(new CajaModulo($clave, $nombre, $url, permiso: FinanzasService::PERMISO_VER, area: AreaModulo::Erp, icono: $icono, descripcion: $desc, preguntas: $preguntas));
         }
