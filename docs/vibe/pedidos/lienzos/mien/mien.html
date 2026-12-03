@@ -1,0 +1,397 @@
+<title>Mien de Techquk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Lienzo de la observación 14.1: Mien como la mesa de trabajo de la mañana.
+   Cabecera con saludo y anillo · línea del día · dos columnas: «Para hoy» (ancha) y «Cómo va lo tuyo» + «A vigilar». */
+:root {
+  --bg: #F7F5F0; --sup: #FFFFFF; --sup2: #FBFAF7; --borde: #E8E3D9; --texto: #24221E; --suave: #716B62; --tenue: #A39C91;
+  --oro: #936600; --oro-vivo: #E3A920; --oro-boton: #F2C14E; --oro-tinta: #3B2A00; --oro-fondo: #FFF6DF; --oro-linea: #F0DDA8;
+  --coral: #C2532F; --coral-fondo: #FBEAE4; --ambar: #B7791F; --ambar-fondo: #FBF1DE; --verde: #2F7D4F; --verde-fondo: #E5F3EA; --azul: #2F5BD3; --gris-fondo: #F0EDE7;
+  --sombra: 0 1px 2px rgb(60 40 0 / .04), 0 6px 20px rgb(60 40 0 / .05);
+  --f: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #23211D; --sup: #2E2B26; --sup2: #34312B; --borde: #46413A; --texto: #EEEAE2; --suave: #ABA59B; --tenue: #847D72;
+  --oro: #F2C14E; --oro-vivo: #F2C14E; --oro-boton: #F2C14E; --oro-tinta: #2B1F00; --oro-fondo: #3A3220; --oro-linea: #5A4A23;
+  --coral: #F2A58C; --coral-fondo: #46302A; --ambar: #F2C46B; --ambar-fondo: #43381F; --verde: #8FD3A5; --verde-fondo: #263A2D; --azul: #9DB5FF; --gris-fondo: #38342E;
+  --sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .25); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #23211D; --sup: #2E2B26; --sup2: #34312B; --borde: #46413A; --texto: #EEEAE2; --suave: #ABA59B; --tenue: #847D72;
+  --oro: #F2C14E; --oro-vivo: #F2C14E; --oro-boton: #F2C14E; --oro-tinta: #2B1F00; --oro-fondo: #3A3220; --oro-linea: #5A4A23;
+  --coral: #F2A58C; --coral-fondo: #46302A; --ambar: #F2C46B; --ambar-fondo: #43381F; --verde: #8FD3A5; --verde-fondo: #263A2D; --azul: #9DB5FF; --gris-fondo: #38342E;
+  --sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .25); color-scheme: dark }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--texto); font-family: var(--f); font-size: 14px; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+.n { font-variant-numeric: tabular-nums; }
+.pagina { max-width: 1160px; margin: 0 auto; padding-block: 18px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.nota { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--suave); border: 1px dashed var(--borde); border-radius: 10px; padding: 8px 12px; }
+.nota .botones { display: flex; gap: 6px; }
+.nota button { border: 1px solid var(--borde); background: var(--sup); border-radius: 8px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
+:focus-visible { outline: 2px solid var(--oro-vivo); outline-offset: 2px; }
+
+/* Cabecera */
+.cabecera { position: relative; overflow: hidden; background: var(--sup); border: 1px solid var(--oro-linea); border-radius: 16px; padding: 26px 28px; display: flex; gap: 24px; align-items: center; justify-content: space-between; box-shadow: var(--sombra); }
+.cabecera::after { content: ""; position: absolute; right: -90px; top: -110px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--oro-vivo) 14%, transparent) 0%, transparent 70%); pointer-events: none; }
+.cab-texto { display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; z-index: 1; }
+.fecha { color: var(--oro); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.saludo { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.frase { margin: 0; color: var(--suave); font-size: 15px; max-width: 60ch; }
+.frase b { color: var(--texto); font-weight: 600; }
+.anillo { position: relative; z-index: 1; width: 116px; height: 116px; flex: none; }
+.anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anillo .pista { stroke: var(--gris-fondo); }
+.anillo .arco { stroke: var(--oro-vivo); stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.3,.7,.3,1); }
+.anillo .centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.anillo .centro b { font-size: 24px; font-weight: 700; }
+.anillo .centro span { font-size: 11.5px; color: var(--suave); }
+@media (max-width: 640px) { .cabecera { padding: 20px; } .saludo { font-size: 21px; } .anillo { width: 92px; height: 92px; } .anillo .centro b { font-size: 19px; } }
+
+/* Línea del día */
+.dia { background: var(--sup); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 22px 14px; box-shadow: var(--sombra); }
+.dia-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 30px; }
+.etiqueta { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--suave); }
+.dia-cab span:last-child { font-size: 12px; color: var(--suave); }
+.riel { position: relative; height: 8px; border-radius: 999px; background: var(--gris-fondo); margin: 0 6px; }
+.riel .pasado { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: color-mix(in oklab, var(--oro-vivo) 32%, transparent); transition: width 1s linear; }
+.ahora { position: absolute; top: -20px; bottom: -6px; width: 2px; background: var(--oro-vivo); transform: translateX(-1px); transition: left 1s linear; }
+.ahora::before { content: "ahora"; position: absolute; top: -2px; left: 6px; font-size: 10.5px; font-weight: 700; color: var(--oro); white-space: nowrap; }
+.cita { position: absolute; top: 50%; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer; }
+.cita i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--sup); border: 3px solid var(--azul); box-shadow: 0 0 0 3px var(--sup); }
+.cita[data-pasada] i { border-color: var(--tenue); }
+.cita span { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; color: var(--suave); text-align: center; line-height: 1.25; }
+.cita span b { display: block; color: var(--texto); font-weight: 600; }
+@media (max-width: 560px) { .cita span { font-size: 0; } .cita span b { font-size: 11px; } }
+.horas { display: flex; justify-content: space-between; margin: 42px 0 0; font-size: 10.5px; color: var(--tenue); }
+.globo { position: absolute; z-index: 5; top: 30px; transform: translateX(-50%); background: var(--sup); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; box-shadow: var(--sombra); width: 240px; font-size: 12.5px; }
+.globo b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+
+/* Dos columnas */
+.cuerpo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 960px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } }
+.bloque { background: var(--sup); border: 1px solid var(--borde); border-radius: 16px; padding: 20px 22px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bloque h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.bloque-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.columna-der { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* Para hoy */
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.grupo .etiqueta[data-tono="coral"] { color: var(--coral); }
+.fila { --c: var(--tenue); --cf: var(--gris-fondo); display: flex; align-items: center; gap: 12px; border: 1px solid var(--borde); border-radius: 12px; padding: 11px 12px; background: var(--sup); transition: opacity .25s ease, transform .25s ease, max-height .3s ease, margin .3s ease, padding .3s ease; max-height: 120px; }
+.fila[data-u="urgente"] { --c: var(--coral); --cf: var(--coral-fondo); }
+.fila[data-u="semana"] { --c: var(--ambar); --cf: var(--ambar-fondo); }
+.fila[data-u="saber"] { --c: var(--azul); --cf: color-mix(in oklab, var(--azul) 12%, var(--sup)); }
+.fila.entra { animation: entra .35s ease both; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fila.sale { opacity: 0; transform: translateX(24px); max-height: 0; padding-block: 0; margin-block: -4px; border-width: 0; }
+.ico { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--cf); color: var(--c); display: grid; place-items: center; }
+.ico svg { width: 19px; height: 19px; }
+.que { flex: 1; min-width: 0; }
+.que b { display: block; font-weight: 600; font-size: 14px; }
+.que span { display: block; font-size: 12.5px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accion { flex: none; border-radius: 9px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--borde); background: var(--sup); }
+.accion:hover { border-color: var(--oro-vivo); }
+.accion.dorada { background: var(--oro-boton); border-color: var(--oro-boton); color: var(--oro-tinta); box-shadow: 0 1px 0 rgb(0 0 0 / .06); }
+.accion.dorada:hover { filter: brightness(1.04); }
+.sub-lista { display: flex; flex-direction: column; gap: 6px; margin: -2px 0 2px 48px; }
+.sub-lista div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; border-left: 2px solid var(--borde); padding: 4px 0 4px 10px; }
+.sub-lista button { font-size: 12px; border: 1px solid var(--borde); border-radius: 7px; background: var(--sup); padding: 2px 9px; cursor: pointer; }
+.vacio { text-align: center; padding: 34px 10px 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--suave); }
+.vacio b { color: var(--texto); font-size: 16px; }
+.vacio svg { width: 76px; height: 76px; }
+
+/* Cómo va lo tuyo */
+.pildora { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--oro-linea); background: var(--oro-fondo); color: var(--oro); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; position: relative; }
+.menu-rol { position: absolute; right: 0; top: calc(100% + 6px); background: var(--sup); border: 1px solid var(--borde); border-radius: 12px; box-shadow: var(--sombra); padding: 6px; z-index: 6; min-width: 150px; }
+.menu-rol button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.menu-rol button:hover, .menu-rol button[aria-current] { background: var(--oro-fondo); color: var(--oro); }
+.cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cifra { text-align: left; border: 1px solid var(--borde); border-radius: 12px; padding: 12px 12px 10px; background: var(--sup2); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.cifra:hover { border-color: var(--oro-linea); box-shadow: var(--sombra); }
+.cifra > span { font-size: 12px; color: var(--suave); }
+.cifra b { font-size: 22px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cifra small { font-size: 11.5px; color: var(--suave); }
+.cifra[data-tono="coral"] b, .cifra[data-tono="coral"] small.tono { color: var(--coral); }
+.cifra[data-tono="ambar"] b, .cifra[data-tono="ambar"] small.tono { color: var(--ambar); }
+.cifra[data-tono="verde"] b, .cifra[data-tono="verde"] small.tono { color: var(--verde); }
+.cifra svg { width: 100%; height: 26px; display: block; }
+.mas { font-size: 11px; color: var(--oro); font-weight: 600; }
+
+/* A vigilar */
+.alerta { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
+.alerta .linea { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.alerta .linea b { font-weight: 600; }
+.barra { position: relative; height: 8px; border-radius: 999px; background: var(--gris-fondo); overflow: visible; }
+.barra span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.barra .cien { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--texto); opacity: .55; }
+.ver-todas { align-self: flex-start; border: 0; background: none; color: var(--oro); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; }
+.pie { text-align: center; font-size: 12px; color: var(--tenue); }
+.pie i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--verde); margin-right: 6px; vertical-align: 1px; }
+
+/* Panel «De dónde sale» */
+.velo { position: fixed; inset: 0; z-index: 20; background: rgb(20 15 5 / .35); display: flex; justify-content: flex-end; }
+.panel { width: min(560px, 100%); height: 100%; background: var(--sup); overflow-y: auto; padding: 22px 24px; padding-right: max(24px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; box-shadow: -12px 0 30px rgb(0 0 0 / .18); animation: desliza .28s ease; }
+@keyframes desliza { from { transform: translateX(30px); opacity: .4; } to { transform: none; opacity: 1; } }
+.panel-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.panel h3 { margin: 2px 0 0; font-size: 19px; }
+.cerrar { border: 1px solid var(--borde); background: var(--sup); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.formula { background: var(--oro-fondo); border: 1px solid var(--oro-linea); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.formula p { margin: 0; color: var(--suave); font-size: 13px; }
+.formula .cuenta { font-size: 15.5px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
+.formula .cuenta em { font-style: normal; color: var(--oro); }
+.tabla { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+.tabla th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tabla td { padding: 9px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.tabla .d { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabla tfoot td { font-weight: 700; border-bottom: 0; }
+.tabla a { color: var(--oro); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tabla-caja { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+.semaforo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.lienzo-panel { border-top: 1px dashed var(--borde); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.lienzo-panel .marco { border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; background: var(--bg); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); }
+.lienzo-panel .origen { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 28px; color: var(--suave); font-size: 13px; text-align: center; }
+.lienzo-panel .origen .cifra { width: 240px; cursor: default; box-shadow: var(--sombra); border-color: var(--oro-linea); }
+@media (max-width: 860px) { .lienzo-panel .marco { grid-template-columns: minmax(0, 1fr); } }
+.lienzo-panel .marco .panel { animation: none; box-shadow: none; height: auto; border-left: 1px solid var(--borde); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="pagina">
+  <div class="nota">
+    <span>Lienzo de la observación 14.1 · datos de ejemplo inventados. Resuelve filas, toca las cifras, cambia de rol y toca las citas.</span>
+    <span class="botones"><button type="button" id="b-tema">Claro / oscuro</button><button type="button" id="b-vacio">Ver sin pendientes</button><button type="button" id="b-reiniciar">Reiniciar</button></span>
+  </div>
+
+  <!-- 1 · Cabecera -->
+  <section class="cabecera" aria-label="Saludo">
+    <div class="cab-texto">
+      <span class="fecha n" id="fecha"></span>
+      <h1 class="saludo" id="saludo"></h1>
+      <p class="frase" id="frase"></p>
+    </div>
+    <div class="anillo" role="img" id="anillo" aria-label="Avance del día">
+      <svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50" fill="none" stroke-width="10"/><circle class="arco" id="arco" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+      <div class="centro"><b class="n" id="anillo-n">0/0</b><span>resueltos</span></div>
+    </div>
+  </section>
+
+  <!-- 2 · La línea del día -->
+  <section class="dia" aria-label="La línea del día">
+    <div class="dia-cab"><span class="etiqueta">Tu día</span><span id="dia-resumen"></span></div>
+    <div class="riel" id="riel"><div class="pasado" id="pasado"></div><div class="ahora" id="ahora"></div></div>
+    <div class="horas n"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>19:00</span></div>
+  </section>
+
+  <div class="cuerpo">
+    <!-- 3 · Para hoy -->
+    <section class="bloque" aria-label="Para hoy">
+      <div class="bloque-cab"><h2>Para hoy</h2><span class="etiqueta" id="cuantos"></span></div>
+      <div id="para-hoy" style="display: flex; flex-direction: column; gap: 18px"></div>
+    </section>
+
+    <div class="columna-der">
+      <!-- 4 · Cómo va lo tuyo -->
+      <section class="bloque" aria-label="Cómo va lo tuyo">
+        <div class="bloque-cab"><h2>Cómo va lo tuyo</h2>
+          <span style="position: relative"><button type="button" class="pildora" id="pildora" aria-haspopup="true">Jefatura ▾</button><div class="menu-rol" id="menu-rol" hidden></div></span>
+        </div>
+        <div class="cifras" id="cifras"></div>
+      </section>
+      <!-- 5 · A vigilar -->
+      <section class="bloque" aria-label="A vigilar">
+        <h2>A vigilar</h2>
+        <div id="vigilar" style="display: flex; flex-direction: column; gap: 14px"></div>
+        <button type="button" class="ver-todas">Ver todas (5)</button>
+      </section>
+    </div>
+  </div>
+  <div class="pie"><i></i>Revisado hace un momento · 24 fuentes</div>
+
+  <!-- Aparte: el panel «De dónde sale» -->
+  <section class="lienzo-panel" aria-label="El panel De dónde sale">
+    <span class="etiqueta">Aparte · el panel «De dónde sale» de la cifra de avance (se abre al tocar cualquier cifra)</span>
+    <div class="marco"><div class="origen"><div id="cifra-origen"></div><span>Toca la cifra → se abre a la derecha.<br>La fórmula con los números de hoy, la tabla que la forma<br>y, en cada fila, el enlace a su proyecto.</span></div><aside class="panel" id="panel-fijo"></aside></div>
+  </section>
+</div>
+
+<div class="velo" id="velo" hidden><aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="De dónde sale"></aside></div>
+
+<script>
+const S = (n) => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const ICON = {
+  cotiz: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>',
+  pago: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  fondo: '<path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2M12 11v4M10 13h4"/>',
+  tareo: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  personas: '<circle cx="9" cy="9" r="3"/><path d="M3 19a6 6 0 0 1 12 0M16 8h5M18.5 5.5v5"/>',
+  contrato: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4"/>',
+  seace: '<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',
+  obra: '<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/>',
+}
+const ico = (k) => `<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></span>`
+
+/* Pendientes (el registro único de Mien los junta de todos los módulos) */
+const BASE = [
+  { id: 1, u: 'urgente', i: 'cotiz', que: 'Aprobar margen de 9 %', det: 'Cotizaciones · COT-2026-0041 · pidió Valeria hace 2 días', accion: 'Aprobar', por: 'la aprobación de Valeria: lleva 2 días esperando' },
+  { id: 2, u: 'urgente', i: 'pago', que: 'Programar pago vencido · S/ 9,840.00', det: 'Por pagar · Distribuidora Tecnológica del Norte · venció hace 4 días', accion: 'Programar' },
+  { id: 3, u: 'semana', i: 'fondo', que: 'Aprobar 3 gastos de fondos', det: 'Fondos · REN-2026-0001 de Julio Chávez · S/ 379.90', accion: 'Revisar', grupo: [['Almuerzo de la cuadrilla', 'S/ 54.00'], ['Alquiler de andamio (2 días)', 'S/ 180.00'], ['Ferretería: canaletas y tornillos', 'S/ 145.90']] },
+  { id: 4, u: 'semana', i: 'tareo', que: 'Cerrar el tareo de la semana 49', det: 'Tareo · PRY-2026-0001 · 6 personas · cierra el viernes', accion: 'Revisar' },
+  { id: 5, u: 'semana', i: 'contrato', que: 'Renovar carta fianza de fiel cumplimiento', det: 'Contratos · CF-2026-0012 · vence el 08/12 · S/ 14,800.00', accion: 'Ver' },
+  { id: 6, u: 'saber', i: 'seace', que: 'Llegaron 3 convocatorias de tu búsqueda', det: 'Convocatorias del SEACE · Redes y CCTV · hoy 07:52', accion: 'Ver' },
+  { id: 7, u: 'saber', i: 'personas', que: 'Raúl Mendoza sin inducción de seguridad', det: 'Personas · habilitación incompleta · no se le puede tarear', accion: 'Ver' },
+]
+let pendientes = [], resueltos = 2, abiertos = new Set()
+const GRUPOS = [['urgente', 'Urgente'], ['semana', 'Esta semana'], ['saber', 'Para saber']]
+
+const ahoraFecha = () => new Date()
+const pintarCabecera = () => {
+  const d = ahoraFecha(), h = d.getHours()
+  const dia = d.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })
+  document.getElementById('fecha').textContent = dia.charAt(0).toUpperCase() + dia.slice(1).replace(',', '') + ' · ' + d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })
+  document.getElementById('saludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', Sebastián'
+  const n = pendientes.reduce((a, p) => a + (p.grupo ? p.grupo.length : 1), 0), primero = pendientes.find((p) => p.u === 'urgente') || pendientes[0]
+  document.getElementById('frase').innerHTML = n === 0 ? 'No te queda nada para hoy. Buen trabajo.' :
+    `Te ${n === 1 ? 'queda <b>1 cosa</b>' : `quedan <b>${n} cosas</b>`} para hoy. Empieza por ${primero.por ? `<b>${primero.por}</b>` : `<b>${primero.que.charAt(0).toLowerCase() + primero.que.slice(1)}</b>`}.`
+  const total = resueltos + n
+  document.getElementById('anillo-n').textContent = `${resueltos}/${total}`
+  document.getElementById('anillo').setAttribute('aria-label', `${resueltos} de ${total} resueltos hoy`)
+  requestAnimationFrame(() => { document.getElementById('arco').style.strokeDashoffset = 314.16 * (1 - (total ? resueltos / total : 1)) })
+  document.getElementById('cuantos').textContent = n === 0 ? '' : `${n} ${n === 1 ? 'pendiente' : 'pendientes'}`
+}
+
+const pintarPendientes = (entrar) => {
+  const caja = document.getElementById('para-hoy')
+  if (!pendientes.length) { caja.innerHTML = `<div class="vacio"><svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="44" fill="#F5C842"/><circle cx="60" cy="64" r="44" fill="url(#g)" opacity=".5"/><defs><radialGradient id="g" cx="38%" cy="30%"><stop offset="0" stop-color="#FFF5C8"/><stop offset="1" stop-color="#E3A920" stop-opacity="0"/></radialGradient></defs><path d="M42 62 Q48 54 54 62 M66 62 Q72 54 78 62" stroke="#3B2A00" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M47 76 Q60 90 73 76" stroke="#3B2A00" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="74" rx="6" ry="3.5" fill="#FF8A7A" opacity=".4"/><ellipse cx="82" cy="74" rx="6" ry="3.5" fill="#FF8A7A" opacity=".4"/></svg><b>Nada pendiente para hoy</b><span>Todo lo tuyo está al día. Si llega algo nuevo, aparece aquí.</span></div>`; return }
+  let k = 0
+  caja.innerHTML = GRUPOS.map(([u, nombre]) => {
+    const ps = pendientes.filter((p) => p.u === u); if (!ps.length) return ''
+    const n = ps.reduce((a, p) => a + (p.grupo ? p.grupo.length : 1), 0)
+    return `<div class="grupo"><span class="etiqueta" ${u === 'urgente' ? 'data-tono="coral"' : ''}>${nombre} · ${n}</span>${ps.map((p) => `
+      <div class="fila ${entrar ? 'entra' : ''}" data-u="${p.u}" data-id="${p.id}" style="animation-delay: ${entrar ? (k++) * 90 : 0}ms">
+        ${ico(p.i)}<div class="que"><b>${p.que}</b><span>${p.det}</span></div>
+        <button type="button" class="accion ${p.u === 'urgente' ? 'dorada' : ''}" data-accion="${p.id}">${p.accion}</button>
+      </div>${p.grupo && abiertos.has(p.id) ? `<div class="sub-lista">${p.grupo.map(([g, m], j) => `<div><span>${g}</span><span class="n">${m} <button type="button" data-sub="${p.id}:${j}">Aprobar</button></span></div>`).join('')}</div>` : ''}`).join('')}</div>`
+  }).join('')
+}
+document.getElementById('para-hoy').addEventListener('click', (e) => {
+  const sub = e.target.closest('[data-sub]')
+  if (sub) { const [id, j] = sub.dataset.sub.split(':').map(Number), p = pendientes.find((x) => x.id === id); p.grupo.splice(j, 1); resueltos++; p.que = `Aprobar ${p.grupo.length} ${p.grupo.length === 1 ? 'gasto' : 'gastos'} de fondos`; if (!p.grupo.length) return resolver(id); pintarPendientes(false); pintarCabecera(); return }
+  const b = e.target.closest('[data-accion]'); if (!b) return
+  const p = pendientes.find((x) => x.id === +b.dataset.accion)
+  if (p.grupo) { abiertos.has(p.id) ? abiertos.delete(p.id) : abiertos.add(p.id); pintarPendientes(false); return }
+  resolver(p.id)
+})
+const resolver = (id) => {
+  const fila = document.querySelector(`.fila[data-id="${id}"]`)
+  const fin = () => { pendientes = pendientes.filter((x) => x.id !== id); abiertos.delete(id); pintarPendientes(false); pintarCabecera() }
+  resueltos++
+  if (!fila || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin()
+  fila.classList.add('sale'); setTimeout(fin, 300)
+}
+
+/* La línea del día */
+const CITAS = [[9, 0, 'Reunión de obra', 'PRY-2026-0001 · Red de datos', 'Sala de reuniones · con Marco Ruiz y el supervisor'], [11, 30, 'Visita técnica', 'Hotel Mirador del Valle', 'Control de acceso · lleva el plano de cámaras'], [16, 0, 'Llamada', 'Municipalidad de Valle Norte', 'Seguimiento del cobro de la valorización 3']]
+const pct = (h, m) => Math.max(0, Math.min(100, ((h + m / 60) - 8) / 11 * 100))
+const pintarDia = () => {
+  const d = ahoraFecha(), p = pct(d.getHours(), d.getMinutes()), riel = document.getElementById('riel')
+  document.getElementById('pasado').style.width = p + '%'; document.getElementById('ahora').style.left = p + '%'
+  riel.querySelectorAll('.cita').forEach((c) => c.remove())
+  CITAS.forEach(([h, m, t, s, det], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cita'; b.style.left = pct(h, m) + '%'
+    if (pct(h, m) < p) b.dataset.pasada = ''
+    b.innerHTML = `<i></i><span><b class="n">${h}:${String(m).padStart(2, '0')}</b>${t}</span>`
+    b.onclick = (e) => { e.stopPropagation(); riel.querySelectorAll('.globo').forEach((g) => g.remove()); const g = document.createElement('div'); g.className = 'globo'; g.style.left = `clamp(120px, ${pct(h, m)}%, calc(100% - 120px))`; g.innerHTML = `<b>${t} · ${h}:${String(m).padStart(2, '0')}</b>${s}<br><span style="color: var(--suave)">${det}</span>`; riel.appendChild(g) }
+    riel.appendChild(b)
+  })
+  const quedan = CITAS.filter(([h, m]) => pct(h, m) >= p).length
+  document.getElementById('dia-resumen').textContent = `${CITAS.length} en tu agenda · ${quedan ? `${quedan} por delante` : 'ya pasaron todas'}`
+}
+document.addEventListener('click', () => document.querySelectorAll('.globo').forEach((g) => g.remove()))
+
+/* Cómo va lo tuyo: cuatro cifras por rol, cada una con su «De dónde sale» */
+const chispa = (vals, tono) => { const max = Math.max(...vals), min = Math.min(...vals), w = 120, h = 26, x = (i) => i / (vals.length - 1) * w, y = (v) => h - 3 - (max === min ? .5 : (v - min) / (max - min)) * (h - 6)
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="var(--${tono || 'tenue'})" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${x(vals.length - 1)}" cy="${y(vals[vals.length - 1])}" r="2.6" fill="var(--${tono || 'tenue'})"/></svg>` }
+const ROLES = {
+  Jefatura: [
+    { k: 'ejec', t: 'En ejecución', v: '4', nota: '+1 esta semana', serie: [2, 3, 3, 3, 4] },
+    { k: 'avance', t: 'Avance valorizado', v: '61 %', nota: '71 % del plazo · va 10 puntos atrás', tono: 'ambar', serie: [38, 44, 49, 55, 61] },
+    { k: 'partidas', t: 'Partidas excedidas', v: '3', nota: 'S/ 6,420.00 por encima', tono: 'coral', serie: [1, 1, 2, 2, 3] },
+    { k: 'penalidad', t: 'Penalidad en riesgo', v: 'S/ 9,240.00', nota: '2 contratos con atraso', tono: 'coral', serie: [0, 1800, 4200, 6700, 9240] },
+  ],
+  Tesorería: [
+    { k: 'vencido', t: 'Por pagar vencido', v: 'S/ 9,840.00', nota: '1 factura · hace 4 días', tono: 'coral', serie: [0, 3200, 12000, 9840, 9840] },
+    { k: 'semana', t: 'Vence esta semana', v: 'S/ 13,607.63', nota: '2 facturas', tono: 'ambar', serie: [4, 9, 6, 11, 13] },
+    { k: 'conciliar', t: 'Por conciliar', v: '5', nota: 'Banco Norte 4 · Caja 1', serie: [9, 7, 6, 6, 5] },
+    { k: 'caja', t: 'Caja proyectada en feb.', v: '− S/ 139,205.07', nota: 'el primer mes en negativo', tono: 'coral', serie: [266, 816, 787, 50, -139] },
+  ],
+  Comercial: [
+    { k: 'embudo', t: 'Embudo ponderado', v: 'S/ 1,284,000.00', nota: '+S/ 96,000.00 esta semana', tono: 'verde', serie: [980, 1040, 1110, 1188, 1284] },
+    { k: 'responder', t: 'Cotizaciones sin respuesta', v: '4', nota: 'la más antigua: 12 días', tono: 'ambar', serie: [2, 3, 3, 5, 4] },
+    { k: 'ganadas', t: 'Ganadas este mes', v: '2', nota: 'S/ 318,400.00', tono: 'verde', serie: [0, 1, 1, 2, 2] },
+    { k: 'cierre', t: 'Tasa de cierre', v: '34 %', nota: 'últimos 90 días', serie: [28, 30, 31, 33, 34] },
+  ],
+}
+let rol = (() => { try { return localStorage.getItem('mien-rol') || 'Jefatura' } catch (e) { return 'Jefatura' } })()
+const pintarCifras = () => {
+  document.getElementById('pildora').textContent = rol + ' ▾'
+  document.getElementById('cifras').innerHTML = ROLES[rol].map((c) => `<button type="button" class="cifra" data-k="${c.k}" data-tono="${c.tono || ''}"><span>${c.t}</span><b>${c.v}</b><small class="${c.tono ? 'tono' : ''}">${c.nota}</small>${chispa(c.serie, c.tono)}<span class="mas">De dónde sale →</span></button>`).join('')
+  document.getElementById('menu-rol').innerHTML = Object.keys(ROLES).map((r) => `<button type="button" data-rol="${r}" ${r === rol ? 'aria-current="true"' : ''}>${r}</button>`).join('')
+}
+document.getElementById('pildora').onclick = (e) => { e.stopPropagation(); const m = document.getElementById('menu-rol'); m.hidden = !m.hidden }
+document.getElementById('menu-rol').onclick = (e) => { const b = e.target.closest('[data-rol]'); if (!b) return; rol = b.dataset.rol; try { localStorage.setItem('mien-rol', rol) } catch (er) {} e.currentTarget.hidden = true; pintarCifras() }
+document.addEventListener('click', () => { document.getElementById('menu-rol').hidden = true })
+
+const PANELES = {
+  avance: { t: 'Avance valorizado', sub: 'Jefatura · tus proyectos en ejecución', formula: 'Lo valorizado (aprobado o facturado) de tus proyectos en ejecución entre la suma de sus montos vigentes sin IGV. Pesa más el proyecto más grande. A su lado, el plazo transcurrido pesado igual.',
+    cuenta: 'Valorizado <em>S/ 86,000.00</em> ÷ montos sin IGV <em>S/ 140,000.00</em> <span style="white-space: nowrap">= <em>61 %</em></span>', cuenta2: 'Plazo transcurrido ponderado: <em>71 %</em> · el avance va 10 puntos atrás (ámbar: hasta 10 puntos)',
+    cab: ['Proyecto', 'Monto sin IGV', 'Valorizado', 'Avance', 'Plazo', ''],
+    filas: [['PRY-2026-0001 · Red de datos', 62000, 44000, 71, 68, 'verde'], ['PRY-2026-0003 · Videovigilancia', 48000, 30000, 63, 74, 'coral'], ['PRY-2025-0003 · Sistema hospital', 30000, 12000, 40, 72, 'coral']],
+    pie: ['Total ponderado', 140000, 86000, 61, 71] },
+  partidas: { t: 'Partidas excedidas', sub: 'Jefatura · partidas de control de tus proyectos', formula: 'Una partida está excedida cuando lo comprometido (órdenes aprobadas y gastos) pasa lo presupuestado.', cuenta: '<em>3</em> partidas · exceso total <em>S/ 6,420.00</em>',
+    cab: ['Partida', 'Presupuestado', 'Comprometido', 'Exceso', ''], filas: [['PC-03.03 Instalación · PRY-2026-0001', 18500, 20720, 2220], ['PC-02.01 Cableado · PRY-2026-0003', 24000, 26900, 2900], ['PC-01.04 Movilidad · PRY-2025-0003', 6200, 7500, 1300]] },
+  penalidad: { t: 'Penalidad en riesgo', sub: 'Jefatura · contratos con atraso', formula: 'Por cada día de atraso, la penalidad diaria del contrato (0.10 × monto ÷ (0.40 × plazo en días), como manda la ley), hasta el tope del 10 % del monto.', cuenta: 'Acumulada <em>S/ 9,240.00</em> · si sigue el atraso a fin de mes, <em>S/ 14,980.00</em>',
+    cab: ['Contrato', 'Días de atraso', 'Penalidad diaria', 'Acumulada', ''], filas: [['CON-2025-0007 · Sistema hospital', 18, 420, 7560], ['CON-2026-0003 · Videovigilancia', 4, 420, 1680]] },
+  ejec: { t: 'En ejecución', sub: 'Jefatura · proyectos donde eres jefe', formula: 'Tus proyectos en estado «en ejecución» hoy.', cuenta: '<em>4</em> proyectos · el último empezó el 30/11',
+    cab: ['Proyecto', 'Cliente', 'Desde', ''], filas: [['PRY-2026-0001 · Red de datos', 'Gobierno Regional de Valle Norte', '15/06/2026'], ['PRY-2026-0003 · Videovigilancia', 'Municipalidad de Valle Norte', '01/09/2026'], ['PRY-2025-0003 · Sistema hospital', 'Hospital Regional del Norte', '10/03/2025'], ['PRY-2025-0002 · Mantenimiento CCTV', 'Clínica San Gabriel', '30/11/2026']] },
+}
+const filaPanel = (k, f) => {
+  if (k === 'avance') return `<td>${f[0]}</td><td class="d">${S(f[1])}</td><td class="d">${S(f[2])}</td><td class="d"><span class="semaforo" style="background: var(--${f[5]})"></span>${f[3]} %</td><td class="d">${f[4]} %</td><td class="d"><a href="#">Abrir →</a></td>`
+  if (k === 'partidas') return `<td>${f[0]}</td><td class="d">${S(f[1])}</td><td class="d">${S(f[2])}</td><td class="d" style="color: var(--coral)">${S(f[3])}</td><td class="d"><a href="#">Abrir →</a></td>`
+  if (k === 'penalidad') return `<td>${f[0]}</td><td class="d">${f[1]}</td><td class="d">${S(f[2])}</td><td class="d" style="color: var(--coral)">${S(f[3])}</td><td class="d"><a href="#">Ficha →</a></td>`
+  return `<td>${f[0]}</td><td>${f[1]}</td><td class="d">${f[2]}</td><td class="d"><a href="#">Abrir →</a></td>`
+}
+const htmlPanel = (k) => {
+  const p = PANELES[k] || { t: ROLES[rol].find((c) => c.k === k).t, sub: rol, formula: 'Cada cifra del tablero trae su fórmula en palabras, la cuenta con los números de hoy y las filas que la forman, cada una con su enlace.', cuenta: ROLES[rol].find((c) => c.k === k).v, cab: [], filas: [] }
+  const pie = p.pie ? `<tfoot><tr><td>${p.pie[0]}</td><td class="d">${S(p.pie[1])}</td><td class="d">${S(p.pie[2])}</td><td class="d">${p.pie[3]} %</td><td class="d">${p.pie[4]} %</td><td></td></tr></tfoot>` : ''
+  return `<div class="panel-cab"><div><span class="etiqueta">De dónde sale</span><h3>${p.t}</h3><span style="color: var(--suave); font-size: 12.5px">${p.sub}</span></div><button type="button" class="cerrar" data-cerrar>Cerrar</button></div>
+    <div class="formula"><p>${p.formula}</p><span class="cuenta">${p.cuenta}</span>${p.cuenta2 ? `<span class="cuenta" style="font-size: 13.5px; font-weight: 500">${p.cuenta2}</span>` : ''}</div>
+    ${p.filas.length ? `<div><span class="etiqueta">Fila por fila</span><div class="tabla-caja" style="margin-top: 8px"><table class="tabla"><thead><tr>${p.cab.map((c, i) => `<th class="${i ? 'd' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${p.filas.map((f) => `<tr>${filaPanel(k, f)}</tr>`).join('')}</tbody>${pie}</table></div></div>` : ''}
+    <p style="margin: 0; color: var(--suave); font-size: 12.5px">Cada fila abre su panel o su ficha. Los números son los de hoy; cambian cuando cambia lo que los forma.</p>`
+}
+const velo = document.getElementById('velo')
+document.getElementById('cifras').addEventListener('click', (e) => { const c = e.target.closest('.cifra'); if (!c) return; document.getElementById('panel').innerHTML = htmlPanel(c.dataset.k); velo.hidden = false })
+velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-cerrar]')) velo.hidden = true })
+addEventListener('keydown', (e) => { if (e.key === 'Escape') velo.hidden = true })
+document.getElementById('panel-fijo').innerHTML = htmlPanel('avance').replace('<button type="button" class="cerrar" data-cerrar>Cerrar</button>', '')
+
+/* A vigilar */
+document.getElementById('vigilar').innerHTML = [
+  ['PC-03.03 Instalación · PRY-2026-0001', '112 %', 'Presupuestado S/ 18,500.00 · comprometido S/ 20,720.00', [[112 / 130 * 100, 'coral']], 100 / 130 * 100],
+  ['SUB-2026-0004 Montajes del Norte', 'pagas 75 · cobras 41', 'Al subcontratista le pagaste el 75 %; al cliente le cobraste el 41 %', [[75, 'ambar'], [41, 'verde']]],
+  ['Penalidad · CON-2025-0007', '18 días · S/ 7,560.00', 'Tope del 10 %: S/ 30,000.00 · lleva el 25 % del tope', [[25, 'coral']]],
+].map(([t, v, s, barras, cien]) => `<div class="alerta"><div class="linea"><b>${t}</b><span class="n" style="color: var(--${barras[0][1]}); font-weight: 600">${v}</span></div>
+  ${barras.map(([w, c], i) => `<div class="barra" title="${i ? 'cobrado' : ''}"><span style="width: ${w}%; background: var(--${c})"></span>${cien && !i ? `<i class="cien" style="left: ${cien}%" title="100 %"></i>` : ''}</div>`).join('')}
+  <span style="font-size: 12px; color: var(--suave)">${s}</span></div>`).join('')
+
+/* Arranque y controles del lienzo */
+const arrancar = () => { pendientes = JSON.parse(JSON.stringify(BASE)); resueltos = 2; abiertos = new Set(); document.getElementById('arco').style.strokeDashoffset = 314.16; pintarPendientes(true); setTimeout(pintarCabecera, 120) }
+document.getElementById('b-reiniciar').onclick = arrancar
+document.getElementById('b-vacio').onclick = () => { resueltos += pendientes.reduce((a, p) => a + (p.grupo ? p.grupo.length : 1), 0); pendientes = []; pintarPendientes(false); pintarCabecera() }
+document.getElementById('b-tema').onclick = () => { const r = document.documentElement, oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark' }
+pintarCifras(); pintarDia(); arrancar()
+document.getElementById('cifra-origen').innerHTML = document.querySelector('.cifra[data-k="avance"]').outerHTML
+setInterval(() => { pintarDia(); pintarCabecera() }, 30000)
+</script>

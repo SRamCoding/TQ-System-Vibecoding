@@ -59,3 +59,4 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 | Observación | Carpeta | Archivo que manda |
 |---|---|---|
 | 13.7 Finanzas (cinco cajas) | `finanzas/` | `finanzas.html` (lienzo hecho por el agente, por aprobar antes de construir) |
+| 14.1 Mien, la mesa de trabajo de la mañana | `mien/` | `mien.html` (lienzo hecho por el agente, por aprobar antes de construir) |
