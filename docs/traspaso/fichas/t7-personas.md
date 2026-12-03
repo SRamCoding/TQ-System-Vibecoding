@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v4, observaciones-11; la v1 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, observaciones-13; la v1 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-119** (cruza módulos) · Remuneración, régimen y todo dato de pago (liquidación incluida) solo con el permiso de planilla (`erp.personal.planilla`), en Fichas laborales y en cualquier otra pantalla, panel, tarjeta o exportación que los muestre.
 - **MV-117** (ficha) · Demanda y selección es una sola pantalla de tarjetas por necesidad (maqueta `lienzos/personas/demanda-seleccion.html`), con la vacante adentro; se van la tabla de demanda y la de candidatos. Reemplaza los puntos 4.3 y 4.5 de MV-116.
 - **MV-116** (cruza módulos) · Demanda real desde proyectos, asignaciones y oportunidades; personal clave para licitaciones con su hoja en PDF; selección por vacante en tarjetas; contratar con la habilitación completa; la tabla de demanda con el estilo de la app. Reemplaza la demanda de 90 días de la v2.
 - **MV-016** (cruza módulos) · Sus pantallas van en el proceso Personas; «Personas» pasa a ser «Fichas laborales».
@@ -31,7 +32,8 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 ## Pantallas y navegación
 
 - **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales», «Demanda y selección» y «Planilla».
-- **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración, jornada,
+- **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración (v5, MV-119: la
+  columna, el régimen y la liquidación solo con el permiso de planilla; sin él no llegan ni a la pantalla), jornada,
   **habilitación de campo** («hasta dd/mm/aaaa» en verde; v3: «Habilitación incompleta» en coral con «falta SCTR,
   Inducción de seguridad…» debajo), certificaciones con su vencimiento, experiencia («3 proyectos: …») y salida (motivo
   y liquidación debajo). Filtro Activos / Que se fueron / Todos. Subtítulo: cuántos documentos vencen en 30 días.
@@ -127,6 +129,10 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Reglas y números
 
+- **Datos de pago (v5, MV-119):** remuneración, régimen y liquidación son datos de pago; sin `erp.personal.planilla`
+  el servicio los entrega vacíos (no solo se ocultan en la vista). El costo estándar por hora de cada categoría no es
+  dato de pago (es costo del proyecto) y sigue a la vista. Demo: `jefe.demo@techquk.test` (Martín Arévalo Quiroz, rol
+  «jefe-proyecto-demo»: todos los permisos menos el de planilla).
 - **Habilitación (v3)** = completa solo si tiene SCTR, examen médico ocupacional, inducción y cada certificación que pide
   su categoría (por nombre, sin distinguir mayúsculas); de cada requisito cuenta el documento que vence más tarde. Vale
   hasta el primer vencimiento entre ellos (la inducción no vence). Si falta alguno, queda incompleta y sin fecha; si
@@ -218,6 +224,9 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Atajos tomados
 
+- (v5) Los datos de pago se esconden con el permiso de planilla, como pidió Sebastián, y no con el grupo sensible
+  «Remuneraciones» del ADR 0016 (`campos.ver-remuneracion`). En el repo original hay que decidir si son el mismo
+  permiso o si el grupo sensible manda.
 - (v3) La demanda se calcula al mirar, con consultas directas (`DemandaService`), sin caché ni tabla de resultados.
 - (v3) El aviso de Mien se calcula al mirar para todo el personal activo, persona por persona.
 - (v3) La habilitación se guarda como fecha calculada en `colaboradores.habilitado_hasta` (2099-12-31 si nada vence) para
@@ -246,10 +255,13 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 `hoja-personal-clave`, `boleta`, `diferencia`; rutas del PDF y del CV y el aviso de Mien en `PersonalServiceProvider`;
 migraciones `2026_11_21_200001_personas_planilla_y_salida.php` y `2026_12_02_600001_personas_demanda_y_seleccion.php`);
 en Licitaciones, `Filament/LicitacionDeOportunidad.php::documentoAction`, la vista `oportunidad/licitacion.blade.php` y
-`PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()` y `Demo\PersonasCasosSeeder`.
+`PostulacionService::armarPaquete`. Datos en `DemoSeeder::personas()`, `Demo\PersonasCasosSeeder` y `Demo\FichasLaboralesCasosSeeder` (v5).
+Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDatosDePago()` (v5).
 
 ## Cambios desde la versión anterior
 
+- **v5** (observaciones-13): 4.1 (MV-119) los sueldos, el régimen y la liquidación dejan de verse sin el permiso de
+  planilla.
 - **v4** (observaciones-11 corregida, MV-117): Demanda y selección pasa a una sola pantalla de tarjetas por necesidad
   con la vacante adentro (cuatro estados con su color, chips, buscador, barra de cobertura, clic al panel y doble clic a
   la ficha de la vacante); se van la tabla de demanda y las tarjetas por vacante de la v3. Demo: PRY-2026-0005 (control

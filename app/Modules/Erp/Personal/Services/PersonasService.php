@@ -22,12 +22,41 @@ final readonly class PersonasService
 
     public const string PERMISO_PLANILLA = 'erp.personal.planilla';
 
+    /** Lo que solo ve quien tiene el permiso de planilla (MV-119): remuneración, régimen y todo dato de pago. */
+    public const array DATOS_DE_PAGO = ['remuneracion', 'regimen', 'liquidacion'];
+
     public const array APORTE = ['onp' => '0.13', 'afp' => '0.1184'];
 
     public const string ESSALUD = '0.09';
 
     /** Horas de un mes de trabajo, para el costo real por hora. */
     public const int HORAS_MES = 192;
+
+    /** MV-119: si la persona que mira puede ver sueldos, régimen y pagos. */
+    public static function puedeVerPagos(): bool
+    {
+        return auth()->user()?->can(self::PERMISO_PLANILLA) ?? false;
+    }
+
+    /**
+     * MV-119: quita los datos de pago de una fila si quien mira no tiene el permiso de planilla.
+     *
+     * @param  array<string, mixed>  $fila
+     * @return array<string, mixed>
+     */
+    public static function sinDatosDePago(array $fila): array
+    {
+        if (self::puedeVerPagos()) {
+            return $fila;
+        }
+        foreach (self::DATOS_DE_PAGO as $campo) {
+            if (array_key_exists($campo, $fila)) {
+                $fila[$campo] = null;
+            }
+        }
+
+        return $fila;
+    }
 
     /** Observación 11.4.4 (MV-116): los documentos que habilitan a cualquiera para ir a obra. */
     public const array HABILITACION = ['sctr' => 'SCTR', 'emo' => 'Examen médico ocupacional', 'induccion' => 'Inducción de seguridad'];

@@ -1391,3 +1391,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (regla para toda tabla con buscador)
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.6: buscador del Catálogo sin error (MV-118)»
+
+### MV-119 · 2026-12-03 · Los sueldos solo con el permiso de planilla
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-13, punto 4.1, «lo urgente») «Hoy la columna “Remuneración” (y el régimen en la descripción) de Fichas laborales la ve cualquiera con “Ver personal”. Remuneración, régimen y todo dato de pago, solo con el permiso de planilla (PersonasService::PERMISO_PLANILLA), en esta pantalla y en cualquier otra que los muestre (panel de Asignación, tarjetas, exportaciones).» Demo: «un jefe de proyecto sin permiso de planilla que entra a Fichas laborales y no ve sueldos».
+- **Decisión:** lo dicho; la liquidación de salida cuenta como dato de pago. El resto del punto 4 (la Planilla como pestaña de Fichas laborales) va en su propia entrada.
+- **Alcance:** cruza módulos (permisos del núcleo, ADR 0016)
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.4.1: sueldos solo con permiso de planilla (MV-119)»
