@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-121** (ficha) · Demanda y selección: «Pedir personal» reemplaza «Nueva vacante» y «Abrir vacante» (en cada tarjeta sin pedido con todo puesto, y arriba vacío); «Agregar candidato» sale de arriba y va en cada tarjeta ámbar y su panel, ya sabiendo su pedido; el título del formulario dice lo que se pide y la vacante se llama «pedido de personal» en pantalla.
 - **MV-119** (cruza módulos) · Remuneración, régimen y todo dato de pago (liquidación incluida) solo con el permiso de planilla (`erp.personal.planilla`), en Fichas laborales y en cualquier otra pantalla, panel, tarjeta o exportación que los muestre.
 - **MV-117** (ficha) · Demanda y selección es una sola pantalla de tarjetas por necesidad (maqueta `lienzos/personas/demanda-seleccion.html`), con la vacante adentro; se van la tabla de demanda y la de candidatos. Reemplaza los puntos 4.3 y 4.5 de MV-116.
 - **MV-116** (cruza módulos) · Demanda real desde proyectos, asignaciones y oportunidades; personal clave para licitaciones con su hoja en PDF; selección por vacante en tarjetas; contratar con la habilitación completa; la tabla de demanda con el estilo de la app. Reemplaza la demanda de 90 días de la v2.
@@ -52,8 +53,18 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 - **Demanda y selección** `/vacantes` (v4, MV-117; maqueta `docs/vibe/pedidos/lienzos/personas/demanda-seleccion.html`):
   una sola pantalla de tarjetas, como Gerencia de proyectos. Cada tarjeta es **una necesidad de gente** (una categoría,
   para un proyecto u oportunidad, desde una fecha) que sale del cálculo de demanda; la vacante vive dentro de su tarjeta.
-  - Botones de la página: **Nueva vacante** (para lo que no sale de un proyecto: su tarjeta dice «Para la empresa») y
-    **Agregar candidato**.
+  - **v5 (MV-121): en pantalla la vacante se llama «pedido de personal»** (en el código sigue «vacante»). Insignia «Sin
+    pedido», cifra «Pedidos abiertos», «Falta 1 más sin pedir», ficha «Pedido de personal · Técnico».
+  - Botón de la página (v5): solo **Pedir personal**, vacío (categoría, proyecto o «Para la empresa», cantidad, desde,
+    perfil), para lo que el sistema no detecta: un reemplazo por renuncia, un puesto de oficina. «Agregar candidato»
+    ya no está arriba.
+  - **Pedir personal** (v5, reemplaza «Nueva vacante» y «Abrir vacante», que hacían lo mismo): desde una tarjeta sin
+    pedido, con categoría, proyecto, cantidad y fecha puestas; el título dice lo que se pide: «Pedir 2 técnicos para
+    PRY-2026-0005» («… para la empresa» sin proyecto; vacío: «Pedir personal»); botón «Pedir»; aviso «Pedido de
+    personal registrado».
+  - **Agregar candidato** (v5): en cada tarjeta ámbar (al lado del embudo) y en su panel. Ya sabe a qué pedido va (sin
+    lista para elegirlo): título «Agregar candidato · pedido de 2 técnicos para PRY-2026-0001»; campos nombres, DNI,
+    CV y nota.
   - **Cuatro cifras:** Faltan este mes (coral si hay), Faltan en 90 días, Vacantes abiertas, Libres hoy.
   - **Chips** con su cantidad: Sin cubrir · Buscando · Probables · Cubiertas (tocar uno filtra; tocarlo otra vez muestra
     todas); a la derecha, buscador por categoría o proyecto. Al filtrar, las tarjetas se reacomodan deslizándose.
@@ -260,7 +271,8 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 
 ## Cambios desde la versión anterior
 
-- **v5** (observaciones-13): 4.1 (MV-119) los sueldos, el régimen y la liquidación dejan de verse sin el permiso de
+- **v5** (observaciones-13): 3 (MV-121) «Pedir personal» y «Agregar candidato» en las tarjetas; la vacante se llama
+  «pedido de personal» en pantalla. 4.1 (MV-119) los sueldos, el régimen y la liquidación dejan de verse sin el permiso de
   planilla.
 - **v4** (observaciones-11 corregida, MV-117): Demanda y selección pasa a una sola pantalla de tarjetas por necesidad
   con la vacante adentro (cuatro estados con su color, chips, buscador, barra de cobertura, clic al panel y doble clic a

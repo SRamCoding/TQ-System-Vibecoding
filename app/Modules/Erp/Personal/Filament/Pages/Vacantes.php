@@ -15,6 +15,7 @@ use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -89,24 +90,30 @@ final class Vacantes extends Page
         }
     }
 
-    /** «Nueva vacante» o «Abrir vacante» desde una brecha (con la categoría, el proyecto y la fecha ya puestos). */
+    /**
+     * MV-121: «Pedir personal» (la vacante, en pantalla «pedido de personal»). Desde una tarjeta sin pedido viene con la
+     * categoría, el proyecto, la cantidad y la fecha puestas y el título dice lo que se pide («Pedir 2 técnicos para
+     * PRY-2026-0005»); arriba, vacío, para lo que el sistema no detecta (un reemplazo, un puesto de oficina).
+     */
     public function vacanteAction(): Action
     {
-        return Action::make('vacante')->label('Nueva vacante')->icon('heroicon-o-plus')->visible(self::puede(...))
-            ->modalHeading(fn (array $arguments): string => isset($arguments['categoria']) ? 'Abrir vacante' : 'Nueva vacante')
+        return Action::make('vacante')->label('Pedir personal')->icon('heroicon-o-user-plus')->visible(self::puede(...))
+            ->modalHeading(fn (array $arguments): string => self::tituloPedido($arguments))
+            ->modalSubmitActionLabel('Pedir')
             ->fillForm(fn (array $arguments): array => ['categoria' => $arguments['categoria'] ?? null, 'proyecto' => $arguments['proyecto'] ?? null, 'cantidad' => $arguments['cantidad'] ?? 1, 'desde' => $arguments['desde'] ?? null])
             ->schema([Select::make('categoria')->label('Categoría')->options(fn (): array => DB::table('categorias_personal')->pluck('nombre', 'id')->all())->required(),
                 Select::make('proyecto')->label('Proyecto')->placeholder('Para la empresa')->options(fn (): array => DB::table('proyectos')->orderBy('codigo')->pluck('codigo', 'id')->all()),
                 TextInput::make('cantidad')->label('Cantidad')->numeric()->integer()->minValue(1)->required(), DatePicker::make('desde')->label('Desde')->required()->format('Y-m-d'), TextInput::make('perfil')->label('Perfil')->maxLength(300)])
-            ->action(fn (array $data) => $this->hacer(fn () => app(PersonasService::class)->vacante((int) $data['categoria'], filled($data['proyecto'] ?? null) ? (int) $data['proyecto'] : null, (int) $data['cantidad'], $data['desde'], $data['perfil'] ?? null), 'Vacante abierta.'));
+            ->action(fn (array $data) => $this->hacer(fn () => app(PersonasService::class)->vacante((int) $data['categoria'], filled($data['proyecto'] ?? null) ? (int) $data['proyecto'] : null, (int) $data['cantidad'], $data['desde'], $data['perfil'] ?? null), 'Pedido de personal registrado.'));
     }
 
     public function candidatoAction(): Action
     {
+        // MV-121: se agrega desde la tarjeta ámbar o su panel: ya sabe a qué pedido va, sin elegirlo de una lista.
         return Action::make('candidato')->label('Agregar candidato')->icon('heroicon-o-user')->color('gray')->visible(self::puede(...))
+            ->modalHeading(fn (array $arguments): string => 'Agregar candidato'.(($d = self::describirPedido((int) ($arguments['vacante'] ?? 0))) === null ? '' : ' · '.$d))
             ->fillForm(fn (array $arguments): array => ['vacante' => $arguments['vacante'] ?? null])
-            ->schema([Select::make('vacante')->label('Vacante')->required()->options(fn (): array => DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')
-                ->where('v.estado', 'abierta')->selectRaw("v.id, k.nombre || ' · ' || COALESCE(p.codigo, 'empresa') || ' · desde ' || to_char(v.desde, 'DD/MM/YYYY') AS t")->pluck('t', 'v.id')->all()),
+            ->schema([Hidden::make('vacante')->required(),
                 TextInput::make('nombres')->label('Nombres y apellidos')->required()->maxLength(150), TextInput::make('dni')->label('DNI')->required()->length(8),
                 FileUpload::make('cv')->label('CV')->disk(PersonasService::DISCO_CV)->directory('personal/cv')->acceptedFileTypes(['application/pdf', 'image/*', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])->maxSize(10240),
                 TextInput::make('nota')->label('Nota')->maxLength(300)])
@@ -119,7 +126,7 @@ final class Vacantes extends Page
         return Action::make('verNecesidad')->slideOver()->modalWidth('lg')
             ->modalHeading(fn (array $arguments): string => ($t = $this->tarjeta((string) ($arguments['clave'] ?? ''))) === null ? 'Necesidad' : ucfirst($t['titulo']).' · '.$t['origen'])
             // Las acciones de cada candidato se abren encima del panel (acciones del modal): al cerrarlas, el panel sigue ahí.
-            ->registerModalActions([$this->entrevistarAction(), $this->contratarAction(), $this->descartarAction(), $this->candidatoAction()->label('Agregar candidato'), $this->vacanteAction()->label('Abrir vacante')])
+            ->registerModalActions([$this->entrevistarAction(), $this->contratarAction(), $this->descartarAction(), $this->candidatoAction(), $this->vacanteAction()])
             ->modalContent(function (Action $action, array $arguments) {
                 $t = $this->tarjeta((string) ($arguments['clave'] ?? ''));
 
@@ -134,7 +141,7 @@ final class Vacantes extends Page
     public function fichaVacanteAction(): Action
     {
         return Action::make('fichaVacante')->visible(self::puede(...))
-            ->modalHeading(fn (array $arguments): string => 'Vacante · '.(DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->where('v.id', $arguments['vacante'] ?? 0)->value('k.nombre') ?? ''))
+            ->modalHeading(fn (array $arguments): string => 'Pedido de personal · '.(DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->where('v.id', $arguments['vacante'] ?? 0)->value('k.nombre') ?? ''))
             ->modalDescription(function (array $arguments): string {
                 $v = DB::table('vacantes')->find($arguments['vacante'] ?? 0);
 
@@ -151,7 +158,7 @@ final class Vacantes extends Page
                 Select::make('proyecto')->label('Proyecto')->placeholder('Para la empresa')->options(fn (): array => DB::table('proyectos')->orderBy('codigo')->pluck('codigo', 'id')->all()),
                 TextInput::make('cantidad')->label('Cantidad')->numeric()->integer()->minValue(1)->required(), DatePicker::make('desde')->label('Desde')->required()->format('Y-m-d'), TextInput::make('perfil')->label('Perfil')->maxLength(300)])
             ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(PersonasService::class)->editarVacante((int) $arguments['vacante'], (int) $data['categoria'], filled($data['proyecto'] ?? null) ? (int) $data['proyecto'] : null,
-                (int) $data['cantidad'], $data['desde'], $data['perfil'] ?? null), 'Vacante guardada.'));
+                (int) $data['cantidad'], $data['desde'], $data['perfil'] ?? null), 'Pedido de personal guardado.'));
     }
 
     public function entrevistarAction(): Action
@@ -183,8 +190,30 @@ final class Vacantes extends Page
             ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(PersonasService::class)->descartar((int) $arguments['candidato'], $data['motivo']), 'Candidato descartado.'));
     }
 
+    /** «Pedir 2 técnicos para PRY-2026-0005», o «Pedir personal» si viene vacío. */
+    private static function tituloPedido(array $a): string
+    {
+        $categoria = isset($a['categoria']) ? DB::table('categorias_personal')->where('id', $a['categoria'])->value('nombre') : null;
+        if ($categoria === null) {
+            return 'Pedir personal';
+        }
+        $n = max(1, (int) ($a['cantidad'] ?? 1));
+        $proyecto = isset($a['proyecto']) ? DB::table('proyectos')->where('id', $a['proyecto'])->value('codigo') : null;
+
+        return "Pedir {$n} ".app(NecesidadesService::class)->plural((string) $categoria, $n).($proyecto ? " para {$proyecto}" : ' para la empresa');
+    }
+
+    /** «Pedido de 2 técnicos para PRY-2026-0005», para decir a qué pedido va un candidato. */
+    private static function describirPedido(int $vacante): ?string
+    {
+        $v = DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')
+            ->where('v.id', $vacante)->first(['k.nombre', 'v.cantidad', 'p.codigo']);
+
+        return $v === null ? null : "pedido de {$v->cantidad} ".app(NecesidadesService::class)->plural($v->nombre, (int) $v->cantidad).($v->codigo ? " para {$v->codigo}" : ' para la empresa');
+    }
+
     protected function getHeaderActions(): array
     {
-        return [$this->vacanteAction(), $this->candidatoAction()];
+        return [$this->vacanteAction()];
     }
 }

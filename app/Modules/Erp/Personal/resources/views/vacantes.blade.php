@@ -8,7 +8,7 @@
 @php
     $n = $this->necesidades();
     $puede = auth()->user()?->can(\App\Modules\Erp\Personal\Services\PersonasService::PERMISO_PLANILLA) ?? false;
-    $insignia = ['sin_vacante' => 'Sin vacante', 'buscando' => 'Buscando', 'probable' => 'Probable', 'cubierta' => 'Cubierta'];
+    $insignia = ['sin_vacante' => 'Sin pedido', 'buscando' => 'Buscando', 'probable' => 'Probable', 'cubierta' => 'Cubierta'];
 @endphp
 <x-filament-panels::page>
     <div class="tq-ds">
@@ -60,7 +60,7 @@
         <div class="tq-ds-cifras">
             <div class="tq-ds-cifra-caja"><span>Faltan este mes</span><b @if ($n['cifras']['faltan'] > 0) data-mal @endif>{{ $n['cifras']['faltan'] }}</b></div>
             <div class="tq-ds-cifra-caja"><span>Faltan en 90 días</span><b>{{ $n['cifras']['faltan_90'] }}</b></div>
-            <div class="tq-ds-cifra-caja"><span>Vacantes abiertas</span><b>{{ $n['cifras']['vacantes'] }}</b></div>
+            <div class="tq-ds-cifra-caja"><span>Pedidos abiertos</span><b>{{ $n['cifras']['vacantes'] }}</b></div>
             <div class="tq-ds-cifra-caja"><span>Libres hoy</span><b>{{ $n['cifras']['libres'] }}</b></div>
         </div>
 
@@ -113,18 +113,22 @@
                     @if ($t['estado'] === 'sin_vacante')
                         <div class="tq-ds-fila">
                             <span class="tq-ds-sub">{{ $t['motivo'] }}</span>
-                            @if ($puede && $t['categoria_id'])<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['cantidad'], $t['desde']) }}" x-on:dblclick.stop>Abrir vacante</button>@endif
+                            @if ($puede && $t['categoria_id'])<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['cantidad'], $t['desde']) }}" x-on:dblclick.stop>Pedir personal</button>@endif
                         </div>
                     @elseif ($t['estado'] === 'buscando')
+                        {{-- MV-121: el candidato se agrega aquí, al pedido de esta tarjeta. --}}
+                        <div class="tq-ds-fila" style="align-items: center">
                         <div class="tq-ds-embudo">
                             <span>{{ $t['embudo']['postulantes'] }} {{ $t['embudo']['postulantes'] === 1 ? 'postulante' : 'postulantes' }}</span>
                             <span>{{ $t['embudo']['entrevistados'] }} {{ $t['embudo']['entrevistados'] === 1 ? 'entrevistado' : 'entrevistados' }}</span>
                             <span data-verde>{{ $t['embudo']['contratados'] }} {{ $t['embudo']['contratados'] === 1 ? 'contratado' : 'contratados' }}</span>
                         </div>
+                            @if ($puede && $t['vacante_id'])<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.mountAction('candidato', { vacante: {{ $t['vacante_id'] }} })" x-on:dblclick.stop>Agregar candidato</button>@endif
+                        </div>
                         @if ($t['extra'] > 0)
                             <div class="tq-ds-fila">
-                                <span class="tq-ds-sub tq-ds-coral">{{ $t['extra'] === 1 ? 'Falta 1 más' : 'Faltan '.$t['extra'].' más' }} sin vacante</span>
-                                @if ($puede)<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['extra'], $t['desde_brecha'] ?? $t['desde']) }}" x-on:dblclick.stop>Abrir vacante</button>@endif
+                                <span class="tq-ds-sub tq-ds-coral">{{ $t['extra'] === 1 ? 'Falta 1 más' : 'Faltan '.$t['extra'].' más' }} sin pedir</span>
+                                @if ($puede)<button type="button" class="tq-ds-boton" x-on:click.stop="$wire.{{ sprintf($abrir, $t['extra'], $t['desde_brecha'] ?? $t['desde']) }}" x-on:dblclick.stop>Pedir personal</button>@endif
                             </div>
                         @endif
                     @elseif ($t['estado'] === 'cubierta')

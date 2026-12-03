@@ -33,7 +33,7 @@
             </div>
         @endif
         @if ($t['estado'] === 'probable')
-            <p class="tq-vd-sub">Es probable: no se abre vacante hasta que se gane la oportunidad; al ganarse pasa a «Sin vacante» o «Buscando».</p>
+            <p class="tq-vd-sub">Es probable: no se pide personal hasta que se gane la oportunidad; al ganarse pasa a «Sin pedido» o «Buscando».</p>
         @endif
         @if ($puede && $t['categoria_id'] && ($t['estado'] === 'sin_vacante' || $t['extra'] > 0))
             <div>{{ $action->getModalAction('vacante')(['categoria' => $t['categoria_id'], 'proyecto' => $t['proyecto_id'], 'cantidad' => $t['estado'] === 'sin_vacante' ? $t['cantidad'] : $t['extra'], 'desde' => $t['desde_brecha'] ?? $t['desde']])->size('sm') }}</div>

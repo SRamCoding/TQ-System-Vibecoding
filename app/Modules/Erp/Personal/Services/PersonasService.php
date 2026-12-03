@@ -152,7 +152,7 @@ final readonly class PersonasService
     public function vacante(int $categoriaId, ?int $proyectoId, int $cantidad, string $desde, ?string $perfil): int
     {
         if ($cantidad < 1) {
-            throw new RuntimeException('La vacante pide al menos una persona.');
+            throw new RuntimeException('El pedido de personal pide al menos una persona.');
         }
 
         return (int) DB::table('vacantes')->insertGetId(['categoria_id' => $categoriaId, 'proyecto_id' => $proyectoId, 'cantidad' => $cantidad, 'desde' => $desde, 'perfil' => $perfil, 'created_at' => now(), 'updated_at' => now()]);
@@ -164,7 +164,7 @@ final readonly class PersonasService
         $contratados = DB::table('candidatos')->where('vacante_id', $vacanteId)->where('estado', 'contratado')->count();
 
         if ($cantidad < max(1, $contratados)) {
-            throw new RuntimeException("La vacante ya tiene {$contratados} contratados: la cantidad no puede ser menor.");
+            throw new RuntimeException("El pedido ya tiene {$contratados} contratados: la cantidad no puede ser menor.");
         }
 
         DB::table('vacantes')->where('id', $vacanteId)->update(['categoria_id' => $categoriaId, 'proyecto_id' => $proyectoId, 'cantidad' => $cantidad, 'desde' => $desde, 'perfil' => $perfil,
@@ -174,7 +174,7 @@ final readonly class PersonasService
     public function candidato(int $vacanteId, string $nombres, string $dni, ?string $nota, ?string $cv = null): int
     {
         if (DB::table('vacantes')->where('id', $vacanteId)->value('estado') !== 'abierta') {
-            throw new RuntimeException('Esa vacante ya está cubierta.');
+            throw new RuntimeException('Ese pedido de personal ya está cubierto.');
         }
 
         return (int) DB::table('candidatos')->insertGetId(['vacante_id' => $vacanteId, 'nombres' => $nombres, 'dni' => $dni, 'nota' => $nota, 'cv_ruta' => $cv, 'created_at' => now(), 'updated_at' => now()]);

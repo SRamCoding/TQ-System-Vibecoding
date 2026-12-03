@@ -1409,3 +1409,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (horario de tareas, cola y avisos de la plataforma)
 - **Estado:** vigente
 - **Commit:** el de «Observación 13.1: el SEACE se lee en segundo plano (MV-120)»
+
+### MV-121 · 2026-12-03 · Demanda y selección: «Pedir personal» y «Agregar candidato» donde corresponden
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-13, punto 3) «Nueva vacante» y «Agregar candidato» lado a lado parecían independientes, y en las tarjetas rojas decía «Abrir vacante»; «son los dos pasos de una contratación». «“Pedir personal” en lugar de “Nueva vacante” y de “Abrir vacante” …: en cada tarjeta roja (sin vacante), con la categoría, el proyecto, la cantidad y la fecha ya puestas; y arriba, vacío, para lo que el sistema no detecta (reemplazo por renuncia, un puesto de oficina). “Agregar candidato” sale de arriba y va dentro de cada tarjeta ámbar (buscando) y en su panel: ya sabe a qué vacante va, sin elegirla de una lista. En el formulario de “Pedir personal”, el título dice lo que se está pidiendo (“Pedir 2 técnicos para PRY-2026-0005”) y la vacante pasa a llamarse “pedido de personal” en las pantallas (la palabra “vacante” puede quedar en el código).»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.3: Pedir personal y Agregar candidato en las tarjetas (MV-121)»
