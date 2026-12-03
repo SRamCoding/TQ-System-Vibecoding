@@ -99,7 +99,7 @@ final class CatalogoResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['familia.padre', 'unidadMedida', 'precioVigente'])
                 ->leftJoin('familias_producto as f', 'f.id', '=', 'productos.familia_producto_id')->select('productos.*'))
-            ->defaultSort('codigo')
+            ->defaultSort('productos.codigo')
             ->groups([
                 Group::make('familia_producto_id')->label('Familia')->collapsible()
                     ->getTitleFromRecordUsing(fn (Producto $record): string => $record->familia?->ruta() ?? 'Sin familia')
@@ -107,8 +107,8 @@ final class CatalogoResource extends Resource
             ])
             ->defaultGroup('familia_producto_id')
             ->columns([
-                TextColumn::make('codigo')->label('Código')->fontFamily('mono')->searchable()->sortable(),
-                TextColumn::make('descripcion')->label('Descripción')->wrap()->searchable()
+                TextColumn::make('codigo')->label('Código')->fontFamily('mono')->searchable(['productos.codigo'])->sortable(['productos.codigo']),
+                TextColumn::make('descripcion')->label('Descripción')->wrap()->searchable(['productos.descripcion'])->sortable(['productos.descripcion'])
                     ->description(fn (Producto $record): ?string => trim(($record->marca ?? '').' '.($record->modelo ?? '')) ?: null),
                 TextColumn::make('unidadMedida.abreviatura')->label('Und'),
                 TextColumn::make('precio')->label('Precio')->alignEnd()->fontFamily('mono')

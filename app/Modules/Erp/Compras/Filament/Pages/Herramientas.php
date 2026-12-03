@@ -74,8 +74,8 @@ final class Herramientas extends Page implements HasTable
                 ->select('herramientas.*', 'proyectos.codigo as proyecto_codigo', 'proyectos.nombre as proyecto_nombre', 'colaboradores.nombres as quien'))
             ->defaultSort(fn (Builder $query): Builder => $query->orderByRaw("herramientas.estado <> 'en_obra'")->orderBy('herramientas.debe_volver')->orderBy('herramientas.codigo'))
             ->columns([
-                TextColumn::make('codigo')->label('Código')->fontFamily('mono')->searchable(),
-                TextColumn::make('nombre')->label('Herramienta')->searchable()->wrap()
+                TextColumn::make('codigo')->label('Código')->fontFamily('mono')->searchable(['herramientas.codigo']),
+                TextColumn::make('nombre')->label('Herramienta')->searchable(['herramientas.nombre'])->wrap()
                     ->description(fn (Herramienta $record): string => Herramienta::TIPOS[$record->tipo].($record->marca_modelo ? ' · '.$record->marca_modelo : '').($record->serie ? ' · serie '.$record->serie : '')),
                 TextColumn::make('donde')->label('Dónde está')->state(fn (Herramienta $record): string => $record->estado === 'en_obra' ? (string) $record->getAttribute('proyecto_codigo') : Herramienta::ESTADOS[$record->estado])
                     ->description(fn (Herramienta $record): ?string => $record->estado === 'en_obra' ? $record->getAttribute('proyecto_nombre') : null)->wrap(),

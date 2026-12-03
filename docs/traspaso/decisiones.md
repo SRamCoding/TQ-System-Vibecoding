@@ -1382,3 +1382,12 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (t7-personas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 11.4.3: Demanda y selección en tarjetas (MV-117)»
+
+### MV-118 · 2026-12-03 · El buscador del Catálogo funciona y ninguna búsqueda da error 500
+
+- **Ficha:** `fichas/t1-catalogo.md`
+- **Dijo Sebastián:** (observaciones-13, punto 6) escribir en el buscador del Catálogo («h») rompía la pantalla con «column reference "codigo" is ambiguous». «Que el buscador funcione: buscar y ordenar por productos.codigo y productos.descripcion. Regla general: en toda tabla cuya consulta une otra tabla, las columnas que se buscan u ordenan llevan el nombre de su tabla; revisar las demás pantallas con join y buscador por si tienen el mismo error, y que una búsqueda nunca dé un 500 (si algo falla, la tabla queda vacía con un aviso).»
+- **Decisión:** lo dicho. Se revisaron todas las tablas con buscador: el mismo error estaba en Herramientas (Compras) y se corrigió igual.
+- **Alcance:** cruza módulos (regla para toda tabla con buscador)
+- **Estado:** vigente
+- **Commit:** el de «Observación 13.6: buscador del Catálogo sin error (MV-118)»

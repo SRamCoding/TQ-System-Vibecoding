@@ -1,7 +1,8 @@
 # Ficha · Catálogo comercial (CRM-06)
 
-- **Estado:** aprobada (MV-009)
-- **Versión:** v1
+- **Estado:** en curso (v1 aprobada)
+- **Versión:** v2 (2026-12-03, observación 13.6: el buscador y el orden de la tabla usan las columnas de `productos`
+  y ninguna búsqueda da error; v1: buscar «h» daba error 500 por la columna `codigo` ambigua)
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-catalogo-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-2-crm.md` (paso 6, «Catálogo comercial»); `crm-pantallas.md` (CRM-06:
@@ -20,6 +21,8 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 - **MV-005** (ficha) · Va en el tramo 1, después de la agenda.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
+- **MV-118** (cruza módulos) · El buscador funciona: busca y ordena por código y descripción del producto. En toda
+  tabla que une otra tabla, lo que se busca u ordena lleva el nombre de su tabla, y una búsqueda nunca da error 500.
 
 ## Pantallas y navegación
 
@@ -65,6 +68,8 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 ## Supuestos sin confirmar
 
+- (v2) Si una búsqueda falla en la base, la tabla vuelve a mostrar todo (sin búsqueda ni orden) con el aviso «No se
+  pudo buscar»; el pedido decía «queda vacía con un aviso»: se prefirió no dejar la pantalla en blanco.
 - La carga masiva es «pegar desde Excel», no subir un archivo.
 - Un solo código del Estado principal por ítem.
 - Los servicios no necesitan código del Estado (no cuentan como faltantes).
@@ -73,6 +78,8 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 ## Atajos tomados
 
+- (v2) La red contra búsquedas que fallan prueba la consulta antes de dibujar la tabla (una consulta más cada vez que
+  hay búsqueda u orden). En el repo original: búsquedas tipadas en el endpoint, no una red genérica.
 - Sin acciones registradas ni bloqueo optimista: los botones escriben con el servicio o el modelo.
 - Marca como texto y código del Estado como columna.
 - El precio es siempre en soles.
@@ -84,4 +91,5 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 `app/Modules/Crm/Catalogo/` (migración `crear_productos`, modelos `FamiliaProducto` y `PrecioProducto`,
 `Services/PreciosCatalogoService.php`, `PrecioVigente.php`, `Filament/Resources/Catalogo/`); en Cotizaciones,
 `Filament/LineasDeCotizacion.php` (precio sugerido); datos en `CarteraDemo` (`familias`, `cubso`, `productos`) y
-`DemoSeeder::catalogo()`.
+`DemoSeeder::catalogo()`. La red de búsquedas (v2): `app/Modules/Nucleo/Filament/BusquedaSegura.php`, registrada en
+`NucleoServiceProvider`; la misma corrección de columnas en `Erp/Compras/Filament/Pages/Herramientas.php`.

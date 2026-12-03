@@ -169,6 +169,7 @@ use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\AprobacionDeTransicion;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
 use App\Modules\Nucleo\Estados\ValidadorMinimoDetalle;
+use App\Modules\Nucleo\Filament\BusquedaSegura;
 use App\Modules\Nucleo\Filament\Clusters\Configuracion;
 use App\Modules\Nucleo\Filament\Clusters\Seguridad;
 use App\Modules\Nucleo\Filament\Pages\Alertas;
@@ -511,6 +512,8 @@ final class NucleoServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registrarMorphMap();
+        // MV-118: ninguna búsqueda de tabla da un error 500.
+        BusquedaSegura::registrar();
         $this->registrarMacroAuditoria();
         // Plan 2.0, D5: lo escrito en «Otra red».
         $this->app->make(RegistroOtrosDeCatalogo::class)->registrar(Catalogo::RedesSociales, OtrasRedesSociales::class);
