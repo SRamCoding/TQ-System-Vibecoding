@@ -94,8 +94,8 @@
         <g class="cara cara-mareado"><path class="espiral" d="M45 70 m0 0 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0" style="stroke: var(--tq-a-rasgo)" stroke-width="2" fill="none" stroke-linecap="round"/><path class="espiral" d="M75 70 m0 0 a1.5 1.5 0 0 1 3 0 a3 3 0 0 1 -6 0 a4.5 4.5 0 0 1 9 0 a6 6 0 0 1 -12 0" style="stroke: var(--tq-a-rasgo)" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><ellipse cx="86" cy="83" rx="6" ry="3.6" fill="#FF8A7A" opacity=".35"/><path d="M50 88 Q55 84 60 88 Q65 92 70 88" style="stroke: var(--tq-a-rasgo)" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
     </svg>
 </div>
-<div id="tq-asis-menu" role="menu"></div>
-<div id="tq-asis-chat" role="dialog" aria-label="Asistente de ayuda">
+<div id="tq-asis-menu" role="menu" data-tq-capa></div>
+<div id="tq-asis-chat" role="dialog" aria-label="Asistente de ayuda" data-tq-capa>
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f5c518;color:#3b2f00;font-weight:600">
         <span>n_n · Ayuda del sistema</span><button type="button" data-cerrar aria-label="Cerrar">✕</button>
     </div>
@@ -221,6 +221,9 @@
 
     const abrirChat = () => { chat.style.display = 'flex'; esquina(); chat.querySelector('input').focus() }
     chat.querySelector('[data-cerrar]').onclick = () => { chat.style.display = 'none' }
+    // MV-130: Esc cierra el chat y el menú (el manejador de capas les manda «tq-cerrar»).
+    chat.addEventListener('tq-cerrar', () => { chat.style.display = 'none' })
+    menu.addEventListener('tq-cerrar', () => { menu.style.display = 'none' })
     const agregar = (clase, texto) => { const d = document.createElement('div'); d.className = clase; d.textContent = texto; chat.querySelector('.msgs').appendChild(d); d.scrollIntoView(); return d }
     chat.querySelector('form').onsubmit = async (e) => {
         e.preventDefault()

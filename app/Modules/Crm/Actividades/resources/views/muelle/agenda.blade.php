@@ -56,7 +56,7 @@
         },
     }"
     x-on:tq-agenda-abrir.window="abrir()"
-    x-on:keydown.escape.window="abierto = false"
+    data-tq-capa x-on:tq-cerrar="abierto = false"
     x-show="abierto"
     x-cloak
     class="tq-agenda-fondo"

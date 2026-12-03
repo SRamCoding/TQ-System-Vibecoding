@@ -130,6 +130,8 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => rescue(fn (): string => $this->bienvenida(), ''))
             // Plan 1.4i, D5 y D7: la barra del modo desarrollo, solo con el modo prendido.
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => ModoDesarrollo::activo() ? Livewire::mount(BarraDesarrollo::class) : '')
+            // Observación 15.1 (MV-130): Esc cierra lo último que se abrió, en toda la app (una pila de capas).
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.capas')->render())
             // Plan 1.3d: fondo propio de la barra superior y estado guardado de la barra lateral.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.navegacion')->render())
             // MV-041: al filtrar u ordenar, las filas de toda tabla o lista se mueven en vez de cambiar de golpe.

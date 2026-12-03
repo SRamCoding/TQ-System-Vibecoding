@@ -139,6 +139,17 @@ las declara cada módulo en `RegistroPreferencias` del núcleo y se ajustan en �
 cambian la presentación. Pantallas especiales con componentes propios de Livewire: árbol
 de partidas, tablero de pagos, grilla de tareo. Detalle de pantallas en `docs/convenciones/interfaz.md`.
 
+Reglas de la plataforma (observaciones 15; ficha `op-plataforma`). Toda pantalla las cumple sin hacer nada aparte, y
+lo que se construya después también:
+
+- **Esc cierra lo último que se abrió** (MV-130). Un solo manejador en el núcleo (`nucleo::filament.capas`) conoce
+  la pila de lo abierto y cierra una capa por vez, la de arriba primero; el foco vuelve al botón o la tarjeta que la
+  abrió. Las ventanas y paneles de Filament, sus menús desplegables, la campana y el buscador ya son capas. Lo propio
+  (un globo, un menú, un panel deslizante, un chat) se marca con `data-tq-capa` y escucha `tq-cerrar` para cerrarse;
+  si es un formulario que debe preguntar antes de descartar lo escrito, `data-tq-capa="preguntar"` (las ventanas de
+  Filament preguntan siempre). Nadie escucha Esc con `.window` para cerrar algo: cuando hay una capa abierta, el
+  manejador se queda con el Esc; si no hay ninguna, Esc sigue su camino (borra un buscador, deshace una celda).
+
 ## Componentes en ejecución
 
 - **Web:** Laravel + Filament detrás de un proxy inverso, en Docker sobre Linux. Adaptable al celular

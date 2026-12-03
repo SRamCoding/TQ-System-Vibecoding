@@ -166,7 +166,7 @@
                     <button type="button" class="tq-mien-cita" style="left: {{ $p }}%" @if ($arriba) data-arriba @endif @if ($minuto($c['hora']) < $ahoraMin) data-pasada @endif x-on:click.stop="abierta = abierta === {{ $i }} ? null : {{ $i }}" aria-label="{{ $c['hora'] }} · {{ $c['titulo'] }}">
                         <i></i><span><b class="n">{{ $c['hora'] }}</b>{{ $c['titulo'] }}</span>
                     </button>
-                    <div class="tq-mien-globo" x-show="abierta === {{ $i }}" x-cloak style="left: clamp(125px, {{ $p }}%, calc(100% - 125px))">
+                    <div class="tq-mien-globo" data-tq-capa x-on:tq-cerrar="abierta = null" x-show="abierta === {{ $i }}" x-cloak style="left: clamp(125px, {{ $p }}%, calc(100% - 125px))">
                         <b>{{ $c['titulo'] }} · {{ $c['hora'] }}</b>{{ $c['sub'] }}<br><span style="color: var(--m-suave)">{{ $c['detalle'] }}</span><br><a href="{{ $c['url'] }}">Abrir la agenda →</a>
                     </div>
                 @endforeach
@@ -231,7 +231,7 @@
                             @if (count($roles) > 1)
                                 <span style="position: relative" x-data="{ menu: false }" x-on:click.outside="menu = false">
                                     <button type="button" class="tq-mien-pildora" x-on:click="menu = ! menu" aria-haspopup="true">{{ $roles[$this->rol] ?? '' }} ▾</button>
-                                    <div class="tq-mien-menu" x-show="menu" x-cloak>
+                                    <div class="tq-mien-menu" data-tq-capa x-on:tq-cerrar="menu = false" x-show="menu" x-cloak>
                                         @foreach ($roles as $clave => $nombre)
                                             <button type="button" wire:click="elegirRol('{{ $clave }}')" x-on:click="menu = false" @if ($clave === $this->rol) aria-current="true" @endif>{{ $nombre }}</button>
                                         @endforeach

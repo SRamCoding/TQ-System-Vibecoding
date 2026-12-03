@@ -60,7 +60,7 @@
     x-show="abierto"
     x-cloak
     x-trap.noscroll="abierto"
-    x-on:keydown.escape.window="abierto && cerrar()"
+    data-tq-capa x-on:tq-cerrar="abierto && cerrar()"
     role="dialog"
     aria-modal="true"
     aria-labelledby="tq-gm-titulo"

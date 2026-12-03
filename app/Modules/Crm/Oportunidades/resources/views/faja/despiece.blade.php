@@ -17,7 +17,7 @@
     x-bind:data-abierto="abierta ? 'si' : null"
     x-trap.noreturn.noautofocus="abierta"
     x-on:tq-faja-abrir.window="abrir($event)"
-    x-on:keydown.escape.window="esc($event)"
+    data-tq-capa x-on:tq-cerrar="abierta = false"
     x-on:resize.window="ajustar()"
     x-on:wheel.stop
     role="dialog"

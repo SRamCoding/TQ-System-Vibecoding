@@ -21,7 +21,6 @@
     }"
     x-on:tq-globo-mien.window="abierto ? cerrar() : abrir($event.detail.rect)"
     x-on:tq-globo-mien-cerrar.window="abierto && cerrar()"
-    x-on:keydown.escape.window="abierto && cerrar()"
     x-on:livewire:navigate.window="abierto && cerrar()"
 >
     <style>
@@ -55,7 +54,7 @@
         .tq-globo-pie a { color: var(--g-azul); font-weight: 600; }
         html.tq-globo-mien-abierto .fi-main-sidebar [data-modulo="mien"] .fi-sidebar-item-btn { background: color-mix(in oklab, var(--dorado-400) 22%, transparent); }
     </style>
-    <div class="tq-globo" x-show="abierto" x-cloak x-on:click.outside="if (! $event.target.closest('[data-modulo=mien]')) cerrar()"
+    <div class="tq-globo" data-tq-capa x-on:tq-cerrar="cerrar()" x-show="abierto" x-cloak x-on:click.outside="if (! $event.target.closest('[data-modulo=mien]')) cerrar()"
         x-bind:style="`left: ${x}px; top: ${y}px`" role="dialog" aria-label="Mien"
         x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-x-1" x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-end="opacity-0">
         <span class="tq-globo-punta" x-bind:style="`top: ${punta - 7}px`" aria-hidden="true"></span>

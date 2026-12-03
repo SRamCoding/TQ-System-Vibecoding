@@ -68,9 +68,8 @@
             }"
             x-bind:class="{ 'tq-saliendo': saliendo }"
             x-init="$nextTick(() => $el.querySelector('#tq-catalogo-panel-titulo')?.focus())"
-            {{-- Esc cierra el panel solo si no se está escribiendo ni hay otra cosa abierta encima (una ventana, un menú,
-                 el modo desarrollo, el gran momento): esa se cierra primero. --}}
-            x-on:keydown.escape.window="if (! $event.defaultPrevented && ! $event.target.closest('input, textarea, select, [contenteditable]') && ! [...document.querySelectorAll('.fi-modal-open, [aria-modal=true], .fi-dropdown-panel')].some((capa) => capa.getClientRects().length)) cerrar()"
+            {{-- Esc lo cierra el manejador de capas (MV-130): una capa por vez, lo de encima primero. --}}
+            data-tq-capa x-on:tq-cerrar="cerrar()"
         >
             <header class="tq-catalogo-panel-encabezado">
                 <h2 id="tq-catalogo-panel-titulo" class="tq-catalogo-panel-titulo" tabindex="-1">

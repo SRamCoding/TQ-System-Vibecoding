@@ -331,7 +331,6 @@
                 this.error = await $wire.quitar(id, version)
             },
         }"
-        x-on:keydown.escape.window="if (verCuadricula) formulario ? formulario = null : aminorar()"
         x-on:click.capture="if (Date.now() < sinClicHasta) { $event.preventDefault(); $event.stopPropagation() }"
     >
         {{-- Plan 1.4aa, D1: aquí va la copia que sigue al puntero; Livewire no la toca al redibujar. --}}
@@ -409,6 +408,7 @@
              Techquk y abajo las propias con «+ Agregar» (D2, D7; plan 1.4x). --}}
         <section
             class="tq-apps-flota tq-apps-cuadricula tq-apps-entra"
+            data-tq-capa x-on:tq-cerrar="aminorar()"
             x-show="verCuadricula"
             x-cloak
             x-transition:enter-start="tq-apps-desde"
@@ -435,7 +435,7 @@
 
             <div class="tq-apps-cuerpo">
                 <template x-if="formulario !== null">
-                <form class="tq-apps-formulario" x-on:submit.prevent="guardar()">
+                <form class="tq-apps-formulario" data-tq-capa="preguntar" x-on:tq-cerrar="formulario = null" x-on:submit.prevent="guardar()">
                     <b x-text="formulario.id === null ? 'Agregar una aplicación' : 'Cambiar la aplicación'"></b>
                     <label>Nombre <input type="text" maxlength="40" required x-model="formulario.nombre" x-init="$nextTick(() => $el.focus())"></label>
                     <label>Enlace <input type="url" maxlength="300" required x-model="formulario.enlace" placeholder="https://…"></label>

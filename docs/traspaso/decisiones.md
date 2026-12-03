@@ -1507,3 +1507,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** núcleo
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.4: el globo de Mien, solo los números (MV-129)»
+
+### MV-130 · 2026-12-03 · Esc cierra lo último que se abrió, en toda la app
+
+- **Ficha:** `fichas/op-plataforma.md`
+- **Dijo Sebastián:** (observaciones-15, punto 1) «En toda la app, Esc cierra lo último que se abrió, sea lo que sea:
+  globos y nubes de ayuda o de detalle, menús desplegables, el panel deslizante de una tarjeta, las ventanas de
+  acciones (si no hay nada escrito sin guardar; si lo hay, pregunta antes de descartar), el chat del asistente, el
+  calendario y las herramientas del muelle, el buscador, la campana, los selectores y el menú del usuario.» «Una capa
+  por vez: si hay una nube encima de un panel, el primer Esc cierra la nube y el segundo el panel.» «El foco vuelve al
+  botón o la tarjeta que lo abrió.» «Una regla de la plataforma (un solo manejador en el núcleo que conoce la pila de
+  lo abierto), no un arreglo pantalla por pantalla; lo que se construya después la cumple sola. Queda escrito en
+  ARCHITECTURE.md.»
+- **Decisión:** lo dicho. Reemplaza los manejadores de Esc que tenía cada panel.
+- **Alcance:** plataforma (núcleo, todas las pantallas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.1: Esc cierra lo último que se abrió (MV-130)»

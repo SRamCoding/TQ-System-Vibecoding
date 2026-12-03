@@ -92,7 +92,7 @@
             }"
             x-bind:class="{ 'tq-saliendo': saliendo }"
             x-init="$nextTick(() => $el.querySelector('#tq-catalogo-panel-titulo')?.focus())"
-            x-on:keydown.escape.window="if (! $event.defaultPrevented && ! $event.target.closest('input, textarea, select, [contenteditable]') && ! [...document.querySelectorAll('.fi-modal-open, [aria-modal=true], .fi-dropdown-panel')].some((capa) => capa.getClientRects().length)) cerrar()"
+            data-tq-capa x-on:tq-cerrar="cerrar()"
         >
             <header class="tq-catalogo-panel-encabezado">
                 <h2 id="tq-catalogo-panel-titulo" class="tq-catalogo-panel-titulo" tabindex="-1">

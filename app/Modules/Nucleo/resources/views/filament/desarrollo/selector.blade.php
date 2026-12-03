@@ -5,7 +5,7 @@
 --}}
 @php /** @var \App\Modules\Nucleo\Desarrollo\PiezaDecorativa|null $abierta */ @endphp
 @if ($abierta !== null)
-    <div class="tq-dev-ventana" role="dialog" aria-modal="true" aria-labelledby="tq-dev-ventana-titulo" x-data x-trap.noscroll="true" x-on:keydown.escape.window="$wire.cerrar()">
+    <div class="tq-dev-ventana" role="dialog" aria-modal="true" aria-labelledby="tq-dev-ventana-titulo" x-data x-trap.noscroll="true" data-tq-capa x-on:tq-cerrar="$wire.cerrar()">
         <form wire:submit="aplicar" class="tq-dev-ventana-caja">
             <h2 id="tq-dev-ventana-titulo" class="tq-dev-ventana-titulo">{{ $abierta->nombre() }}</h2>
             <label for="tq-dev-opcion" class="tq-dev-ventana-ayuda">Elige cualquier variante, de cualquier fecha:</label>

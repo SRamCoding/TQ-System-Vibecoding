@@ -68,7 +68,7 @@
             x-data="{ abierta: true, cerrar() { this.abierta = false; $wire.cerrar() } }"
             x-show="abierta"
             x-trap.noscroll="abierta"
-            x-on:keydown.escape.window="if (abierta && ! $event.defaultPrevented && ! $el.querySelector('.tq-catalogo-panel') && ! $event.target.closest('input, textarea, select, [contenteditable]') && ! [...document.querySelectorAll('.fi-modal-open, .fi-dropdown-panel')].some((capa) => capa.getClientRects().length)) cerrar()"
+            data-tq-capa x-on:tq-cerrar="abierta && cerrar()"
         >
             <section class="tq-bienvenida" role="dialog" aria-modal="true" aria-labelledby="tq-bienvenida-titulo">
                 <header class="tq-bienvenida-encabezado">

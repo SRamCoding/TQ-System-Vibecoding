@@ -196,7 +196,7 @@
             }"
             x-bind:class="{ 'tq-saliendo': saliendo }"
             x-init="$nextTick(() => $el.querySelector('#tq-ficha-titulo')?.focus())"
-            x-on:keydown.escape.window="if (! $event.defaultPrevented && ! document.querySelector('.tq-tablero-fantasma') && ! $event.target.closest('input, textarea, select, [contenteditable]') && ! [...document.querySelectorAll('.fi-modal-open, [aria-modal=true], .fi-dropdown-panel')].some((capa) => capa.getClientRects().length)) cerrar()"
+            data-tq-capa x-on:tq-cerrar="if (! document.querySelector('.tq-tablero-fantasma')) cerrar()"
         >
             <header class="tq-ficha-cabeza">
                 <div>

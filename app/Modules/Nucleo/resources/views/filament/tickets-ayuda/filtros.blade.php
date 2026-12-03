@@ -45,7 +45,7 @@
         </x-filament::input.wrapper>
 
         @foreach ($chips as $chip)
-            <div class="tq-chip" x-data="{ abierto: false }" x-on:click.outside="abierto = false" x-on:keydown.escape="abierto = false">
+            <div class="tq-chip" x-data="{ abierto: false }" x-on:click.outside="abierto = false">
                 @if ($chip['valor'] !== null)
                     <button type="button" class="tq-chip-boton tq-activo" wire:click="poner('{{ $chip['clave'] }}', null)" aria-label="Quitar el filtro {{ $chip['nombre'] }}">
                         {{ $chip['nombre'] }}: {{ $chip['valor'] }} <span aria-hidden="true">✕</span>
@@ -54,7 +54,7 @@
                     <button type="button" class="tq-chip-boton" x-on:click="abierto = ! abierto" x-bind:aria-expanded="abierto">
                         <span aria-hidden="true">+</span> {{ $chip['nombre'] }}
                     </button>
-                    <div class="tq-chip-menu" x-show="abierto" x-cloak x-transition.opacity>
+                    <div class="tq-chip-menu" data-tq-capa x-on:tq-cerrar="abierto = false" x-show="abierto" x-cloak x-transition.opacity>
                         @foreach ($chip['opciones'] as $valor => $texto)
                             @if ($chip['clave'] === 'fecha' && $valor === 'rango')
                                 <div class="px-2 pt-1 text-xs font-semibold text-gray-500">Rango</div>

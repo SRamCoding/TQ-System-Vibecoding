@@ -1,0 +1,64 @@
+# Ficha · Reglas de la plataforma
+
+- **Estado:** en curso
+- **Versión:** v1 (2026-12-03, observaciones-15)
+- **Tramo de la ruta:** ronda de cambios (observaciones-15)
+- **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-15.md` (puntos 1, 3, 6 y 7) y ARCHITECTURE.md, «Interfaz».
+
+## Qué hace
+
+Reúne lo que vale para todas las pantallas sin que cada una lo haga por su cuenta: cómo se cierra lo que se abrió con
+Esc, cómo se abre algo en otra pestaña, qué parte de la pantalla se actualiza al paginar o filtrar, y qué encuentra el
+buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuevo la cumpla solo.
+
+## Decisiones de Sebastián
+
+- **MV-130** (plataforma) · Esc cierra lo último que se abrió, una capa por vez, y el foco vuelve a lo que la abrió;
+  si en una ventana hay algo escrito sin guardar, pregunta antes de descartarlo.
+
+## Pantallas y navegación
+
+- **Esc (MV-130).** En cualquier pantalla, Esc cierra lo de más arriba: un globo, un menú desplegable (el del
+  usuario, el de acciones, el de rol de Mien, los chips de filtros), un panel deslizante (los propios de Catálogos,
+  Roles, Alertas, Plantillas, Configuración inicial, el árbol de partidas, la ficha de una oportunidad, la portada de
+  presupuestos, la IA; y los de Filament), una ventana de acción, la campana, el buscador, el chat y el menú del
+  asistente, la cuadrícula del muelle y su formulario, la agenda del muelle, el gran momento y la ventana del modo
+  desarrollo. Si hay una ventana encima de un panel, el primer Esc cierra la ventana y el segundo el panel. Al
+  cerrar, el foco vuelve al botón, la tarjeta o la fila que la abrió. En una ventana de acción con algo escrito,
+  pregunta «Hay algo escrito sin guardar. ¿Descartarlo y cerrar?»; si se responde que no, sigue abierta. Si no hay
+  nada abierto, Esc hace lo que hacía en ese lugar (deshacer una celda del tareo, borrar un buscador).
+
+## Operaciones
+
+Ninguna: son reglas de presentación.
+
+## Datos
+
+Ninguno.
+
+## Reglas y números
+
+- **Qué es la capa de arriba:** cada capa recibe un turno cuando aparece (tras un clic, una tecla o una respuesta del
+  servidor); la de turno más alto está arriba y, a igual turno, la que está dentro de la otra. Una capa que se cierra
+  por cualquier camino pierde su turno; al volver a abrirse queda arriba.
+- **Qué la abrió:** el último botón, enlace, fila o campo presionado antes de que apareciera (si no está dentro de
+  ella).
+- **Escrito sin guardar:** cualquier tecleo o cambio de campo dentro de la capa desde que se abrió.
+- **No se interceptan:** un `<select>` nativo o un combobox abierto cierran su lista primero, como siempre.
+
+## Supuestos sin confirmar
+
+- Solo las ventanas de acción (y los formularios propios marcados para eso, como «Agregar aplicación» del muelle)
+  preguntan antes de descartar lo escrito; un globo, un menú, un chat o un buscador se cierran sin preguntar.
+
+## Atajos tomados
+
+- El manejador reconoce las capas de Filament por sus clases (`.fi-modal-open`, `.fi-dropdown-panel`) y cierra la
+  ventana y el desplegable con sus métodos de Alpine. En el repo original (Vue) es un servicio de capas al que cada
+  componente se suscribe al abrirse.
+
+## Dónde está en el código
+
+- `app/Modules/Nucleo/resources/views/filament/capas.blade.php` (el manejador; se carga en el `<head>` desde
+  `AppPanelProvider`).
+- Las capas propias: `data-tq-capa` y `x-on:tq-cerrar` en sus vistas.

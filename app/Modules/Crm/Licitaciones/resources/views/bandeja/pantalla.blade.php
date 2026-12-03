@@ -184,7 +184,7 @@
                         <button type="button" x-on:click="abierto = ! abierto" @if ($this->{$campo}) data-activo @endif>
                             {{ $this->{$campo} ? \Illuminate\Support\Str::limit($opciones[$this->{$campo}]['nombre'] ?? $titulo, 18) : $titulo }} ▾
                         </button>
-                        <div class="tq-band-pop" x-show="abierto" x-cloak x-transition.opacity>
+                        <div class="tq-band-pop" data-tq-capa x-on:tq-cerrar="abierto = false" x-show="abierto" x-cloak x-transition.opacity>
                             <input type="search" x-model="q" placeholder="Buscar {{ mb_strtolower($titulo) }}…" aria-label="Buscar {{ mb_strtolower($titulo) }}">
                             <button type="button" aria-pressed="{{ $this->{$campo} ? 'false' : 'true' }}" wire:click="$set('{{ $campo }}', null)" x-on:click="abierto = false"><span>Todas</span></button>
                             @foreach ($opciones as $clave => $op)
