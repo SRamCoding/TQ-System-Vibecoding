@@ -139,6 +139,10 @@ las declara cada módulo en `RegistroPreferencias` del núcleo y se ajustan en �
 cambian la presentación. Pantallas especiales con componentes propios de Livewire: árbol
 de partidas, tablero de pagos, grilla de tareo. Detalle de pantallas en `docs/convenciones/interfaz.md`.
 
+Un proceso no tiene portada con contenido propio (MV-139): entrar a un proceso abre una de sus cajas (la del medio, o
+la que diga `Proceso::cajaInicial()`); si un proceso necesita un resumen, es una caja más, la primera, para que siempre
+se pueda volver a él desde la barra del proceso.
+
 Reglas de la plataforma (observaciones 15; ficha `op-plataforma`). Toda pantalla las cumple sin hacer nada aparte, y
 lo que se construya después también:
 

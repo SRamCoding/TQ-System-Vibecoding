@@ -1,7 +1,7 @@
 # Ficha · Techquk, el proceso de Gerencia
 
 - **Estado:** en curso
-- **Versión:** v1 (2026-12-03, observaciones-16, punto 2)
+- **Versión:** v1 (2026-12-03, observaciones-16, puntos 2 y 3)
 - **Tramo de la ruta:** ronda de cambios (observaciones-16)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-16.md` (punto 2), validado por Sebastián con una maqueta.
   Cada caja tiene además su ficha: «¿Cuánto se ganó?» en `t5-finanzas.md`, «Presupuesto de la empresa» en
@@ -19,12 +19,16 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-139** (núcleo) · «Así va Techquk» es una caja más, la primera de la barra del proceso, y la que se abre al
+  entrar a Techquk; un proceso no tiene portada con contenido propio. Reemplaza en MV-138 la portada aparte.
 
 ## Pantallas y navegación
 
-- **Entrar:** la caja Techquk del inicio y de la barra lateral lleva a `/techquk` (`/procesos/techquk` también lleva
-  ahí). Arriba, la barra del proceso con sus cinco cajas en este orden: ¿Cuánto se ganó?, Metas del año, Presupuesto de
-  la empresa, Lo aprendido, Reglas del negocio; ninguna marcada. Debajo la frase «Así va Techquk.» y el logo.
+- **Entrar (MV-139):** la caja Techquk del inicio y de la barra lateral (`/procesos/techquk`) abre la caja **Así va
+  Techquk** (`/techquk`, ícono de tablero con gráfico), la primera de la barra del proceso, marcada. Las cajas, en
+  este orden: Así va Techquk, ¿Cuánto se ganó?, Metas del año, Presupuesto de la empresa, Lo aprendido, Reglas del
+  negocio. Desde cualquiera, un clic en «Así va Techquk» vuelve al resumen. Debajo de la barra, la frase «Así va
+  Techquk.» y el logo, como en todo proceso.
 - **«Año 2026 · los proyectos en ejecución o que empezaron en el año»** y las **cuatro cifras**, cada una con su barra
   fina y una nota; toda la tarjeta se toca y abre su «De dónde sale» (panel deslizante con la fórmula, la cuenta con
   los números de hoy y las filas, cada una con su enlace):
@@ -82,4 +86,5 @@ Ninguna en la portada: solo lee.
 
 - `app/Modules/Erp/Tableros/Filament/Pages/AsiVaTechquk.php`, `Services/AsiVaTechquk.php`, `Services/MetasEmpresa.php`,
   la vista `tableros::techquk.portada` y el estilo compartido `nucleo::filament.gerencia.estilos`.
-- `Proceso::portada()` y `NavegacionService::procesoDeRuta()` (la barra del proceso en su portada).
+- La caja `asi-va-techquk` la registra `TablerosServiceProvider`; `Proceso::cajaInicial()` dice con qué caja abre el
+  proceso (si no, la del medio) y `PortadaProceso` redirige ahí.

@@ -1660,5 +1660,20 @@ confirma, recién entonces se vuelve una decisión con su número.
   negocio») y «Lo que viene».
 - **Decisión:** lo dicho. La entrada del proceso Techquk deja de llevar a su caja del medio: lleva a su portada.
 - **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` y `portada()`; Tableros, Finanzas)
-- **Estado:** vigente
+- **Estado:** vigente; la portada aparte, reemplazada por MV-139 (es la primera caja)
 - **Commit:** el de «Observación 16.2.1: la portada «Así va Techquk» (MV-138)»
+
+### MV-139 · 2026-12-03 · «Así va Techquk» es una caja más, la primera
+
+- **Ficha:** `fichas/op-techquk.md` (y `t5-finanzas.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 3) «Al entrar a cualquier caja … la barra del proceso solo muestra esas
+  cinco y no hay cómo volver al resumen sin salir del proceso.» «“Así va Techquk” como caja propia, la primera de la
+  barra del proceso (ícono de pulso o de tablero), con su ruta; se marca cuando se está en ella y siempre se puede
+  volver con un clic desde cualquier caja del proceso. Al entrar al proceso Techquk se abre esa caja por defecto. La
+  portada deja de tener un contenido distinto al de las cajas. Regla: todo proceso cuya portada tenga contenido propio
+  lo pasa a una caja, para que nunca se pierda al navegar (revisar los demás procesos).»
+- **Decisión:** lo dicho. Revisados los demás procesos: ninguno tenía portada con contenido propio (todos abren una
+  caja). La regla queda en ARCHITECTURE.md.
+- **Alcance:** navegación (núcleo: `Proceso::cajas()` y `cajaInicial()` de Techquk) y ficha de Resultados
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.3: «Así va Techquk» es la primera caja del proceso (MV-139)»

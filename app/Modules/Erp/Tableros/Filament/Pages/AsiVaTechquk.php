@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros\Filament\Pages;
 
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
 use App\Modules\Nucleo\Models\User;
-use App\Modules\Nucleo\Navegacion\Proceso;
-use App\Modules\Nucleo\Services\NavegacionService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -33,7 +32,7 @@ final class AsiVaTechquk extends Page
     {
         $u = Filament::auth()->user();
 
-        return $u instanceof User && collect(app(NavegacionService::class)->procesos($u))->contains(fn (array $p): bool => $p['proceso'] === Proceso::Techquk);
+        return $u instanceof User && $u->can(FinanzasService::PERMISO_VER);
     }
 
     public function getTitle(): string

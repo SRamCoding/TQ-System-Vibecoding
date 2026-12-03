@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros;
 
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Tableros\Filament\Pages\MiTablero;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Navegacion\AreaModulo;
+use App\Modules\Nucleo\Navegacion\CajaModulo;
+use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +26,10 @@ final class TablerosServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/resources/views', 'tableros');
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        // MV-139: «Así va Techquk», la primera caja del proceso Techquk (la empresa entera de un vistazo).
+        $this->app->make(RegistroModulos::class)->registrar(new CajaModulo('asi-va-techquk', 'Así va Techquk', '/techquk',
+            permiso: FinanzasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-presentation-chart-line',
+            descripcion: 'La empresa de un vistazo: cifras del año, la caja de los próximos meses y lo que viene', preguntas: ['¿Cómo va la empresa este año?', '¿Nos alcanza la caja los próximos meses?']));
         $tablero = $this->app->make(RegistroTableroMien::class);
         $tablero->cifras(fn (User $u): array => app(Services\CifrasMien::class)->roles($u), fn (User $u, string $rol): array => app(Services\CifrasMien::class)->cifras($u, $rol));
         $tablero->vigilar(fn (User $u): array => app(Services\CifrasMien::class)->vigilar($u));

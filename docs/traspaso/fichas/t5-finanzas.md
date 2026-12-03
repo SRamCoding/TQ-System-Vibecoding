@@ -34,7 +34,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Pantallas y navegación
 
-- **Inicio (MV-016, MV-021):** «¿Cuánto se ganó?» en Techquk; «Facturas emitidas» y «Cobranzas» en Facturación y
+- **Inicio (MV-016, MV-021, MV-139):** «¿Cuánto se ganó?» en Techquk, segunda caja después de «Así va Techquk»
+  (que se ve con un clic desde ella, en la barra del proceso); «Facturas emitidas» y «Cobranzas» en Facturación y
   cobranza; v6 (MV-125): en Finanzas, cinco cajas: «Por pagar», «Caja y bancos», «Fondos y rendiciones», «Servicios
   recurrentes» y «Para el contador» (la portada del proceso con su barra y sus cinco cajas). Las direcciones de las
   cajas de antes (`/facturas-proveedor`, `/tablero-pagos`, `/flujo-caja`, `/rendiciones`, `/servicios-vigencia`)
