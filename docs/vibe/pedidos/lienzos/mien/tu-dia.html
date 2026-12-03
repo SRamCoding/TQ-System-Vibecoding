@@ -1,0 +1,295 @@
+<title>Tu día con cielo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+    /* Lienzo de la observación 15.9: la tarjeta «Tu día» de Mien con el cielo de la hora y el clima.
+       La página imita la mesa de Mien; la tarjeta es lo que se valida. */
+    :root {
+        --fondo: #F7F5F0; --sup: #FFFFFF; --borde: #E8E3D9; --texto: #24221E; --suave: #716B62; --tenue: #A39C91;
+        --oro: #E3A920; --oro-tinta: #3B2A00; --gris: #E9E4DA; --azul: #2F4FC9;
+        --franja: rgb(255 255 255 / .86); --pastilla: rgb(255 255 255 / .74); --pastilla-texto: #2A2620;
+        --sombra: 0 1px 2px rgb(60 40 0 / .04), 0 6px 20px rgb(60 40 0 / .06);
+        --letra: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+        --fondo: #1F1D1A; --sup: #2E2B26; --borde: #46413A; --texto: #EEEAE2; --suave: #ABA59B; --tenue: #847D72;
+        --oro: #F2C14E; --oro-tinta: #2B1F00; --gris: #4A453D; --azul: #9DB5FF;
+        --franja: rgb(38 35 31 / .86); --pastilla: rgb(255 255 255 / .74); --pastilla-texto: #2A2620;
+        --sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .3); color-scheme: dark; } }
+    :root[data-theme="dark"] {
+        --fondo: #1F1D1A; --sup: #2E2B26; --borde: #46413A; --texto: #EEEAE2; --suave: #ABA59B; --tenue: #847D72;
+        --oro: #F2C14E; --oro-tinta: #2B1F00; --gris: #4A453D; --azul: #9DB5FF;
+        --franja: rgb(38 35 31 / .86); --pastilla: rgb(255 255 255 / .74); --pastilla-texto: #2A2620;
+        --sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .3); color-scheme: dark; }
+
+    body { background: var(--fondo); color: var(--texto); font-family: var(--letra); font-size: 14px; line-height: 1.45; }
+    .lienzo { max-width: 1040px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+    .nota { margin: 0; color: var(--suave); max-width: 70ch; }
+
+    /* Los mandos del lienzo (no son parte de la tarjeta) */
+    .mandos { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 12px 14px; border: 1px dashed var(--borde); border-radius: 12px; }
+    .mandos fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .mandos legend { float: left; margin-right: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+    .mandos button { font: inherit; font-size: 13px; border: 1px solid var(--borde); background: var(--sup); color: var(--texto); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+    .mandos button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+    .mandos button:focus-visible, .cita:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+    .mandos small { color: var(--tenue); font-size: 12px; }
+
+    /* ── La tarjeta «Tu día» ───────────────────────────────── */
+    .dia { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--borde); box-shadow: var(--sombra); background: var(--sup); }
+    .cielo { position: relative; height: 178px; overflow: hidden; isolation: isolate;
+        --arriba: #8EC9F0; --abajo: #D4ECFA;
+        background: linear-gradient(to bottom, var(--arriba) 0 52%, var(--abajo) 52% 100%); }
+    .cielo, .cielo::before { transition: --arriba 1.6s ease, --abajo 1.6s ease; }
+    @property --arriba { syntax: "<color>"; inherits: true; initial-value: #8EC9F0; }
+    @property --abajo { syntax: "<color>"; inherits: true; initial-value: #D4ECFA; }
+    /* El astro y su halo */
+    .astro { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 1; transition: left 1.6s cubic-bezier(.3,.7,.3,1), top 1.6s cubic-bezier(.3,.7,.3,1), opacity 1.2s, filter 1.2s; }
+    .astro.sol { background: radial-gradient(circle at 40% 38%, #FFF6C9, #FFD45A 62%, #F7B731); }
+    .astro.sol::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, rgb(255 222 120 / .55), rgb(255 222 120 / 0) 70%); animation: late 4.5s ease-in-out infinite; z-index: -1; }
+    .astro.luna { background: radial-gradient(circle at 62% 40%, #FFFDF3, #E7E3D3 70%); box-shadow: 0 0 22px rgb(255 252 230 / .35); }
+    .astro.luna::after { content: ""; position: absolute; width: 30px; height: 30px; top: -4px; left: -10px; border-radius: 50%; background: var(--arriba); }
+    @keyframes late { 50% { transform: scale(1.18); opacity: .7; } }
+    .cielo[data-clima="llovizna"] .astro.sol, .cielo[data-clima="nublado"] .astro.sol { filter: saturate(.35) brightness(.95); opacity: .55; }
+    .cielo[data-clima="llovizna"] .astro.sol::before, .cielo[data-clima="nublado"] .astro.sol::before { animation: none; opacity: .25; }
+    /* Estrellas */
+    .estrellas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s; }
+    .cielo[data-momento="noche"] .estrellas { opacity: 1; }
+    .cielo[data-momento="noche"][data-clima="nublado"] .estrellas, .cielo[data-momento="noche"][data-clima="llovizna"] .estrellas { opacity: .25; }
+    .estrellas i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #FFFBEA; animation: titila 3.2s ease-in-out infinite; }
+    @keyframes titila { 50% { opacity: .35; } }
+    /* Nubes y gotas */
+    .nubes, .lluvia { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .nube { position: absolute; height: 26px; border-radius: 999px; background: var(--color-nube, rgb(255 255 255 / .85)); filter: blur(.4px); animation: pasa linear infinite; }
+    .nube::before, .nube::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+    .nube::before { width: 46%; height: 170%; left: 18%; bottom: 20%; }
+    .nube::after { width: 34%; height: 130%; left: 50%; bottom: 25%; }
+    @keyframes pasa { from { transform: translateX(-160px); } to { transform: translateX(calc(100vw + 40px)); } }
+    .gota { position: absolute; top: -14px; width: 1.2px; height: 12px; border-radius: 1px; background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(235 242 250 / .8)); animation: cae linear infinite; }
+    @keyframes cae { to { transform: translate(-10px, 200px); } }
+    /* La pastilla */
+    .pastilla { position: absolute; top: 12px; left: 14px; z-index: 3; display: inline-flex; gap: 6px; align-items: center; padding: 5px 12px; border-radius: 999px; background: var(--pastilla); color: var(--pastilla-texto); font-size: 12.5px; font-weight: 500; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-variant-numeric: tabular-nums; }
+    .pastilla b { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+    .pastilla span + span::before { content: "·"; margin-right: 6px; opacity: .6; }
+    .resumen { position: absolute; top: 12px; right: 14px; z-index: 3; padding: 5px 12px; border-radius: 999px; background: var(--pastilla); color: var(--pastilla-texto); font-size: 12px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    /* La franja clara con la línea de tiempo */
+    .franja { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 18px 26px 8px; background: var(--franja); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .riel { position: relative; height: 6px; border-radius: 999px; background: var(--gris); }
+    .riel .hecho { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--oro); transition: width 1.6s cubic-bezier(.3,.7,.3,1); }
+    .ahora { position: absolute; top: -12px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--oro); border-radius: 2px; transition: left 1.6s cubic-bezier(.3,.7,.3,1); }
+    .ahora::before { content: "ahora"; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--oro); white-space: nowrap; }
+    .punto { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2.5px solid var(--oro); background: var(--sup); transition: background .45s ease, transform .3s; }
+    .punto[data-estado="hecha"] { background: var(--oro); }
+    .punto[data-estado="proxima"] { width: 18px; height: 18px; margin: -9px 0 0 -9px; animation: pulso 2.2s ease-out infinite; }
+    .punto.llena { animation: llena .6s ease; }
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--oro) 55%, transparent); } 100% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--oro) 0%, transparent); } }
+    @keyframes llena { 0% { background: var(--sup); transform: scale(1); } 45% { transform: scale(1.35); } 100% { background: var(--oro); transform: scale(1); } }
+    .horas { display: flex; justify-content: space-between; margin-top: 7px; font-size: 11px; color: var(--suave); font-variant-numeric: tabular-nums; }
+    /* Las citas en casillas */
+    .citas { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 14px; background: var(--sup); border-top: 1px solid var(--borde); }
+    .cita { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--borde); background: var(--sup); color: inherit; border-radius: 10px; padding: 6px 12px 6px 9px; font: inherit; font-size: 13px; cursor: pointer; min-width: 0; }
+    .cita i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--oro); transition: background .45s; }
+    .cita[data-estado="hecha"] i { background: var(--oro); }
+    .cita[data-estado="hecha"] { color: var(--suave); }
+    .cita b { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .cita[data-estado="proxima"] { border-color: var(--oro); box-shadow: 0 0 0 3px color-mix(in oklab, var(--oro) 18%, transparent); }
+    .cita[data-estado="proxima"] i { width: 13px; height: 13px; }
+    .detalle { margin: 0 16px 14px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .detalle[hidden] { display: none; }
+    .detalle p { margin: 0; min-width: 0; }
+    .detalle span { color: var(--suave); }
+    .detalle button { font: inherit; font-size: 13px; font-weight: 600; border-radius: 9px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--oro); background: var(--oro); color: var(--oro-tinta); }
+    .detalle button[disabled] { background: none; color: var(--suave); border-color: var(--borde); cursor: default; }
+
+    .leyenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 22px; color: var(--suave); font-size: 13px; }
+    .leyenda b { color: var(--texto); font-weight: 600; }
+
+    @media (max-width: 560px) { .cielo { height: 200px; } .franja { padding-inline: 16px; } .resumen { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .cielo *, .cielo *::before, .punto, .cita i { animation: none !important; } .nubes, .lluvia { display: none; } }
+</style>
+
+<main class="lienzo">
+    <div>
+        <h1>«Tu día» con el cielo de la hora y el clima</h1>
+        <p class="nota">Lienzo de la observación 15.9. La tarjeta es la de Mien: el fondo es solo el cielo de Chiclayo según la hora real y el clima real; encima, la línea de 8:00 a 19:00 con las citas en el dorado de Mien. Usa los botones para ver los seis momentos y los tres climas.</p>
+    </div>
+
+    <div class="mandos" role="group" aria-label="Probar el cielo">
+        <fieldset id="momentos"><legend>Momento</legend></fieldset>
+        <fieldset id="climas"><legend>Clima</legend></fieldset>
+        <fieldset id="temas"><legend>Tema</legend>
+            <button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Oscuro</button>
+        </fieldset>
+        <small id="sol-dato"></small>
+    </div>
+
+    <section class="dia" aria-label="Tu día">
+        <div class="cielo" id="cielo" data-momento="manana" data-clima="soleado">
+            <div class="estrellas" id="estrellas" aria-hidden="true"></div>
+            <div class="astro sol" id="astro" aria-hidden="true"></div>
+            <div class="nubes" id="nubes" aria-hidden="true"></div>
+            <div class="lluvia" id="lluvia" aria-hidden="true"></div>
+            <div class="pastilla" id="pastilla"></div>
+            <div class="resumen" id="resumen"></div>
+            <div class="franja">
+                <div class="riel" id="riel"><span class="hecho" id="hecho"></span><span class="ahora" id="ahora"></span></div>
+                <div class="horas"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>19:00</span></div>
+            </div>
+        </div>
+        <div class="citas" id="citas"></div>
+        <div class="detalle" id="detalle" hidden></div>
+    </section>
+
+    <div class="leyenda">
+        <p><b>La hora pinta el cielo.</b> Salida y puesta del sol reales de la ciudad (hoy en Chiclayo, 5:50 y 18:25). Amanecer y atardecer son la media hora alrededor de cada una; a media mañana ya es celeste.</p>
+        <p><b>El clima cambia el cielo.</b> Soleado: limpio, pocas nubes. Nublado: gris, nubes que pasan lento. Llovizna: gotas finas y el sol apagado. Si el servicio de clima no responde, solo la hora.</p>
+        <p><b>Las citas, un solo color.</b> Hecha: círculo dorado lleno. Pendiente: solo el borde. La próxima: un poco más grande, con un pulso suave. Toca una casilla para ver su detalle y marcarla.</p>
+    </div>
+</main>
+
+<script>
+(() => {
+    const SALIDA = 5 * 60 + 50, PUESTA = 18 * 60 + 25;
+    const MOMENTOS = {
+        amanecer: { nombre: 'Amanecer', hora: '06:05', arriba: '#F2A7A6', abajo: '#FFD5B4' },
+        manana: { nombre: 'Mañana', hora: '08:40', arriba: '#8EC9F0', abajo: '#D6EDFA' },
+        mediodia: { nombre: 'Mediodía', hora: '12:32', arriba: '#3D9BE9', abajo: '#A9D8F8' },
+        tarde: { nombre: 'Tarde', hora: '15:40', arriba: '#69ADE6', abajo: '#F2E1C3' },
+        atardecer: { nombre: 'Atardecer', hora: '18:20', arriba: '#EE8656', abajo: '#FBC68F' },
+        noche: { nombre: 'Noche', hora: '20:30', arriba: '#152242', abajo: '#2B3D6A' },
+    };
+    const CLIMAS = {
+        soleado: { nombre: 'soleado', grados: { amanecer: 21, manana: 25, mediodia: 29, tarde: 28, atardecer: 25, noche: 22 }, nubes: 2, gris: 0, gotas: 0 },
+        nublado: { nombre: 'nublado', grados: { amanecer: 20, manana: 22, mediodia: 24, tarde: 24, atardecer: 22, noche: 21 }, nubes: 7, gris: .55, gotas: 0 },
+        llovizna: { nombre: 'llovizna', grados: { amanecer: 19, manana: 20, mediodia: 22, tarde: 21, atardecer: 20, noche: 19 }, nubes: 7, gris: .68, gotas: 46 },
+    };
+    const CITAS = [
+        { hora: '09:00', nombre: 'Reunión de obra', detalle: 'Reunión · PRY-2026-0001 · Gobierno Regional de Valle Norte', hecha: true },
+        { hora: '11:30', nombre: 'Visita técnica', detalle: 'Visita · Hotel Mirador del Valle S.A.C.', hecha: false },
+        { hora: '12:00', nombre: 'Negociación', detalle: 'Reunión · Data center modular de la unidad minera', hecha: false },
+        { hora: '16:00', nombre: 'Llamada de cobro', detalle: 'Llamada · Municipalidad Provincial de Valle Norte · valorización 3', hecha: false },
+    ];
+    const estado = { momento: 'mediodia', clima: 'soleado', abierta: null };
+    const $ = (id) => document.getElementById(id);
+    const min = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b };
+    const pct = (m) => Math.max(0, Math.min(100, (m - 480) / 660 * 100));
+    const mezcla = (c, gris, k) => k === 0 ? c : `color-mix(in oklab, ${c} ${Math.round((1 - k) * 100)}%, ${gris})`;
+
+    // Estrellas, una sola vez
+    for (let i = 0; i < 38; i++) {
+        const e = document.createElement('i');
+        e.style.left = (Math.random() * 100) + '%'; e.style.top = (Math.random() * 62) + '%';
+        e.style.animationDelay = (Math.random() * 3) + 's'; e.style.opacity = .5 + Math.random() * .5;
+        $('estrellas').appendChild(e);
+    }
+
+    function nubes(n, color) {
+        const caja = $('nubes'); caja.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+            const d = document.createElement('div'); d.className = 'nube';
+            const w = 60 + Math.random() * (n > 3 ? 120 : 50);
+            d.style.width = w + 'px'; d.style.top = (6 + Math.random() * 48) + '%';
+            d.style.setProperty('--color-nube', color);
+            const dur = 70 + Math.random() * 60; d.style.animationDuration = dur + 's'; d.style.animationDelay = (-Math.random() * dur) + 's';
+            caja.appendChild(d);
+        }
+    }
+    function lluvia(n) {
+        const caja = $('lluvia'); caja.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+            const g = document.createElement('span'); g.className = 'gota';
+            g.style.left = (Math.random() * 104) + '%'; g.style.animationDuration = (.9 + Math.random() * .6) + 's'; g.style.animationDelay = (-Math.random() * 1.5) + 's';
+            caja.appendChild(g);
+        }
+    }
+
+    function pintar(cambioClima) {
+        const m = MOMENTOS[estado.momento], c = CLIMAS[estado.clima], ahora = min(m.hora);
+        const cielo = $('cielo');
+        cielo.dataset.momento = estado.momento; cielo.dataset.clima = estado.clima;
+        const grisA = estado.momento === 'noche' ? '#1F2533' : '#8F99A6', grisB = estado.momento === 'noche' ? '#2C3140' : '#B9C0C8';
+        cielo.style.setProperty('--arriba', mezcla(m.arriba, grisA, c.gris));
+        cielo.style.setProperty('--abajo', mezcla(m.abajo, grisB, c.gris));
+
+        // El astro: de día, el sol sigue un arco de la salida (izquierda) a la puesta (derecha); de noche, la luna.
+        const astro = $('astro');
+        if (estado.momento === 'noche') {
+            astro.className = 'astro luna'; astro.style.left = '78%'; astro.style.top = '30%';
+        } else {
+            const t = Math.max(0, Math.min(1, (ahora - SALIDA) / (PUESTA - SALIDA)));
+            astro.className = 'astro sol';
+            astro.style.left = (5 + t * 90) + '%';
+            astro.style.top = (64 - Math.sin(Math.PI * t) * 46) + '%';
+        }
+        if (cambioClima) {
+            const noche = estado.momento === 'noche';
+            nubes(c.nubes, c.gris > 0 ? (noche ? 'rgb(120 128 145 / .55)' : 'rgb(236 238 242 / .82)') : 'rgb(255 255 255 / .7)');
+            lluvia(c.gotas);
+        }
+
+        $('pastilla').innerHTML = `<b>Tu día</b><span>Chiclayo</span><span>${m.hora.replace(/^0/, '')}</span><span>${c.grados[estado.momento]}°</span><span>${c.nombre}</span>`;
+        $('sol-dato').textContent = `Sale 5:50 · se pone 18:25 · hora simulada ${m.hora.replace(/^0/, '')}`;
+
+        // La línea del día
+        $('hecho').style.width = pct(ahora) + '%';
+        $('ahora').style.left = pct(ahora) + '%';
+        const proxima = CITAS.find((x) => ! x.hecha && min(x.hora) >= ahora);
+        const riel = $('riel');
+        riel.querySelectorAll('.punto').forEach((p) => p.remove());
+        const lista = $('citas'); lista.innerHTML = '';
+        CITAS.forEach((x, n) => {
+            const st = x.hecha ? 'hecha' : (x === proxima ? 'proxima' : 'pendiente');
+            const p = document.createElement('span'); p.className = 'punto'; p.dataset.estado = st; p.style.left = pct(min(x.hora)) + '%';
+            p.title = `${x.hora} · ${x.nombre}`; if (x.recien) { p.classList.add('llena') }
+            riel.appendChild(p);
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'cita'; b.dataset.estado = st;
+            b.innerHTML = `<i aria-hidden="true"></i><b>${x.hora.replace(/^0/, '')}</b> ${x.nombre}`;
+            b.setAttribute('aria-label', `${x.hora} ${x.nombre}, ${st === 'hecha' ? 'hecha' : st === 'proxima' ? 'la próxima' : 'pendiente'}`);
+            b.onclick = () => { estado.abierta = estado.abierta === n ? null : n; detalle() };
+            lista.appendChild(b);
+            x.recien = false;
+        });
+        const quedan = CITAS.filter((x) => ! x.hecha && min(x.hora) >= ahora).length;
+        $('resumen').textContent = `${CITAS.length} en tu agenda · ${quedan} por delante`;
+        document.querySelectorAll('#momentos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === estado.momento));
+        document.querySelectorAll('#climas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === estado.clima));
+        detalle();
+    }
+
+    // Al cambiar de momento: lo que ya pasó hace rato figura hecho (la visita de las 11:30 queda pendiente, para verla).
+    function horaDeCitas() {
+        const ahora = min(MOMENTOS[estado.momento].hora);
+        CITAS.forEach((x) => { x.hecha = x.hora !== '11:30' && min(x.hora) + 45 <= ahora; x.recien = false });
+        estado.abierta = null;
+    }
+
+    function detalle() {
+        const d = $('detalle');
+        if (estado.abierta === null) { d.hidden = true; return }
+        const x = CITAS[estado.abierta];
+        d.hidden = false;
+        d.innerHTML = `<p><b>${x.hora.replace(/^0/, '')} · ${x.nombre}</b><br><span>${x.detalle}</span></p>`;
+        const b = document.createElement('button'); b.type = 'button';
+        b.textContent = x.hecha ? 'Hecha' : 'Marcar como hecha'; b.disabled = x.hecha;
+        b.onclick = () => { x.hecha = true; x.recien = true; pintar(false) };
+        d.appendChild(b);
+    }
+
+    for (const [k, m] of Object.entries(MOMENTOS)) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = `${m.nombre} ${m.hora.replace(/^0/, '')}`;
+        b.onclick = () => { estado.momento = k; horaDeCitas(); pintar(true) }; $('momentos').appendChild(b);
+    }
+    for (const [k, c] of Object.entries(CLIMAS)) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = c.nombre[0].toUpperCase() + c.nombre.slice(1);
+        b.onclick = () => { estado.clima = k; pintar(true) }; $('climas').appendChild(b);
+    }
+    document.querySelectorAll('#temas button').forEach((b) => b.onclick = () => {
+        document.documentElement.dataset.theme = b.dataset.tema;
+        document.querySelectorAll('#temas button').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    });
+    horaDeCitas();
+    pintar(true);
+})();
+</script>
