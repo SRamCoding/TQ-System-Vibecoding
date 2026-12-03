@@ -1,0 +1,360 @@
+<title>Finanzas de Techquk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600&display=swap">
+<style>
+/* Lienzo de la observación 13.7: el proceso Finanzas con el lenguaje de Gerencia de proyectos y Demanda y selección.
+   Barra del proceso con sus cinco cajas arriba; debajo, la caja elegida: cifras, chips, tarjetas y panel deslizante. */
+:root {
+  --bg: #F7F5F0; --sup: #FFFFFF; --borde: #E6E1D8; --texto: #24221E; --suave: #6F6A62; --neutro: #EDE9E1;
+  --proceso: #8A3FA8; --proceso-fondo: #F1E6F6;
+  --coral: #C2532F; --ambar: #B7791F; --azul: #2F5BD3; --verde: #2F7D4F; --gris: #8A8F98;
+  --sombra: 0 6px 18px rgb(0 0 0 / .08);
+  --f-texto: "Inter", system-ui, sans-serif; --f-marca: "Orbitron", "Inter", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #2B2925; --sup: #3A3731; --borde: #4A463F; --texto: #EEEAE2; --suave: #A8ADB4; --neutro: #34312C;
+  --proceso: #D3A4EA; --proceso-fondo: #4A3554;
+  --coral: #F2A58C; --ambar: #F2C46B; --azul: #9DB5FF; --verde: #8FD3A5; --gris: #A8ADB4; --sombra: 0 6px 18px rgb(0 0 0 / .35); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #2B2925; --sup: #3A3731; --borde: #4A463F; --texto: #EEEAE2; --suave: #A8ADB4; --neutro: #34312C;
+  --proceso: #D3A4EA; --proceso-fondo: #4A3554;
+  --coral: #F2A58C; --ambar: #F2C46B; --azul: #9DB5FF; --verde: #8FD3A5; --gris: #A8ADB4; --sombra: 0 6px 18px rgb(0 0 0 / .35); color-scheme: dark }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--texto); font-family: var(--f-texto); font-size: 14px; }
+.pagina { max-width: 1180px; margin: 0 auto; padding-block: 20px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.nota-lienzo { font-size: 12px; color: var(--suave); border: 1px dashed var(--borde); border-radius: 8px; padding: 8px 12px; }
+button { font: inherit; color: inherit; }
+.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Barra del proceso */
+.barra { display: flex; justify-content: center; }
+.cajas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; background: var(--sup); max-width: 760px; width: 100%; }
+.caja { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 8px 14px; border: 0; border-right: 1px solid var(--borde); background: none; cursor: pointer; font-weight: 600; font-size: 13px; text-align: center; border-bottom: 3px solid transparent; min-height: 104px; }
+.caja:last-child { border-right: 0; }
+.caja svg { width: 26px; height: 26px; stroke: var(--proceso); }
+.caja[aria-current="page"] { background: var(--proceso-fondo); color: var(--proceso); border-bottom-color: var(--proceso); }
+.caja:focus-visible, .chip:focus-visible, .tarjeta:focus-visible, .boton:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.lema { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.lema i { color: var(--proceso); font-size: 15px; }
+.lema b { font-family: var(--f-marca); font-size: 22px; letter-spacing: .08em; color: var(--proceso); }
+@media (max-width: 640px) { .cajas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .caja { min-height: 88px; border-bottom-width: 3px; } .caja:nth-child(3) { border-right: 0; } }
+
+/* Lenguaje común */
+.cabeza { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.boton { font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--borde); background: var(--sup); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.boton.primario { background: #24389C; border-color: #24389C; color: #fff; }
+.boton.chico { font-size: 12px; padding: 4px 10px; }
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cifra { background: var(--neutro); border-radius: 10px; padding: 11px 14px; display: flex; flex-direction: column; gap: 2px; }
+.cifra span { font-size: 12px; color: var(--suave); }
+.cifra b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cifra small { font-size: 12px; color: var(--suave); }
+.cifra[data-tono="coral"] b { color: var(--coral); } .cifra[data-tono="ambar"] b { color: var(--ambar); } .cifra[data-tono="azul"] b { color: var(--azul); } .cifra[data-tono="verde"] b { color: var(--verde); }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--suave); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--texto); border-color: color-mix(in oklab, var(--texto) 50%, transparent); font-weight: 600; }
+.buscar { margin-left: auto; border: 1px solid var(--borde); border-radius: 8px; background: var(--sup); padding: 6px 10px; min-width: 0; width: 240px; max-width: 100%; color: var(--suave); }
+.tarjeta { --c: var(--gris); background: var(--sup); border: 1px solid var(--borde); border-left: 3px solid var(--c); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; transition: box-shadow .15s ease; }
+.tarjeta:hover { box-shadow: var(--sombra); }
+.tarjeta[data-tono="coral"] { --c: var(--coral); } .tarjeta[data-tono="ambar"] { --c: var(--ambar); } .tarjeta[data-tono="azul"] { --c: var(--azul); } .tarjeta[data-tono="verde"] { --c: var(--verde); }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.titulo { font-weight: 600; font-size: 14.5px; }
+.sub { font-size: 12.5px; color: var(--suave); }
+.insignia { font-size: 12px; padding: 1px 9px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--c) 55%, transparent); color: var(--c); white-space: nowrap; }
+.monto { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aviso { font-size: 12.5px; color: var(--coral); background: color-mix(in oklab, var(--coral) 9%, transparent); border-radius: 6px; padding: 5px 8px; }
+.aviso.ambar { color: var(--ambar); background: color-mix(in oklab, var(--ambar) 10%, transparent); }
+.coral { color: var(--coral); } .ambar { color: var(--ambar); } .verde { color: var(--verde); } .azul { color: var(--azul); }
+.rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rejilla.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .rejilla, .rejilla.tres { grid-template-columns: minmax(0, 1fr); } }
+.vista { display: flex; flex-direction: column; gap: 16px; }
+.barrita { height: 8px; border-radius: 999px; background: var(--neutro); overflow: hidden; }
+.barrita span { display: block; height: 100%; background: var(--c, var(--verde)); }
+
+/* Por pagar: tablero */
+.tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .tablero { grid-template-columns: minmax(0, 1fr); } }
+.columna { background: var(--neutro); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 140px; }
+.columna.encima { outline: 2px dashed var(--azul); outline-offset: -2px; }
+.columna h3 { margin: 2px 4px 4px; font-size: 13px; display: flex; justify-content: space-between; }
+.columna h3 span { color: var(--suave); font-weight: 500; }
+.tarjeta[draggable="true"] { cursor: grab; }
+.agarre { color: var(--suave); font-size: 12px; letter-spacing: -2px; }
+
+/* Caja y bancos */
+.cuenta { background: var(--sup); border: 1px solid var(--borde); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left; }
+.cuenta[aria-pressed="true"] { border-color: var(--proceso); box-shadow: 0 0 0 1px var(--proceso); }
+.cuenta b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.grafico { background: var(--sup); border: 1px solid var(--borde); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.grafico svg { width: 100%; height: auto; display: block; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--suave); }
+.leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.movs { background: var(--sup); border: 1px solid var(--borde); border-radius: 10px; overflow-x: auto; }
+.movs table { width: 100%; border-collapse: collapse; min-width: 620px; }
+.movs th { text-align: left; font-size: 12px; color: var(--suave); font-weight: 600; padding: 9px 12px; border-bottom: 1px solid var(--borde); }
+.movs td { padding: 10px 12px; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+.movs tr:last-child td { border-bottom: 0; }
+.movs tr.conciliable:hover td { background: color-mix(in oklab, var(--verde) 6%, transparent); cursor: pointer; }
+.movs td.n, .movs th.n { text-align: right; }
+.sugerencia { font-size: 12px; color: var(--verde); }
+
+/* Panel deslizante */
+.velo { position: fixed; inset: 0; background: rgb(0 0 0 / .35); display: flex; justify-content: flex-end; z-index: 20; }
+.panel { width: min(560px, 100%); height: 100%; background: var(--sup); padding: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; box-shadow: -10px 0 30px rgb(0 0 0 / .2); }
+.panel h2 { margin: 0; font-size: 17px; }
+.panel h4 { margin: 0 0 6px; font-size: 13.5px; }
+.lista-datos { display: grid; grid-template-columns: 9rem 1fr; gap: 6px 12px; font-size: 13px; }
+.lista-datos dt { color: var(--suave); } .lista-datos dd { margin: 0; }
+.tres-vias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.via { border: 1px solid var(--borde); border-radius: 8px; padding: 8px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
+.via b { font-variant-numeric: tabular-nums; }
+.gasto { display: flex; gap: 10px; align-items: center; border: 1px solid var(--borde); border-radius: 8px; padding: 8px; }
+.foto { width: 46px; height: 56px; flex: none; border-radius: 4px; background: var(--neutro); display: grid; place-items: center; }
+.foto svg { width: 26px; stroke: var(--suave); }
+.dialogo { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .35); z-index: 30; padding: 16px; }
+.dialogo form { background: var(--sup); border-radius: 12px; padding: 18px; width: min(380px, 100%); display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sombra); }
+.dialogo label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.dialogo input, .dialogo select { border: 1px solid var(--borde); border-radius: 8px; padding: 7px 9px; background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .tarjeta { transition: none; } }
+</style>
+
+<div class="pagina">
+  <div class="nota-lienzo">Lienzo de la observación 13.7 · datos de ejemplo inventados. Toca las cajas, las tarjetas y las cuentas; en «Por pagar» arrastra tarjetas entre columnas.</div>
+
+  <nav class="barra" aria-label="Finanzas">
+    <div class="cajas" id="cajas"></div>
+  </nav>
+  <div class="lema"><i>La caja en orden.</i><b>FINANZAS</b></div>
+
+  <!-- 1 · POR PAGAR -->
+  <section class="vista" id="v-por-pagar" hidden>
+    <div class="cabeza"><button class="boton" type="button">Leer factura por XML</button><button class="boton primario" type="button">+ Registrar factura</button></div>
+    <div class="cifras">
+      <div class="cifra" data-tono="coral"><span>Vencido</span><b>S/ 9,840.00</b><small>1 factura</small></div>
+      <div class="cifra" data-tono="ambar"><span>Vence esta semana</span><b>S/ 12,300.50</b><small>2 facturas</small></div>
+      <div class="cifra" data-tono="azul"><span>Programado</span><b>S/ 31,780.00</b><small>2 pagos</small></div>
+      <div class="cifra" data-tono="verde"><span>Pagado este mes</span><b>S/ 18,415.30</b><small>3 pagos</small></div>
+    </div>
+    <div class="filtros">
+      <button class="chip" type="button" aria-pressed="true">Todas 7</button>
+      <button class="chip" type="button" aria-pressed="false">Vencidas 1</button>
+      <button class="chip" type="button" aria-pressed="false">Por vencer 2</button>
+      <button class="chip" type="button" aria-pressed="false">No cuadra 1</button>
+      <span class="buscar">Proveedor, número o proyecto…</span>
+    </div>
+    <div class="tablero" id="tablero"></div>
+  </section>
+
+  <!-- 2 · CAJA Y BANCOS -->
+  <section class="vista" id="v-caja" hidden>
+    <div class="rejilla tres" id="cuentas"></div>
+    <div class="grafico">
+      <div class="fila"><div class="titulo">Flujo de caja por mes</div><span class="sub">jul. 2026 – feb. 2027 · todas las cuentas</span></div>
+      <div id="grafico"></div>
+      <div class="leyenda"><span><i style="background: var(--verde)"></i>Ingresos</span><span><i style="background: var(--coral)"></i>Egresos</span><span><i style="background: color-mix(in oklab, var(--verde) 35%, transparent)"></i>Proyectado</span><span><i style="background: var(--azul); height: 3px"></i>Saldo acumulado</span></div>
+    </div>
+    <div class="filtros" id="chips-movs"></div>
+    <div class="movs"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Con qué cuadra</th><th class="n">Monto</th><th></th></tr></thead><tbody id="movs"></tbody></table></div>
+  </section>
+
+  <!-- 3 · FONDOS Y RENDICIONES -->
+  <section class="vista" id="v-fondos" hidden>
+    <div class="cabeza"><button class="boton primario" type="button">+ Entregar fondo</button></div>
+    <div class="cifras">
+      <div class="cifra"><span>Entregado y abierto</span><b>S/ 7,500.00</b><small>3 fondos</small></div>
+      <div class="cifra" data-tono="ambar"><span>Por rendir</span><b>1</b><small>4 gastos por aprobar</small></div>
+      <div class="cifra" data-tono="coral"><span>Abiertos hace más de 15 días</span><b>1</b><small>Julio Chávez · 18 días</small></div>
+      <div class="cifra" data-tono="verde"><span>Rendido este mes</span><b>S/ 1,960.40</b><small>1 fondo</small></div>
+    </div>
+    <div class="filtros"><button class="chip" type="button" aria-pressed="true">Todos 4</button><button class="chip" type="button" aria-pressed="false">Abiertos 2</button><button class="chip" type="button" aria-pressed="false">Por rendir 1</button><button class="chip" type="button" aria-pressed="false">Rendidos 1</button></div>
+    <div class="rejilla" id="fondos"></div>
+  </section>
+
+  <!-- 4 · SERVICIOS RECURRENTES -->
+  <section class="vista" id="v-servicios" hidden>
+    <div class="cabeza"><button class="boton primario" type="button">+ Nuevo servicio</button></div>
+    <div class="filtros"><button class="chip" type="button" aria-pressed="true">Todos 5</button><button class="chip" type="button" aria-pressed="false">Vencen en 30 días 1</button><button class="chip" type="button" aria-pressed="false">Pago este mes 4</button></div>
+    <div class="rejilla" id="servicios"></div>
+  </section>
+
+  <!-- 5 · PARA EL CONTADOR -->
+  <section class="vista" id="v-contador" hidden>
+    <div class="rejilla tres" id="meses"></div>
+  </section>
+</div>
+
+<div class="velo" id="velo" hidden><aside class="panel" id="panel" role="dialog" aria-modal="true"></aside></div>
+<div class="dialogo" id="dialogo" hidden><form id="form-dialogo"></form></div>
+
+<script>
+const S = (n) => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const icono = {
+  pagar: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+  caja: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+  fondos: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
+  servicios: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/><path d="M12 8v4l3 2"/></svg>',
+  contador: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+}
+const CAJAS = [['por-pagar', 'Por pagar', icono.pagar], ['caja', 'Caja y bancos', icono.caja], ['fondos', 'Fondos y rendiciones', icono.fondos], ['servicios', 'Servicios recurrentes', icono.servicios], ['contador', 'Para el contador', icono.contador]]
+document.getElementById('cajas').innerHTML = CAJAS.map(([id, n, i]) => `<button class="caja" type="button" data-id="${id}">${i}<span>${n}</span></button>`).join('')
+const mostrar = () => {
+  const id = CAJAS.some(([c]) => c === location.hash.slice(1)) ? location.hash.slice(1) : 'por-pagar'
+  CAJAS.forEach(([c]) => { document.getElementById('v-' + c).hidden = c !== id })
+  document.querySelectorAll('.caja').forEach((b) => b.dataset.id === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'))
+}
+document.getElementById('cajas').addEventListener('click', (e) => { const b = e.target.closest('.caja'); if (b) location.hash = b.dataset.id })
+addEventListener('hashchange', mostrar)
+
+const velo = document.getElementById('velo'), panel = document.getElementById('panel')
+const abrirPanel = (html) => { panel.innerHTML = html + '<div><button class="boton" type="button" data-cerrar>Cerrar</button></div>'; velo.hidden = false }
+velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-cerrar]')) velo.hidden = true })
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { velo.hidden = true; document.getElementById('dialogo').hidden = true } })
+
+/* 1 · Por pagar */
+const facturas = [
+  { id: 1, col: 'por', prov: 'Distribuidora Tecnológica del Norte S.A.C.', num: 'F001-00482', pry: 'PRY-2026-0001 · Red de datos', monto: 9840, dias: -4, oc: 'OC-2026-0118', guia: 'T001-2204' },
+  { id: 2, col: 'por', prov: 'Importaciones Andinas de Seguridad S.A.C.', num: 'F002-01190', pry: 'PRY-2026-0003 · Videovigilancia', monto: 8580.5, dias: 2, oc: 'OC-2026-0124', guia: 'T002-0871', cruce: 'La guía recibió 18 de 20 cámaras: la factura cobra 20.' },
+  { id: 3, col: 'por', prov: 'Redes y Fibra del Pacífico S.A.C.', num: 'E001-00077', pry: 'PRY-2026-0004 · Colegio Los Andes', monto: 3720, dias: 5, oc: 'OC-2026-0131', guia: 'EG01-0042' },
+  { id: 4, col: 'prog', prov: 'Proveedor Andino S.A.C.', num: 'F001-03311', pry: 'PRY-2026-0001 · Red de datos', monto: 22400, dias: 9, pago: '05/12 · BCP soles', oc: 'OC-2026-0109', guia: 'T001-1150' },
+  { id: 5, col: 'prog', prov: 'Cables y Conectores Lima E.I.R.L.', num: 'F003-00908', pry: 'Gasto directo · Almacén', monto: 9380, dias: 12, pago: '10/12 · BBVA soles', oc: 'OC-2026-0127', guia: 'T003-0310' },
+  { id: 6, col: 'pag', prov: 'Ferretería Industrial Chimú S.A.C.', num: 'F001-12045', pry: 'PRY-2026-0003 · Videovigilancia', monto: 2315.3, op: 'Op. 0048213 · 01/12', oc: 'OC-2026-0119', guia: 'T001-5541' },
+  { id: 7, col: 'pag', prov: 'Distribuidora Tecnológica del Norte S.A.C.', num: 'F001-00455', pry: 'PRY-2026-0001 · Red de datos', monto: 16100, op: 'Op. 0047990 · 02/12', oc: 'OC-2026-0102', guia: 'T001-2177' },
+]
+const vence = (d) => d < 0 ? `<span class="coral">venció hace ${-d} ${d === -1 ? 'día' : 'días'}</span>` : d <= 7 ? `<span class="ambar">vence en ${d} ${d === 1 ? 'día' : 'días'}</span>` : `<span class="sub">vence en ${d} días</span>`
+const tonoFactura = (f) => f.col === 'pag' ? 'verde' : f.col === 'prog' ? 'azul' : f.dias < 0 ? 'coral' : f.dias <= 7 ? 'ambar' : ''
+const tarjetaFactura = (f) => `<div class="tarjeta" draggable="true" data-id="${f.id}" data-tono="${tonoFactura(f)}" tabindex="0">
+  <div class="fila"><span class="titulo">${f.prov}</span>${f.col === 'por' ? '<span class="agarre" title="Arrastra para ordenar">⋮⋮</span>' : ''}</div>
+  <div class="fila"><span class="sub">${f.num} · ${f.pry}</span></div>
+  <div class="fila"><span class="monto">${S(f.monto)}</span>${f.col === 'pag' ? `<span class="sub verde">${f.op}</span>` : f.col === 'prog' ? `<span class="sub azul">Pago ${f.pago}</span>` : vence(f.dias)}</div>
+  ${f.cruce ? `<div class="aviso">El cruce de tres vías no cuadra · ${f.cruce}</div>` : ''}</div>`
+const COLS = [['por', 'Por programar'], ['prog', 'Programado'], ['pag', 'Pagado']]
+const pintarTablero = () => {
+  document.getElementById('tablero').innerHTML = COLS.map(([c, n]) => { const fs = facturas.filter((f) => f.col === c)
+    return `<div class="columna" data-col="${c}"><h3>${n} <span class="n">${fs.length} · ${S(fs.reduce((a, f) => a + f.monto, 0))}</span></h3>${fs.map(tarjetaFactura).join('')}</div>` }).join('')
+}
+let arrastrada = null
+const tablero = document.getElementById('tablero')
+tablero.addEventListener('dragstart', (e) => { arrastrada = +e.target.closest('.tarjeta')?.dataset.id; e.dataTransfer.effectAllowed = 'move' })
+tablero.addEventListener('dragover', (e) => { const col = e.target.closest('.columna'); if (!col) return; e.preventDefault(); document.querySelectorAll('.columna').forEach((c) => c.classList.toggle('encima', c === col)) })
+tablero.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !tablero.contains(e.relatedTarget)) document.querySelectorAll('.columna').forEach((c) => c.classList.remove('encima')) })
+tablero.addEventListener('drop', (e) => {
+  e.preventDefault(); document.querySelectorAll('.columna').forEach((c) => c.classList.remove('encima'))
+  const col = e.target.closest('.columna')?.dataset.col, f = facturas.find((x) => x.id === arrastrada); if (!col || !f) return
+  if (col === f.col && col === 'por') { const sobre = +e.target.closest('.tarjeta')?.dataset.id; if (sobre && sobre !== f.id) { facturas.splice(facturas.indexOf(f), 1); facturas.splice(facturas.findIndex((x) => x.id === sobre), 0, f) } return pintarTablero() }
+  if (col === 'prog') return pedir(f, 'Programar el pago', `<label>Fecha de pago<input id="d-fecha" type="date" value="2026-12-05" required></label><label>Cuenta<select id="d-cuenta"><option>BCP soles · 193-2045871-0-12</option><option>BBVA soles · 0011-0345-0100029876</option></select></label>`, () => { f.col = 'prog'; f.pago = document.getElementById('d-fecha').value.split('-').reverse().slice(0, 2).join('/') + ' · ' + document.getElementById('d-cuenta').value.split(' ·')[0] })
+  if (col === 'pag') return pedir(f, 'Marcar como pagada', `<label>Número de operación<input id="d-op" placeholder="0048301" required></label>`, () => { f.col = 'pag'; f.op = 'Op. ' + document.getElementById('d-op').value + ' · 03/12' })
+  f.col = col; pintarTablero()
+})
+const pedir = (f, titulo, campos, hecho) => {
+  const d = document.getElementById('dialogo'), form = document.getElementById('form-dialogo')
+  form.innerHTML = `<div class="titulo">${titulo}</div><div class="sub">${f.prov} · ${f.num} · ${S(f.monto)}</div>${campos}<div class="fila" style="justify-content: flex-end"><button class="boton" type="button" data-no>Cancelar</button><button class="boton primario" type="submit">Guardar</button></div>`
+  d.hidden = false; form.onsubmit = (e) => { e.preventDefault(); hecho(); d.hidden = true; pintarTablero() }; form.querySelector('[data-no]').onclick = () => { d.hidden = true }
+}
+tablero.addEventListener('click', (e) => { const t = e.target.closest('.tarjeta'); if (!t) return; const f = facturas.find((x) => x.id === +t.dataset.id)
+  abrirPanel(`<div class="fila"><h2>${f.num}</h2><span class="insignia" style="--c: var(--${tonoFactura(f) || 'gris'})">${f.col === 'pag' ? 'Pagada' : f.col === 'prog' ? 'Programada' : f.dias < 0 ? 'Vencida' : 'Por programar'}</span></div>
+  <div class="sub">${f.prov} · RUC 20699500047</div>
+  <dl class="lista-datos"><dt>Proyecto o centro</dt><dd>${f.pry}</dd><dt>Emitida</dt><dd>02/11/2026</dd><dt>Vence</dt><dd>${f.dias !== undefined ? vence(f.dias) : '—'}</dd><dt>Monto</dt><dd class="monto">${S(f.monto)} <span class="sub">(IGV incluido)</span></dd>${f.op ? `<dt>Pago</dt><dd>${f.op}</dd>` : ''}</dl>
+  <div><h4>Cruce de tres vías</h4><div class="tres-vias"><div class="via"><span class="sub">Orden</span><b>${f.oc}</b><span>20 und · ${S(f.monto)}</span></div><div class="via"><span class="sub">Guía</span><b>${f.guia}</b><span class="${f.cruce ? 'coral' : ''}">${f.cruce ? '18 und recibidas' : '20 und recibidas'}</span></div><div class="via"><span class="sub">Factura</span><b>${f.num}</b><span>20 und · ${S(f.monto)}</span></div></div>${f.cruce ? `<div class="aviso" style="margin-top: 8px">${f.cruce}</div>` : '<div class="sub verde" style="margin-top: 6px">Cuadra: orden, guía y factura coinciden.</div>'}</div>
+  <div><h4>Detalle</h4><div class="movs"><table style="min-width: 0"><tbody><tr><td>Cámara domo IP 4 MP</td><td class="n">20 und</td><td class="n">${S(f.monto * 0.7)}</td></tr><tr><td>Grabador NVR 16 canales</td><td class="n">1 und</td><td class="n">${S(f.monto * 0.3)}</td></tr></tbody></table></div></div>
+  <div><h4>Documentos</h4><div class="fila" style="justify-content: flex-start; flex-wrap: wrap"><button class="boton chico" type="button">PDF de la factura</button><button class="boton chico" type="button">XML</button><button class="boton chico" type="button">Nota de crédito</button></div></div>`) })
+
+/* 2 · Caja y bancos */
+const cuentas = [{ id: 'bcp', nombre: 'BCP soles', num: '193-2045871-0-12', saldo: 184320.75, falta: 5 }, { id: 'bbva', nombre: 'BBVA soles', num: '0011-0345-0100029876', saldo: 42118.2, falta: 3 }, { id: 'caja', nombre: 'Caja chica', num: 'Oficina', saldo: 1250, falta: 0 }]
+let cuentaSel = 'bcp', verConc = false
+const movs = { bcp: [
+  { f: '02/12', d: 'Pago a Distribuidora Tecnológica del Norte', s: 'F001-00455 · pagada el 02/12', m: -16100, c: false },
+  { f: '01/12', d: 'Abono Municipalidad Provincial de Valle Norte', s: 'Cobro de la valorización 3 · PRY-2026-0001', m: 48600, c: false },
+  { f: '01/12', d: 'Pago a Ferretería Industrial Chimú', s: 'F001-12045 · pagada el 01/12', m: -2315.3, c: false },
+  { f: '30/11', d: 'Comisión de mantenimiento', s: 'Gasto bancario · sin documento', m: -35, c: false },
+  { f: '29/11', d: 'ITF', s: 'Gasto bancario · sin documento', m: -4.2, c: false },
+  { f: '28/11', d: 'Abono Hotel Mirador del Valle', s: 'Adelanto de la cotización COT-2026-0041', m: 12000, c: true },
+  { f: '27/11', d: 'Pago planilla noviembre', s: 'Planilla 2026-11', m: -28430.5, c: true },
+], bbva: [
+  { f: '02/12', d: 'Transferencia a fondo de Julio Chávez', s: 'Fondo FON-2026-0012', m: -3000, c: false },
+  { f: '30/11', d: 'Pago Pacífico Seguros SCTR', s: 'Servicio · SCTR noviembre', m: -1280.4, c: false },
+  { f: '28/11', d: 'Pago alquiler de oficina', s: 'Servicio · alquiler noviembre', m: -4500, c: false },
+  { f: '25/11', d: 'Abono Colegio Los Andes del Norte', s: 'Adelanto 30 % · PRY-2026-0004', m: 36900, c: true },
+], caja: [{ f: '01/12', d: 'Reposición de caja chica', s: 'Rendición REN-2026-0031', m: 750, c: true }] }
+const pintarCuentas = () => {
+  document.getElementById('cuentas').innerHTML = cuentas.map((c) => `<button type="button" class="cuenta" data-id="${c.id}" aria-pressed="${c.id === cuentaSel}"><span class="sub">${c.nombre} · ${c.num}</span><b>${S(c.saldo)}</b><span class="sub ${c.falta ? 'ambar' : 'verde'}">${c.falta ? c.falta + ' movimientos por conciliar' : 'Todo conciliado'}</span></button>`).join('')
+  const ms = movs[cuentaSel], por = ms.filter((m) => !m.c).length
+  document.getElementById('chips-movs').innerHTML = `<button class="chip" type="button" data-c="0" aria-pressed="${!verConc}">Por conciliar ${por}</button><button class="chip" type="button" data-c="1" aria-pressed="${verConc}">Conciliados ${ms.length - por}</button><span class="buscar">Buscar movimiento…</span>`
+  document.getElementById('movs').innerHTML = ms.filter((m) => m.c === verConc).map((m, i) => `<tr class="${m.c ? '' : 'conciliable'}" data-i="${ms.indexOf(m)}" title="${m.c ? '' : 'Clic: conciliar'}"><td class="n">${m.f}</td><td>${m.d}</td><td><span class="${m.c ? 'sub' : 'sugerencia'}">${m.s}</span></td><td class="n monto ${m.m < 0 ? '' : 'verde'}">${m.m < 0 ? '− ' : '+ '}${S(Math.abs(m.m))}</td><td>${m.c ? '<span class="sub verde">Conciliado</span>' : '<button class="boton chico" type="button">Conciliar</button>'}</td></tr>`).join('') || '<tr><td colspan="5" class="sub">Nada por aquí.</td></tr>'
+}
+document.getElementById('cuentas').addEventListener('click', (e) => { const b = e.target.closest('.cuenta'); if (b) { cuentaSel = b.dataset.id; pintarCuentas() } })
+document.getElementById('chips-movs').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { verConc = b.dataset.c === '1'; pintarCuentas() } })
+document.getElementById('movs').addEventListener('click', (e) => { const tr = e.target.closest('tr.conciliable'); if (!tr) return; movs[cuentaSel][+tr.dataset.i].c = true; const c = cuentas.find((x) => x.id === cuentaSel); c.falta = Math.max(0, c.falta - 1); pintarCuentas() })
+const pintarGrafico = () => {
+  const meses = [['jul.', 182, 151], ['ago.', 168, 174], ['sep.', 205, 160], ['oct.', 176, 189], ['nov.', 214, 198], ['dic.', 150, 236, 1], ['ene.', 120, 208, 1], ['feb.', 96, 190, 1]]
+  const W = 760, H = 260, iz = 56, ab = 30, ar = 14, alto = H - ab - ar, max = 260, paso = (W - iz - 10) / meses.length
+  const y = (v) => ar + alto - (v / max) * alto
+  let saldo = 120, puntos = [], html = ''
+  for (const t of [0, 50, 100, 150, 200, 250]) html += `<line x1="${iz}" x2="${W - 6}" y1="${y(t)}" y2="${y(t)}" stroke="var(--borde)"/><text x="${iz - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--suave)">${t} mil</text>`
+  meses.forEach(([n, ing, eg, proy], i) => {
+    const x = iz + i * paso + paso * 0.18, w = paso * 0.3
+    saldo += ing - eg; puntos.push([x + w, saldo])
+    html += `<rect x="${x}" y="${y(ing)}" width="${w}" height="${(ing / max) * alto}" rx="3" fill="var(--verde)" opacity="${proy ? .35 : 1}"/><rect x="${x + w + 3}" y="${y(eg)}" width="${w}" height="${(eg / max) * alto}" rx="3" fill="var(--coral)" opacity="${proy ? .35 : 1}"/>`
+    html += `<text x="${x + w}" y="${H - 10}" text-anchor="middle" font-size="11.5" fill="${saldo < 0 ? 'var(--coral)' : 'var(--suave)'}" font-weight="${saldo < 0 ? 700 : 400}">${n}${proy ? '*' : ''}</text>`
+  })
+  const ys = (v) => y(Math.max(0, v))
+  html += `<polyline points="${puntos.map(([x, v]) => x + ',' + ys(v)).join(' ')}" fill="none" stroke="var(--azul)" stroke-width="2.5"/>`
+  puntos.forEach(([x, v]) => { html += `<circle cx="${x}" cy="${ys(v)}" r="${v < 0 ? 5 : 3.5}" fill="${v < 0 ? 'var(--coral)' : 'var(--azul)'}" stroke="var(--sup)" stroke-width="1.5"/>` })
+  const neg = puntos.find(([, v]) => v < 0)
+  if (neg) html += `<text x="${W - 8}" y="${ar + 4}" text-anchor="end" font-size="12" font-weight="700" fill="var(--coral)">Saldo ${S(neg[1] * 1000).replace('S/ ', 'S/ −').replace('−-', '−')} en feb.</text>`
+  document.getElementById('grafico').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos, egresos y saldo acumulado por mes; en febrero el saldo proyectado se vuelve negativo">${html}</svg><div class="sub">* proyectado: cobros esperados de valorizaciones y facturas emitidas; pagos programados, planilla y servicios.</div>`
+}
+
+/* 3 · Fondos */
+const fondos = [
+  { id: 'FON-2026-0012', quien: 'Julio Chávez Sandoval', para: 'PRY-2026-0004 · Colegio Los Andes', monto: 3000, gastado: 2640.3, dias: 18, estado: 'Por rendir', tono: 'ambar', gastos: [['Movilidad Trujillo – Chao', 'Boleta B001-5521', 180, 'por aprobar'], ['Ferretería: tarugos y canaletas', 'Factura F004-11872', 1245.9, 'por aprobar'], ['Alimentación cuadrilla (3 días)', 'Nota de venta 0091', 864.4, 'por aprobar'], ['Alquiler de andamio', 'Recibo 000318', 350, 'por aprobar']] },
+  { id: 'FON-2026-0013', quien: 'Marco Ruiz Ugaz', para: 'PRY-2026-0001 · Red de datos', monto: 2500, gastado: 940, dias: 6, estado: 'Abierto', tono: 'azul', gastos: [['Peajes y combustible', 'Factura F010-00231', 640, 'aprobado'], ['Conectores RJ45 (caja de 100)', 'Boleta B002-0098', 300, 'aprobado']] },
+  { id: 'FON-2026-0011', quien: 'Diana Paz Carrión', para: 'PRY-2026-0003 · Videovigilancia', monto: 2000, gastado: 1960.4, dias: 21, estado: 'Rendido', tono: 'verde', gastos: [['Cable UTP cat. 6 (305 m)', 'Factura F001-7781', 1460.4, 'aprobado'], ['Movilidad', 'Boleta B003-1102', 500, 'aprobado']] },
+  { id: 'FON-2026-0014', quien: 'Luis Vela Paredes', para: 'Gasto directo · Almacén', monto: 2000, gastado: 0, dias: 1, estado: 'Abierto', tono: 'azul', gastos: [] },
+]
+document.getElementById('fondos').innerHTML = fondos.map((f, i) => `<div class="tarjeta" data-tono="${f.tono}" data-i="${i}" tabindex="0">
+  <div class="fila"><span class="titulo">${f.quien}</span><span class="insignia">${f.estado}</span></div>
+  <div class="sub">${f.id} · ${f.para}</div>
+  <div class="barrita" style="--c: var(--${f.tono})"><span style="width: ${Math.round(f.gastado / f.monto * 100)}%"></span></div>
+  <div class="fila sub"><span class="n">Gastado ${S(f.gastado)} de ${S(f.monto)}</span><span class="n">Saldo ${S(f.monto - f.gastado)}</span></div>
+  <div class="fila sub"><span class="${f.dias > 15 && f.estado !== 'Rendido' ? 'coral' : ''}">${f.estado === 'Rendido' ? 'Rendido en ' + f.dias + ' días' : 'Abierto hace ' + f.dias + (f.dias === 1 ? ' día' : ' días')}</span>${f.gastos.some((g) => g[3] === 'por aprobar') ? `<span class="ambar">${f.gastos.filter((g) => g[3] === 'por aprobar').length} gastos por aprobar</span>` : ''}</div></div>`).join('')
+const recibo = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
+document.getElementById('fondos').addEventListener('click', (e) => { const t = e.target.closest('.tarjeta'); if (!t) return; const f = fondos[+t.dataset.i]
+  abrirPanel(`<div class="fila"><h2>${f.quien}</h2><span class="insignia" style="--c: var(--${f.tono})">${f.estado}</span></div><div class="sub">${f.id} · ${f.para} · entregado el ${f.dias === 1 ? '02/12' : '15/11'}</div>
+  <div class="cifras" style="grid-template-columns: repeat(3, minmax(0, 1fr))"><div class="cifra"><span>Entregado</span><b style="font-size: 17px">${S(f.monto)}</b></div><div class="cifra"><span>Gastado</span><b style="font-size: 17px">${S(f.gastado)}</b></div><div class="cifra"><span>Saldo</span><b style="font-size: 17px">${S(f.monto - f.gastado)}</b></div></div>
+  <div class="fila" style="justify-content: flex-start; flex-wrap: wrap"><button class="boton chico" type="button">+ Registrar gasto</button><button class="boton chico" type="button">Leer nota por foto</button></div>
+  <div><h4>Gastos</h4><div style="display: flex; flex-direction: column; gap: 8px">${f.gastos.map((g) => `<div class="gasto"><div class="foto">${recibo}</div><div style="flex: 1; min-width: 0"><div style="font-weight: 600">${g[0]}</div><div class="sub">${g[1]} · ${f.para.split(' · ')[0]}</div></div><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="monto">${S(g[2])}</span>${g[3] === 'por aprobar' ? '<span style="display: flex; gap: 4px"><button class="boton chico" type="button">Observar</button><button class="boton chico primario" type="button">Aprobar</button></span>' : '<span class="sub verde">Aprobado</span>'}</div></div>`).join('') || '<div class="sub">Todavía no registró gastos.</div>'}</div></div>`) })
+
+/* 4 · Servicios */
+const servicios = [
+  ['SCTR salud y pensión', 'Pacífico Seguros', 1280.4, 'mensual', '05/12', '20/12/2026', 17],
+  ['Alquiler de oficina', 'Inmobiliaria Los Cedros S.A.C.', 4500, 'mensual', '05/12', '31/03/2027', 118],
+  ['Internet fibra 300 Mbps', 'Fibra Norte Perú S.A.C.', 389, 'mensual', '12/12', '30/06/2027', 209],
+  ['Seguro vehicular (2 camionetas)', 'Rímac Seguros', 2940, 'anual', '15/01/2027', '15/01/2027', 43],
+  ['Licencias de diseño (3 usuarios)', 'Software Andino S.A.C.', 610.5, 'mensual', '18/12', '31/12/2027', 393],
+]
+document.getElementById('servicios').innerHTML = servicios.map(([n, p, m, per, prox, fin, d]) => `<div class="tarjeta" data-tono="${d < 30 ? 'coral' : d < 60 ? 'ambar' : 'azul'}">
+  <div class="fila"><span class="titulo">${n}</span>${d < 30 ? `<span class="insignia">Vence en ${d} días</span>` : ''}</div><div class="sub">${p}</div>
+  <div class="fila"><span class="monto">${S(m)} <span class="sub">/ ${per === 'mensual' ? 'mes' : 'año'}</span></span><span class="sub">Próximo pago ${prox}</span></div>
+  <div class="fila"><span class="sub ${d < 30 ? 'coral' : ''}">Contrato hasta el ${fin}</span><button class="boton chico" type="button">Orden del periodo</button></div></div>`).join('')
+
+/* 5 · Para el contador */
+const meses = [
+  ['Noviembre 2026', 38, 412870.4, 52, 268340.9, 61, 'pendiente', '3 movimientos sin conciliar · 1 factura de compra sin XML'],
+  ['Octubre 2026', 34, 365210, 47, 241905.3, 58, 'exportado el 05/11 por Rocío Medina'],
+  ['Septiembre 2026', 31, 298430.5, 44, 230118.6, 55, 'exportado el 04/10 por Rocío Medina'],
+  ['Agosto 2026', 29, 276905, 41, 219330, 49, 'exportado el 05/09 por Rocío Medina'],
+  ['Julio 2026', 33, 310224.8, 45, 205876.4, 53, 'exportado el 06/08 por Rocío Medina'],
+  ['Junio 2026', 27, 254100, 39, 198442.7, 47, 'exportado el 04/07 por Rocío Medina'],
+]
+document.getElementById('meses').innerHTML = meses.map(([m, nv, tv, nc, tc, nm, est, aviso]) => `<div class="tarjeta" data-tono="${est === 'pendiente' ? 'ambar' : 'verde'}" style="cursor: default">
+  <div class="fila"><span class="titulo">${m}</span><span class="insignia">${est === 'pendiente' ? 'Pendiente' : 'Exportado'}</span></div>
+  <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 13px"><span class="sub">Ventas</span><span class="n">${nv}</span><span class="n monto">${S(tv)}</span><span class="sub">Compras</span><span class="n">${nc}</span><span class="n monto">${S(tc)}</span><span class="sub">Movimientos</span><span class="n">${nm}</span><span></span></div>
+  ${aviso ? `<div class="aviso ambar">Antes de exportar: ${aviso}.</div>` : `<div class="sub verde">${est.charAt(0).toUpperCase() + est.slice(1)}</div>`}
+  <div class="fila" style="justify-content: flex-start; flex-wrap: wrap"><button class="boton chico" type="button">Ventas</button><button class="boton chico" type="button">Compras</button><button class="boton chico" type="button">Movimientos</button></div></div>`).join('')
+
+pintarTablero(); pintarCuentas(); pintarGrafico(); mostrar()
+</script>

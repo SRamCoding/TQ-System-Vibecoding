@@ -53,3 +53,9 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 | Observación | Carpeta | Archivo que manda |
 |---|---|---|
 | 11.4.3 Demanda y selección en tarjetas | `personas/` | `demanda-seleccion.html` (cifras, chips, una tarjeta por necesidad de gente en sus cuatro estados) |
+
+## Decimotercera tanda
+
+| Observación | Carpeta | Archivo que manda |
+|---|---|---|
+| 13.7 Finanzas (cinco cajas) | `finanzas/` | `finanzas.html` (lienzo hecho por el agente, por aprobar antes de construir) |
