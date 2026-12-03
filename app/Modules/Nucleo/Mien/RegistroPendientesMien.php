@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Mien;
 
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Tiempo\Calendario;
 use Closure;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * El registro único de lo que espera a cada persona (MV-032, MV-052; observación 14.1, MV-126). Cada módulo declara
@@ -103,6 +105,25 @@ final class RegistroPendientesMien
         usort($items, fn (array $a, array $b): int => [$orden[$a['urgencia']], $a['desde'] ?? '9999'] <=> [$orden[$b['urgencia']], $b['desde'] ?? '9999']);
 
         return $items;
+    }
+
+    /**
+     * Lo de hoy de la persona, lo mismo para Mien, su globo y la columna anclada: los pendientes, cuántos son urgentes y
+     * cuántos resolvió hoy (los que tuvo hoy y ya no están: se resolvieron en su módulo, en Mien o los resolvió otra
+     * persona; se recuerda por persona y día). Anillo = resueltos ÷ (resueltos + pendientes).
+     *
+     * @return array{pendientes: list<array<string, mixed>>, urgentes: int, resueltos: int, resueltosIds: list<string>}
+     */
+    public function hoy(User $usuario): array
+    {
+        $pendientes = $this->pendientesDe($usuario);
+        $actuales = array_column($pendientes, 'id');
+        $clave = 'mien.vistos.'.$usuario->id.'.'.Calendario::hoy();
+        $vistos = array_values(array_unique([...(array) Cache::get($clave, []), ...$actuales]));
+        Cache::put($clave, $vistos, now()->addDays(2));
+
+        return ['pendientes' => $pendientes, 'urgentes' => count(array_filter($pendientes, fn (array $p): bool => $p['urgencia'] === 'urgente')),
+            'resueltos' => count(array_diff($vistos, $actuales)), 'resueltosIds' => array_values(array_diff($vistos, $actuales))];
     }
 
     private static function urgencia(string $u): string

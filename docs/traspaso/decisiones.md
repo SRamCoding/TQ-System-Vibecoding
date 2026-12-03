@@ -677,7 +677,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   ahí».
 - **Decisión:** lo dicho.
 - **Alcance:** ficha
-- **Estado:** vigente
+- **Estado:** vigente; la lista agrupada del globo, reemplazada por MV-129
 - **Commit:** el de «Observación 4.4: el globo de Mien en la barra lateral»
 
 ### MV-053 · 2026-11-20 · La caja Techquk lleva el logo de Techquk con su nombre
@@ -1492,3 +1492,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observaciones 15.10 y 15.8: Mien, cifras sin dorado, A vigilar en frases y la frase en azul (MV-127, MV-128)»
+
+### MV-129 · 2026-12-03 · El globo de Mien: solo los números
+
+- **Ficha:** `fichas/op-mien.md`
+- **Dijo Sebastián:** (observaciones-15, punto 4) el globo «es una segunda Mien en chiquito y se vuelve largo». «Una
+  vista previa corta, que se lee en un segundo: arriba, el número de pendientes para hoy, grande, con su anillo dorado
+  del avance del día (el mismo de Mien): “5 pendientes para hoy · 2 urgentes” (urgentes en coral; si no hay, “Nada
+  pendiente para hoy” con la carita contenta). Debajo, las cuatro cifras importantes de su rol (… en 2 × 2 pequeñas,
+  con sus colores), sin listas. Al pie, “Abrir Mien”. Clic en el número de pendientes o en una cifra abre Mien en ese
+  bloque (o el panel “De dónde sale” de esa cifra). Ctrl + clic, en otra pestaña.» Se mantienen la puntita, clic
+  afuera y Esc, y que los números salgan del mismo registro y las mismas cifras de Mien.
+- **Decisión:** lo dicho. Reemplaza en MV-052 la lista agrupada del globo.
+- **Alcance:** núcleo
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.4: el globo de Mien, solo los números (MV-129)»

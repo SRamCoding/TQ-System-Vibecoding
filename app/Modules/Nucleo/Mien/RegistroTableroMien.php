@@ -6,6 +6,7 @@ namespace App\Modules\Nucleo\Mien;
 
 use App\Modules\Nucleo\Models\User;
 use Closure;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Observación 14.1 (MV-126): lo que Mien muestra además de «Para hoy», aportado por los módulos sin que el núcleo
@@ -46,6 +47,25 @@ final class RegistroTableroMien
     public function rolesDe(User $u): array
     {
         return $this->roles === null ? [] : rescue(fn (): array => ($this->roles)($u), [], true);
+    }
+
+    /** El rol de «Cómo va lo tuyo» que la persona eligió la última vez (o el primero que tiene). Mien y su globo usan este. */
+    public function rolDe(User $u): ?string
+    {
+        $roles = $this->rolesDe($u);
+        $ultimo = Cache::get('mien.rol.'.$u->id);
+
+        return is_string($ultimo) && isset($roles[$ultimo]) ? $ultimo : (array_key_first($roles) ?: null);
+    }
+
+    public function recordarRol(User $u, string $rol): bool
+    {
+        if (! isset($this->rolesDe($u)[$rol])) {
+            return false;
+        }
+        Cache::forever('mien.rol.'.$u->id, $rol);
+
+        return true;
     }
 
     /** @return list<array<string, mixed>> */

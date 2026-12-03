@@ -27,7 +27,9 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
-- **MV-052** (núcleo) · La estrella abre un globo con Mien resumido (sigue; sale del mismo registro).
+- **MV-129** (núcleo) · El globo de la estrella, solo los números: pendientes de hoy con el anillo del día y los
+  urgentes, las cuatro cifras del rol en 2 × 2 y «Abrir Mien». Afina MV-052.
+- **MV-052** (núcleo) · La estrella abre un globo con Mien resumido (afinado por MV-129).
 - **MV-032** (núcleo) · La estrella de Mien cuenta lo pendiente (sigue; sale del mismo registro).
 
 ## Pantallas y navegación
@@ -74,7 +76,12 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 - **Configuración → Qué alimenta Mien** `/configuracion/que-alimenta-mien` (`roles.gestionar`): cifras «Fuentes»,
   «Pendientes hoy, entre todos» y «Personas con algo pendiente»; tabla por módulo: tipo de pendiente (con su clave y de
   qué estado nace), a quién le llega, acción, cuántos hay hoy y a cuántas personas les llega (los ceros en gris).
-- La **estrella** y su **globo** cuentan y agrupan lo mismo que «Para hoy».
+- La **estrella** y su **globo** cuentan lo mismo que «Para hoy» (MV-129). El globo: arriba el anillo dorado
+  («25/202» resueltos hoy) y el número grande de pendientes con «· N urgentes» en coral (o «Nada pendiente para hoy»
+  con la carita); debajo «Cómo va lo tuyo · <rol>» con las cuatro cifras del rol que la persona eligió en Mien (mismos
+  colores); al pie «Toca un número para verlo en Mien» y «Abrir Mien». Clic en el número lleva a Mien en «Para hoy»
+  (`/mien#para-hoy`); clic en una cifra abre Mien con su «De dónde sale» (`/mien?cifra=<clave>`); son enlaces de
+  verdad: Ctrl + clic, en otra pestaña. El rol elegido se recuerda por persona y lo comparten Mien y el globo.
 
 ## Operaciones
 

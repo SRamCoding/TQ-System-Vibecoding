@@ -21,7 +21,7 @@
     $k = 0;
 @endphp
 <x-filament-panels::page>
-    <div class="tq-mien" x-data="{ entrada: @js($entrada) }">
+    <div class="tq-mien" x-data="{ entrada: @js($entrada) }" x-init="location.hash && $nextTick(() => document.querySelector(location.hash)?.scrollIntoView({ block: 'start' }))">
         <style>
             .tq-mien { --m-sup: var(--tq-superficie-elevada, #fff); --m-sup2: color-mix(in oklab, var(--m-sup) 70%, var(--tq-fondo, #F7F5F0)); --m-borde: var(--tq-borde, #E8E3D9); --m-texto: var(--tq-texto, #24221E);
                 --m-suave: var(--tq-texto-suave, #716B62); --m-tenue: #A39C91; --m-oro: #936600; --m-oro-vivo: #E3A920; --m-oro-boton: #F2C14E; --m-oro-tinta: #3B2A00; --m-oro-fondo: #FFF6DF; --m-oro-linea: #F0DDA8;
@@ -176,7 +176,7 @@
 
         <div class="tq-mien-cuerpo" @if ($roles === [] && $vigilar === []) style="grid-template-columns: minmax(0, 1fr)" @endif>
             {{-- 3 · Para hoy --}}
-            <section class="tq-mien-bloque" aria-label="Para hoy">
+            <section class="tq-mien-bloque" id="para-hoy" aria-label="Para hoy" style="scroll-margin-top: 80px">
                 <div class="tq-mien-bloque-cab"><h2>Para hoy</h2><span class="tq-mien-etiqueta">{{ $total === 0 ? '' : $total.($total === 1 ? ' pendiente' : ' pendientes') }}</span></div>
                 @if ($total === 0)
                     <div class="tq-mien-vacio">
@@ -226,7 +226,7 @@
             <div class="tq-mien-der">
                 {{-- 4 · Cómo va lo tuyo --}}
                 @if ($roles !== [])
-                    <section class="tq-mien-bloque" aria-label="Cómo va lo tuyo">
+                    <section class="tq-mien-bloque" id="como-va" aria-label="Cómo va lo tuyo" style="scroll-margin-top: 80px">
                         <div class="tq-mien-bloque-cab"><h2>Cómo va lo tuyo</h2>
                             @if (count($roles) > 1)
                                 <span style="position: relative" x-data="{ menu: false }" x-on:click.outside="menu = false">

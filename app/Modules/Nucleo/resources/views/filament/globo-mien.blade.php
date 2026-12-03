@@ -1,8 +1,8 @@
 {{--
-    MV-052: el globo de Mien, pegado a la estrella de la barra lateral, a su derecha, con una puntita que la señala. Clic
-    en la estrella lo abre; clic afuera, Esc u otro clic en la estrella lo cierran; Ctrl + clic (o la rueda) abre Mien en
-    otra pestaña. Cada pendiente lleva a su lugar y, al saltar, el globo se cierra. Los grupos de más de cinco se
-    despliegan con «Ver todos»; ninguno se omite.
+    El globo de Mien (MV-052; observación 15.4, MV-129), pegado a la estrella de la barra lateral, a su derecha, con una
+    puntita que la señala. Clic en la estrella lo abre; clic afuera, Esc u otro clic en la estrella lo cierran. Solo los
+    números: pendientes de hoy con el anillo del día y las cuatro cifras del rol. Todo es un enlace de verdad: clic
+    lleva a Mien en ese bloque (o al «De dónde sale» de la cifra); Ctrl + clic o la rueda, en otra pestaña.
 --}}
 <div
     x-data="{
@@ -25,57 +25,71 @@
     x-on:livewire:navigate.window="abierto && cerrar()"
 >
     <style>
-        .tq-globo { position: fixed; z-index: 45; width: 22rem; max-height: min(520px, calc(100vh - 24px)); display: flex; flex-direction: column; border-radius: 0.9rem; background: white; box-shadow: 0 16px 40px rgb(0 0 0 / 0.18), 0 0 0 1px var(--gray-200); }
-        .dark .tq-globo { background: var(--gray-900); box-shadow: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--gray-700); }
-        .tq-globo-punta { position: absolute; left: -7px; width: 14px; height: 14px; transform: rotate(45deg); background: inherit; box-shadow: -1px 1px 0 var(--gray-200); }
-        .dark .tq-globo-punta { box-shadow: -1px 1px 0 var(--gray-700); }
-        .tq-globo-cabeza { padding: 0.85rem 1rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
-        .dark .tq-globo-cabeza { border-bottom-color: var(--gray-800); }
-        .tq-globo-titulo { font-weight: 800; color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::DORADO }}; }
-        .dark .tq-globo-titulo { color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::DORADO_OSCURO }}; }
-        .tq-globo-cuerpo { overflow-y: auto; padding: 0.5rem 1rem 0.9rem; scrollbar-width: thin; }
-        .tq-globo-grupo { margin-top: 0.6rem; }
-        .tq-globo-grupo-titulo { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray-500); }
-        .tq-globo-item { display: block; padding: 0.3rem 0.4rem; margin-inline: -0.4rem; border-radius: 0.4rem; font-size: 0.85rem; line-height: 1.25; }
-        .tq-globo-item:hover, .tq-globo-item:focus-visible { background: color-mix(in oklab, var(--primary-600) 8%, transparent); }
-        .tq-globo-item small { display: block; color: var(--gray-500); font-size: 0.75rem; }
-        .tq-globo-item::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.4rem; border-radius: 9999px; background: var(--gray-400); vertical-align: middle; }
-        .tq-globo-item[data-tono="danger"]::before { background: var(--danger-500); }
-        .tq-globo-item[data-tono="warning"]::before { background: var(--warning-500); }
-        .tq-globo-item[data-tono="info"]::before { background: var(--info-500); }
-        .tq-globo-item[data-tono="success"]::before { background: var(--success-500); }
-        .tq-globo-mas { font-size: 0.8rem; color: var(--primary-600); text-decoration: underline; }
-        .dark .tq-globo-mas { color: var(--primary-400); }
+        .tq-globo { --g-texto: var(--gray-950); --g-suave: var(--gray-500); --g-borde: var(--gray-200); --g-sup2: color-mix(in oklab, var(--gray-100) 60%, white); --g-oro: #E3A920; --g-gris: #F0EDE7; --g-coral: #C2532F; --g-ambar: #B45309; --g-azul: var(--primary-600);
+            position: fixed; z-index: 45; width: 21rem; display: flex; flex-direction: column; border-radius: 0.9rem; background: white; color: var(--g-texto); box-shadow: 0 16px 40px rgb(0 0 0 / 0.18), 0 0 0 1px var(--g-borde); }
+        .dark .tq-globo { --g-texto: var(--gray-100); --g-suave: var(--gray-400); --g-borde: var(--gray-700); --g-sup2: var(--gray-800); --g-oro: #F2C14E; --g-gris: #38342E; --g-coral: #F87171; --g-ambar: #FDBA74; --g-azul: var(--primary-400);
+            background: var(--gray-900); box-shadow: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--g-borde); }
+        .tq-globo-punta { position: absolute; left: -7px; width: 14px; height: 14px; transform: rotate(45deg); background: inherit; box-shadow: -1px 1px 0 var(--g-borde); }
+        .tq-globo a { color: inherit; text-decoration: none; }
+        .tq-globo-hoy { display: flex; align-items: center; gap: 14px; padding: 16px 16px 12px; border-radius: 0.9rem 0.9rem 0 0; }
+        .tq-globo-hoy:hover { background: var(--g-sup2); }
+        .tq-globo-anillo { position: relative; width: 64px; height: 64px; flex: none; }
+        .tq-globo-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .tq-globo-anillo span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .tq-globo-num { display: flex; flex-direction: column; min-width: 0; }
+        .tq-globo-num b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--g-azul); font-variant-numeric: tabular-nums; }
+        .tq-globo-num span { font-size: 13px; color: var(--g-suave); margin-top: 4px; }
+        .tq-globo-num em { font-style: normal; font-weight: 600; color: var(--g-coral); }
+        .tq-globo-vacio { display: flex; align-items: center; gap: 12px; }
+        .tq-globo-vacio svg { width: 44px; height: 44px; flex: none; }
+        .tq-globo-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 12px; }
+        .tq-globo-cifra { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--g-borde); border-radius: 10px; min-width: 0; transition: border-color .15s; }
+        .tq-globo-cifra:hover { border-color: color-mix(in oklab, var(--g-texto) 35%, transparent); }
+        .tq-globo-cifra small { font-size: 11px; color: var(--g-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tq-globo-cifra b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tq-globo-cifra[data-tono="coral"] { border-color: color-mix(in oklab, var(--g-coral) 45%, transparent); }
+        .tq-globo-cifra[data-tono="coral"] b { color: var(--g-coral); }
+        .tq-globo-cifra[data-tono="ambar"] b { color: var(--g-ambar); }
+        .tq-globo-rol { padding: 0 16px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--g-suave); }
+        .tq-globo-pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--g-borde); padding: 8px 16px; font-size: 13px; }
+        .tq-globo-pie a { color: var(--g-azul); font-weight: 600; }
         html.tq-globo-mien-abierto .fi-main-sidebar [data-modulo="mien"] .fi-sidebar-item-btn { background: color-mix(in oklab, var(--dorado-400) 22%, transparent); }
     </style>
     <div class="tq-globo" x-show="abierto" x-cloak x-on:click.outside="if (! $event.target.closest('[data-modulo=mien]')) cerrar()"
-        x-bind:style="`left: ${x}px; top: ${y}px`" role="dialog" aria-label="Mien resumido"
+        x-bind:style="`left: ${x}px; top: ${y}px`" role="dialog" aria-label="Mien"
         x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-x-1" x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-end="opacity-0">
         <span class="tq-globo-punta" x-bind:style="`top: ${punta - 7}px`" aria-hidden="true"></span>
-        <div class="tq-globo-cabeza">
-            <div class="tq-globo-titulo">Mien</div>
-            <div class="text-sm text-gray-500">{{ $resumen['resumen'] ?? 'Cargando…' }}</div>
-        </div>
-        <div class="tq-globo-cuerpo" x-on:click="if ($event.target.closest('a')) cerrar()">
-            @if ($resumen !== null && $grupos === [])
-                <p class="mt-2 text-sm text-gray-500">Nada pendiente. Todo al día.</p>
-            @endif
-            @foreach ($grupos as $g)
-                <section class="tq-globo-grupo" x-data="{ todos: false }">
-                    <div class="tq-globo-grupo-titulo"><span>{{ $g['titulo'] }}</span><span>{{ count($g['items']) }}</span></div>
-                    @foreach ($g['items'] as $n => $i)
-                        <a href="{{ $i['url'] }}" wire:navigate class="tq-globo-item" @if ($i['tono']) data-tono="{{ $i['tono'] }}" @endif @if ($n >= 5) x-show="todos" x-cloak @endif>
-                            {{ $i['texto'] }}@if ($i['nota'])<small>{{ $i['nota'] }}</small>@endif
-                        </a>
-                    @endforeach
-                    @if (count($g['items']) > 5)
-                        <button type="button" class="tq-globo-mas" x-show="! todos" x-on:click="todos = true">Ver los {{ count($g['items']) }}</button>
+        <div x-on:click="if ($event.target.closest('a') && ! ($event.ctrlKey || $event.metaKey || $event.shiftKey)) cerrar()">
+            @if ($hoy === null)
+                <div class="tq-globo-hoy" style="color: var(--g-suave)">Cargando…</div>
+            @else
+                @php($todos = $hoy['total'] + $hoy['resueltos'])
+                <a href="/mien#para-hoy" wire:navigate class="tq-globo-hoy">
+                    @if ($hoy['total'] === 0)
+                        <span class="tq-globo-vacio"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="64" r="44" fill="#F5C842"/><path d="M42 62 Q48 54 54 62 M66 62 Q72 54 78 62" stroke="#3B2A00" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M47 76 Q60 90 73 76" stroke="#3B2A00" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>
+                            <span class="tq-globo-num"><b style="font-size: 17px; color: var(--g-texto)">Nada pendiente para hoy</b><span>Todo lo tuyo está al día.</span></span></span>
+                    @else
+                        <span class="tq-globo-anillo" role="img" aria-label="{{ $hoy['resueltos'] }} de {{ $todos }} resueltos hoy">
+                            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke-width="12" style="stroke: var(--g-gris)"/><circle cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" style="stroke: var(--g-oro)" stroke-dasharray="314.16" stroke-dashoffset="{{ 314.16 * (1 - ($todos ? $hoy['resueltos'] / $todos : 1)) }}"/></svg>
+                            <span>{{ $hoy['resueltos'] }}/{{ $todos }}</span>
+                        </span>
+                        <span class="tq-globo-num"><b>{{ $hoy['total'] }}</b>
+                            <span>{{ $hoy['total'] === 1 ? 'pendiente' : 'pendientes' }} para hoy @if ($hoy['urgentes'] > 0)· <em>{{ $hoy['urgentes'] }} {{ $hoy['urgentes'] === 1 ? 'urgente' : 'urgentes' }}</em>@endif</span></span>
                     @endif
-                </section>
-            @endforeach
-        </div>
-        <div class="border-t border-gray-100 px-4 py-2 text-right dark:border-gray-800">
-            <a href="/mien" wire:navigate class="tq-globo-mas" x-on:click="cerrar()">Abrir Mien completo</a>
+                </a>
+                @if ($cifras !== [])
+                    <div class="tq-globo-rol">Cómo va lo tuyo · {{ $rol }}</div>
+                    <div class="tq-globo-cifras">
+                        @foreach ($cifras as $c)
+                            <a href="/mien?cifra={{ urlencode($c['clave']) }}" class="tq-globo-cifra" data-tono="{{ $c['tono'] }}" title="{{ $c['nota'] }}"><small>{{ $c['titulo'] }}</small><b>{{ $c['valor'] }}</b></a>
+                        @endforeach
+                    </div>
+                @endif
+            @endif
+            <div class="tq-globo-pie">
+                <span style="color: var(--g-suave); font-size: 12px">Toca un número para verlo en Mien</span>
+                <a href="/mien" wire:navigate>Abrir Mien</a>
+            </div>
         </div>
     </div>
 </div>

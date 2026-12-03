@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Filament;
 
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
+use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 /**
- * MV-052: el globo de Mien en la barra lateral principal: Mien resumido, con todo lo pendiente de la persona agrupado
- * (ninguno se omite) y cada pendiente como enlace al lugar donde se resuelve. Desde aquí solo se mira y se salta: no se
- * aprueba ni se rechaza. Se dibuja al abrirse (se pide de nuevo cada vez).
+ * El globo de Mien en la barra lateral principal (MV-052; observación 15.4, MV-129): una vista previa que se lee en
+ * un segundo. Arriba, cuántos pendientes hay para hoy y cuántos urgentes, con el anillo dorado del avance del día;
+ * debajo, las cuatro cifras del rol que la persona eligió en Mien; al pie, «Abrir Mien». Los números salen del mismo
+ * registro de pendientes y de las mismas cifras que Mien: nunca distintos. Se dibuja al abrirse.
  */
 final class GloboMien extends Component
 {
@@ -26,11 +28,17 @@ final class GloboMien extends Component
     public function render(): View
     {
         $u = auth()->user();
-        $registro = app(RegistroPendientesMien::class);
+        if (! $this->cargado || ! $u instanceof User) {
+            return view('nucleo::filament.globo-mien', ['hoy' => null, 'cifras' => [], 'rol' => null]);
+        }
+        $hoy = app(RegistroPendientesMien::class)->hoy($u);
+        $tablero = app(RegistroTableroMien::class);
+        $rol = $tablero->rolDe($u);
 
         return view('nucleo::filament.globo-mien', [
-            'grupos' => $this->cargado && $u instanceof User ? $registro->detalle($u) : [],
-            'resumen' => $this->cargado && $u instanceof User ? $registro->de($u) : null,
+            'hoy' => ['total' => count($hoy['pendientes']), 'urgentes' => $hoy['urgentes'], 'resueltos' => $hoy['resueltos']],
+            'cifras' => $rol === null ? [] : array_slice($tablero->cifrasDe($u, $rol), 0, 4),
+            'rol' => $rol === null ? null : ($tablero->rolesDe($u)[$rol] ?? null),
         ]);
     }
 }

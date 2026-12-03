@@ -9,14 +9,12 @@ use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Mien\TipoPendiente;
 use App\Modules\Nucleo\Models\User;
-use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use RuntimeException;
@@ -67,33 +65,26 @@ final class Mien extends Page
 
     public function mount(): void
     {
-        $roles = app(RegistroTableroMien::class)->rolesDe($this->usuario());
-        $ultimo = Cache::get('mien.rol.'.$this->usuario()->id);
-        $this->rol = is_string($ultimo) && isset($roles[$ultimo]) ? $ultimo : (array_key_first($roles) ?: null);
+        $tablero = app(RegistroTableroMien::class);
+        $rol = request()->query('rol');
+        if (is_string($rol)) {
+            $tablero->recordarRol($this->usuario(), $rol);
+        }
+        $this->rol = $tablero->rolDe($this->usuario());
+        // Desde el globo de Mien: clic en una cifra abre Mien con su «De dónde sale».
+        $cifra = request()->query('cifra');
+        if (is_string($cifra) && $cifra !== '') {
+            $this->defaultAction = 'deDondeSale';
+            $this->defaultActionArguments = ['clave' => $cifra];
+        }
     }
 
     public function elegirRol(string $rol): void
     {
-        if (isset(app(RegistroTableroMien::class)->rolesDe($this->usuario())[$rol])) {
+        if (app(RegistroTableroMien::class)->recordarRol($this->usuario(), $rol)) {
             $this->rol = $rol;
-            Cache::forever('mien.rol.'.$this->usuario()->id, $rol);
         }
         $this->entrada = false;
-    }
-
-    /**
-     * Lo resuelto hoy: los pendientes que la persona tuvo hoy y ya no están (se resolvieron en su módulo, aquí o los
-     * resolvió otra persona). Se recuerda por persona y día.
-     *
-     * @param  list<string>  $actuales
-     */
-    private function resueltosHoy(array $actuales): int
-    {
-        $clave = 'mien.vistos.'.$this->usuario()->id.'.'.Calendario::hoy();
-        $vistos = array_values(array_unique([...(array) Cache::get($clave, []), ...$actuales]));
-        Cache::put($clave, $vistos, now()->addDays(2));
-
-        return count(array_diff($vistos, $actuales));
     }
 
     /** @return array<string, mixed> */
@@ -102,8 +93,7 @@ final class Mien extends Page
         $u = $this->usuario();
         $registro = app(RegistroPendientesMien::class);
         $tablero = app(RegistroTableroMien::class);
-        $pendientes = $registro->pendientesDe($u);
-        $resueltos = $this->resueltosHoy(array_column($pendientes, 'id'));
+        ['pendientes' => $pendientes, 'resueltos' => $resueltos] = $registro->hoy($u);
         $ahora = CarbonImmutable::now('America/Lima');
         $roles = $tablero->rolesDe($u);
         $primero = $pendientes[0] ?? null;
