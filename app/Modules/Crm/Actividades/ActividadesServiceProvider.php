@@ -75,6 +75,12 @@ final class ActividadesServiceProvider extends ServiceProvider
             ->leftJoin('cuentas as c', 'c.id', '=', 'a.cuenta_id')->leftJoin('parties as p', 'p.id', '=', 'c.party_id')->where('a.responsable_user_id', $u->id)
             ->whereDate('a.fecha', Calendario::hoy())->orderBy('a.fecha')->get(['a.*', 'p.razon_social'])
             ->map(fn ($a): array => ['hora' => CarbonImmutable::parse($a->fecha)->format('G:i'), 'titulo' => Str::limit((string) $a->asunto, 22), 'sub' => ucfirst((string) $a->tipo).($a->razon_social ? ' · '.$a->razon_social : ''),
-                'detalle' => (string) $a->asunto.($a->es_realizada ? ' · hecha' : ''), 'url' => '/agenda', 'hecha' => (bool) $a->es_realizada])->all());
+                'detalle' => (string) $a->asunto.($a->es_realizada ? ' · hecha' : ''), 'url' => '/agenda', 'hecha' => (bool) $a->es_realizada, 'id' => (int) $a->id, 'nombre' => Str::limit(Str::before((string) $a->asunto, ' · '), 24)])->all(),
+            // MV-136: marcarla hecha desde «Tu día» (solo las propias).
+            function (User $u, int $id): void {
+                if ($u->can(ActividadesService::PERMISO_REGISTRAR) && DB::table('actividades')->where('id', $id)->where('responsable_user_id', $u->id)->where('es_realizada', false)->exists()) {
+                    app(ActividadesService::class)->cumplir($id, null);
+                }
+            });
     }
 }

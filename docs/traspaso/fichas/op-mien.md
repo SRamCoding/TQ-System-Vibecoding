@@ -2,7 +2,7 @@
 
 - **Estado:** en curso
 - **Versión:** v2 (2026-12-03, observaciones-15: cifras sin dorado y «A vigilar» en frases, frase de la cabecera
-  con sangría y en azul). v1: observaciones-14, MV-126.
+  con sangría y en azul, globo, columna anclada, páginas por grupo y el cielo de «Tu día»). v1: observaciones-14, MV-126.
 - **Tramo de la ruta:** ronda de cambios (observaciones-14)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-14.md` (punto 1) y su lienzo
   `docs/vibe/pedidos/lienzos/mien/mien.html`, hecho por el agente y aprobado por Sebastián («Así me gusta,
@@ -27,6 +27,8 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-136** (Mien y plataforma) · «Tu día» con el cielo de la hora real y el clima real de la ciudad de la sede de
+  la persona (Open-Meteo desde el servidor, 30 minutos), y las citas en el dorado de Mien: llena, borde o pulso.
 - **MV-135** (Mien y plataforma) · Anclar Mien: la lista de hoy en una columna a la derecha de toda la app, que se
   marca sola al resolverse en su módulo o a mano con la casilla, y sigue anclada al cambiar de módulo y al recargar.
 - **MV-132** (Mien y plataforma) · Cada grupo de «Para hoy» con páginas de 5 («1–5 de 12», ‹ › y puntitos hasta seis
@@ -48,10 +50,21 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
      <el primer pendiente>: lleva 2 días esperando» (o el detalle si no se sabe desde cuándo; sin pendientes: «No te
      queda nada para hoy. Buen trabajo.»). A la derecha, el anillo dorado «2/7 resueltos», que se llena al entrar y
      avanza al resolver.
-  2. **La línea del día:** barra de 8:00 a 19:00, las actividades de hoy de la persona como puntos (hora y asunto
-     corto; las pasadas en gris), lo transcurrido en dorado claro y la marca «ahora» que avanza sola cada 30 segundos.
-     Arriba a la derecha: «3 en tu agenda · 2 por delante» o «Nada en tu agenda hoy». Clic en una cita: su globo (tipo,
-     cliente, asunto, «Abrir la agenda →»). En pantallas angostas, solo la hora.
+  2. **Tu día (MV-136, lienzo `lienzos/mien/tu-dia.html`):** el fondo es solo el cielo de la ciudad de la persona
+     (sin paisaje), en dos franjas planas (arriba más intenso), que cambia con suavidad (2 s) según la hora real y la
+     salida y puesta del sol de hoy: **amanecer** (media hora alrededor de la salida) rosado y durazno; **mañana**
+     (hasta las 11:00) celeste claro; **mediodía** (11:00 a 14:00) celeste intenso con el sol alto; **tarde** celeste
+     que se calienta; **atardecer** (media hora alrededor de la puesta) naranja y durazno; **noche** azul oscuro con
+     luna y estrellas. El sol, con un halo que late, recorre un arco de izquierda (salida) a derecha (puesta). El
+     clima: **soleado**, dos nubes chicas; **nublado**, cielo agrisado y siete nubes que pasan lento; **llovizna**, lo
+     mismo con gotas finas y el sol apagado. Arriba a la izquierda, una pastilla clara: «Tu día · Chiclayo · 16:35 ·
+     29° · nublado» (sin clima, sin grados ni clima); a la derecha «4 en tu agenda · 1 por delante». Encima del cielo,
+     una franja clara (oscura en el tema oscuro) con la barra de 8:00 a 19:00, lo transcurrido en dorado, «ahora» que
+     avanza sola cada 30 s y las citas como círculos dorados: **hecha**, lleno; **pendiente**, solo el borde; **la
+     próxima** (la primera pendiente que no pasó), más grande y con un pulso. Debajo, las citas en casillas (hora y
+     nombre corto) con el mismo criterio y la próxima destacada. Clic en un círculo o una casilla: su detalle con
+     «Abrir la agenda →» (otra pestaña) y «Marcar como hecha», que llena el círculo con una animación corta y la
+     marca hecha en la agenda. Con movimiento reducido, cielo quieto (sin nubes que pasen ni gotas).
   3. **Para hoy** (columna ancha, a la izquierda): «N pendientes» y grupos **URGENTE · N** (coral), **ESTA SEMANA ·
      N** y **PARA SABER · N**. Cada pendiente es una fila redondeada: el ícono de su módulo en un cuadrito del color de
      su urgencia, qué es en negrita, debajo en tenue su módulo y el detalle, y a la derecha su acción: en los urgentes,
@@ -100,6 +113,11 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 | Ver de dónde sale una cifra | la cifra | — | panel con fórmula, cuenta y filas |
 
 ## Datos
+
+- **Clima por sede (MV-136):** `party_sedes.ciudad` (texto, 80, opcional; el nombre que se muestra). La sede de cada
+  persona es su preferencia «Tu sede» (Mis preferencias → Apariencia): «La sede principal» por omisión o una de las
+  sedes activas de la empresa con coordenadas. Demo: Sede principal Valle Norte y Almacén La Pampa en Chiclayo,
+  Oficina Lima en Lima (`CieloCasosSeeder`).
 
 - Sin tablas nuevas. El registro vive en memoria: `RegistroPendientesMien` (tipos declarados por cada módulo en
   `Mien/Pendientes<Modulo>.php` y las fuentes de antes por `registrar`), `AccionMien` para lo que se resuelve ahí mismo y
@@ -164,6 +182,10 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 
 ## Supuestos sin confirmar
 
+- **Tu día (MV-136):** los códigos de tiempo de Open-Meteo se agrupan en tres cielos: 0 y 1 soleado; llovizna, lluvia,
+  chubascos y tormenta (51–67, 80–82, 95+) llovizna; lo demás nublado. Mañana hasta las 11:00 y mediodía hasta las
+  14:00. La ciudad no se edita todavía en la ficha de la sede (solo con datos).
+
 - **Columna anclada (MV-135):** lo marcado a mano cuenta en el anillo de Mien y de su globo también (son el mismo
   anillo), pero sigue en «Para hoy» de Mien, porque para el sistema está pendiente. La preferencia (anclada, plegada,
   ancho) es por persona, no por equipo. En la columna los pendientes van uno por uno (sin juntar los del mismo tipo).
@@ -181,6 +203,10 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   urgentes. Con permisos reales cada persona ve mucho menos.
 
 ## Atajos tomados
+
+- **Clima (MV-136):** Open-Meteo se consulta en la petición que dibuja Mien (con 4 s de espera máxima) cuando la
+  caché venció, no con una tarea programada; el resultado se guarda 30 minutos por coordenadas y día (5 minutos si no
+  respondió). Sin respuesta, la salida y la puesta del sol las calcula PHP (`date_sun_info`).
 
 - Los pendientes se calculan en cada visita recorriendo todos los tipos (sin tabla ni cola); «Qué alimenta Mien»
   recorre a todas las personas activas al abrirse.

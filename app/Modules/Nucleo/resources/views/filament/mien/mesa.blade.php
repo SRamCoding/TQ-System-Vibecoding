@@ -49,23 +49,6 @@
             .tq-mien-anillo .centro b { font-size: 24px; font-weight: 700; }
             .tq-mien-anillo .centro span { font-size: 11.5px; color: var(--m-suave); }
             @media (max-width: 640px) { .tq-mien-cab { padding: 20px; } .tq-mien-saludo { font-size: 21px; } .tq-mien-anillo { width: 92px; height: 92px; } }
-            .tq-mien-dia { background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 16px; padding: 16px 22px 14px; box-shadow: var(--m-sombra); }
-            .tq-mien-dia-cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 52px; font-size: 12px; color: var(--m-suave); }
-            .tq-mien-riel { position: relative; height: 8px; border-radius: 999px; background: var(--m-gris); margin: 0 6px; }
-            .tq-mien-riel .pasado { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: color-mix(in oklab, var(--m-oro-vivo) 32%, transparent); }
-            .tq-mien-ahora { position: absolute; top: -20px; bottom: -6px; width: 2px; background: var(--m-oro-vivo); transform: translateX(-1px); }
-            .tq-mien-ahora::before { content: "ahora"; position: absolute; top: -2px; left: 6px; font-size: 10.5px; font-weight: 700; color: var(--m-oro); white-space: nowrap; }
-            .tq-mien-cita { position: absolute; top: 50%; transform: translate(-50%, -50%); border: 0; background: none; padding: 0; cursor: pointer; }
-            .tq-mien-cita i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--m-sup); border: 3px solid var(--m-azul); box-shadow: 0 0 0 3px var(--m-sup); }
-            .tq-mien-cita[data-pasada] i { border-color: var(--m-tenue); }
-            .tq-mien-cita > span { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; color: var(--m-suave); text-align: center; line-height: 1.25; }
-            .tq-mien-cita > span b { display: block; color: var(--m-texto); font-weight: 600; }
-            .tq-mien-cita[data-arriba] > span { top: auto; bottom: 18px; display: flex; flex-direction: column-reverse; }
-            @media (max-width: 640px) { .tq-mien-cita > span { font-size: 0; } .tq-mien-cita > span b { font-size: 11px; } }
-            .tq-mien-horas { display: flex; justify-content: space-between; margin-top: 42px; font-size: 10.5px; color: var(--m-tenue); }
-            .tq-mien-globo { position: absolute; z-index: 5; top: 30px; transform: translateX(-50%); background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 12px; padding: 10px 12px; box-shadow: var(--m-sombra); width: 250px; font-size: 12.5px; text-align: left; }
-            .tq-mien-globo b { display: block; font-size: 13.5px; margin-bottom: 2px; }
-            .tq-mien-globo a { color: var(--m-azul); font-weight: 600; }
             .tq-mien-cuerpo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
             @media (max-width: 1100px) { .tq-mien-cuerpo { grid-template-columns: minmax(0, 1fr); } }
             .tq-mien-bloque { background: var(--m-sup); border: 1px solid var(--m-borde); border-radius: 16px; padding: 20px 22px; box-shadow: var(--m-sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -166,27 +149,8 @@
             </div>
         </section>
 
-        {{-- 2 · La línea del día --}}
-        <section class="tq-mien-dia" aria-label="Tu día" x-data="{ ahora: {{ $pct($ahoraMin) }}, abierta: null, tic() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Lima' })); this.ahora = Math.max(0, Math.min(100, (d.getHours() * 60 + d.getMinutes() - 480) / 660 * 100)) } }"
-            x-init="setInterval(() => tic(), 30000)" x-on:click.outside="abierta = null">
-            <div class="tq-mien-dia-cab"><span class="tq-mien-etiqueta">Tu día</span>
-                <span>{{ count($agenda) === 0 ? 'Nada en tu agenda hoy' : count($agenda).' en tu agenda · '.collect($agenda)->filter(fn ($c) => $minuto($c['hora']) >= $ahoraMin)->count().' por delante' }}</span></div>
-            <div class="tq-mien-riel">
-                <div class="pasado" :style="`width: ${ahora}%`"></div>
-                <div class="tq-mien-ahora" :style="`left: ${ahora}%`"></div>
-                @foreach ($agenda as $i => $c)
-                    @php($p = $pct($minuto($c['hora'])))
-                    @php($arriba = $i > 0 && $minuto($c['hora']) - $minuto($agenda[$i - 1]['hora']) < 90 && ! (($arriba ?? false)))
-                    <button type="button" class="tq-mien-cita" style="left: {{ $p }}%" @if ($arriba) data-arriba @endif @if ($minuto($c['hora']) < $ahoraMin) data-pasada @endif x-on:click.stop="abierta = abierta === {{ $i }} ? null : {{ $i }}" aria-label="{{ $c['hora'] }} · {{ $c['titulo'] }}">
-                        <i></i><span><b class="n">{{ $c['hora'] }}</b>{{ $c['titulo'] }}</span>
-                    </button>
-                    <div class="tq-mien-globo" data-tq-capa x-on:tq-cerrar="abierta = null" x-show="abierta === {{ $i }}" x-cloak style="left: clamp(125px, {{ $p }}%, calc(100% - 125px))">
-                        <b>{{ $c['titulo'] }} · {{ $c['hora'] }}</b>{{ $c['sub'] }}<br><span style="color: var(--m-suave)">{{ $c['detalle'] }}</span><br><a target="_blank" href="{{ $c['url'] }}">Abrir la agenda →</a>
-                    </div>
-                @endforeach
-            </div>
-            <div class="tq-mien-horas n"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>19:00</span></div>
-        </section>
+        {{-- 2 · «Tu día»: la línea del día sobre el cielo de la hora y el clima (MV-136) --}}
+        @include('nucleo::filament.mien.tu-dia', ['agenda' => $agenda, 'cielo' => $cielo])
 
         <div class="tq-mien-cuerpo" @if ($roles === [] && $vigilar === []) style="grid-template-columns: minmax(0, 1fr)" @endif>
             {{-- 3 · Para hoy --}}

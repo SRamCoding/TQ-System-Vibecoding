@@ -144,6 +144,7 @@ use App\Modules\Nucleo\Buscador\BuscablesNucleo;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Catalogos\OtrasRedesSociales;
 use App\Modules\Nucleo\Catalogos\RegistroOtrosDeCatalogo;
+use App\Modules\Nucleo\Clima\CieloDeSede;
 use App\Modules\Nucleo\ConfiguracionInicial\DefinicionPaso;
 use App\Modules\Nucleo\ConfiguracionInicial\RegistroPasosConfiguracion;
 use App\Modules\Nucleo\Console\ActualizarCsvUbigeos;
@@ -1064,6 +1065,10 @@ final class NucleoServiceProvider extends ServiceProvider
             // Plan 1.4aa, D5: venía del grupo Saludo, que ya no existe; el mismo texto y prendida por defecto.
             DefinicionPreferencia::siNo(GrupoPreferencia::Apariencia, 'ambientacion', 'Ambientación de la fecha',
                 'El dibujo y la franja de las fechas especiales, el logo de fiesta y el gran momento de Navidad, Año Nuevo y las demás fechas. Apagarla también quita el gran momento.', true),
+            // Observación 15.9 (MV-136): la ciudad del cielo de «Tu día» en Mien.
+            DefinicionPreferencia::opcion(GrupoPreferencia::Apariencia, 'sede', 'Tu sede',
+                'La ciudad del cielo y el clima de «Tu día» en Mien.', 'principal',
+                fn (): array => ['principal' => 'La sede principal', ...collect(CieloDeSede::sedes())->mapWithKeys(fn (array $x, int $id): array => [(string) $id => $x['nombre'].' · '.$x['ciudad']])->all()]),
             // Navegación (D4): solo al iniciar sesión; si pierde el permiso del módulo, el inicio.
             DefinicionPreferencia::opcion(GrupoPreferencia::Navegacion, 'pantalla_inicio', 'Pantalla al entrar', 'Adónde llegas al iniciar sesión.',
                 'inicio', fn (User $usuario): array => ['inicio' => 'El inicio', ...app(ModulosDeLaBarra::class)->opciones($usuario)]),

@@ -60,4 +60,4 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 |---|---|---|
 | 13.7 Finanzas (cinco cajas) | `finanzas/` | `finanzas.html` (lienzo hecho por el agente, por aprobar antes de construir) |
 | 14.1 Mien, la mesa de trabajo de la mañana | `mien/` | `mien.html` (lienzo hecho por el agente, por aprobar antes de construir) |
-| 15.9 Mien, «Tu día» con el cielo de la hora y el clima | `mien/` | `tu-dia.html` (lienzo hecho por el agente, por aprobar antes de construir) |
+| 15.9 Mien, «Tu día» con el cielo de la hora y el clima | `mien/` | `tu-dia.html` (lienzo hecho por el agente, aprobado y construido, MV-136) |

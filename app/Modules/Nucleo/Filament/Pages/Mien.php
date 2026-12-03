@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Pages;
 
+use App\Modules\Nucleo\Clima\CieloDeSede;
 use App\Modules\Nucleo\Filament\Concerns\ResuelvePendientesMien;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
@@ -135,10 +136,17 @@ final class Mien extends Page
             'saludo' => ($ahora->hour < 12 ? 'Buenos días' : ($ahora->hour < 19 ? 'Buenas tardes' : 'Buenas noches')).', '.$nombre,
             'frase' => $primero === null ? null : ['n' => count($pendientes), 'que' => $primero['que'], 'porque' => $primero['desde'] ? 'lleva '.str_replace('hace ', '', TipoPendiente::hace($primero['desde'])).' esperando' : $primero['detalle']],
             'grupos' => $grupos, 'total' => count($pendientes), 'resueltos' => $resueltos,
-            'agenda' => $tablero->agendaDe($u), 'ahora' => $ahora,
+            'agenda' => $tablero->agendaDe($u), 'ahora' => $ahora, 'cielo' => CieloDeSede::de($u),
             'roles' => $roles, 'cifras' => $this->rol === null ? [] : $tablero->cifrasDe($u, $this->rol),
             'vigilar' => $tablero->vigilarDe($u), 'fuentes' => count($registro->catalogo()), 'revisado' => $ahora->format('H:i'),
         ];
+    }
+
+    /** MV-136: marcar una cita de hoy como hecha desde «Tu día» (su círculo se llena en el navegador). */
+    public function marcarCita(int $id): void
+    {
+        $this->entrada = false;
+        app(RegistroTableroMien::class)->cumplirCita($this->usuario(), $id);
     }
 
     /** Clic en una cifra: de dónde sale (la fórmula con los números de hoy y las filas que la forman). */

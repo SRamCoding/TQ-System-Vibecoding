@@ -24,8 +24,11 @@ final class RegistroTableroMien
     /** @var (Closure(User): list<array<string, mixed>>)|null */
     private ?Closure $vigilar = null;
 
-    /** @var (Closure(User): list<array{hora: string, titulo: string, sub: string, detalle: string, url: string}>)|null */
+    /** @var (Closure(User): list<array{id: int, hora: string, titulo: string, sub: string, detalle: string, url: string, hecha: bool}>)|null */
     private ?Closure $agenda = null;
+
+    /** MV-136: marcar una cita de hoy como hecha desde «Tu día». @var (Closure(User, int): void)|null */
+    private ?Closure $cumplirCita = null;
 
     public function cifras(Closure $roles, Closure $cifras): void
     {
@@ -38,9 +41,17 @@ final class RegistroTableroMien
         $this->vigilar = $vigilar;
     }
 
-    public function agenda(Closure $agenda): void
+    public function agenda(Closure $agenda, ?Closure $cumplir = null): void
     {
         $this->agenda = $agenda;
+        $this->cumplirCita = $cumplir;
+    }
+
+    public function cumplirCita(User $u, int $id): void
+    {
+        if ($this->cumplirCita !== null) {
+            ($this->cumplirCita)($u, $id);
+        }
     }
 
     /** @return array<string, string> */

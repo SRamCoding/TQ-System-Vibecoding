@@ -1609,3 +1609,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha de Mien y plataforma (la columna vive en el diseño general de la app)
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.5: anclar Mien al costado (MV-135)»
+
+### MV-136 · 2026-12-03 · Mien: «Tu día» con el cielo de la hora y el clima
+
+- **Ficha:** `fichas/op-mien.md` (y `op-plataforma.md`)
+- **Dijo Sebastián:** (observaciones-15, punto 9) «La tarjeta de la línea del día de Mien … sigue siendo una línea de
+  tiempo recta, pero con ambiente: su fondo es solo el cielo (sin paisaje …), que cambia según la hora real, el clima
+  real y la ciudad de la persona (la de su sede; Chiclayo por defecto).» La hora pinta el cielo y mueve el astro según
+  la salida y la puesta reales (amanecer y atardecer media hora alrededor; «en la mañana el cielo no es rojizo»),
+  colores planos en dos franjas con transición suave, el sol con un halo que late en un arco; el clima lo cambia
+  (soleado, nublado, llovizna); la pastilla «Tu día · Chiclayo · 12:32 · 28° · soleado»; encima la línea de tiempo con
+  las citas en el dorado de Mien («hecha, círculo dorado lleno; pendiente, solo el borde; la próxima … más grande y
+  con un pulso suave»), al marcarla hecha se llena con una animación; debajo las casillas. «Un servicio gratuito de
+  pronóstico sin clave (por ejemplo, Open-Meteo), consultado desde el servidor cada 30 minutos por ciudad de sede y
+  guardado en caché. Si no responde, la tarjeta usa solo la hora, sin mensaje de error. La ciudad, en la sede de la
+  persona (configurable).» Sobre el lienzo `lienzos/mien/tu-dia.html`: «Así me gusta, constrúyelo».
+- **Decisión:** lo dicho, como el lienzo. Reemplaza la línea del día de MV-126.
+- **Alcance:** ficha de Mien y plataforma (servicio de clima por sede)
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.9: «Tu día» con el cielo de la hora y el clima (MV-136)»
