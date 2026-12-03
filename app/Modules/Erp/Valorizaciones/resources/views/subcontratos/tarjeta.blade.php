@@ -3,7 +3,7 @@
 <div class="tq-sc-tarjeta" role="button" tabindex="0" data-tq-fila="sub-{{ $e['id'] }}" wire:key="sub-{{ $e['id'] }}"
     @if ($e['alarma']) data-alarma @endif @if ($e['terminado']) data-terminado @endif
     aria-label="{{ $e['codigo'] }} · {{ $e['subcontratista'] }}: abrir el resumen (doble clic, la ficha)"
-    x-data="{ t: null }"
+    x-data="{ t: null }" data-tq-ficha="{{ $C::urlFicha($e['id']) }}"
     x-on:click="clearTimeout(t); t = setTimeout(() => $wire.mountAction('resumen', { id: {{ $e['id'] }} }), 240)"
     x-on:dblclick="clearTimeout(t); Livewire.navigate(@js($C::urlFicha($e['id'])))"
     x-on:keydown.enter.prevent="$wire.mountAction('resumen', { id: {{ $e['id'] }} })">

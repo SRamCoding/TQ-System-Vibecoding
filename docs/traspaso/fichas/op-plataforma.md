@@ -15,6 +15,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
 
 - **MV-130** (plataforma) · Esc cierra lo último que se abrió, una capa por vez, y el foco vuelve a lo que la abrió;
   si en una ventana hay algo escrito sin guardar, pregunta antes de descartarlo.
+- **MV-131** (plataforma) · Ctrl + clic (Cmd + clic) y la rueda abren en otra pestaña cualquier cosa que lleve a otra
+  pantalla; el clic normal sigue igual. Todo lo que navega es un enlace de verdad.
 
 ## Pantallas y navegación
 
@@ -27,6 +29,12 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   cerrar, el foco vuelve al botón, la tarjeta o la fila que la abrió. En una ventana de acción con algo escrito,
   pregunta «Hay algo escrito sin guardar. ¿Descartarlo y cerrar?»; si se responde que no, sigue abierta. Si no hay
   nada abierto, Esc hace lo que hacía en ese lugar (deshacer una celda del tareo, borrar un buscador).
+
+- **Otra pestaña (MV-131).** Ctrl + clic, Cmd + clic, Shift + clic o la rueda sobre cualquier cosa que lleva a otra
+  pantalla la abren en otra pestaña: enlaces, filas de tablas (las de Filament y las propias, como los ítems del
+  Almacén), cajas del inicio y de los procesos, tarjetas de Campañas, enlaces del muelle, de la campana y de los
+  paneles. Las tarjetas que con un clic abren su panel y con doble clic su ficha (Contratos, Subcontratos): Ctrl + clic
+  o la rueda abren la ficha en otra pestaña sin abrir el panel.
 
 ## Operaciones
 
@@ -48,6 +56,8 @@ Ninguno.
 
 ## Supuestos sin confirmar
 
+- Shift + clic también abre en otra pestaña (el navegador lo abre en otra ventana en los enlaces de verdad).
+
 - Solo las ventanas de acción (y los formularios propios marcados para eso, como «Agregar aplicación» del muelle)
   preguntan antes de descartar lo escrito; un globo, un menú, un chat o un buscador se cierran sin preguntar.
 
@@ -62,3 +72,4 @@ Ninguno.
 - `app/Modules/Nucleo/resources/views/filament/capas.blade.php` (el manejador; se carga en el `<head>` desde
   `AppPanelProvider`).
 - Las capas propias: `data-tq-capa` y `x-on:tq-cerrar` en sus vistas.
+- `app/Modules/Nucleo/resources/views/filament/enlaces.blade.php` (`data-tq-enlace` y `data-tq-ficha`).

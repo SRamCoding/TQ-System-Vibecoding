@@ -1523,3 +1523,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma (núcleo, todas las pantallas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 15.1: Esc cierra lo último que se abrió (MV-130)»
+
+### MV-131 · 2026-12-03 · Abrir en otra pestaña: desde Mien siempre, en lo demás con Ctrl + clic
+
+- **Ficha:** `fichas/op-plataforma.md` (y `op-mien.md`)
+- **Dijo Sebastián:** (observaciones-15, punto 3) «Desde Mien, todo lo que lleva a otra pantalla se abre en una
+  pestaña nueva del navegador, por defecto: así Mien queda abierto como centro de control … Las acciones que se
+  resuelven ahí mismo (Aprobar, Programar, el panel “De dónde sale”) no abren nada.» «En el resto de la app, Ctrl +
+  clic (Cmd + clic en Mac) y el clic con la rueda del mouse abren en otra pestaña cualquier cosa que lleve a otra
+  pantalla … El clic normal sigue igual.» «Todo lo que navega es un enlace de verdad (<a href>, con wire:navigate si
+  se quiere) …; y en las tarjetas que se abren en panel con un clic y van a su ficha con doble clic, Ctrl + clic abre
+  la ficha en otra pestaña.» «Regla de la plataforma, escrita en ARCHITECTURE.md.»
+- **Decisión:** lo dicho.
+- **Alcance:** plataforma (núcleo, todas las pantallas) y Mien
+- **Estado:** vigente
+- **Commit:** el de «Observación 15.3: abrir en otra pestaña (MV-131)»

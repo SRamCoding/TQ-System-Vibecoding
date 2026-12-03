@@ -152,7 +152,8 @@ final class Mien extends Page
         }
         $this->ejecutar($accion, $p['mien']['args'], []);
         if ($p['mien']['accion'] === 'nucleo.leer-aviso') {
-            $this->redirect((string) $p['mien']['args']['url']);
+            // MV-131: desde Mien, lo que lleva a otra pantalla se abre en otra pestaña; Mien queda abierto.
+            $this->js('window.open('.json_encode((string) $p['mien']['args']['url']).", '_blank')");
         }
     }
 

@@ -39,7 +39,7 @@
                                 @foreach ($f['celdas'] as $j => $celda)
                                     <td>@if ($j === 3 && ! empty($f['tono']) && count($f['celdas']) >= 4)<span class="punto" style="background: var(--d-{{ $f['tono'] }})"></span>@endif{{ $celda }}</td>
                                 @endforeach
-                                <td>@if ($f['url'])<a href="{{ $f['url'] }}">Abrir →</a>@endif</td>
+                                <td>@if ($f['url'])<a href="{{ $f['url'] }}" target="_blank">Abrir →</a>@endif</td>
                             </tr>
                         @endforeach
                     </tbody>

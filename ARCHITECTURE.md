@@ -149,6 +149,14 @@ lo que se construya después también:
   si es un formulario que debe preguntar antes de descartar lo escrito, `data-tq-capa="preguntar"` (las ventanas de
   Filament preguntan siempre). Nadie escucha Esc con `.window` para cerrar algo: cuando hay una capa abierta, el
   manejador se queda con el Esc; si no hay ninguna, Esc sigue su camino (borra un buscador, deshace una celda).
+- **Abrir en otra pestaña** (MV-131). Todo lo que lleva a otra pantalla es un enlace de verdad (`<a href>`, con
+  `wire:navigate` si se quiere), nunca un clic de JavaScript o Livewire que cambia de página: así Ctrl + clic (Cmd en
+  Mac), Shift + clic y la rueda lo abren en otra pestaña y el clic normal sigue en la misma. Lo que no puede ser un
+  `<a>` (una fila `<tr>`, una tarjeta con botones adentro) lleva `data-tq-enlace="/url"`; una tarjeta que con un clic
+  abre su panel y con doble clic va a su ficha lleva `data-tq-ficha="/url"`, y Ctrl + clic abre la ficha en otra
+  pestaña (`nucleo::filament.enlaces`). Los `redirect()` del servidor quedan para después de una acción (crear,
+  aprobar), no para navegar. Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (`target="_blank"`)
+  para que Mien quede abierto; lo que se resuelve ahí mismo no abre nada.
 
 ## Componentes en ejecución
 

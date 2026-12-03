@@ -27,6 +27,9 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-131** (plataforma) · Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (filas, botones
+  «Ver», alertas de «A vigilar», la cita y las filas de «De dónde sale», el aviso de la campana); Aprobar, Programar y
+  «De dónde sale» se resuelven ahí mismo.
 - **MV-129** (núcleo) · El globo de la estrella, solo los números: pendientes de hoy con el anillo del día y los
   urgentes, las cuatro cifras del rol en 2 × 2 y «Abrir Mien». Afina MV-052.
 - **MV-052** (núcleo) · La estrella abre un globo con Mien resumido (afinado por MV-129).

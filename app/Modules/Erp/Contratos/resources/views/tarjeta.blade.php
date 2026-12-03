@@ -14,10 +14,10 @@
     $ficha = \App\Modules\Erp\Contratos\Filament\Resources\Contratos\Pages\VerContrato::getUrl(['record' => $t['id']]);
 @endphp
 <article class="tq-ct-tarjeta" data-tq-fila="contrato-{{ $t['id'] }}" wire:key="contrato-{{ $t['id'] }}" data-alerta="{{ $alerta }}" data-contrato="{{ $t['id'] }}"
-    role="button" tabindex="0" aria-label="{{ $t['codigo'] }} · {{ $t['objeto'] }}"
+    role="button" tabindex="0" aria-label="{{ $t['codigo'] }} · {{ $t['objeto'] }}" data-tq-ficha="{{ $ficha }}"
     x-data="{ espera: null }"
     x-on:click="if ($event.target.closest('[data-sin-panel]')) return; clearTimeout(espera); espera = setTimeout(() => $wire.mountAction('resumen', { contrato: {{ $t['id'] }} }), 220)"
-    x-on:dblclick="if ($event.target.closest('[data-sin-panel]')) return; clearTimeout(espera); window.location.href = @js($ficha)"
+    x-on:dblclick="if ($event.target.closest('[data-sin-panel]')) return; clearTimeout(espera); Livewire.navigate(@js($ficha))"
     x-on:keydown.enter.prevent="$wire.mountAction('resumen', { contrato: {{ $t['id'] }} })">
     <div class="tq-ct-cabeza">
         <div style="min-width: 0">

@@ -64,7 +64,7 @@
                 @php $max = max(1, $t['contactos']); @endphp
                 {{-- Observación 9.10: clic en la tarjeta → su ficha; los atajos (enlaces) abren su ventana al medio. --}}
                 <article class="tq-camp-card tq-camp-tarjeta" wire:key="camp-{{ $t['id'] }}" style="cursor: pointer"
-                    x-on:click="if (! $event.target.closest('a, button, [data-atajo], input')) Livewire.navigate({{ \Illuminate\Support\Js::from(\App\Modules\Crm\Campanias\Filament\Resources\Campanias\Pages\VerCampania::getUrl(['record' => $t['id']])) }})">
+                    data-tq-enlace="{{ \App\Modules\Crm\Campanias\Filament\Resources\Campanias\Pages\VerCampania::getUrl(['record' => $t['id']]) }}">
                     <div style="display: flex; align-items: center; gap: 8px">
                         <div style="flex: 1; min-width: 0"><div style="font-weight: 700">{{ $t['nombre'] }}</div><span class="tq-camp-tag">{{ $t['tipo'] }}</span></div>
                         <div style="text-align: right"><div style="font-size: 11px; color: var(--c-suave)">Retorno</div>

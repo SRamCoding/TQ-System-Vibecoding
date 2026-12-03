@@ -167,7 +167,7 @@
                         <i></i><span><b class="n">{{ $c['hora'] }}</b>{{ $c['titulo'] }}</span>
                     </button>
                     <div class="tq-mien-globo" data-tq-capa x-on:tq-cerrar="abierta = null" x-show="abierta === {{ $i }}" x-cloak style="left: clamp(125px, {{ $p }}%, calc(100% - 125px))">
-                        <b>{{ $c['titulo'] }} · {{ $c['hora'] }}</b>{{ $c['sub'] }}<br><span style="color: var(--m-suave)">{{ $c['detalle'] }}</span><br><a href="{{ $c['url'] }}">Abrir la agenda →</a>
+                        <b>{{ $c['titulo'] }} · {{ $c['hora'] }}</b>{{ $c['sub'] }}<br><span style="color: var(--m-suave)">{{ $c['detalle'] }}</span><br><a target="_blank" href="{{ $c['url'] }}">Abrir la agenda →</a>
                     </div>
                 @endforeach
             </div>
@@ -200,7 +200,7 @@
                                                 @foreach ($f['items'] as $i)
                                                     <div wire:key="p-{{ $i['id'] }}">
                                                         <div class="que">{{ $i['que'] }}<span>{{ \Illuminate\Support\Str::limit($i['detalle'], 90) }}</span></div>
-                                                        @if ($i['mien'])<button type="button" wire:click="resolverYa(@js($i['id']))">{{ $i['accion'] }}</button>@else<a href="{{ $i['url'] }}">{{ $i['accion'] }}</a>@endif
+                                                        @if ($i['mien'])<button type="button" wire:click="resolverYa(@js($i['id']))">{{ $i['accion'] }}</button>@else<a target="_blank" href="{{ $i['url'] }}">{{ $i['accion'] }}</a>@endif
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -212,7 +212,7 @@
                                             @if ($f['mien'])
                                                 <button type="button" class="tq-mien-accion" @if ($g['clave'] === 'urgente') data-dorada @endif x-on:click="sale = true; setTimeout(() => $wire.resolverYa(@js($f['id'])), 220)">{{ $f['accion'] }}</button>
                                             @else
-                                                <a class="tq-mien-accion" href="{{ $f['url'] }}" @if ($g['clave'] === 'urgente') data-dorada @endif>{{ $f['accion'] }}</a>
+                                                <a class="tq-mien-accion" target="_blank" href="{{ $f['url'] }}" @if ($g['clave'] === 'urgente') data-dorada @endif>{{ $f['accion'] }}</a>
                                             @endif
                                         </div>
                                     @endif
@@ -257,7 +257,7 @@
                     <section class="tq-mien-bloque" aria-label="A vigilar" x-data="{ todas: false }">
                         <h2>A vigilar</h2>
                         @foreach ($vigilar as $i => $a)
-                            <a class="tq-mien-alerta" href="{{ $a['url'] }}" @if ($i >= 5) x-show="todas" x-cloak @endif>
+                            <a class="tq-mien-alerta" target="_blank" href="{{ $a['url'] }}" @if ($i >= 5) x-show="todas" x-cloak @endif>
                                 <span class="linea"><b>{{ $a['titulo'] }}</b><span class="tq-mien-chip" data-tono="{{ $a['tono'] }}">{{ $a['etiqueta'] }}</span></span>
                                 <span class="frase">{{ $a['frase'] }}</span>
                                 @foreach ($a['barras'] as $b)

@@ -81,7 +81,7 @@
                     <thead><tr><th>Código</th><th>Ítem</th><th>Und.</th><th class="tq-alm-num">Stock</th><th class="tq-alm-num">Reservado</th><th class="tq-alm-num">Disponible</th><th class="tq-alm-num">Costo prom.</th><th>Series / kit</th></tr></thead>
                     <tbody>
                         @forelse ($d['items'] as $i)
-                            <tr wire:key="it-{{ $i['id'] }}" x-on:click="Livewire.navigate({{ \Illuminate\Support\Js::from(\App\Modules\Erp\Almacen\Filament\Pages\FichaItem::getUrl(['producto' => $i['id'], 'a' => $this->almacen])) }})">
+                            <tr wire:key="it-{{ $i['id'] }}" data-tq-enlace="{{ \App\Modules\Erp\Almacen\Filament\Pages\FichaItem::getUrl(['producto' => $i['id'], 'a' => $this->almacen]) }}">
                                 <td style="font-family: ui-monospace, monospace; font-size: 12px">{{ $i['codigo'] }}</td>
                                 <td>
                                     {{ $i['descripcion'] }}
