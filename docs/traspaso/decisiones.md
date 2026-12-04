@@ -1862,3 +1862,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** navegación (núcleo: `Proceso::cajas()` de Techquk y la barra del proceso)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.11: «Así va Techquk» en medio de las cajas (MV-151)»
+
+### MV-152 · 2026-12-04 · Fin de año: el sistema le pide a Gerencia fijar lo del año siguiente
+
+- **Ficha:** `fichas/op-techquk.md` (Metas del año), `fichas/t2-presupuesto-empresa.md`, `fichas/op-mien.md`
+- **Dijo Sebastián:** (observaciones-16, punto 10) «que al acercarse el fin de año el sistema se lo pida como un
+  pendiente de Mien …, a quien tenga el permiso de fijar metas: Desde el 15 de noviembre: pendiente “Para saber” …:
+  “Fija las metas de 2027” con su acción “Fijar metas”. Pasa a “Esta semana” desde el 15 de diciembre y a “Urgente” si
+  llega el 1 de enero sin metas (y entonces también un aviso en la campana). Sale solo cuando las metas del año
+  siguiente están fijadas.» «La pantalla para fijarlas … viene con una sugerencia para cada meta, que el gerente acepta
+  o cambia: ventas = lo vendido este año ajustado por lo que hay en camino; margen = el margen real de este año y la
+  meta anterior; días de cobro = el promedio real de este año. Cada sugerencia con su “De dónde sale” … Al guardar,
+  queda en el historial de cambios con el motivo “Metas del año”.» «Lo mismo para lo demás que se fija una vez al año
+  (por ejemplo, el Presupuesto de la empresa del año siguiente) … La lista de “cosas que Gerencia fija cada año” queda
+  en un solo lugar (Reglas del negocio) para que no se escape ninguna.»
+- **Decisión:** lo dicho, sobre un registro único en el núcleo (cada módulo declara lo suyo; regla en ARCHITECTURE.md).
+  Hoy son dos: las metas del año y el presupuesto de la empresa (este se prepara copiando el del año con un ajuste y
+  se aprueba). Cómo se calcula cada sugerencia va en «Supuestos sin confirmar» de la ficha.
+- **Alcance:** cruza módulos (núcleo, Mien, Metas del año, Presupuesto de la empresa, Reglas del negocio)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.10: fin de año, Gerencia fija lo del año siguiente (MV-152)»

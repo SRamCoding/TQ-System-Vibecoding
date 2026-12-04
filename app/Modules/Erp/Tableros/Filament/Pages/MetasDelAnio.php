@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Tableros\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Tableros\Services\MetasEmpresa;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -28,6 +29,8 @@ use RuntimeException;
  */
 final class MetasDelAnio extends Page
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'metas';
 
     protected static ?string $title = 'Metas del año';
@@ -64,7 +67,36 @@ final class MetasDelAnio extends Page
         $hoy = (int) CarbonImmutable::parse(Calendario::hoy())->year;
         $metas = app(MetasEmpresa::class)->conAvance((int) $this->anio);
 
-        return ['metas' => $metas, 'anios' => [$hoy - 1, $hoy, $hoy + 1], 'puede' => self::puedeFijar(), 'faltan' => array_diff(array_keys(MetasEmpresa::CLAVES), array_column(array_filter($metas, fn ($m) => $m['general']), 'clave'))];
+        $faltan = array_values(array_diff(array_keys(MetasEmpresa::CLAVES), array_column(array_filter($metas, fn ($m) => $m['general']), 'clave')));
+
+        // MV-152: las que faltan vienen con su sugerencia (con lo del año anterior), si ese año ya pasó o está en curso.
+        return ['metas' => $metas, 'anios' => [$hoy - 1, $hoy, $hoy + 1], 'puede' => self::puedeFijar(), 'faltan' => $faltan,
+            'sugeridas' => $faltan !== [] && (int) $this->anio - 1 <= $hoy ? app(MetasEmpresa::class)->sugerencias((int) $this->anio) : []];
+    }
+
+    /** MV-152: «De dónde sale» de cada meta sugerida. */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(MetasEmpresa::class)->desgloseSugerencia((int) $this->anio, (string) ($arguments['clave'] ?? ''));
+    }
+
+    /** MV-152: aceptar la sugerencia tal cual (una, o las que faltan); queda en el historial con el motivo «Metas del año». */
+    public function aceptar(?string $clave = null): void
+    {
+        if (! self::puedeFijar()) {
+            return;
+        }
+        /** @var User $u */
+        $u = Filament::auth()->user();
+        $s = app(MetasEmpresa::class);
+        $hechas = 0;
+        foreach ($s->sugerencias((int) $this->anio) as $k => $v) {
+            if ($v !== null && ($clave === null || $clave === $k) && $s->valor((int) $this->anio, $k) === null) {
+                $s->guardar($u, (int) $this->anio, $k, bcadd($v, '0', 2), null, null, 'Metas del año');
+                $hechas++;
+            }
+        }
+        Notification::make()->success()->title($hechas === 1 ? 'Meta guardada.' : "{$hechas} metas guardadas.")->send();
     }
 
     /** Cambiar o fijar una meta: el valor nuevo y por qué. */
@@ -75,7 +107,7 @@ final class MetasDelAnio extends Page
             ->fillForm(function (array $arguments): array {
                 $m = isset($arguments['id']) ? DB::table('metas_empresa')->find((int) $arguments['id']) : null;
 
-                return ['clave' => $m->clave ?? ($arguments['clave'] ?? 'ventas'), 'valor' => $m?->valor, 'linea' => $m?->linea_solucion_id, 'sede' => $m?->sede_id, 'motivo' => $m === null ? 'Metas del año' : null];
+                return ['clave' => $m->clave ?? ($arguments['clave'] ?? 'ventas'), 'valor' => $m?->valor ?? ($arguments['sugerida'] ?? null), 'linea' => $m?->linea_solucion_id, 'sede' => $m?->sede_id, 'motivo' => $m === null ? 'Metas del año' : null];
             })
             ->schema(fn (array $arguments): array => [
                 Select::make('clave')->label('Meta')->options(MetasEmpresa::CLAVES)->required()->live()->disabled(isset($arguments['id']))->dehydrated(),

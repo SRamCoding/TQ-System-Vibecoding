@@ -18,6 +18,11 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
 
 ## Decisiones de Sebastián
 
+- **MV-152** (cruza módulos) · Pendiente de fin de año «Lo que se fija cada año» (tipo `nucleo.fin-de-anio`): por cada
+  cosa del registro único (metas, presupuesto de la empresa) sin fijar para el año siguiente, a quien tiene su permiso:
+  «Para saber» desde el 15/11, «Esta semana» desde el 15/12, «Urgente» si llega el 1/1 sin fijar (más un aviso en la
+  campana, una vez). Sale solo cuando se fija.
+
 - **MV-126** (cruza módulos) · Mien como la mesa de trabajo de la mañana (cabecera con saludo y anillo, línea del día,
   «Para hoy» por urgencia, «Cómo va lo tuyo» con «De dónde sale», «A vigilar»), sobre un registro único de pendientes
   que cada módulo llena, con «Qué alimenta Mien» en Configuración. Reemplaza las tarjetas de Mien y el tablero de rol

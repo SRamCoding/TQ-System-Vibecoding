@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Clusters\ReglasNegocio\Pages;
 
+use App\Modules\Nucleo\Anual\RegistroCosasDelAnio;
 use App\Modules\Nucleo\Filament\Clusters\ReglasNegocio;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Reglas\RegistroReglas;
@@ -80,7 +81,9 @@ final class ReglasEnFrases extends Page
         $cuentas = array_count_values(array_column($reglas, 'tema'));
 
         return ['reglas' => array_values(array_filter($reglas, fn (array $x): bool => $this->tema === '' || $x['tema'] === $this->tema)), 'cuentas' => $cuentas, 'temas' => RegistroReglas::TEMAS,
-            'total' => count($reglas), 'puede' => self::puedeCambiar()];
+            'total' => count($reglas), 'puede' => self::puedeCambiar(),
+            // MV-152: la lista única de lo que Gerencia fija cada año, con su estado este año y el siguiente.
+            'anuales' => app(RegistroCosasDelAnio::class)->estado()];
     }
 
     /** Cambiar una regla: sus valores, por qué, y antes de guardar qué va a cambiar. */

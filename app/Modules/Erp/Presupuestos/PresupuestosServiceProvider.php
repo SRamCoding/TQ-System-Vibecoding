@@ -55,6 +55,7 @@ use App\Modules\Erp\Presupuestos\Models\PresupuestadoDePartida;
 use App\Modules\Erp\Presupuestos\Models\Presupuesto;
 use App\Modules\Erp\Presupuestos\Models\TituloDePresupuesto;
 use App\Modules\Erp\Presupuestos\Plantillas\PlantillaArbol;
+use App\Modules\Erp\Presupuestos\Reglas\ReglasPresupuestos;
 use App\Modules\Erp\Presupuestos\Resumen\FiltroMargenEnRiesgo;
 use App\Modules\Erp\Presupuestos\Resumen\FiltroPartidasExcedidas;
 use App\Modules\Erp\Presupuestos\Resumen\SaludDesdeElArbol;
@@ -79,6 +80,8 @@ use App\Modules\Erp\Proyectos\Resumen\SemaforoDeCosto;
 use App\Modules\Erp\Proyectos\Services\VentaDelProyecto;
 use App\Modules\Nucleo\Alertas\DefinicionAlerta;
 use App\Modules\Nucleo\Alertas\RegistroAlertas;
+use App\Modules\Nucleo\Anual\CosaDelAnio;
+use App\Modules\Nucleo\Anual\RegistroCosasDelAnio;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\MotivoInicial;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
@@ -94,9 +97,11 @@ use App\Modules\Nucleo\Plantillas\RegistroPlantillas;
 use App\Modules\Nucleo\RegistroAcciones\RegistroAcciones;
 use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
+use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use App\Modules\Nucleo\Services\SeguridadService;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -134,8 +139,13 @@ final class PresupuestosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.10 (MV-152): el presupuesto de la empresa es de lo que Gerencia fija cada año.
+        $this->app->make(RegistroCosasDelAnio::class)->declarar(new CosaDelAnio(
+            'presupuesto-empresa', 'Presupuesto de la empresa', 'Techquk', Services\PresupuestoEmpresaService::PERMISO_GESTIONAR, 'Aprueba el presupuesto de la empresa de {anio}', 'Preparar presupuesto',
+            fn (int $anio): bool => DB::table('presupuestos_empresa')->where('anio', $anio)->where('estado', 'aprobado')->exists(),
+            fn (int $anio): string => "/presupuesto-empresa?anio={$anio}", 'heroicon-o-building-office-2', 'el presupuesto del año aprobado (la base)'));
         // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
-        \App\Modules\Erp\Presupuestos\Reglas\ReglasPresupuestos::declarar($this->app->make(\App\Modules\Nucleo\Reglas\RegistroReglas::class));
+        ReglasPresupuestos::declarar($this->app->make(RegistroReglas::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesPresupuestos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap([

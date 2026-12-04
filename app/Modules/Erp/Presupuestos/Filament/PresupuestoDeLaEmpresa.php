@@ -45,7 +45,16 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
-    public int $anio = 2026;
+    /** MV-152: el año viene en la dirección (`?anio=2027`, desde el pendiente de fin de año); si no, el de hoy. */
+    #[Url(except: 0)]
+    public int $anio = 0;
+
+    public function mount(): void
+    {
+        if ($this->anio < 2000) {
+            $this->anio = (int) Calendario::ahora()->format('Y');
+        }
+    }
 
     #[Url(except: 'tarjetas')]
     public string $vista = 'tarjetas';
@@ -106,7 +115,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         return ['lineas' => $visibles, 'todas' => $lineas, 'ciudades' => $ciudades, 'mes' => $mes, 'chip' => $this->chip,
             // Lo esperado a hoy: los meses que pasaron y la parte del mes actual que va.
             'anual' => $suma($lineas, 'presupuestado'), 'gastado' => $suma($lineas, 'gastado'),
-            'esperado' => bcadd($suma($lineas, 'presupuestado', $mes - 1), bcmul($suma($lineas, 'presupuestado', null, $mes), (string) round($this->anio < (int) Calendario::ahora()->format('Y') ? 1 : Calendario::ahora()->day / Calendario::ahora()->daysInMonth, 4), 2), 2),
+            'esperado' => $this->anio > (int) Calendario::ahora()->format('Y') ? '0' : bcadd($suma($lineas, 'presupuestado', $mes - 1), bcmul($suma($lineas, 'presupuestado', null, $mes), (string) round($this->anio < (int) Calendario::ahora()->format('Y') ? 1 : Calendario::ahora()->day / Calendario::ahora()->daysInMonth, 4), 2), 2),
             'mesPres' => $suma($lineas, 'presupuestado', null, $mes), 'mesGasto' => $suma($lineas, 'gastado', null, $mes),
             'pasados' => count(array_filter($lineas, fn (array $l): bool => $l['pct'] > 100)), 'presupuesto' => $this->presupuesto()];
     }
@@ -169,7 +178,23 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
             ->mapWithKeys(fn (object $l): array => [$l->id => ($sedes()[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->rubro])->all();
         $meses = array_combine(range(1, 12), ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']);
 
+        $hoy = (int) Calendario::ahora()->format('Y');
+
         return [
+            // MV-152: el del año siguiente se prepara copiando el de este año con un ajuste; luego se aprueba.
+            Action::make('otroAnio')->label(fn (): string => $this->anio === $hoy ? 'Presupuesto '.($hoy + 1) : 'Volver a '.$hoy)->color('gray')->icon('heroicon-o-calendar-days')
+                ->url(fn (): string => '/presupuesto-empresa'.($this->anio === $hoy ? '?anio='.($hoy + 1) : '')),
+            Action::make('preparar')->label(fn (): string => "Preparar el presupuesto de {$this->anio}")->icon('heroicon-o-document-duplicate')
+                ->visible(fn (): bool => $gestiona() && $this->presupuesto() === null)
+                ->modalDescription(fn (): string => DB::table('presupuestos_empresa')->where('anio', $this->anio - 1)->exists()
+                    ? 'Se copia el presupuesto de '.($this->anio - 1).' rubro por rubro y mes por mes, con el ajuste que digas. Queda en borrador hasta que lo apruebes.'
+                    : 'Se crea vacío, en borrador.')
+                ->schema([TextInput::make('ajuste')->label('Ajuste sobre el año anterior (%)')->numeric()->default(5)->required()->minValue(-50)->maxValue(100)])
+                ->action(function (array $data): void {
+                    $antes = DB::table('presupuestos_empresa')->where('anio', $this->anio - 1)->value('id');
+                    $this->servicio()->crear($this->anio, $antes === null ? null : (int) $antes, bcadd((string) $data['ajuste'], '0', 2));
+                    Notification::make()->success()->title("Presupuesto de {$this->anio} en borrador. Revísalo y apruébalo.")->send();
+                }),
             Action::make('gasto')->label('Registrar gasto directo')->icon('heroicon-o-banknotes')->visible($gestiona)->slideOver()
                 ->modalDescription('Un gasto de la empresa, no de un proyecto: con su sede (obligatoria), su rubro y su centro de costo. Se compara con el saldo de la sede en el mes.')
                 ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])

@@ -35,6 +35,8 @@ y las reglas del negocio.
   (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.
 - **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
   su margen y su causa, y el panel «Del margen presupuestado al real».
+- **MV-152** (ficha, Mien y Presupuesto de la empresa) · Fin de año: desde el 15/11 Mien le pide a Gerencia «Fija las
+  metas de 2027» (y lo demás que se fija cada año); las metas que faltan vienen sugeridas con su «De dónde sale».
 - **MV-151** (núcleo) · «Así va Techquk» va en medio de las cajas (tercera de seis) y sigue abriéndose al entrar; si la
   barra se parte en dos filas, queda al centro de la primera. Reemplaza «la primera» de MV-139.
 - **MV-139** (núcleo) · «Así va Techquk» es una caja más, la que se abre al entrar a Techquk; un proceso no tiene
@@ -84,8 +86,18 @@ y las reglas del negocio.
     alcanzada»; coral si es negativo, ámbar bajo la meta, verde si la alcanza.
   - **Días de cobro** «meta 45 días», grande el promedio real (de la emisión al cobro, 12 meses) y «se cobra a
     tiempo» o «se cobra N días tarde»; verde si no pasa la meta, ámbar hasta 15 días más, coral más.
-  - Sin meta: una tarjeta punteada «Sin meta para 2027 · Fijar» (o «Todavía no hay metas para 2027. Fijar las metas
-    de 2027»).
+  - **Sin meta (MV-152):** una tarjeta punteada «Sin meta para 2027» con la **sugerida** en grande («S/ 2.70 M
+    sugerida · de dónde sale»), por qué en una línea («lo vendido en 2026 y lo que hay en camino») y **Aceptar** (la
+    guarda tal cual) o **Cambiar** (la ventana de siempre con la sugerida ya puesta y el motivo «Metas del año»). Si
+    faltan varias, «Aceptar las 3 sugeridas». Clic en la sugerida: su nube «De dónde sale» (la cuenta, sus términos y
+    las filas: contratos y oportunidades, o facturas con sus días). Arriba, «Todavía no hay metas para 2027. Cada una
+    viene con su sugerencia: acéptala o cámbiala». Se llega desde el pendiente de Mien (`/metas?anio=2027`, otra
+    pestaña).
+  - **Las sugerencias** (con lo del año anterior al de la meta): **ventas** = (vendido del año + oportunidades
+    abiertas ponderadas por la probabilidad de su etapa) ÷ 2, redondeado a S/ 10,000 (demo: (2,546,516 + 2,851,825) ÷
+    2 ≈ 2,700,000); **margen** = el mayor entre el margen real del año al terminar y la meta del año (demo: el mayor
+    entre −15.1 % y 15.0 % = 15.0 %); **días de cobro** = el promedio real de los últimos 12 meses (demo: 38). Todo
+    lo guardado así queda en el historial con el motivo «Metas del año».
   - **Por tipo de negocio o sede:** las demás metas en tarjetas iguales («Software · Ventas del año · meta S/ 1.80
     M»). Una meta por sede se guarda pero se muestra «Sin medir: los proyectos todavía no tienen sede».
   - Arriba a la derecha: **Historial de cambios** (panel: cada cambio con meta, antes → después, cuándo, quién y el
@@ -138,11 +150,20 @@ La portada solo lee.
 
 ## Supuestos sin confirmar
 
+- **MV-152:** cómo se ajusta la venta por «lo que hay en camino»: el promedio entre lo vendido y el camino ponderado
+  (sin historial de cuánto del camino se firma). El margen sugerido no baja de la meta anterior. Los días de cobro son
+  de los últimos 12 meses, no del año calendario. El monto estimado de una oportunidad se toma como sin IGV.
+- **MV-152:** las fechas del pendiente de fin de año (15/11 y 15/12) y el «Urgente» de todo el año que empezó sin
+  fijar son fijas en el código, no parámetros.
+
 - Qué cuenta como «del año» (en ejecución hoy o empezó en el año). Un proyecto que empezó el año pasado y se cerró este
   año no entra.
 - La barra de Margen real llega al 100 % cuando el margen alcanza la meta.
 
 ## Atajos tomados
+
+- El aviso de la campana del 1 de enero lo da una tarea diaria (`fin-de-anio:avisar`, 07:05); su clave única
+  (`anual:<cosa>:<año>`) evita repetirlo.
 
 - Las cifras se calculan al abrir la pantalla, proyecto por proyecto (sin tabla de resumen).
 

@@ -16,6 +16,7 @@
             .tq-mt-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--g-borde); background: var(--g-sup); color: inherit; border-radius: 10px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
             .tq-mt-btn.prim { background: var(--g-texto); color: var(--g-sup); border-color: var(--g-texto); }
             .tq-mt-meta { cursor: default; }
+            .tq-mt-sug { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; } .tq-mt-sug:hover span { text-decoration: underline; }
             .tq-mt-meta .grande { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
             .tq-mt-meta .grande b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
             .tq-mt-meta .grande span { color: var(--g-suave); font-size: 13px; }
@@ -36,7 +37,7 @@
         </div>
 
         @if ($generales === [] && $otras === [])
-            <div class="tq-g-bloque tq-g-vacio">Todavía no hay metas para {{ $anio }}.@if ($puede) <button type="button" class="tq-mt-btn prim" style="margin-left: 8px" wire:click="mountAction('cambiar', { clave: 'ventas' })">Fijar las metas de {{ $anio }}</button>@endif</div>
+            <div class="tq-g-bloque tq-g-vacio">Todavía no hay metas para {{ $anio }}.@if ($puede && $sugeridas !== []) Cada una viene con su sugerencia: acéptala o cámbiala.@endif</div>
         @endif
         <div class="tq-g-tarjetas tres">
             @foreach ($generales as $m)
@@ -49,13 +50,24 @@
             @endforeach
             @if ($puede)
                 @foreach ($faltan as $f)
-                    <div class="tq-g-tarjeta tq-mt-meta" style="border-style: dashed; justify-content: center; align-items: flex-start">
-                        <b>{{ \App\Modules\Erp\Tableros\Services\MetasEmpresa::CLAVES[$f] }}</b><small style="color: var(--g-suave)">Sin meta para {{ $anio }}</small>
-                        <button type="button" class="tq-mt-btn prim" wire:click="mountAction('cambiar', { clave: '{{ $f }}' })">Fijar</button>
+                    @php $sug = $sugeridas[$f] ?? null; $fm = ['clave' => $f]; @endphp
+                    <div class="tq-g-tarjeta tq-mt-meta" style="border-style: dashed" wire:key="f-{{ $f }}">
+                        <span class="tq-g-tarjeta-cab"><span><b>{{ \App\Modules\Erp\Tableros\Services\MetasEmpresa::CLAVES[$f] }}</b><small>Sin meta para {{ $anio }}</small></span></span>
+                        @if ($sug !== null)
+                            <button type="button" class="grande tq-mt-sug" wire:click="mountAction('deDondeSale', { clave: '{{ $f }}' })" title="De dónde sale"><b>{{ $fmt($fm, $sug) }}</b><span>sugerida · de dónde sale</span></button>
+                        @endif
+                        <span class="tq-mt-pie"><small>{{ $sug === null ? '' : match ($f) { 'ventas' => 'lo vendido en '.($anio - 1).' y lo que hay en camino', 'margen' => 'el margen real de '.($anio - 1).' y su meta', default => 'el promedio real de cobro' } }}</small>
+                            <span style="display: inline-flex; gap: 6px">
+                                @if ($sug !== null)<button type="button" class="tq-mt-btn prim" wire:click="aceptar('{{ $f }}')">Aceptar</button>@endif
+                                <button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { clave: '{{ $f }}', sugerida: @js($sug) })">{{ $sug === null ? 'Fijar' : 'Cambiar' }}</button>
+                            </span></span>
                     </div>
                 @endforeach
             @endif
         </div>
+        @if ($puede && count(array_filter($sugeridas)) > 1)
+            <div style="display: flex; justify-content: flex-end"><button type="button" class="tq-mt-btn prim" wire:click="aceptar">Aceptar las {{ count(array_filter($sugeridas)) }} sugeridas</button></div>
+        @endif
 
         @if ($otras !== [])
             <section class="tq-g-bloque">

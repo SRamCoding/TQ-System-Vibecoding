@@ -22,6 +22,26 @@
                 @endif
             @endforeach
         </div>
+        @if ($tema === '' && $anuales !== [])
+            <section class="tq-g-bloque">
+                <div class="tq-g-bloque-cab"><h2>Lo que Gerencia fija cada año</h2></div>
+                <div class="tq-rg">
+                    @foreach ($anuales as $a)
+                        <article class="tq-rg-regla" wire:key="a-{{ $a['clave'] }}">
+                            <span class="tq-g-et">{{ $a['modulo'] }}</span>
+                            <p class="tq-rg-frase"><b>{{ $a['nombre'] }}</b>: se fija una vez al año ({{ $a['cuando'] }}). Desde el 15 de noviembre el sistema lo pide en Mien para el año siguiente.</p>
+                            <div class="tq-rg-meta">
+                                <span>
+                                    @foreach ($a['anios'] as $x)
+                                        <a href="{{ $x['url'] }}" target="_blank" data-aparte style="color: {{ $x['fijada'] ? 'var(--g-verde)' : 'var(--g-coral)' }}">{{ $x['anio'] }}: {{ $x['fijada'] ? 'fijado' : 'falta' }}</a>@if (! $loop->last) · @endif
+                                    @endforeach
+                                </span>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
         <div class="tq-rg">
             @foreach ($reglas as $r)
                 <article class="tq-rg-regla" wire:key="r-{{ $r['clave'] }}">

@@ -136,6 +136,7 @@ use App\Modules\Nucleo\Adjuntos\ValidadorTamanoAdjunto;
 use App\Modules\Nucleo\Alertas\AlertasDelNucleo;
 use App\Modules\Nucleo\Alertas\DefinicionAlerta;
 use App\Modules\Nucleo\Alertas\RegistroAlertas;
+use App\Modules\Nucleo\Anual\RegistroCosasDelAnio;
 use App\Modules\Nucleo\Aprobaciones\JefaturaQueSube;
 use App\Modules\Nucleo\Aprobaciones\RegistroResumenesAprobacion;
 use App\Modules\Nucleo\Aprobaciones\ReglasDeAprobacion;
@@ -150,6 +151,7 @@ use App\Modules\Nucleo\ConfiguracionInicial\RegistroPasosConfiguracion;
 use App\Modules\Nucleo\Console\ActualizarCsvUbigeos;
 use App\Modules\Nucleo\Console\ArchivarAvisos;
 use App\Modules\Nucleo\Console\ArchivarPulse;
+use App\Modules\Nucleo\Console\AvisarFinDeAnio;
 use App\Modules\Nucleo\Console\GerenteGeneral;
 use App\Modules\Nucleo\Console\LatidoProgramador;
 use App\Modules\Nucleo\Console\LeerHistorico;
@@ -223,6 +225,7 @@ use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroSeccionesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Mien\RegistroTarjetasMien;
+use App\Modules\Nucleo\Mien\TipoPendiente;
 use App\Modules\Nucleo\Mien\Tipos\PendientesNucleo;
 use App\Modules\Nucleo\Models\Adjunto;
 use App\Modules\Nucleo\Models\AlertaEmitida;
@@ -309,6 +312,7 @@ use App\Modules\Nucleo\Navegacion\ModulosDeLaBarra;
 use App\Modules\Nucleo\Navegacion\OcultosDelPedido;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
+use App\Modules\Nucleo\Notificaciones\DefinicionAviso;
 use App\Modules\Nucleo\Notificaciones\GrupoAvisos;
 use App\Modules\Nucleo\Notificaciones\RegistroAvisos;
 use App\Modules\Nucleo\Notificaciones\ValidadorDiasLeidos;
@@ -424,6 +428,7 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->app->singleton(RegistroBuscador::class);
         // Observación 16.2.6 (MV-145): las reglas del negocio en frases; cada módulo declara las suyas.
         $this->app->singleton(RegistroReglas::class);
+        $this->app->singleton(RegistroCosasDelAnio::class);
         $this->app->singleton(RegistroResumenesAprobacion::class);
         $this->app->singleton(RegistroPestanasFicha::class);
         // Por petición: `once()` guarda ahí los posibles duplicados, que la portada y el filtro piden juntos (plan 1.4m).
@@ -524,6 +529,10 @@ final class NucleoServiceProvider extends ServiceProvider
         BuscablesNucleo::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesNucleo::declarar($this->app->make(RegistroPendientesMien::class));
+        // Observación 16.10 (MV-152): lo que Gerencia fija cada año, como pendiente de fin de año.
+        $this->app->make(RegistroPendientesMien::class)->declarar(new TipoPendiente(RegistroCosasDelAnio::TIPO_PENDIENTE, 'Techquk', 'Lo que Gerencia fija cada año (metas, presupuesto…)',
+            'Quien fija cada cosa (su permiso)', 'Fijar', fn (User $u): array => $this->app->make(RegistroCosasDelAnio::class)->pendientesDe($u),
+            'heroicon-o-calendar-days', 'desde el 15/11 sin fijar el año siguiente; urgente desde el 1/1'));
         $this->registrarMorphMap();
         // MV-118: ninguna búsqueda de tabla da un error 500.
         BusquedaSegura::registrar();
@@ -725,7 +734,7 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->callAfterResolving(IconFactory::class, fn (IconFactory $iconos) => $iconos->add('techquk', ['path' => __DIR__.'/resources/svg', 'prefix' => 'tq']));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ActualizarCsvUbigeos::class, SincronizarTipoCambioComando::class, PrimerAdministrador::class, GerenteGeneral::class, RevisarAlertas::class, LatidoProgramador::class, Respaldar::class, RevisarHuerfanosAdjuntos::class, LeerHistorico::class, ArchivarAvisos::class, ArchivarPulse::class, RecalcularNombresNormalizados::class]);
+            $this->commands([ActualizarCsvUbigeos::class, SincronizarTipoCambioComando::class, PrimerAdministrador::class, GerenteGeneral::class, RevisarAlertas::class, AvisarFinDeAnio::class, LatidoProgramador::class, Respaldar::class, RevisarHuerfanosAdjuntos::class, LeerHistorico::class, ArchivarAvisos::class, ArchivarPulse::class, RecalcularNombresNormalizados::class]);
         }
 
         $this->programarTareas();
@@ -758,6 +767,9 @@ final class NucleoServiceProvider extends ServiceProvider
             }
 
             // Plan 1.10, D4: la revisión diaria de alertas, en un solo servidor y sin encimarse.
+            // MV-152: lo que Gerencia no fijó para el año que empezó, a la campana.
+            $programa->command(AvisarFinDeAnio::class)->dailyAt('07:05')->timezone('America/Lima')->withoutOverlapping()->onOneServer();
+
             $programa->command(RevisarAlertas::class)
                 ->dailyAt('07:00')
                 ->timezone('America/Lima')
@@ -889,6 +901,8 @@ final class NucleoServiceProvider extends ServiceProvider
         $avisos = $this->app->make(RegistroAvisos::class);
         $avisos->registrarGrupo(new GrupoAvisos('control', 'Control interno'));
         $avisos->registrarGrupo(new GrupoAvisos('sistema', 'Fallas del sistema'));
+        $avisos->registrarGrupo(new GrupoAvisos('anual', 'Lo que se fija cada año'));
+        $avisos->registrar(new DefinicionAviso(RegistroCosasDelAnio::AVISO, 'anual', icono: 'heroicon-o-calendar-days'));
 
         $alertas = $this->app->make(RegistroAlertas::class);
         $alertas->registrar(new DefinicionAlerta(

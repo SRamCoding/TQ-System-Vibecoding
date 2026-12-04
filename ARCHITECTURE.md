@@ -121,6 +121,13 @@ su provider llama en `boot()`. Si se puede resolver en el mismo Mien, registra a
 sale de Mien solo cuando se resuelve en su módulo. La lista completa se ve en Configuración → «Qué alimenta Mien». Un
 estado nuevo que espera a alguien sin su tipo declarado es un error de diseño. Cada ficha lo dice en «Datos».
 
+**Lo que Gerencia fija cada año** (observación 16.10, MV-152). Todo lo que se fija una vez al año (las metas, el
+presupuesto de la empresa, lo que venga) se declara en `RegistroCosasDelAnio` del núcleo (`CosaDelAnio`: nombre,
+módulo, permiso de quien lo fija, el texto del pendiente, cuándo cuenta como fijado y dónde se fija). Con eso, solo:
+pendiente de fin de año en Mien («Para saber» desde el 15/11, «Esta semana» desde el 15/12, «Urgente» si empieza el
+año sin fijarlo, más un aviso en la campana una vez), y su fila en «Reglas del negocio», la lista única para que no se
+escape ninguno.
+
 Y uno que usa el módulo que lo necesita: **plantillas** (ADR 0022). El núcleo guarda, versiona, da permisos y pone la
 pantalla común (`Nucleo/Plantillas`, `PlantillasService`, el panel `nucleo::filament.plantillas.panel`); cada módulo
 registra sus tipos (`DefinicionPlantilla`) y dice qué se captura de su documento y cómo se aplica, siempre copiando a

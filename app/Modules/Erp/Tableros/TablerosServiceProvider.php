@@ -6,6 +6,8 @@ namespace App\Modules\Erp\Tableros;
 
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Tableros\Filament\Pages\MiTablero;
+use App\Modules\Nucleo\Anual\CosaDelAnio;
+use App\Modules\Nucleo\Anual\RegistroCosasDelAnio;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -25,6 +27,11 @@ final class TablerosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.10 (MV-152): las metas son de lo que Gerencia fija cada año.
+        $this->app->make(RegistroCosasDelAnio::class)->declarar(new CosaDelAnio(
+            'metas', 'Metas del año', 'Techquk', Services\MetasEmpresa::PERMISO_FIJAR, 'Fija las metas de {anio}', 'Fijar metas',
+            fn (int $anio): bool => app(Services\MetasEmpresa::class)->fijadas($anio), fn (int $anio): string => "/metas?anio={$anio}", 'heroicon-o-flag',
+            'las tres metas generales (ventas, margen y días de cobro) fijadas'));
         $this->loadViewsFrom(__DIR__.'/resources/views', 'tableros');
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         // MV-142: «Metas del año» (ver con el permiso de Finanzas; fijarlas, solo Gerencia).

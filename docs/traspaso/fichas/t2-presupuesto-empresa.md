@@ -17,6 +17,13 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
 
 ## Decisiones de Sebastián
 
+- **MV-152** (cruza módulos) · El presupuesto de la empresa del año siguiente es de lo que Gerencia fija cada año: desde
+  el 15/11, pendiente en Mien «Aprueba el presupuesto de la empresa de 2027» (acción «Preparar presupuesto») para quien
+  lo gestiona; sale cuando el de 2027 está aprobado. La pantalla toma el año de la dirección (`?anio=2027`), con el
+  botón «Presupuesto 2027» / «Volver a 2026» y, si ese año no tiene presupuesto, **Preparar el presupuesto de 2027**:
+  copia el de 2026 rubro por rubro y mes por mes con el ajuste que se diga (5 % por defecto), en borrador, para revisar
+  y aprobar. En un año que no empezó, «lo esperado» es 0 %.
+
 - **MV-143** (ficha) · El presupuesto de la empresa con cifras arriba, chips por sede y «Pasados», una tarjeta por rubro y
   sede con su % usado y su panel (meses, gastos directos y traspasos); la grilla de 12 meses queda como alternativa.
 Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
@@ -82,6 +89,9 @@ Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-152:** el presupuesto del año siguiente se prepara copiando el anterior con un % de ajuste igual para todo (no
+  hay edición línea por línea del borrador en esta pantalla todavía).
 
 - **MV-143:** «gastado» es lo comprometido de los gastos directos (lo mismo que controla el saldo de la sede). Los
   chips agrupan por la ciudad de la sede (dos sedes de Chiclayo van juntas). Demo (`TechqukCasosSeeder`): gastos de

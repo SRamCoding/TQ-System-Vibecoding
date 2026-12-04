@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros\Services;
 
+use App\Modules\Crm\Oportunidades\Enums\EtapaAbierta;
+use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Finanzas\Services\CobranzaService;
 use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
+use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -125,6 +129,92 @@ final class MetasEmpresa
             }
             DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => $antes, 'despues' => $valor, 'motivo' => $motivo, 'user_id' => $u->id, 'created_at' => now()]);
         });
+    }
+
+    /**
+     * Observación 16.10 (MV-152): la meta sugerida para el año (con lo del año anterior), que el gerente acepta o cambia.
+     * Ventas: el promedio entre lo vendido el año anterior y lo que hay en camino (oportunidades abiertas por su
+     * probabilidad), redondeado a S/ 10,000. Margen: el mayor entre el margen real del año (al terminar) y la meta
+     * anterior (no se baja la vara). Días de cobro: el promedio real de los últimos 12 meses.
+     *
+     * @return array{ventas: ?string, margen: ?string, cobranza: ?string}
+     */
+    public function sugerencias(int $anio): array
+    {
+        $d = $this->datosSugerencia($anio);
+
+        return ['ventas' => $d['ventas'], 'margen' => $d['margen'], 'cobranza' => $d['dias'] === null ? null : (string) $d['dias']];
+    }
+
+    /** @return array<string, mixed> */
+    private function datosSugerencia(int $anio): array
+    {
+        $base = $anio - 1;
+        $rg = app(ResultadosGerencia::class);
+        $delAnio = $rg->delAnio($base, $rg->proyectos());
+        $abiertas = DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->leftJoin('cuentas as c', 'c.id', '=', 'o.cuenta_id')->leftJoin('parties as p', 'p.id', '=', 'c.party_id')
+            ->whereIn('e.codigo', ['prospecto', 'calificada', 'propuesta_enviada', 'negociacion'])->orderByDesc('o.monto_estimado')
+            ->get(['o.id', 'o.nombre', 'o.monto_estimado', 'e.codigo', 'e.nombre as etapa', DB::raw("coalesce(p.nombre_comercial, p.razon_social, trim(coalesce(p.nombres, '') || ' ' || coalesce(p.apellidos, ''))) as cliente")])
+            ->map(function ($o): array {
+                $e = EtapaAbierta::tryFrom((string) $o->codigo);
+                $pct = $e === null ? 0 : app(PortadaOportunidades::class)->probabilidad($e);
+
+                return ['id' => (int) $o->id, 'nombre' => (string) $o->nombre, 'cliente' => (string) ($o->cliente ?? ''), 'etapa' => (string) $o->etapa, 'monto' => (string) $o->monto_estimado, 'pct' => $pct,
+                    'ponderado' => bcdiv(bcmul((string) $o->monto_estimado, (string) $pct, 4), '100', 2)];
+            });
+        $camino = $abiertas->reduce(fn (string $a, array $o): string => bcadd($a, $o['ponderado'], 2), '0');
+        $vendido = (string) $delAnio['vendido'];
+        $promedio = bcdiv(bcadd($vendido, $camino, 2), '2', 2);
+        $ventas = bccomp($promedio, '0', 2) > 0 ? bcmul((string) round((float) $promedio / 10000), '10000', 2) : null;
+        $real = $delAnio['final'];
+        $metaAntes = $this->valor($base, 'margen');
+        $margen = $real === null && $metaAntes === null ? null : number_format(max((float) ($real ?? -INF), (float) ($metaAntes ?? -INF)), 1, '.', '');
+        $dias = app(CobranzaService::class)->diasPromedio();
+
+        return compact('base', 'delAnio', 'abiertas', 'camino', 'vendido', 'promedio', 'ventas', 'real', 'metaAntes', 'margen', 'dias');
+    }
+
+    /** El «De dónde sale» de cada meta sugerida (la nube única). */
+    public function desgloseSugerencia(int $anio, string $clave): ?array
+    {
+        $d = $this->datosSugerencia($anio);
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $D = Desglose::class;
+        $base = $d['base'];
+
+        if ($clave === 'ventas') {
+            return $D::de("Ventas sugeridas para {$anio}", $d['ventas'] === null ? '—' : 'S/ '.$n($d['ventas']))
+                ->cuenta("({$n($d['vendido'])} + {$n($d['camino'])}) ÷ 2 = {$n($d['promedio'])} ≈ ".$n($d['ventas']))
+                ->termino("Vendido en {$base}", 'S/ '.$n($d['vendido']), 'Contratos · '.$d['delAnio']['contratos']->count()." firmados o con buena pro en {$base}, sin IGV", '/resultados')
+                ->termino('En camino, ponderado', 'S/ '.$n($d['camino']), 'Oportunidades · '.$d['abiertas']->count().' abiertas, cada una por la probabilidad de su etapa', '/oportunidades', signo: '+')
+                ->filas(['Oportunidad', 'Etapa', 'Monto', '%', 'Ponderado'], $d['abiertas']->map(fn (array $o): array => ['celdas' => [Str::limit($o['nombre'], 34).($o['cliente'] !== '' ? ' · '.Str::limit($o['cliente'], 20) : ''), $o['etapa'], $n($o['monto']), $o['pct'].' %', $n($o['ponderado'])], 'url' => "/oportunidades/{$o['id']}"])->values()->all(),
+                    ['Total en camino', '', '', '', $n($d['camino'])])
+                ->alcance('Sin IGV', 'el promedio entre lo que se vendió y lo que viene', 'redondeado a S/ 10,000', 'el gerente la acepta o la cambia')->arreglo();
+        }
+        if ($clave === 'margen') {
+            $r = $d['real'] === null ? '—' : number_format((float) $d['real'], 1).' %';
+            $m = $d['metaAntes'] === null ? '—' : number_format((float) $d['metaAntes'], 1).' %';
+
+            return $D::de("Margen sugerido para {$anio}", $d['margen'] === null ? '—' : number_format((float) $d['margen'], 1).' %')
+                ->cuenta("el mayor entre {$r} y {$m} = ".($d['margen'] === null ? '—' : number_format((float) $d['margen'], 1).' %'))
+                ->termino("Margen real de {$base}, al terminar", $r, "¿Cuánto se ganó? · los proyectos de {$base}, con lo que falta gastar", '/resultados')
+                ->termino("Meta de {$base}", $m, "Metas del año · fijada por Gerencia para {$base}", "/metas?anio={$base}", signo: 'o')
+                ->alcance('Sin IGV', 'no se baja la vara: si el real no llegó a la meta, se repite la meta', 'el gerente la acepta o la cambia')->arreglo();
+        }
+        if ($clave === 'cobranza') {
+            $hoy = CarbonImmutable::parse(Calendario::hoy());
+            $filas = DB::table('comprobantes as c')->join('movimientos_caja as m', fn ($j) => $j->on('m.comprobante_id', '=', 'c.id')->where('m.tipo', '=', 'ingreso'))
+                ->where('c.clase', 'venta')->where('c.estado', 'cobrado')->where('c.tipo', '!=', 'nota_credito')->where('c.emision', '>=', $hoy->subYear()->toDateString())
+                ->groupBy('c.id', 'c.emision', 'c.serie_numero', 'c.razon_social')->selectRaw('c.id, c.serie_numero, c.razon_social, c.emision, min(m.fecha) as cobro, min(m.fecha) - c.emision as d')->orderByDesc('d')->get();
+
+            return $D::de("Días de cobro sugeridos para {$anio}", $d['dias'] === null ? '—' : $d['dias'].' días')
+                ->cuenta('Σ días de '.$filas->count().' facturas ÷ '.$filas->count().' = '.($d['dias'] ?? '—'))
+                ->termino('Promedio real', ($d['dias'] ?? '—').' días', 'Cobranzas · de la emisión al primer cobro, facturas cobradas en los últimos 12 meses', '/cobranzas')
+                ->filas(['Factura', 'Cliente', 'Emisión', 'Cobro', 'Días'], $filas->map(fn ($f): array => ['celdas' => [$f->serie_numero, Str::limit((string) $f->razon_social, 26), CarbonImmutable::parse($f->emision)->format('d/m/Y'), CarbonImmutable::parse($f->cobro)->format('d/m/Y'), (string) $f->d]])->all())
+                ->alcance('Facturas de venta cobradas (sin notas de crédito)', 'emitidas en los últimos 12 meses', 'el gerente la acepta o la cambia')->arreglo();
+        }
+
+        return null;
     }
 
     /** @return list<array{cuando: string, quien: string, que: string, antes: ?string, despues: string, motivo: ?string, clave: string}> */
