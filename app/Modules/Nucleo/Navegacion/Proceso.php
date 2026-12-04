@@ -141,8 +141,8 @@ enum Proceso: string
     {
         return match ($this) {
             self::Mien => ['mien' => null],
-            // MV-138: «Metas del año» es nueva. MV-139: «Así va Techquk» es una caja más, la primera (y la que abre el proceso).
-            self::Techquk => ['asi-va-techquk' => 'Así va Techquk', 'resultados' => '¿Cuánto se ganó?', 'metas' => 'Metas del año', 'presupuesto-empresa' => 'Presupuesto de la empresa', 'lo-aprendido' => 'Lo aprendido', 'reglas-negocio' => 'Reglas del negocio'],
+            // MV-138: «Metas del año» es nueva. MV-139: «Así va Techquk» abre el proceso; MV-151: va al medio.
+            self::Techquk => ['resultados' => '¿Cuánto se ganó?', 'metas' => 'Metas del año', 'asi-va-techquk' => 'Así va Techquk', 'presupuesto-empresa' => 'Presupuesto de la empresa', 'lo-aprendido' => 'Lo aprendido', 'reglas-negocio' => 'Reglas del negocio'],
             // MV-035: el orden original, con Oportunidades al centro.
             self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.
@@ -177,7 +177,7 @@ enum Proceso: string
     }
 
     /**
-     * MV-139: la caja que abre el proceso si no es la del medio. Regla: un proceso no tiene portada con contenido
+     * MV-139: la caja que abre el proceso si no es la del medio (MV-151: la de Techquk va al medio, centrada aunque la barra se parta). Regla: un proceso no tiene portada con contenido
      * propio; lo que mostraría va en una caja (la primera, si es su resumen), para que nunca se pierda al navegar.
      */
     public function cajaInicial(): ?string

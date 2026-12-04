@@ -140,8 +140,10 @@ cambian la presentación. Pantallas especiales con componentes propios de Livewi
 de partidas, tablero de pagos, grilla de tareo. Detalle de pantallas en `docs/convenciones/interfaz.md`.
 
 Un proceso no tiene portada con contenido propio (MV-139): entrar a un proceso abre una de sus cajas (la del medio, o
-la que diga `Proceso::cajaInicial()`); si un proceso necesita un resumen, es una caja más, la primera, para que siempre
-se pueda volver a él desde la barra del proceso.
+la que diga `Proceso::cajaInicial()`); si un proceso necesita un resumen, es una caja más, para que siempre se pueda
+volver a él desde la barra del proceso. Esa caja va al medio de la barra (MV-151, reemplaza «la primera» de MV-139) y,
+si la barra se parte en dos filas, la barra la deja al centro de la primera fila (solo cambia cómo se ve, no el orden
+guardado; si la persona la arrastró a otro lugar, manda su orden).
 
 Reglas de la plataforma (observaciones 15; ficha `op-plataforma`). Toda pantalla las cumple sin hacer nada aparte, y
 lo que se construya después también:

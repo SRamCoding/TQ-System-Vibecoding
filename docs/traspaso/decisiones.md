@@ -1675,7 +1675,7 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Decisión:** lo dicho. Revisados los demás procesos: ninguno tenía portada con contenido propio (todos abren una
   caja). La regla queda en ARCHITECTURE.md.
 - **Alcance:** navegación (núcleo: `Proceso::cajas()` y `cajaInicial()` de Techquk) y ficha de Resultados
-- **Estado:** vigente
+- **Estado:** en parte reemplazada por MV-151 (el lugar de la caja: al medio, no la primera)
 - **Commit:** el de «Observación 16.3: «Así va Techquk» es la primera caja del proceso (MV-139)»
 
 ### MV-140 · 2026-12-04 · «¿Cuánto se ganó?»: por qué se gana o se pierde
@@ -1848,3 +1848,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha de la portada Techquk
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.6: la caja de los próximos 6 meses como una cuenta (MV-150)»
+
+### MV-151 · 2026-12-04 · «Así va Techquk» en medio de las cajas
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-16, punto 11) «que vaya en medio, como el centro del proceso. Orden: ¿Cuánto se
+  ganó? · Metas del año · Así va Techquk · Presupuesto de la empresa · Lo aprendido · Reglas del negocio. Sigue
+  abriéndose por defecto al entrar al proceso. Si la barra se parte en dos filas en pantallas angostas, «Así va
+  Techquk» queda al centro de la primera.»
+- **Decisión:** lo dicho. Con un número par de cajas por fila (4), «el centro» es la tercera. Si la persona arrastró la
+  caja a otro lugar, manda su orden (MV-035) y no se centra. Reemplaza en MV-139 «la primera»; la regla de
+  ARCHITECTURE.md se actualizó.
+- **Alcance:** navegación (núcleo: `Proceso::cajas()` de Techquk y la barra del proceso)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.11: «Así va Techquk» en medio de las cajas (MV-151)»

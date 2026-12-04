@@ -35,15 +35,18 @@ y las reglas del negocio.
   (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.
 - **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
   su margen y su causa, y el panel «Del margen presupuestado al real».
-- **MV-139** (núcleo) · «Así va Techquk» es una caja más, la primera de la barra del proceso, y la que se abre al
-  entrar a Techquk; un proceso no tiene portada con contenido propio. Reemplaza en MV-138 la portada aparte.
+- **MV-151** (núcleo) · «Así va Techquk» va en medio de las cajas (tercera de seis) y sigue abriéndose al entrar; si la
+  barra se parte en dos filas, queda al centro de la primera. Reemplaza «la primera» de MV-139.
+- **MV-139** (núcleo) · «Así va Techquk» es una caja más, la que se abre al entrar a Techquk; un proceso no tiene
+  portada con contenido propio. Reemplaza en MV-138 la portada aparte. (Su lugar en la barra lo cambió MV-151.)
 
 ## Pantallas y navegación
 
-- **Entrar (MV-139):** la caja Techquk del inicio y de la barra lateral (`/procesos/techquk`) abre la caja **Así va
-  Techquk** (`/techquk`, ícono de tablero con gráfico), la primera de la barra del proceso, marcada. Las cajas, en
-  este orden: Así va Techquk, ¿Cuánto se ganó?, Metas del año, Presupuesto de la empresa, Lo aprendido, Reglas del
-  negocio. Desde cualquiera, un clic en «Así va Techquk» vuelve al resumen. Debajo de la barra, la frase «Así va
+- **Entrar (MV-139, MV-151):** la caja Techquk del inicio y de la barra lateral (`/procesos/techquk`) abre la caja
+  **Así va Techquk** (`/techquk`, ícono de tablero con gráfico), en medio de la barra del proceso, marcada. Las cajas,
+  en este orden: ¿Cuánto se ganó?, Metas del año, Así va Techquk, Presupuesto de la empresa, Lo aprendido, Reglas del
+  negocio. Si la barra no cabe en una fila (5, 4 o 3 por fila), Así va Techquk se ve al centro de la primera fila (con
+  4 por fila, en la tercera; con 3, en la segunda); si la persona la arrastró a otro lugar, se respeta su orden. Desde cualquiera, un clic en «Así va Techquk» vuelve al resumen. Debajo de la barra, la frase «Así va
   Techquk.» y el logo, como en todo proceso.
 - **«Año 2026 · los proyectos en ejecución o que empezaron en el año»** y las **cuatro cifras**, cada una con su barra
   fina y una nota; toda la tarjeta se toca y abre su «De dónde sale» (panel deslizante con la fórmula, la cuenta con

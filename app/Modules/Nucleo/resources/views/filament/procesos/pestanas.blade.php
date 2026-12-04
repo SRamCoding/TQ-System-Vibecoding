@@ -23,6 +23,23 @@
         claves: @js(array_map(fn ($c) => $c->clave, $datos['internas'])),
         arrastre: null,
         sinClicHasta: 0,
+        // MV-151: la caja que abre el proceso va al medio; si la barra se parte en dos filas, queda al centro de la primera.
+        centro: @js($proceso->cajaInicial()),
+        init() { this.centrar(); new ResizeObserver(() => this.centrar()).observe(this.$refs.cuerpo) },
+        centrar() {
+            const els = this.cajas().filter(Boolean)
+            els.forEach((el) => { el.style.order = '' })
+            const i = this.claves.indexOf(this.centro)
+            if (this.arrastre !== null || i < 0 || els.length < 3) return
+            // Solo si la persona la dejó al medio (si la arrastró a otro lugar, manda su orden).
+            if (i !== Math.floor((this.claves.length - 1) / 2) && i !== Math.floor(this.claves.length / 2)) return
+            const n = els.filter((el) => el.offsetTop === els[0].offsetTop).length
+            if (n >= els.length) return
+            const resto = this.claves.filter((c) => c !== this.centro)
+            resto.splice(Math.floor(n / 2), 0, this.centro)
+            resto.forEach((c, k) => { const el = this.$refs.cuerpo.querySelector(`[data-caja='${c}']`); if (el) el.style.order = k })
+            window.tqMarcarProceso?.(false)
+        },
         sinMovimiento() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('tq-sin-animaciones') },
         guardar() {
             window.tqEntrePestanas?.enviar('orden-cajas', { proceso: @js($proceso->value), claves: [...this.claves] })
@@ -72,6 +89,7 @@
         },
         empezar(a) {
             a.activo = true
+            this.cajas().forEach((el) => { if (el) el.style.order = '' })
             try { a.el.setPointerCapture(a.puntero) } catch (err) {}
             a.els = this.cajas()
             a.lugares = a.els.map((el) => el.getBoundingClientRect())
@@ -125,6 +143,7 @@
         ordenarDom() {
             const cuerpo = this.$refs.cuerpo
             this.claves.forEach((c) => cuerpo.appendChild(cuerpo.querySelector(`[data-caja='${c}']`)))
+            this.centrar()
             window.tqMarcarProceso?.(false)
         },
     }">
