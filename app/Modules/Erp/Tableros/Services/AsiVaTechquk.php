@@ -11,6 +11,7 @@ use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
@@ -128,6 +129,88 @@ final class AsiVaTechquk
                     'filas' => array_map(fn (array $p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 30), $p['estado'] === 'terminado' ? 'terminado (real)' : 'en marcha', self::pct($p['margen']['hoy'] ?? '0'), self::pct($p['margen']['final'] ?? '0')],
                         'url' => "/proyectos/{$p['id']}", 'tono' => $p['margen']['tono'] === 'coral' ? 'coral' : ''], $delAnio['proyectos'])]],
         ];
+    }
+
+    /**
+     * Observación 16.4 (MV-146): de dónde sale cada cifra del año, con números: la cuenta, cada término con su origen y
+     * su enlace, lo que la forma y el alcance. Sale del mismo cálculo que `cifras()`.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function desglose(int $anio, string $clave): ?array
+    {
+        $rg = app(ResultadosGerencia::class);
+        $todos = $rg->proyectos();
+        $a = $rg->delAnio($anio, $todos);
+        $ps = $this->proyectosDelAnio($anio);
+        $ct = app(ContratosService::class);
+        $sum = fn (string $k): string => array_reduce($ps, fn (string $x, array $p): string => bcadd($x, (string) ($p['r'][$k] ?? '0'), 2), '0');
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $metas = app(MetasEmpresa::class);
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $esperado = round($hoy->dayOfYear / ($hoy->isLeapYear() ? 366 : 365) * 100, 0);
+        $facturas = DB::table('comprobantes')->where('clase', 'venta')->where('estado', '!=', 'anulado')->whereIn('proyecto_id', array_column($ps, 'id'));
+        $D = fn (string $t, string $v) => Desglose::de($t, $v);
+        $meta = $metas->valor($anio, 'ventas');
+
+        return match ($clave) {
+            'vendido' => $D('Vendido', self::corto((float) $a['vendido']))
+                ->cuenta('Σ '.$a['contratos']->count().' contratos = '.$n($a['vendido']).($meta === null ? '' : ' ÷ meta '.$n($meta).' = '.number_format((float) $a['vendido'] / (float) $meta * 100, 1).' %'))
+                ->termino('Contratos de '.$anio, 'S/ '.$n($a['vendido']), 'Contratos · '.$a['contratos']->count().' firmados o con buena pro en '.$anio, '/contratos')
+                ->termino('Meta de ventas', $meta === null ? '—' : 'S/ '.$n($meta), 'Metas del año · fijada por Gerencia', '/metas', signo: '÷')
+                ->filas(['Contrato', 'Firma', 'Sin IGV'], $a['contratos']->sortByDesc(fn ($c) => (float) $ct->montoVigente($c))->map(fn ($c): array => ['celdas' => [$c->codigo.' · '.Str::limit((string) $c->objeto, 34),
+                    $c->fecha_firma ? CarbonImmutable::parse($c->fecha_firma)->format('d/m/Y') : 'buena pro', $n(bcdiv((string) $ct->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2))], 'url' => "/contratos/{$c->id}"])->values()->all(), ['Total', '', $n($a['vendido'])])
+                ->alcance('Sin IGV', 'monto vigente con adendas', "contratos firmados (o con buena pro) en {$anio}; los de años anteriores no suman", "lo esperado a hoy {$esperado} %")->arreglo(),
+            'facturado' => $D('Facturado', self::corto((float) $sum('facturado')))
+                ->cuenta($n($sum('facturado')).' ÷ '.$n($sum('vendido')).' = '.number_format((float) $sum('facturado') / max(1, (float) $sum('vendido')) * 100, 1).' %')
+                ->termino('Facturado', 'S/ '.$n($sum('facturado')), 'Facturación · '.(clone $facturas)->count().' facturas de '.count($ps).' proyectos', '/facturas-emitidas')
+                ->termino('Venta de esos proyectos', 'S/ '.$n($sum('vendido')), 'Presupuestos · venta sin IGV de '.count($ps).' proyectos', '/resultados?filtro=marcha', signo: '÷')
+                ->filas(['Proyecto', 'Facturado', 'Venta'], collect($ps)->sortByDesc(fn ($p) => (float) $p['r']['facturado'])->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 32), $n($p['r']['facturado']), $n($p['r']['vendido'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
+                    ['Total', $n($sum('facturado')), $n($sum('vendido'))])
+                ->alcance('Sin IGV', 'facturas de venta no anuladas (las notas de crédito restan)', "proyectos en ejecución o que empezaron en {$anio}", 'sin proyectos internos')->arreglo(),
+            'cobrado' => $D('Cobrado', self::corto((float) $sum('cobrado')))
+                ->cuenta($n($sum('facturado')).' − '.$n($sum('cobrado')).' = '.$n(bcsub($sum('facturado'), $sum('cobrado'), 2)).' por cobrar')
+                ->termino('Facturado', 'S/ '.$n($sum('facturado')), 'Facturación · '.(clone $facturas)->count().' facturas', '/facturas-emitidas')
+                ->termino('Cobrado', 'S/ '.$n($sum('cobrado')), 'Cobranzas · '.(clone $facturas)->where('estado', 'cobrado')->count().' cobradas del todo y '.(clone $facturas)->where('estado', 'por_cobrar')->whereColumn('saldo', '<', 'total')->count().' en parte', '/cobranzas', signo: '−')
+                ->termino('Con IGV, cobrado', 'S/ '.$n($sum('cobrado_igv')), 'Lo que entró al banco, con IGV (aparte de la cuenta)')
+                ->termino('Más de 60 días por cobrar', 'S/ '.$n(DB::table('comprobantes')->where('clase', 'venta')->where('estado', 'por_cobrar')->where('emision', '<', $hoy->subDays(60)->toDateString())->sum('saldo')), 'Cobranzas · facturas emitidas hace más de 60 días (con IGV, toda la empresa)', '/cobranzas?tramo=mas60')
+                ->filas(['Proyecto', 'Cobrado', 'Facturado'], collect($ps)->sortByDesc(fn ($p) => (float) $p['r']['facturado'] - (float) $p['r']['cobrado'])->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 32), $n($p['r']['cobrado']), $n($p['r']['facturado'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
+                    ['Total', $n($sum('cobrado')), $n($sum('facturado'))])
+                ->alcance('Sin IGV: de cada factura, la parte cobrada de su subtotal', "proyectos del año {$anio}", 'ordenado por lo que falta cobrar')->arreglo(),
+            'margen' => $this->desgloseMargen($anio, $a),
+            default => null,
+        };
+    }
+
+    /** @param  array<string, mixed>  $a  ResultadosGerencia::delAnio() */
+    private function desgloseMargen(int $anio, array $a): array
+    {
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $sumar = function (array $ps, string $k): string {
+            return array_reduce($ps, fn (string $x, array $p): string => bcadd($x, (string) ($p['margen']['terminos'][$k] ?? '0'), 2), '0');
+        };
+        $term = array_values(array_filter($a['proyectos'], fn ($p) => $p['estado'] === 'terminado'));
+        $marcha = array_values(array_filter($a['proyectos'], fn ($p) => $p['estado'] === 'en_marcha'));
+        $tM = $sumar($term, 'margen');
+        $tF = $sumar($term, 'facturado');
+        $v = $sumar($marcha, 'valorizado');
+        $c = $sumar($marcha, 'costo');
+        $pe = $sumar($marcha, 'penalidades');
+        $mh = $sumar($marcha, 'margen_hoy');
+        $ve = $sumar($marcha, 'venta');
+        $pg = $sumar($marcha, 'por_gastar');
+        $pp = $sumar($marcha, 'penalidades_proyectadas');
+        $mf = $sumar($marcha, 'margen_final');
+        $meta = app(MetasEmpresa::class)->valor($anio, 'margen');
+
+        return Desglose::de('Margen hoy → al cierre', ($a['hoy'] ?? '—').' % → '.($a['final'] ?? '—').' %')
+            ->cuenta('Hoy ( '.$n($tM).' + '.$n($mh).' ) ÷ ( '.$n($tF).' + '.$n($v).' ) = '.($a['hoy'] ?? '—').' %   →   al cierre ( '.$n($tM).' + '.$n($mf).' ) ÷ ( '.$n($tF).' + '.$n($ve).' ) = '.($a['final'] ?? '—').' %')
+            ->termino('Terminados (real)', 'S/ '.$n($tM), count($term).' proyectos · margen sobre lo facturado S/ '.$n($tF), '/resultados?filtro=cerrados')
+            ->termino('En marcha, hoy', 'S/ '.$n($mh), count($marcha).' proyectos · valorizado S/ '.$n($v).' − costo S/ '.$n($c).' − penalidades S/ '.$n($pe), '/resultados?filtro=marcha', signo: '+')
+            ->termino('En marcha, al terminar', 'S/ '.$n($mf), 'venta S/ '.$n($ve).' − costo S/ '.$n($c).' − por gastar S/ '.$n($pg).' − penalidades S/ '.$n($pp), '/resultados?filtro=marcha', proyectado: true, signo: '+')
+            ->filas(['Proyecto', 'Hoy', 'Al terminar'], collect($a['proyectos'])->sortBy(fn ($p) => (float) ($p['margen']['final'] ?? 0))->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 30).($p['estado'] === 'terminado' ? ' (terminado)' : ''), ($p['margen']['hoy'] ?? '—').' %', ($p['margen']['final'] ?? '—').' %'],
+                'url' => '/resultados?grupo='.urlencode('tipo:'.$p['tipo']), 'tono' => in_array($p['margen']['tono'], ['coral', 'ambar'], true) ? $p['margen']['tono'] : '', 'proyectado' => $p['estado'] === 'en_marcha'])->values()->all())
+            ->alcance('Sin IGV', "proyectos del año {$anio}: los terminados con inicio en el año y todos los que están en marcha", $meta === null ? 'sin meta de margen' : "meta {$meta} % (Metas del año)")->arreglo();
     }
 
     /**

@@ -6,12 +6,11 @@ namespace App\Modules\Erp\Tableros\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
-use Illuminate\Support\HtmlString;
 
 /**
  * Observación 16.2.1 (MV-138): la portada del proceso Techquk, «Así va Techquk · <año>». Arriba, la barra del proceso
@@ -20,6 +19,8 @@ use Illuminate\Support\HtmlString;
  */
 final class AsiVaTechquk extends Page
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'techquk';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
@@ -48,14 +49,9 @@ final class AsiVaTechquk extends Page
         return ['cifras' => $d->cifras(Datos::anio()), 'caja' => $d->caja(), 'viene' => $d->loQueViene()];
     }
 
-    public function deDondeSaleAction(): Action
+    /** MV-146: la nube «De dónde sale» de cada cifra (el mismo cálculo que la cifra). */
+    protected function desglose(array $arguments): ?array
     {
-        return Action::make('deDondeSale')->slideOver()->modalWidth('2xl')->modalHeading('De dónde sale')
-            ->modalContent(function (array $arguments) {
-                $c = collect(app(Datos::class)->cifras(Datos::anio()))->firstWhere('clave', $arguments['clave'] ?? '');
-
-                return $c === null ? new HtmlString('<p>Esa cifra ya no está.</p>') : view('nucleo::filament.mien.de-donde-sale', ['c' => $c, 'rol' => 'Techquk']);
-            })
-            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+        return app(Datos::class)->desglose(Datos::anio(), (string) ($arguments['clave'] ?? ''));
     }
 }

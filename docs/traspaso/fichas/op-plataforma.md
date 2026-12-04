@@ -21,6 +21,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
 - **MV-135** (plataforma) · La columna de Mien anclado vive en el diseño general: la app se acomoda a su izquierda
   (detalle en `op-mien.md`).
+- **MV-146** (plataforma) · Cada número importante abre la nube «De dónde sale» con números: la cuenta, cada término
+  con su origen y su enlace, lo que la forma y el alcance. Una sola pieza para toda la app.
 - **MV-137** (plataforma) · Con Mien anclada, todo lo pegado al borde derecho de la ventana respeta el ancho de la
   columna, en cada pantalla y después de cada navegación (detalle en `op-mien.md`).
 - **MV-136** (plataforma) · El clima de cada sede (Open-Meteo, desde el servidor, 30 minutos) y la preferencia «Tu
@@ -71,6 +73,15 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   personal» y «Calcular la planilla del mes»: abren su pantalla con su ventana ya abierta. **Pantallas** además de las
   cajas: «Flujo de caja» (Caja y bancos), «Planilla» y «Tareo».
 
+- **De dónde sale (MV-146):** al tocar una cifra se abre un panel al costado (Esc lo cierra) con: arriba el nombre y el
+  valor de la cifra; la **cuenta** en una línea («Σ 3 contratos = 2,546,516 ÷ meta 4,500,000 = 56.6 %»); **Cada
+  término** con su signo, nombre, monto (cifras alineadas a la derecha), de dónde viene («Facturación · 14 facturas de
+  4 proyectos») y «Ver ↗» a esos registros (otra pestaña), con la etiqueta «proyectado» si es estimado; **Lo que lo
+  forma · N**, una tabla con los más grandes primero, 8 a la vista y «+ N más», cada fila con «Abrir ↗»; y al pie el
+  **alcance** en letra chica («Sin IGV · proyectos del año 2026 · meta 15.00 % (Metas del año) · calculado a las
+  10:41»). Hoy en Así va Techquk (las cuatro cifras, con términos), «¿Cuánto se ganó?» (vendido, costo real por origen,
+  margen) y Mien (las cifras de cada rol, con su cuenta y sus filas).
+
 ## Operaciones
 
 Ninguna: son reglas de presentación (el buscador solo lee).
@@ -98,6 +109,10 @@ Ninguna: son reglas de presentación (el buscador solo lee).
   cierra la capa.
 
 ## Supuestos sin confirmar
+
+- **MV-146:** la nube va como panel al costado (los desgloses son largos). Las cifras de Mien pasaron al formato nuevo
+  con su cuenta, sus filas y su alcance, pero todavía sin la fila de términos con su origen (esa la tienen las de
+  Techquk); los contadores de pendientes de Mien y del globo aún no abren su nube.
 
 - **Buscador:** cada palabra tiene que aparecer (o una parecida) en alguno de los campos del tipo; los códigos y
   números van tal cual (PRY-2026-0001 no trae PRY-2026-0002). Las actividades son solo las de quien busca. Las

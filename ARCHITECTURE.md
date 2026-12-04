@@ -176,6 +176,14 @@ lo que se construya después también:
   `nucleo::filament.columna-mien-arranque`: un panel o una ventana propia nueva se agrega a esa lista. El estado vive
   en `window.tqColumnaMien`, no en el `<html>`, porque `wire:navigate` reemplaza los atributos del `<html>`; se vuelve a
   poner apenas algo lo borra.
+- **Cada número importante dice de dónde sale, con números** (MV-146). Toda cifra importante (las de arriba de una
+  pantalla, totales, porcentajes, márgenes, saldos, avances, contadores de Mien, del globo y de las portadas) se puede
+  tocar y abre la nube «De dónde sale»: una sola pieza (`nucleo::filament.nube.de-donde-sale`, con el trait
+  `TieneDeDondeSale`). Su cálculo devuelve, junto con la cifra, su desglose con `Nucleo\Cifras\Desglose`: la cuenta en
+  una línea como ecuación con los valores de hoy, cada término con su monto, de dónde viene (módulo y cuántos
+  registros) y el enlace a esos registros filtrados, lo que la forma (los más grandes primero, «+ N más») y el alcance
+  (qué entra y qué no, contra qué se compara, a qué hora se calculó). Lo estimado lleva «proyectado». Los números de la
+  nube salen del mismo cálculo que la cifra, nunca de otro. Ninguna cifra importante nueva se muestra sin su desglose.
 - **El buscador de arriba encuentra todo** (MV-134). Cada módulo declara lo suyo en `RegistroBuscador` del núcleo,
   en `Buscador/Buscables<Modulo>.php`, que su provider llama en `boot()`: sus tipos (`TipoBuscable`: nombre del
   grupo, ícono, permiso de su pantalla y cómo buscar, con `RegistroBuscador::coincide()` para que no importen tildes

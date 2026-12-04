@@ -1772,3 +1772,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Finanzas, Tableros, Mien)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.5: vendido, cobrado y margen en dos tiempos (MV-141)»
+
+### MV-146 · 2026-12-04 · Cada número importante dice de dónde sale, con números
+
+- **Ficha:** `fichas/op-plataforma.md`
+- **Dijo Sebastián:** (observaciones-16, punto 4; «regla permanente de Sebastián») «En todo el sistema, cada número
+  importante … se puede tocar y abre una nube “De dónde sale” que lo explica con números y datos, no con texto: 1. La
+  cuenta con los valores de hoy, en una línea, como ecuación … 2. Cada término en su fila: el nombre, el monto y de dónde
+  viene (módulo y cuántos registros …), con enlace a esos registros ya filtrados. 3. El desglose que forma el número …,
+  los más grandes primero, con “+ N más”. 4. El alcance en una línea chica: qué entra y qué no …, contra qué se compara …
+  y a qué hora se calculó.» «Los números de la nube son siempre los valores reales del sistema en ese momento y cuadran
+  siempre con la cifra (salen del mismo cálculo, no de otro); si un término es estimado o proyectado, lo dice con una
+  etiqueta “proyectado”.» «Una pieza de la plataforma … y la nube es un solo componente para toda la app. Lo que ya
+  tiene “De dónde sale” en texto (Mien, Así va Techquk) pasa a este formato. Regla escrita en ARCHITECTURE.md.»
+- **Decisión:** lo dicho. La nube se abre como panel al costado.
+- **Alcance:** plataforma (núcleo, componente único) y las pantallas con cifras
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.4: la nube «De dónde sale» como pieza única (MV-146)»

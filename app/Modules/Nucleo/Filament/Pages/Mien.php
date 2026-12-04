@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Pages;
 
+use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Clima\CieloDeSede;
 use App\Modules\Nucleo\Filament\Concerns\ResuelvePendientesMien;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroTableroMien;
 use App\Modules\Nucleo\Mien\TipoPendiente;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Carbon\CarbonImmutable;
-use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\HtmlString;
 
 /**
  * «Mien» (plan 1.4l; observación 14.1, MV-126, lienzo `docs/vibe/pedidos/lienzos/mien/mien.html`): la mesa de trabajo de
@@ -27,6 +27,7 @@ use Illuminate\Support\HtmlString;
 final class Mien extends Page
 {
     use ResuelvePendientesMien;
+    use TieneDeDondeSale;
 
     protected static ?string $slug = 'mien';
 
@@ -149,16 +150,16 @@ final class Mien extends Page
         app(RegistroTableroMien::class)->cumplirCita($this->usuario(), $id);
     }
 
-    /** Clic en una cifra: de dónde sale (la fórmula con los números de hoy y las filas que la forman). */
-    public function deDondeSaleAction(): Action
+    /** Clic en una cifra: de dónde sale (MV-146: la nube única de la app, con la cuenta, lo que la forma y el alcance). */
+    protected function desglose(array $arguments): ?array
     {
-        return Action::make('deDondeSale')->slideOver()->modalWidth('2xl')
-            ->modalHeading('De dónde sale')
-            ->modalContent(function (array $arguments) {
-                $c = collect($this->rol === null ? [] : app(RegistroTableroMien::class)->cifrasDe($this->usuario(), $this->rol))->firstWhere('clave', $arguments['clave'] ?? '');
+        $c = collect($this->rol === null ? [] : app(RegistroTableroMien::class)->cifrasDe($this->usuario(), $this->rol))->firstWhere('clave', $arguments['clave'] ?? '');
+        if ($c === null) {
+            return null;
+        }
+        $d = Desglose::desdePanel($c['panel'], (string) $c['valor']);
+        $d['alcance'] = [app(RegistroTableroMien::class)->rolesDe($this->usuario())[$this->rol] ?? '', ...$d['alcance']];
 
-                return $c === null ? new HtmlString('<p>Esa cifra ya no está.</p>') : view('nucleo::filament.mien.de-donde-sale', ['c' => $c, 'rol' => app(RegistroTableroMien::class)->rolesDe($this->usuario())[$this->rol] ?? '']);
-            })
-            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+        return $d;
     }
 }

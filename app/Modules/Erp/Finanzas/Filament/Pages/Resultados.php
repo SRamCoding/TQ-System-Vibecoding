@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
+use App\Modules\Erp\Tableros\Services\AsiVaTechquk;
+use App\Modules\Nucleo\Cifras\Desglose;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use BackedEnum;
 use Filament\Actions\Action;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
@@ -19,6 +23,8 @@ use Livewire\Attributes\Url;
  */
 final class Resultados extends Base
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'resultados';
 
     protected static ?string $title = '¿Cuánto se ganó?';
@@ -104,11 +110,36 @@ final class Resultados extends Base
             ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
     }
 
-    /** Las cifras de arriba: de dónde sale cada una. */
-    public function deDondeSaleAction(): Action
+    /**
+     * MV-146: de dónde sale cada cifra de arriba, en la nube única. Vendido y margen, el mismo desglose de «Así va
+     * Techquk» (el mismo cálculo); el costo real, por origen (Compras, Tareo, Subcontratos…) y por proyecto.
+     */
+    protected function desglose(array $arguments): ?array
     {
-        return Action::make('deDondeSale')->slideOver()->modalWidth('2xl')->modalHeading('De dónde sale')
-            ->modalContent(fn (array $arguments) => view('finanzas::resultados.de-donde-sale', ['clave' => (string) ($arguments['clave'] ?? ''), 'a' => app(ResultadosGerencia::class)->delAnio(ResultadosGerencia::anio(), $this->proyectos()), 'anio' => ResultadosGerencia::anio()]))
-            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+        $clave = (string) ($arguments['clave'] ?? '');
+        $anio = ResultadosGerencia::anio();
+        if (in_array($clave, ['vendido', 'margen'], true)) {
+            return app(AsiVaTechquk::class)->desglose($anio, $clave);
+        }
+        if ($clave !== 'costo') {
+            return null;
+        }
+        $a = app(ResultadosGerencia::class)->delAnio($anio, $this->proyectos());
+        $ids = array_column($a['proyectos'], 'id');
+        $nombres = ['orden_linea' => 'Compras (órdenes recibidas)', 'subcontrato_alcance' => 'Subcontratos', 'tareo_linea' => 'Tareo (mano de obra)', 'gasto_demo' => 'Gastos', 'fondo_gasto' => 'Fondos rendidos',
+            'requerimiento_linea' => 'Requerimientos atendidos', 'consumo_obra' => 'Consumos de almacén', 'visita_tecnica' => 'Visitas técnicas', 'factoring' => 'Factoring'];
+        $urls = ['orden_linea' => '/ordenes', 'subcontrato_alcance' => '/subcontratos', 'tareo_linea' => '/tareo', 'fondo_gasto' => '/fondos'];
+        $porOrigen = DB::table('imputaciones')->whereIn('proyecto_id', $ids)->where('monto_ejecutado', '!=', 0)
+            ->selectRaw('origen_type, count(*) AS n, SUM(monto_ejecutado) AS e')->groupBy('origen_type')->orderByDesc('e')->get();
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $d = Desglose::de('Costo real', 'S/ '.$n($a['costo']))
+            ->cuenta($porOrigen->map(fn ($o) => $n($o->e))->implode(' + ').' = '.$n($porOrigen->sum('e')));
+        foreach ($porOrigen as $k => $o) {
+            $d->termino($nombres[$o->origen_type] ?? $o->origen_type, 'S/ '.$n($o->e), ($nombres[$o->origen_type] ?? $o->origen_type).' · '.$o->n.' registros', $urls[$o->origen_type] ?? null, signo: $k === 0 ? '' : '+');
+        }
+
+        return $d->filas(['Proyecto', 'Costo real'], collect($a['proyectos'])->sortByDesc(fn ($p) => (float) $p['costo'])->map(fn ($p): array => ['celdas' => [$p['codigo'].' · '.Str::limit($p['nombre'], 34), $n($p['costo'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
+            ['Total', $n($a['costo'])])
+            ->alcance('Sin IGV', 'lo ejecutado (recibido, valorizado, tareado o rendido), no lo comprometido', "proyectos del año {$anio}", 'sin proyectos internos')->arreglo();
     }
 }
