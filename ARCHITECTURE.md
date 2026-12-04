@@ -204,6 +204,13 @@ lo que se construya después también:
   registros) y el enlace a esos registros filtrados, lo que la forma (los más grandes primero, «+ N más») y el alcance
   (qué entra y qué no, contra qué se compara, a qué hora se calculó). Lo estimado lleva «proyectado». Los números de la
   nube salen del mismo cálculo que la cifra, nunca de otro. Ninguna cifra importante nueva se muestra sin su desglose.
+  La cuenta va **hacia abajo, como una boleta** (MV-153, reemplaza la ecuación en una línea): `Desglose::boleta()`, una
+  línea por concepto con su signo al inicio y su monto alineado, una raya y el resultado en negrita con lo que significa
+  («= Pierdes S/ 118,077», `Desglose::resultado()`), y debajo el porcentaje con su cuenta corta. Una cifra con dos tiempos
+  lleva dos boletas, cada una con su título en palabras («Hoy · lo hecho hasta ahora», «Al terminar · cuando se
+  acaben»). Nada que valga cero entra en la cuenta (a lo sumo una nota chica al final). Toda nube dice **el porqué** en
+  una frase calculada con sus números (`Desglose::porque()`: qué pesa más, contra qué se compara, qué va a pasar);
+  las que vienen del formato de panel la toman sola de la fila que más pesa.
   La nota debajo de una cifra (en las portadas y en Mien) es una sola idea corta; lo demás va en su nube (MV-149).
 - **El buscador de arriba encuentra todo** (MV-134). Cada módulo declara lo suyo en `RegistroBuscador` del núcleo,
   en `Buscador/Buscables<Modulo>.php`, que su provider llama en `boot()`: sus tipos (`TipoBuscable`: nombre del

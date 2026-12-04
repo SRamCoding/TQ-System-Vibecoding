@@ -158,6 +158,8 @@ final class AsiVaTechquk
                 ->cuenta('Σ '.$a['contratos']->count().' contratos = '.$n($a['vendido']).($meta === null ? '' : ' ÷ meta '.$n($meta).' = '.number_format((float) $a['vendido'] / (float) $meta * 100, 1).' %'))
                 ->termino('Contratos de '.$anio, 'S/ '.$n($a['vendido']), 'Contratos · '.$a['contratos']->count().' firmados o con buena pro en '.$anio, '/contratos')
                 ->termino('Meta de ventas', $meta === null ? '—' : 'S/ '.$n($meta), 'Metas del año · fijada por Gerencia', '/metas', signo: '÷')
+                ->porque($meta === null ? 'Sin meta de ventas fijada: no hay contra qué comparar.' : 'Llevas el '.number_format((float) $a['vendido'] / (float) $meta * 100, 0).' % de la meta y a hoy se esperaba el '.$esperado.' %: '.((float) $a['vendido'] / (float) $meta * 100 >= $esperado ? 'vas adelante.' : 'te faltan '.Desglose::corto((float) $meta * $esperado / 100 - (float) $a['vendido']).' para ir al día.'),
+                    Desglose::quePesaMas($a['contratos']->mapWithKeys(fn ($c) => [$c->codigo => (float) $ct->montoVigente($c)])->all(), 'de lo vendido'))
                 ->filas(['Contrato', 'Firma', 'Sin IGV'], $a['contratos']->sortByDesc(fn ($c) => (float) $ct->montoVigente($c))->map(fn ($c): array => ['celdas' => [$c->codigo.' · '.Str::limit((string) $c->objeto, 34),
                     $c->fecha_firma ? CarbonImmutable::parse($c->fecha_firma)->format('d/m/Y') : 'buena pro', $n(bcdiv((string) $ct->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2))], 'url' => "/contratos/{$c->id}"])->values()->all(), ['Total', '', $n($a['vendido'])])
                 ->alcance('Sin IGV', 'monto vigente con adendas', "contratos firmados (o con buena pro) en {$anio}; los de años anteriores no suman", "lo esperado a hoy {$esperado} %")->arreglo(),
@@ -165,6 +167,7 @@ final class AsiVaTechquk
                 ->cuenta($n($sum('facturado')).' ÷ '.$n($sum('vendido')).' = '.number_format((float) $sum('facturado') / max(1, (float) $sum('vendido')) * 100, 1).' %')
                 ->termino('Facturado', 'S/ '.$n($sum('facturado')), 'Facturación · '.(clone $facturas)->count().' facturas de '.count($ps).' proyectos', '/facturas-emitidas')
                 ->termino('Venta de esos proyectos', 'S/ '.$n($sum('vendido')), 'Presupuestos · venta sin IGV de '.count($ps).' proyectos', '/resultados?filtro=marcha', signo: '÷')
+                ->porque('Falta facturar '.Desglose::corto(bcsub($sum('vendido'), $sum('facturado'), 2)).' de lo que se vendió en estos proyectos.', Desglose::quePesaMas(collect($ps)->mapWithKeys(fn ($p) => [$p['codigo'] => (float) $p['r']['facturado']])->all(), 'de lo facturado'))
                 ->filas(['Proyecto', 'Facturado', 'Venta'], collect($ps)->sortByDesc(fn ($p) => (float) $p['r']['facturado'])->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 32), $n($p['r']['facturado']), $n($p['r']['vendido'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
                     ['Total', $n($sum('facturado')), $n($sum('vendido'))])
                 ->alcance('Sin IGV', 'facturas de venta no anuladas (las notas de crédito restan)', "proyectos en ejecución o que empezaron en {$anio}", 'sin proyectos internos')->arreglo(),
@@ -174,6 +177,7 @@ final class AsiVaTechquk
                 ->termino('Cobrado', 'S/ '.$n($sum('cobrado')), 'Cobranzas · '.(clone $facturas)->where('estado', 'cobrado')->count().' cobradas del todo y '.(clone $facturas)->where('estado', 'por_cobrar')->whereColumn('saldo', '<', 'total')->count().' en parte', '/cobranzas', signo: '−')
                 ->termino('Con IGV, cobrado', 'S/ '.$n($sum('cobrado_igv')), 'Lo que entró al banco, con IGV (aparte de la cuenta)')
                 ->termino('Más de 60 días por cobrar', 'S/ '.$n(DB::table('comprobantes')->where('clase', 'venta')->where('estado', 'por_cobrar')->where('emision', '<', $hoy->subDays(60)->toDateString())->sum('saldo')), 'Cobranzas · facturas emitidas hace más de 60 días (con IGV, toda la empresa)', '/cobranzas?tramo=mas60')
+                ->porque('Falta cobrar '.Desglose::corto(bcsub($sum('facturado'), $sum('cobrado'), 2)).' de lo facturado.', Desglose::quePesaMas(collect($ps)->mapWithKeys(fn ($p) => [$p['codigo'] => (float) $p['r']['facturado'] - (float) $p['r']['cobrado']])->all(), 'de lo que falta cobrar'))
                 ->filas(['Proyecto', 'Cobrado', 'Facturado'], collect($ps)->sortByDesc(fn ($p) => (float) $p['r']['facturado'] - (float) $p['r']['cobrado'])->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 32), $n($p['r']['cobrado']), $n($p['r']['facturado'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
                     ['Total', $n($sum('cobrado')), $n($sum('facturado'))])
                 ->alcance('Sin IGV: de cada factura, la parte cobrada de su subtotal', "proyectos del año {$anio}", 'ordenado por lo que falta cobrar')->arreglo(),
@@ -203,12 +207,47 @@ final class AsiVaTechquk
         $mf = $sumar($marcha, 'margen_final');
         $meta = app(MetasEmpresa::class)->valor($anio, 'margen');
 
-        return Desglose::de('Margen hoy → al cierre', ($a['hoy'] ?? '—').' % → '.($a['final'] ?? '—').' %')
-            ->cuenta('Hoy ( '.$n($tM).' + '.$n($mh).' ) ÷ ( '.$n($tF).' + '.$n($v).' ) = '.($a['hoy'] ?? '—').' %   →   al cierre ( '.$n($tM).' + '.$n($mf).' ) ÷ ( '.$n($tF).' + '.$n($ve).' ) = '.($a['final'] ?? '—').' %')
-            ->termino('Terminados (real)', 'S/ '.$n($tM), count($term).' proyectos · margen sobre lo facturado S/ '.$n($tF), '/resultados?filtro=cerrados')
-            ->termino('En marcha, hoy', 'S/ '.$n($mh), count($marcha).' proyectos · valorizado S/ '.$n($v).' − costo S/ '.$n($c).' − penalidades S/ '.$n($pe), '/resultados?filtro=marcha', signo: '+')
-            ->termino('En marcha, al terminar', 'S/ '.$n($mf), 'venta S/ '.$n($ve).' − costo S/ '.$n($c).' − por gastar S/ '.$n($pg).' − penalidades S/ '.$n($pp), '/resultados?filtro=marcha', proyectado: true, signo: '+')
-            ->filas(['Proyecto', 'Hoy', 'Al terminar'], collect($a['proyectos'])->sortBy(fn ($p) => (float) ($p['margen']['final'] ?? 0))->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 30).($p['estado'] === 'terminado' ? ' (terminado)' : ''), ($p['margen']['hoy'] ?? '—').' %', ($p['margen']['final'] ?? '—').' %'],
+        // MV-153: dos boletas (hoy y al terminar), sin lo que vale cero, y el porqué.
+        $tP = $sumar($term, 'penalidades');
+        $tC = bcsub(bcsub($tF, $tM, 2), $tP, 2);
+        $totHoy = bcadd($tM, $mh, 2);
+        $totFin = bcadd($tM, $mf, 2);
+        $baseHoy = bcadd($tF, $v, 2);
+        $baseFin = bcadd($tF, $ve, 2);
+        $pct = fn (string $x, string $base): string => $n(abs((float) $x)).' ÷ '.$n($base).' = '.(bccomp($base, '0', 2) === 0 ? '—' : Desglose::n((float) $x / (float) $base * 100, 1)).' %';
+        $sinTerm = count($term) === 0 ? 'Ningún proyecto terminado este año.' : null;
+        $faltaCobrar = bcsub($ve, $v, 2);
+        $faltaGastar = bcadd($pg, bcsub($pp, $pe, 2), 2);
+        $mejora = bccomp($totFin, $totHoy, 2) > 0;
+        $que = $mejora ? ((float) $totHoy < 0 ? 'la pérdida se va a achicar' : 'el margen va a mejorar') : ((float) $totHoy < 0 || (float) $totFin < 0 ? 'la pérdida va a crecer' : 'el margen va a bajar');
+        $porProyecto = [];
+        foreach ($a['proyectos'] as $p) {
+            $porProyecto[$p['codigo'].' · '.Str::limit($p['nombre'], 40)] = (float) ($p['margen']['terminos'][$p['estado'] === 'terminado' ? 'margen' : 'margen_final'] ?? 0);
+        }
+        // Lo que más pesa, del lado del resultado (en pérdidas, las pérdidas; en ganancias, las ganancias).
+        $mismoLado = array_filter($porProyecto, fn (float $x): bool => (float) $totFin < 0 ? $x < 0 : $x > 0);
+        arsort($mismoLado);
+        if ((float) $totFin < 0) {
+            asort($mismoLado);
+        }
+        $peso = $mismoLado === [] ? '' : (abs(reset($mismoLado)) > abs((float) $totFin) / 2 ? 'Casi todo viene de '.array_key_first($mismoLado).' ('.((float) $totFin < 0 ? 'pierde ' : 'gana ').Desglose::corto(reset($mismoLado)).' al terminar).' : '');
+
+        return Desglose::de('Margen hoy → al cierre', ($a['hoy'] === null ? '—' : Desglose::n($a['hoy'], 1)).' % → '.($a['final'] === null ? '—' : Desglose::n($a['final'], 1)).' %')
+            ->boleta('Hoy · lo hecho hasta ahora', [
+                ['nombre' => 'Valorizado', 'monto' => $v, 'origen' => count($marcha).' proyectos en marcha · lo valorizado a hoy, sin IGV', 'url' => '/valorizaciones'],
+                ['nombre' => 'Facturado de los terminados', 'monto' => $tF, 'signo' => '+', 'origen' => count($term).' proyectos terminados', 'url' => '/resultados?filtro=cerrados', 'siCero' => $sinTerm],
+                ['nombre' => 'Gastado', 'monto' => bcadd($c, $tC, 2), 'signo' => '−', 'origen' => 'el costo real: compras recibidas, tareo, subcontratos, gastos', 'url' => '/resultados?filtro=marcha'],
+                ['nombre' => 'Penalidades', 'monto' => bcadd($pe, $tP, 2), 'signo' => '−', 'origen' => 'aplicadas por las entidades', 'url' => '/contratos'],
+            ], Desglose::resultado($totHoy), $pct($totHoy, $baseHoy))
+            ->boleta('Al terminar · cuando se acaben', [
+                ['nombre' => 'Venta total', 'monto' => $baseFin, 'origen' => 'la venta vigente sin IGV de los mismos proyectos (con adendas)', 'url' => '/contratos'],
+                ['nombre' => 'Gastado ya', 'monto' => bcadd($c, $tC, 2), 'signo' => '−', 'origen' => 'lo mismo de arriba', 'url' => '/resultados?filtro=marcha'],
+                ['nombre' => 'Falta gastar', 'monto' => $pg, 'signo' => '−', 'origen' => 'lo que falta de cada partida según su presupuesto vigente', 'url' => '/resultados?filtro=marcha', 'proyectado' => true],
+                ['nombre' => 'Penalidades', 'monto' => bcadd($pp, $tP, 2), 'signo' => '−', 'origen' => 'las aplicadas y las que vienen por atraso', 'url' => '/contratos', 'proyectado' => true],
+            ], Desglose::resultado($totFin), $pct($totFin, $baseFin))
+            ->porque('Te falta cobrar '.Desglose::corto($faltaCobrar).' y te falta gastar '.Desglose::corto($faltaGastar).': '.$que.'.', $peso)
+            ->filas(['Proyecto', 'Hoy', 'Al terminar'], collect($a['proyectos'])->sortBy(fn ($p) => (float) ($p['margen']['terminos'][$p['estado'] === 'terminado' ? 'margen' : 'margen_final'] ?? 0))->map(fn ($p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 30).($p['estado'] === 'terminado' ? ' (terminado)' : ''),
+                $n($p['margen']['terminos'][$p['estado'] === 'terminado' ? 'margen' : 'margen_hoy'] ?? 0).' · '.($p['margen']['hoy'] === null ? '—' : Desglose::n($p['margen']['hoy'], 1)).' %', $n($p['margen']['terminos'][$p['estado'] === 'terminado' ? 'margen' : 'margen_final'] ?? 0).' · '.($p['margen']['final'] === null ? '—' : Desglose::n($p['margen']['final'], 1)).' %'],
                 'url' => '/resultados?grupo='.urlencode('tipo:'.$p['tipo']), 'tono' => in_array($p['margen']['tono'], ['coral', 'ambar'], true) ? $p['margen']['tono'] : '', 'proyectado' => $p['estado'] === 'en_marcha'])->values()->all())
             ->alcance('Sin IGV', "proyectos del año {$anio}: los terminados con inicio en el año y todos los que están en marcha", $meta === null ? 'sin meta de margen' : "meta {$meta} % (Metas del año)")->arreglo();
     }
@@ -323,6 +362,7 @@ final class AsiVaTechquk
             $f = $this->fianzasPorVencer();
 
             return Desglose::de('Cartas fianza por vencer', (string) $f->count())->cuenta($f->count().' cartas · S/ '.$n($f->sum('monto')).' garantizados')
+                ->porque(($u = $f->filter(fn ($g) => $hoy->diffInDays(CarbonImmutable::parse($g->vencimiento), false) <= 7)->count()) > 0 ? "{$u} ".($u === 1 ? 'vence' : 'vencen').' en 7 días o menos: '.($u === 1 ? 'renuévala' : 'renuévalas').' primero.' : 'Ninguna vence esta semana.')
                 ->filas(['Contrato y entidad', 'Tipo · banco', 'Monto', 'Vence'], $f->map(function ($g) use ($n, $hoy): array {
                     $dias = (int) $hoy->diffInDays(CarbonImmutable::parse($g->vencimiento), false);
 
@@ -335,6 +375,7 @@ final class AsiVaTechquk
             $l = $this->licitacionesEnEvaluacion();
 
             return Desglose::de('Licitaciones en evaluación', (string) $l->count())->cuenta($l->count().' presentadas · S/ '.$n($l->sum('monto_ofertado')).' ofertado')
+                ->porque(Desglose::quePesaMas($l->mapWithKeys(fn ($x) => [$x->codigo => (float) $x->monto_ofertado])->all(), 'de lo ofertado'))
                 ->filas(['Licitación', 'Entidad', 'Ofertado', 'Presentada'], $l->map(fn ($x): array => ['celdas' => [$x->codigo.' · '.Str::limit((string) $x->objeto, 34), Str::limit((string) $x->razon_social, 26), $n($x->monto_ofertado),
                     $x->fecha_presentacion ? CarbonImmutable::parse($x->fecha_presentacion)->format('d/m/Y') : '—'], 'url' => "/licitaciones/{$x->id}", 'accion' => 'Ver'])->all())
                 ->alcance('Licitaciones presentadas que esperan resultado')->arreglo();

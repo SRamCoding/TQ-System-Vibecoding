@@ -16,6 +16,12 @@ use App\Modules\Nucleo\Tiempo\Calendario;
  * 3. el desglose que forma el número, los más grandes primero, con «+ N más»;
  * 4. el alcance en una línea chica: qué entra y qué no, contra qué se compara y a qué hora se calculó.
  * Los números salen del mismo cálculo que la cifra (nunca de otro), así que siempre cuadran.
+ *
+ * Observación 17.1 (MV-153): la cuenta va hacia abajo, como una boleta (`boleta()`): una línea por concepto con su
+ * signo al inicio y su monto alineado, una raya y el resultado en negrita con lo que significa («= Pierdes S/ 118,077»);
+ * debajo, el porcentaje con su cuenta corta. Una cifra con dos tiempos lleva dos boletas, cada una con su título en
+ * palabras. Nada que valga cero se muestra en la cuenta (a lo sumo una línea chica al final). Y siempre una frase que dice
+ * el porqué, calculada con los números (`porque()`).
  */
 final class Desglose
 {
@@ -24,7 +30,7 @@ final class Desglose
 
     private function __construct(string $titulo, string $valor)
     {
-        $this->d = ['titulo' => $titulo, 'valor' => $valor, 'cuenta' => '', 'terminos' => [], 'cab' => [], 'filas' => [], 'pie' => null, 'alcance' => [], 'hora' => Calendario::ahora()->format('H:i')];
+        $this->d = ['titulo' => $titulo, 'valor' => $valor, 'cuenta' => '', 'terminos' => [], 'cab' => [], 'filas' => [], 'pie' => null, 'alcance' => [], 'boletas' => [], 'porque' => [], 'hora' => Calendario::ahora()->format('H:i')];
     }
 
     public static function de(string $titulo, string $valor): self
@@ -72,6 +78,76 @@ final class Desglose
         return $this;
     }
 
+    /**
+     * MV-153: una boleta: la cuenta hacia abajo. Cada línea: nombre, monto (número, sin formato: se muestra su valor
+     * absoluto con el signo al inicio), signo ('+', '−' o '' para la primera), de dónde viene, enlace y si es proyectado.
+     * Las líneas que valen cero no se muestran; si se da `$siCero`, queda como nota chica al final.
+     *
+     * @param  list<array{nombre: string, monto: string|float, signo?: string, origen?: string, url?: ?string, proyectado?: bool, siCero?: string}>  $lineas
+     */
+    public function boleta(string $titulo, array $lineas, string $resultado, ?string $porcentaje = null, string $moneda = 'S/ '): self
+    {
+        $notas = [];
+        $visibles = [];
+        foreach ($lineas as $l) {
+            if (round((float) $l['monto'], 2) === 0.0) {
+                if (! empty($l['siCero'])) {
+                    $notas[] = $l['siCero'];
+                }
+
+                continue;
+            }
+            $visibles[] = ['nombre' => $l['nombre'], 'monto' => $moneda.self::n(abs((float) $l['monto']), 0), 'signo' => $l['signo'] ?? '', 'origen' => $l['origen'] ?? '', 'url' => $l['url'] ?? null, 'proyectado' => $l['proyectado'] ?? false];
+        }
+        if ($visibles !== [] && in_array($visibles[0]['signo'], ['+'], true)) {
+            $visibles[0]['signo'] = '';
+        }
+        $this->d['boletas'][] = ['titulo' => $titulo, 'lineas' => $visibles, 'resultado' => $resultado, 'porcentaje' => $porcentaje, 'notas' => $notas];
+
+        return $this;
+    }
+
+    /** MV-153: la frase que dice el porqué, con los números («Te falta cobrar S/ 716 k…»). Puede haber más de una. */
+    public function porque(string ...$frases): self
+    {
+        array_push($this->d['porque'], ...array_values(array_filter($frases, fn (string $f): bool => $f !== '')));
+
+        return $this;
+    }
+
+    /** «Ganas S/ 235,600» o «Pierdes S/ 118,077» (o las palabras que se den). */
+    public static function resultado(string|float $v, string $siPositivo = 'Ganas', string $siNegativo = 'Pierdes', string $moneda = 'S/ '): string
+    {
+        return ((float) $v < 0 ? $siNegativo : $siPositivo).' '.$moneda.self::n(abs((float) $v), 0);
+    }
+
+    /** «S/ 716 k», «S/ 1.17 M»: para las frases. */
+    public static function corto(string|float $v): string
+    {
+        $x = abs((float) $v);
+
+        return 'S/ '.($x >= 1e6 ? number_format($x / 1e6, 2).' M' : ($x >= 1000 ? number_format($x / 1000, 0).' k' : number_format($x, 0)));
+    }
+
+    /**
+     * MV-153: la frase de «qué pesa más» para una nube con términos que suman: el que más pesa y cuánto.
+     *
+     * @param  array<string, string|float>  $partes  nombre => monto
+     */
+    public static function quePesaMas(array $partes, string $de = 'del total'): string
+    {
+        $partes = array_filter(array_map(fn ($v): float => abs((float) $v), $partes));
+        $total = array_sum($partes);
+        if ($total <= 0 || count($partes) < 2) {
+            return '';
+        }
+        arsort($partes);
+        $nombre = (string) array_key_first($partes);
+        $pct = $partes[$nombre] / $total * 100;
+
+        return ($pct > 50 ? 'Casi todo viene de ' : 'Lo que más pesa es ').$nombre.': '.number_format($pct, 0).' % '.$de.'.';
+    }
+
     /** @return array<string, mixed> */
     public function arreglo(): array
     {
@@ -92,7 +168,45 @@ final class Desglose
         $limpia = fn (?string $h): string => trim(html_entity_decode(strip_tags((string) $h)));
         $d = self::de((string) ($panel['titulo'] ?? ''), $valor)->cuenta($limpia($panel['cuenta'] ?? '').(empty($panel['cuenta2']) ? '' : ' · '.$limpia($panel['cuenta2'])))
             ->filas($panel['cab'] ?? [], $panel['filas'] ?? [], $panel['pie'] ?? null)->alcance((string) ($panel['sub'] ?? ''), (string) ($panel['formula'] ?? ''));
+        // MV-153: el porqué; el del panel si lo trae; si no, qué fila pesa más en la primera columna con montos.
+        $d->porque((string) ($panel['porque'] ?? self::filaQuePesaMas($panel['cab'] ?? [], $panel['filas'] ?? [])));
 
         return $d->arreglo();
+    }
+
+    /**
+     * «Lo que más pesa es PRY-2026-0001: 62 % del valorizado.» Toma la primera columna (después del nombre) cuyas celdas
+     * son montos y compara la fila más grande contra la suma. Si no hay montos o hay una sola fila, nada.
+     *
+     * @param  list<string>  $cab
+     * @param  list<array{celdas: list<string>}>  $filas
+     */
+    public static function filaQuePesaMas(array $cab, array $filas): string
+    {
+        if (count($filas) < 2) {
+            return '';
+        }
+        $num = function (string $c): ?float {
+            $x = str_replace([',', 'S/', ' ', '−'], ['', '', '', '-'], $c);
+
+            return preg_match('/^-?\d+(\.\d+)?(k|M)?$/u', $x) === 1 && ! str_contains($c, '%') ? (float) $x * (str_ends_with($x, 'M') ? 1e6 : (str_ends_with($x, 'k') ? 1e3 : 1)) : null;
+        };
+        foreach (array_keys($cab) as $j) {
+            if ($j === 0) {
+                continue;
+            }
+            $vals = array_map(fn (array $f): ?float => isset($f['celdas'][$j]) ? $num(strip_tags((string) $f['celdas'][$j])) : null, $filas);
+            if (in_array(null, $vals, true) || array_sum(array_map('abs', $vals)) <= 0) {
+                continue;
+            }
+            $abs = array_map('abs', $vals);
+            $i = array_keys($abs, max($abs))[0];
+            $pct = $abs[$i] / array_sum($abs) * 100;
+            $quien = strip_tags((string) $filas[$i]['celdas'][0]);
+
+            return ($pct > 50 ? 'Casi todo viene de ' : 'Lo que más pesa es ').$quien.': '.number_format($pct, 0).' % de «'.mb_strtolower((string) $cab[$j]).'».';
+        }
+
+        return '';
     }
 }

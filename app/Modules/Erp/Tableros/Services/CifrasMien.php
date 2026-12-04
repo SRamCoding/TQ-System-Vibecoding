@@ -313,7 +313,8 @@ final readonly class CifrasMien
 
                 return ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($a['final'] ?? '0'), 'tono' => $tono === 'verde' ? '' : $tono, 'serie' => null,
                     'nota' => 'hoy '.self::pct($a['hoy'] ?? '0'),
-                    'panel' => ['titulo' => 'Margen hoy → al cierre del año', 'sub' => "Gerencia · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha sobre lo avanzado (valorizado o facturado). Al cierre (proyectado): venta vigente − costo real − costo por gastar − penalidades proyectadas, sobre la venta. Los terminados cuentan con su margen real.',
+                    // MV-153: su nube es la misma de «Así va Techquk» (las dos boletas y el porqué).
+                    'panel' => ['nube' => fn (): ?array => app(AsiVaTechquk::class)->desglose($anio, 'margen'), 'titulo' => 'Margen hoy → al cierre del año', 'sub' => "Gerencia · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha sobre lo avanzado (valorizado o facturado). Al cierre (proyectado): venta vigente − costo real − costo por gastar − penalidades proyectadas, sobre la venta. Los terminados cuentan con su margen real.',
                         'cuenta' => 'Hoy <em>'.self::s($a['hoy_margen']).'</em> ÷ <em>'.self::s($a['hoy_base']).'</em> = <em>'.self::pct($a['hoy'] ?? '0').'</em>',
                         'cuenta2' => 'Al cierre <em>'.self::s($a['final_margen']).'</em> ÷ <em>'.self::s($a['final_base']).'</em> = <em>'.self::pct($a['final'] ?? '0').'</em>',
                         'cab' => ['Proyecto', 'Estado', 'Hoy', 'Al terminar'],

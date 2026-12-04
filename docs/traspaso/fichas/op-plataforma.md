@@ -25,6 +25,8 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   filtrado o abierto en su sección, y la URL guarda el filtro.
 - **MV-148** (plataforma) · Lo que sale de una cifra, una nube, una alerta o un pendiente se abre en otra pestaña, con
   un «↗» chico al pasar el mouse.
+- **MV-153** (plataforma) · La cuenta de la nube «De dónde sale» va hacia abajo, como una boleta (dos si la cifra tiene
+  dos tiempos), sin lo que vale cero, y con la frase del porqué. Reemplaza en MV-146 la cuenta en una línea.
 - **MV-146** (plataforma) · Cada número importante abre la nube «De dónde sale» con números: la cuenta, cada término
   con su origen y su enlace, lo que la forma y el alcance. Una sola pieza para toda la app.
 - **MV-137** (plataforma) · Con Mien anclada, todo lo pegado al borde derecho de la ventana respeta el ancho de la
@@ -77,6 +79,19 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   personal» y «Calcular la planilla del mes»: abren su pantalla con su ventana ya abierta. **Pantallas** además de las
   cajas: «Flujo de caja» (Caja y bancos), «Planilla» y «Tareo».
 
+- **La boleta (MV-153):** la cuenta de la nube ya no es una ecuación en una línea. Cada boleta, en su recuadro: su título
+  en palabras («**Hoy** · lo hecho hasta ahora»); una línea por concepto: el signo al inicio (− o +; la primera sin
+  signo), el nombre, el monto a la derecha (cifras alineadas) y debajo, chico, de dónde viene con su «Ver ↗»; la
+  etiqueta «proyectado» si es estimado; una raya; y «**= Pierdes S/ 118,077**» en negrita (coral si pierdes, verde si
+  ganas); debajo, chico, «118,077 ÷ 3,098,813 = −3.8 %». Los conceptos que valen cero no salen; si importa decirlo, una
+  nota en cursiva al final («Ningún proyecto terminado este año»). Debajo de las boletas, en un recuadro azul suave,
+  **el porqué**: en el margen «Te falta cobrar S/ 716 k y te falta gastar S/ 1.18 M: la pérdida va a crecer.» y «Casi
+  todo viene de PRY-2026-0001 · Red de datos… (pierde S/ 683 k al terminar).» (si un proyecto pesa más de la mitad);
+  en vendido, «Llevas el 57 % de la meta y a hoy se esperaba el 93 %: te faltan S/ 1.64 M para ir al día.»; en
+  facturado y cobrado, lo que falta y qué proyecto pesa más; en costo real, qué origen pesa más; en las metas
+  sugeridas, por qué sube o se repite; en fianzas, cuántas vencen en 7 días; en las cifras de Mien, la fila que pesa
+  más («Lo que más pesa es X: 40 % de «monto»»). Las nubes sin boleta muestran sus términos igual, hacia abajo, con la
+  cuenta corta debajo de una raya. La cifra «Margen hoy → al cierre» de Mien abre la misma nube de Así va Techquk.
 - **De dónde sale (MV-146):** al tocar una cifra se abre un panel al costado (Esc lo cierra) con: arriba el nombre y el
   valor de la cifra; la **cuenta** en una línea («Σ 3 contratos = 2,546,516 ÷ meta 4,500,000 = 56.6 %»); **Cada
   término** con su signo, nombre, monto (cifras alineadas a la derecha), de dónde viene («Facturación · 14 facturas de
@@ -118,6 +133,8 @@ Ninguna: son reglas de presentación (el buscador solo lee).
   su ficha), las cifras de «Así va Techquk» y «Lo que viene». Los pendientes de Mien ya llevaban a su lugar. El globo de
   la estrella es una vista previa: sus enlaces siguen siendo navegación (misma pestaña, con Ctrl + clic aparte).
 
+- **MV-153:** la frase del porqué en las nubes de Mien que vienen del formato de panel es automática (la fila más
+  grande de la primera columna con montos); algunas de esas cifras merecerían una frase propia.
 - **MV-146:** la nube va como panel al costado (los desgloses son largos). Las cifras de Mien pasaron al formato nuevo
   con su cuenta, sus filas y su alcance, pero todavía sin la fila de términos con su origen (esa la tienen las de
   Techquk); los contadores de pendientes de Mien y del globo aún no abren su nube.

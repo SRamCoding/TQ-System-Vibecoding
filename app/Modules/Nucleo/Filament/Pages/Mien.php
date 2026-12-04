@@ -157,7 +157,9 @@ final class Mien extends Page
         if ($c === null) {
             return null;
         }
-        $d = Desglose::desdePanel($c['panel'], (string) $c['valor']);
+        // MV-153: una cifra que ya tiene su nube propia (el mismo cálculo de su pantalla) la usa tal cual.
+        $d = isset($c['panel']['nube']) && $c['panel']['nube'] instanceof \Closure ? ($c['panel']['nube'])() : null;
+        $d ??= Desglose::desdePanel($c['panel'], (string) $c['valor']);
         $d['alcance'] = [app(RegistroTableroMien::class)->rolesDe($this->usuario())[$this->rol] ?? '', ...$d['alcance']];
 
         return $d;

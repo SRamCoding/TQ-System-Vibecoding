@@ -1787,7 +1787,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   tiene “De dónde sale” en texto (Mien, Así va Techquk) pasa a este formato. Regla escrita en ARCHITECTURE.md.»
 - **Decisión:** lo dicho. La nube se abre como panel al costado.
 - **Alcance:** plataforma (núcleo, componente único) y las pantallas con cifras
-- **Estado:** vigente
+- **Estado:** en parte reemplazada por MV-153 (la cuenta: boleta hacia abajo, no ecuación en una línea)
 - **Commit:** el de «Observación 16.4: la nube «De dónde sale» como pieza única (MV-146)»
 
 ### MV-147 · 2026-12-04 · Un enlace lleva justo a lo que nombra, no a una lista general
@@ -1882,3 +1882,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (núcleo, Mien, Metas del año, Presupuesto de la empresa, Reglas del negocio)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.10: fin de año, Gerencia fija lo del año siguiente (MV-152)»
+
+### MV-153 · 2026-12-04 · La nube «De dónde sale»: la cuenta hacia abajo, como una boleta, y el porqué
+
+- **Ficha:** `fichas/op-plataforma.md` (y la nube del margen en `fichas/op-techquk.md`)
+- **Dijo Sebastián:** (observaciones-17, punto 1) «La cuenta hacia abajo, como una boleta: una línea por concepto, con
+  su nombre a la izquierda y su monto a la derecha (cifras alineadas), el signo al inicio (+ / −), una raya, y el
+  resultado en negrita con lo que significa (“= Pierdes S/ 118,077”, “= Ganas S/ 235,600”). Debajo, el porcentaje con
+  su cuenta corta.» «Si la cifra tiene dos tiempos, dos boletas, una debajo de la otra, cada una con su título en
+  palabras: “Hoy · lo hecho hasta ahora” (Valorizado, − Gastado, − Penalidades) y “Al terminar · cuando se acaben”
+  (Venta total, − Gastado ya, − Falta gastar “proyectado”, − Penalidades).» «Nada que valga cero …» «Una frase final
+  que dice el porqué, calculada con los números …» «“Lo que lo forma” … sigue debajo, con hoy y al terminar.»
+- **Decisión:** lo dicho, en la pieza única de la nube (`Desglose::boleta`, `porque`), para todas las nubes. El margen
+  (Así va Techquk, ¿Cuánto se ganó? y Mien, que ahora abre la misma nube) va con sus dos boletas; las demás nubes llevan
+  su frase del porqué. Regla actualizada en ARCHITECTURE.md.
+- **Alcance:** plataforma
+- **Estado:** vigente
+- **Commit:** el de «Observación 17.1: la nube como boleta, con el porqué (MV-153)»

@@ -35,6 +35,7 @@ y las reglas del negocio.
   (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.
 - **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
   su margen y su causa, y el panel «Del margen presupuestado al real».
+- **MV-153** (plataforma) · La nube del margen con dos boletas (hoy y al terminar) y el porqué; ver `op-plataforma.md`.
 - **MV-152** (ficha, Mien y Presupuesto de la empresa) · Fin de año: desde el 15/11 Mien le pide a Gerencia «Fija las
   metas de 2027» (y lo demás que se fija cada año); las metas que faltan vienen sugeridas con su «De dónde sale».
 - **MV-151** (núcleo) · «Así va Techquk» va en medio de las cajas (tercera de seis) y sigue abriéndose al entrar; si la

@@ -138,6 +138,9 @@ final class Resultados extends Base
             $d->termino($nombres[$o->origen_type] ?? $o->origen_type, 'S/ '.$n($o->e), ($nombres[$o->origen_type] ?? $o->origen_type).' · '.$o->n.' registros', $urls[$o->origen_type] ?? null, signo: $k === 0 ? '' : '+');
         }
 
+        $d->porque(Desglose::quePesaMas($porOrigen->mapWithKeys(fn ($o) => [$nombres[$o->origen_type] ?? $o->origen_type => (float) $o->e])->all(), 'del costo'),
+            Desglose::quePesaMas(collect($a['proyectos'])->mapWithKeys(fn ($p) => [$p['codigo'] => (float) $p['costo']])->all(), 'del costo, por proyecto'));
+
         return $d->filas(['Proyecto', 'Costo real'], collect($a['proyectos'])->sortByDesc(fn ($p) => (float) $p['costo'])->map(fn ($p): array => ['celdas' => [$p['codigo'].' · '.Str::limit($p['nombre'], 34), $n($p['costo'])], 'url' => "/proyectos/{$p['id']}"])->values()->all(),
             ['Total', $n($a['costo'])])
             ->alcance('Sin IGV', 'lo ejecutado (recibido, valorizado, tareado o rendido), no lo comprometido', "proyectos del año {$anio}", 'sin proyectos internos')->arreglo();

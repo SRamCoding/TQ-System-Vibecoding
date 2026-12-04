@@ -2,8 +2,19 @@
     Observación 16.4 (MV-146): la nube «De dónde sale», una sola para toda la app. Recibe `$d` (Desglose::arreglo()).
     1. La cuenta en una línea. 2. Cada término con su monto, de dónde viene y su enlace (otra pestaña, MV-148);
     «proyectado» si es estimado. 3. El desglose, los más grandes primero, 8 a la vista y «+ N más». 4. El alcance y la hora.
+    MV-153: la cuenta hacia abajo, como una boleta (una o dos, cada una con su título), sin nada que valga cero, y la
+    frase del porqué. Sin boletas, los términos se muestran igual, hacia abajo, y la cuenta corta debajo.
 --}}
-@php($mostrar = 8)
+@php
+    $mostrar = 8;
+    $esCero = function (string $monto): bool {
+        $x = preg_replace('/[^0-9.]/', '', str_replace(',', '', $monto));
+
+        return $x !== '' && is_numeric($x) && (float) $x == 0.0;
+    };
+    $terminos = array_values(array_filter($d['terminos'] ?? [], fn (array $t): bool => ! $esCero((string) $t['monto'])));
+    if ($terminos !== [] && $terminos[0]['signo'] === '+') { $terminos[0]['signo'] = ''; }
+@endphp
 <div class="tq-nb" x-data="{ todas: false }">
     <style>
         .tq-nb { --nb-borde: var(--tq-borde, #E8E3D9); --nb-suave: var(--tq-texto-suave, #716B62); --nb-sup2: color-mix(in oklab, var(--nb-borde) 30%, transparent); --nb-azul: var(--primary-600, #2F4FC9); --nb-coral: #C2532F; --nb-ambar: #B45309; --nb-verde: #2F7D4F;
@@ -30,20 +41,52 @@
         .tq-nb tr[data-tono="ambar"] td:first-child { box-shadow: inset 3px 0 0 var(--nb-ambar); }
         .tq-nb tfoot td { font-weight: 700; border-bottom: 0; }
         .tq-nb-mas { border: 0; background: none; color: var(--nb-azul); font-weight: 600; cursor: pointer; padding: 8px 9px; font-size: 13px; }
+        .tq-nb-boleta { border: 1px solid var(--nb-borde); border-radius: 12px; padding: 12px 14px 10px; }
+        .tq-nb-boleta + .tq-nb-boleta { margin-top: 12px; }
+        .tq-nb-boleta h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+        .tq-nb-boleta h4 span { font-weight: 500; color: var(--nb-suave); }
+        .tq-nb-boleta .tq-nb-term { padding: 6px 0; }
+        .tq-nb-raya { border-top: 1.5px solid currentColor; opacity: .55; margin: 4px 0 6px; }
+        .tq-nb-total { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; font-weight: 800; font-size: 15.5px; align-items: baseline; }
+        .tq-nb-total .monto { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tq-nb-total[data-tono="coral"] .monto { color: var(--nb-coral); } .tq-nb-total[data-tono="verde"] .monto { color: var(--nb-verde); }
+        .tq-nb-pct { margin: 4px 0 0 28px; font-size: 12.5px; color: var(--nb-suave); font-variant-numeric: tabular-nums; }
+        .tq-nb-nota { margin: 6px 0 0 28px; font-size: 12px; color: var(--nb-suave); font-style: italic; }
+        .tq-nb-corta { font-size: 13px; color: var(--nb-suave); font-variant-numeric: tabular-nums; padding: 6px 0 0 28px; }
+        .tq-nb-porque { background: color-mix(in oklab, var(--nb-azul) 8%, transparent); border-left: 3px solid var(--nb-azul); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+        .tq-nb-porque p { margin: 0; } .tq-nb-porque p + p { margin-top: 4px; }
         .tq-nb-alcance { font-size: 12px; color: var(--nb-suave); border-top: 1px dashed var(--nb-borde); padding-top: 10px; }
     </style>
     <div class="tq-nb-cab"><h3><span>{{ $d['titulo'] }}</span>@if ($d['valor'] !== '')<b>{{ $d['valor'] }}</b>@endif</h3></div>
-    @if ($d['cuenta'] !== '')
-        <div class="tq-nb-cuenta" aria-label="La cuenta">{{ $d['cuenta'] }}</div>
-    @endif
-    @if ($d['terminos'] !== [])
-        <section>
-            <div class="tq-nb-et">Cada término</div>
-            @foreach ($d['terminos'] as $t)
+    @foreach ($d['boletas'] ?? [] as $b)
+        @php([$palabra, $cifra] = array_pad(explode(' ', $b['resultado'], 2), 2, ''))
+        <section class="tq-nb-boleta">
+            @php([$t1, $t2] = array_pad(explode(' · ', $b['titulo'], 2), 2, null))
+            <h4>{{ $t1 }}@if ($t2)<span> · {{ $t2 }}</span>@endif</h4>
+            @foreach ($b['lineas'] as $t)
+                <div class="tq-nb-term"><span class="signo">{{ $t['signo'] }}</span><span>{{ $t['nombre'] }}@if ($t['proyectado'])<span class="tq-nb-proy">proyectado</span>@endif</span><span class="monto">{{ $t['monto'] }}</span>
+                    @if ($t['origen'] !== '' || $t['url'])<small>{{ $t['origen'] }}@if ($t['url']) · <a href="{{ $t['url'] }}" target="_blank" data-aparte>Ver</a>@endif</small>@endif</div>
+            @endforeach
+            <div class="tq-nb-raya"></div>
+            <div class="tq-nb-total" data-tono="{{ in_array($palabra, ['Pierdes', 'Faltan', 'Te faltan'], true) ? 'coral' : (in_array($palabra, ['Ganas'], true) ? 'verde' : '') }}"><span>=</span><span>{{ $cifra === '' ? '' : $palabra }}</span><span class="monto">{{ $cifra === '' ? $palabra : $cifra }}</span></div>
+            @if ($b['porcentaje'])<p class="tq-nb-pct">{{ $b['porcentaje'] }}</p>@endif
+            @foreach ($b['notas'] as $nota)<p class="tq-nb-nota">{{ $nota }}</p>@endforeach
+        </section>
+    @endforeach
+    @if (($d['boletas'] ?? []) === [] && $terminos !== [])
+        <section class="tq-nb-boleta">
+            <h4>La cuenta</h4>
+            @foreach ($terminos as $t)
                 <div class="tq-nb-term"><span class="signo">{{ $t['signo'] }}</span><span>{{ $t['nombre'] }}@if ($t['proyectado'])<span class="tq-nb-proy">proyectado</span>@endif</span><span class="monto">{{ $t['monto'] }}</span>
                     <small>{{ $t['origen'] }}@if ($t['url']) · <a href="{{ $t['url'] }}" target="_blank" data-aparte>Ver</a>@endif</small></div>
             @endforeach
+            @if ($d['cuenta'] !== '')<div class="tq-nb-raya"></div><p class="tq-nb-corta" aria-label="La cuenta">{{ $d['cuenta'] }}</p>@endif
         </section>
+    @elseif (($d['boletas'] ?? []) === [] && $d['cuenta'] !== '')
+        <div class="tq-nb-cuenta" aria-label="La cuenta">{{ $d['cuenta'] }}</div>
+    @endif
+    @if (($d['porque'] ?? []) !== [])
+        <div class="tq-nb-porque">@foreach ($d['porque'] as $f)<p>{{ $f }}</p>@endforeach</div>
     @endif
     @if ($d['filas'] !== [])
         <section>
