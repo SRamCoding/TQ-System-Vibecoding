@@ -176,19 +176,16 @@ final readonly class TesoreriaService
      */
     public function grafico(): array
     {
-        $desde = self::hoy()->startOfMonth()->subMonths(12);
-        $ing = (string) (MovimientoCaja::query()->where('tipo', 'ingreso')->where('fecha', '<', $desde->toDateString())->sum('monto') ?: '0');
-        $egr = (string) (MovimientoCaja::query()->where('tipo', 'egreso')->where('fecha', '<', $desde->toDateString())->sum('monto') ?: '0');
-        $saldo = bcsub($ing, $egr, 2);
+        // MV-154: la misma línea de tiempo y la misma proyección que la curva de caja (ProyeccionCaja).
         $marcado = false;
         $meses = [];
-
-        foreach (app(FinanzasService::class)->flujo($desde->format('Y-m'), 19) as $f) {
-            $saldo = bcadd($saldo, $f['neto'], 2);
-            $negativo = ! $marcado && $f['proyectado'] && bccomp($saldo, '0', 2) < 0;
+        foreach (app(ProyeccionCaja::class)->serie() as $m) {
+            $saldo = (float) ($m['real'] ?? $m['proyectado']);
+            $proyectado = $m['tipo'] !== 'pasado';
+            $negativo = ! $marcado && $proyectado && $saldo < 0;
             $marcado = $marcado || $negativo;
-            $meses[] = ['mes' => $f['mes'], 'etiqueta' => CarbonImmutable::parse($f['mes'].'-01')->locale('es')->isoFormat('MMM YY'), 'ingresos' => (float) $f['ingresos'],
-                'egresos' => (float) $f['egresos'], 'saldo' => (float) $saldo, 'proyectado' => $f['proyectado'], 'negativo' => $negativo];
+            $meses[] = ['mes' => $m['mes'], 'etiqueta' => CarbonImmutable::parse($m['mes'].'-01')->locale('es')->isoFormat('MMM YY'), 'ingresos' => (float) $m['entra'],
+                'egresos' => (float) $m['sale'], 'saldo' => $saldo, 'proyectado' => $proyectado, 'negativo' => $negativo];
         }
 
         return $meses;

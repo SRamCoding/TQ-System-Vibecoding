@@ -22,6 +22,11 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-154** (cruza módulos) · Caja y bancos reemplaza el gráfico del flujo con zoom por la curva de caja de la portada
+  Techquk (real, esperado, proyectado; mes actual al centro; clic en un mes, su nube). Una sola proyección para toda la
+  app (`ProyeccionCaja`): la portada, Caja y bancos, la regla del colchón y las cifras de Mien. Al empezar cada mes se
+  guarda la foto de la proyección (lo esperado). Ver la ficha `op-techquk.md`.
+
 - **MV-125** (cruza módulos) · Finanzas cuenta el camino del dinero que sale en cinco cajas con el lenguaje de Gerencia de proyectos (cifras, chips, tarjetas, panel, colores por estado): Por pagar (tablero arrastrable), Caja y bancos (cuentas, gráfico del flujo con zoom para acercar y alejar, movimientos por conciliar), Fondos y rendiciones, Servicios recurrentes y Para el contador. Reemplaza las seis cajas de antes.
 - **MV-021** (cruza módulos) · Comprobantes se parte: Facturas emitidas y Cobranzas (Facturación y cobranza) y
   Facturas de proveedor (Finanzas).
@@ -235,6 +240,8 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- **MV-154:** cómo se proyectan los cobros sin factura y las órdenes sin factura: ver «Supuestos» de `op-techquk.md`.
+
 - **MV-141:** `FinanzasService::resultado()` devuelve `cobrado` sin IGV (la parte cobrada del subtotal) y `cobrado_igv`
   con IGV.
 
@@ -269,6 +276,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 - (MV-110) La penalidad baja el margen por su monto completo (sin separar IGV).
 
 ## Atajos tomados
+
+- **MV-154:** la curva se dibuja en el navegador con SVG hecho a mano (sin librería de gráficos); la proyección se
+  calcula al abrir la pantalla, contrato por contrato y orden por orden.
 
 - (v6) Las cifras y filtros de las cajas se calculan en PHP sobre las tarjetas ya armadas (no en la base).
 - (v6) La vista de «Por pagar» guarda el orden mandando la lista completa de la columna en cada arrastre.

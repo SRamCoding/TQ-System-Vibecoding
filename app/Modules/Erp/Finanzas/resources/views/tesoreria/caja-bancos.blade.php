@@ -35,26 +35,10 @@
             @endforeach
         </div>
 
-        {{-- El gráfico: ingresos y egresos por mes (proyectado en tono suave) y el saldo acumulado; zoom para acercar y alejar. --}}
-        <div class="tq-fz-grafico" wire:ignore x-data="tqFlujo(@js($grafico))" x-init="dibujar()">
-            <div class="tq-fz-fila" style="flex-wrap: wrap">
-                <span class="tq-fz-titulo">Flujo de caja por mes</span>
-                <span style="display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap">
-                    <span class="tq-fz-sub" x-text="rango()"></span>
-                    <span class="tq-fz-zoom" role="group" aria-label="Zoom del gráfico">
-                        <button type="button" x-on:click="zoom(-2)" :disabled="fin - ini + 1 <= MIN" title="Acercar" aria-label="Acercar">+</button>
-                        <button type="button" x-on:click="zoom(2)" :disabled="ini === 0 && fin === meses.length - 1" title="Alejar" aria-label="Alejar">−</button>
-                        <button type="button" x-on:click="ini = 0; fin = meses.length - 1; dibujar()" title="Ver todo">Todo</button>
-                    </span>
-                </span>
-            </div>
-            <div class="tq-fz-lienzo" x-ref="lienzo" x-on:wheel.prevent="rueda($event)" x-on:pointerdown="tocar($event)" x-on:pointermove="mover($event)" x-on:pointerup="soltar($event)" x-on:pointercancel="soltar($event)" x-on:pointerleave="soltar($event)"></div>
-            <div class="tq-fz-leyenda">
-                <span><i style="background: var(--fz-verde)"></i>Ingresos</span><span><i style="background: var(--fz-coral)"></i>Egresos</span>
-                <span><i style="background: color-mix(in oklab, var(--fz-verde) 35%, transparent)"></i>Proyectado</span><span><i style="background: var(--fz-azul); height: 3px"></i>Saldo acumulado</span>
-                <span>Rueda del ratón, pellizco o + y − para acercar y alejar; arrastra para moverte.</span>
-            </div>
-            <div class="tq-fz-sub">* proyectado: cobros y pagos pendientes según su vencimiento o fecha programada (lo vencido cae en el mes actual), y en los meses siguientes los servicios recurrentes y la planilla.</div>
+        {{-- MV-154: la misma curva de la portada Techquk (real, esperado y proyectado; el mes actual al centro). --}}
+        <div class="tq-fz-grafico">
+            <div class="tq-fz-fila"><span class="tq-fz-titulo">La caja mes a mes</span><span class="tq-fz-sub">hoy en el banco S/ {{ number_format($curva['banco'], 2) }} · colchón S/ {{ number_format($curva['colchon'], 0) }}</span></div>
+            @include('finanzas::caja.curva', ['curva' => $curva])
         </div>
 
         <div class="tq-fz-filtros">
@@ -82,75 +66,5 @@
         </div>
     </div>
 
-    @assets
-    <script>
-        window.tqFlujo = (meses) => ({
-            meses, MIN: 3, ini: 0, fin: 0, toques: new Map(), arrastre: null, pellizco: null,
-            init() {
-                const hoy = this.meses.findIndex((m) => m.proyectado)
-                const centro = hoy < 0 ? this.meses.length - 1 : hoy
-                this.ini = Math.max(0, centro - 5); this.fin = Math.min(this.meses.length - 1, this.ini + 11)
-            },
-            rango() { const a = this.meses[this.ini], b = this.meses[this.fin]; return a && b ? `${a.etiqueta} – ${b.etiqueta} · todas las cuentas` : '' },
-            // Acerca (n < 0) o aleja (n > 0) alrededor de una posición del gráfico (0 a 1).
-            zoom(n, donde = 0.5) {
-                const total = this.meses.length, ancho = Math.max(this.MIN, Math.min(total, this.fin - this.ini + 1 + n))
-                const ancla = this.ini + donde * (this.fin - this.ini)
-                let ini = Math.round(ancla - donde * (ancho - 1)); ini = Math.max(0, Math.min(total - ancho, ini))
-                this.ini = ini; this.fin = ini + ancho - 1; this.dibujar()
-            },
-            desplazar(n) {
-                const ancho = this.fin - this.ini, ini = Math.max(0, Math.min(this.meses.length - 1 - ancho, this.ini + n))
-                if (ini !== this.ini) { this.ini = ini; this.fin = ini + ancho; this.dibujar() }
-            },
-            posicion(ev) { const r = this.$refs.lienzo.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) },
-            rueda(ev) { if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return this.desplazar(ev.deltaX > 0 ? 1 : -1); this.zoom(ev.deltaY > 0 ? 1 : -1, this.posicion(ev)) },
-            tocar(ev) {
-                this.toques.set(ev.pointerId, ev.clientX)
-                if (this.toques.size === 1) this.arrastre = { x: ev.clientX, ini: this.ini }
-                if (this.toques.size === 2) { const [a, b] = [...this.toques.values()]; this.pellizco = { d: Math.abs(a - b), ancho: this.fin - this.ini + 1 }; this.arrastre = null }
-            },
-            mover(ev) {
-                if (! this.toques.has(ev.pointerId)) return
-                this.toques.set(ev.pointerId, ev.clientX)
-                if (this.pellizco && this.toques.size === 2) {
-                    const [a, b] = [...this.toques.values()], d = Math.max(10, Math.abs(a - b))
-                    const deseado = Math.round(this.pellizco.ancho * this.pellizco.d / d), actual = this.fin - this.ini + 1
-                    if (deseado !== actual) this.zoom(deseado - actual, this.posicion({ clientX: (a + b) / 2 }))
-                } else if (this.arrastre) {
-                    const ancho = this.$refs.lienzo.getBoundingClientRect().width / (this.fin - this.ini + 1)
-                    const pasos = Math.round((this.arrastre.x - ev.clientX) / ancho), objetivo = this.arrastre.ini + pasos
-                    if (objetivo !== this.ini) this.desplazar(objetivo - this.ini)
-                }
-            },
-            soltar(ev) { this.toques.delete(ev.pointerId); if (this.toques.size < 2) this.pellizco = null; if (this.toques.size === 0) this.arrastre = null },
-            dinero(v) { const a = Math.abs(v), t = a >= 1e6 ? (a / 1e6).toLocaleString('es-PE', { maximumFractionDigits: 1 }) + ' M' : Math.round(a / 1000).toLocaleString('es-PE') + ' mil'; return (v < 0 ? '−' : '') + t },
-            soles(v) { return (v < 0 ? '− ' : '') + 'S/ ' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
-            dibujar() {
-                const vis = this.meses.slice(this.ini, this.fin + 1), W = 900, H = 300, iz = 64, de = 12, ar = 26, ab = 30
-                const alto = H - ar - ab, valores = vis.flatMap((m) => [m.ingresos, m.egresos, m.saldo])
-                let max = Math.max(1, ...valores), min = Math.min(0, ...valores)
-                const paso = 10 ** Math.floor(Math.log10((max - min) / 4 || 1)), tic = Math.ceil((max - min) / 4 / paso) * paso
-                max = Math.ceil(max / tic) * tic; min = Math.floor(min / tic) * tic
-                const y = (v) => ar + alto - ((v - min) / (max - min)) * alto, col = (W - iz - de) / vis.length
-                let h = ''
-                for (let v = min; v <= max + 1e-6; v += tic) h += `<line x1="${iz}" x2="${W - de}" y1="${y(v)}" y2="${y(v)}" stroke="var(--fz-borde)" ${v === 0 ? 'stroke-width="1.5"' : ''}/><text x="${iz - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--fz-suave)">${this.dinero(v)}</text>`
-                const puntos = [], cada = Math.ceil(vis.length / 12)
-                vis.forEach((m, i) => {
-                    const x = iz + i * col, w = Math.max(2, col * 0.32), gap = Math.min(4, col * 0.05), x1 = x + col / 2 - w - gap / 2, x2 = x + col / 2 + gap / 2, op = m.proyectado ? 0.35 : 1
-                    h += `<rect x="${x1}" y="${y(m.ingresos)}" width="${w}" height="${Math.max(0, y(0) - y(m.ingresos))}" rx="2" fill="var(--fz-verde)" opacity="${op}"><title>${m.etiqueta}${m.proyectado ? ' (proyectado)' : ''} · ingresos ${this.soles(m.ingresos)}</title></rect>`
-                    h += `<rect x="${x2}" y="${y(m.egresos)}" width="${w}" height="${Math.max(0, y(0) - y(m.egresos))}" rx="2" fill="var(--fz-coral)" opacity="${op}"><title>${m.etiqueta}${m.proyectado ? ' (proyectado)' : ''} · egresos ${this.soles(m.egresos)}</title></rect>`
-                    if (i % cada === 0 || m.negativo) h += `<text x="${x + col / 2}" y="${H - 10}" text-anchor="middle" font-size="11.5" fill="${m.negativo ? 'var(--fz-coral)' : 'var(--fz-suave)'}" font-weight="${m.negativo ? 700 : 400}">${m.etiqueta}${m.proyectado ? '*' : ''}</text>`
-                    if (m.negativo) h += `<rect x="${x + 1}" y="${ar}" width="${col - 2}" height="${alto}" fill="var(--fz-coral)" opacity=".07"/>`
-                    puntos.push([x + col / 2, m.saldo, m])
-                })
-                h += `<polyline points="${puntos.map(([x, v]) => x + ',' + y(v)).join(' ')}" fill="none" stroke="var(--fz-azul)" stroke-width="2.5" stroke-linejoin="round"/>`
-                puntos.forEach(([x, v, m]) => { h += `<circle cx="${x}" cy="${y(v)}" r="${m.negativo ? 5 : 3.2}" fill="${v < 0 ? 'var(--fz-coral)' : 'var(--fz-azul)'}" stroke="var(--fz-elev)" stroke-width="1.5"><title>${m.etiqueta} · saldo ${this.soles(v)}</title></circle>` })
-                const neg = vis.find((m) => m.negativo)
-                if (neg) h += `<text x="${W - de}" y="${ar - 9}" text-anchor="end" font-size="12" font-weight="700" fill="var(--fz-coral)">El saldo se vuelve negativo en ${neg.etiqueta}: ${this.soles(neg.saldo)}</text>`
-                this.$refs.lienzo.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos, egresos y saldo acumulado por mes">${h}</svg>`
-            },
-        })
-    </script>
-    @endassets
+
 </x-filament-panels::page>

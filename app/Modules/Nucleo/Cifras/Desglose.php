@@ -102,7 +102,8 @@ final class Desglose
         if ($visibles !== [] && in_array($visibles[0]['signo'], ['+'], true)) {
             $visibles[0]['signo'] = '';
         }
-        $this->d['boletas'][] = ['titulo' => $titulo, 'lineas' => $visibles, 'resultado' => $resultado, 'porcentaje' => $porcentaje, 'notas' => $notas];
+        $tono = preg_match('/^(Pierdes|Te faltan|Faltan)/u', $resultado) === 1 ? 'coral' : (str_starts_with($resultado, 'Ganas') ? 'verde' : '');
+        $this->d['boletas'][] = ['titulo' => $titulo, 'lineas' => $visibles, 'resultado' => $resultado, 'porcentaje' => $porcentaje, 'notas' => $notas, 'tono' => $tono];
 
         return $this;
     }

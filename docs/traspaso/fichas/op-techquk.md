@@ -35,6 +35,9 @@ y las reglas del negocio.
   (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.
 - **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
   su margen y su causa, y el panel «Del margen presupuestado al real».
+- **MV-154** (ficha y Finanzas) · La caja como una curva: real, esperado (foto del 1 de cada mes) y proyectado desde
+  hoy, con el mes actual al centro y la línea de tiempo continua; lo proyectado incluye las valorizaciones que faltan
+  cobrar y las órdenes sin factura. Reemplaza MV-150.
 - **MV-153** (plataforma) · La nube del margen con dos boletas (hoy y al terminar) y el porqué; ver `op-plataforma.md`.
 - **MV-152** (ficha, Mien y Presupuesto de la empresa) · Fin de año: desde el 15/11 Mien le pide a Gerencia «Fija las
   metas de 2027» (y lo demás que se fija cada año); las metas que faltan vienen sugeridas con su «De dónde sale».
@@ -61,15 +64,32 @@ y las reglas del negocio.
     nota en ámbar «S/ 615 k lleva más de 60 días por cobrar» y el borde ámbar.
   - **Margen real** «−8.9 %»: coral si es negativo, ámbar si está bajo la meta, verde si la alcanza; la nota «perdiendo
     S/ 262 k · meta 15.0 %» y el borde del mismo color.
-- **«La caja de los próximos 6 meses» (MV-150), a todo lo ancho:** arriba «hoy en el banco S/ 256 k · colchón S/ 50 k»
-  y, si algún mes queda corto, la frase en coral «En febrero te quedarías con − S/ 139 k: S/ 189 k menos que el
-  colchón». Seis columnas (este mes y los cinco que siguen), cada una como una cuenta: **Entra + 1.35 M** (verde), **Sale
-  − 801 k** (coral), una rayita y **Queda 816 k** (más grande). Queda = lo que había al empezar el mes + entra − sale.
-  El mes bajo el colchón: fondo y borde coral suave y su «Queda» en coral; a menos del doble del colchón, su «Queda» en
-  ámbar. Debajo, una línea delgada de apoyo con lo que queda cada mes contra la línea punteada del colchón («colchón 50
-  k»), con el punto del primer mes corto en coral; sin barras. «Toca un mes para ver qué entra y qué sale»: su nube con
-  la cuenta («787,013 + 0 − 926,218 = −139,205»), los términos (al empezar, entra, sale) y cada cobro y pago (quién,
-  qué, fecha, monto), los servicios y la planilla de los meses que vienen con «proyectado».
+- **«La caja mes a mes» (MV-154, reemplaza las seis columnas de MV-150), a todo lo ancho:** arriba «hoy en el banco
+  S/ 256 k · colchón S/ 50 k», la leyenda (Real: línea continua; Esperado: azul punteada; Proyectado desde hoy: de
+  puntos) y el botón **Hoy**. Si algún mes que viene queda corto, la alerta en coral, sin signos menos: «En febrero te
+  quedarías con S/ 33 k, S/ 17 k menos que el colchón.» (o, si falta plata: «En febrero te faltan S/ X: tienes que
+  pagar S/ Y y vas a tener S/ Z. Para no bajar del colchón, consigue S/ W antes.»).
+  - **La curva:** el saldo en el banco al cierre de cada mes. Real hasta hoy (los cierres pasados y el punto dorado de
+    hoy, con su marca vertical dorada «hoy»); desde hoy, el proyectado. El esperado, en azul, de la foto del 1 de cada
+    mes. Abajo, el colchón como franja coral suave con su línea punteada («bajo el colchón · S/ 50 k»); el punto de un
+    mes que cae ahí, más grande y en coral.
+  - **La línea de tiempo** es continua entre años: debajo, el nombre corto de cada mes (el actual en negrita) y, al
+    cambiar de año, una marca vertical tenue con «2026 | 2027». Se ven 11 meses (7 en pantallas angostas) con el actual
+    al centro. Se navega de a un mes con transición suave: flechas ‹ › a los costados, arrastrando o deslizando, la
+    rueda en horizontal (o Shift + rueda) y las flechas del teclado. Hacia atrás hasta el primer mes con datos (la
+    primera foto guardada); hacia adelante, 12 meses. Las líneas siguen fuera de la vista.
+  - **Al pasar por un mes:** una guía vertical y, debajo de la curva, cuatro datos: el saldo (Real al cierre, Hoy o
+    Proyectado; coral si queda bajo el colchón), Esperado, Diferencia (verde si fue mejor, coral si peor) y Entra · sale
+    (verde si entró más de lo que salió); y la frase: «En octubre terminaste con S/ 231 k, S/ 40 k menos de lo que se
+    esperaba.» / «Hoy tienes S/ 256 k. Si todo sigue como va, al cierre de diciembre tendrías S/ 821 k, lo que se
+    esperaba.» / «Si todo sigue como va, en febrero tendrías S/ 33 k, S/ 346 k menos de lo que se esperaba; S/ 17 k
+    menos que el colchón.» Sin pasar por ninguno, los del mes actual.
+  - **Clic en un mes:** su nube (boleta, MV-153): «Al empezar el mes», + lo que entra y − lo que sale agrupado
+    (Facturas por cobrar, Valorizaciones por cobrar, Facturas por pagar, Órdenes sin factura, Planilla, Servicios; en un
+    mes pasado, Cobros y Pagos), «= Te quedan S/ …» (o «Te faltan», en coral; «Terminaste con» en uno pasado), «Se
+    esperaba S/ … · diferencia …», el porqué (la frase del mes y qué pesa más en lo que sale) y cada renglón con su
+    «proyectado» si no tiene factura.
+- Caja y bancos (Finanzas) muestra la misma curva, con el mismo cálculo (ficha `t5-finanzas.md`).
 - **«Lo que viene»** va debajo, en dos columnas.
 - **Las líneas de «Lo que viene» (MV-147, MV-148):** cada línea lleva a lo que nombra, en otra pestaña: Oportunidades ponderadas →
   Oportunidades filtradas por las etapas abiertas; Contratos por firmar → Contratos con el filtro «Por completar» (si es
@@ -150,6 +170,16 @@ La portada solo lee.
   vigentes que vencen en los próximos 30 días.
 
 ## Supuestos sin confirmar
+
+- **MV-154, la proyección:** lo que falta valorizar de cada contrato vigente (monto vigente sin IGV − lo valorizado)
+  se reparte por igual desde este mes (o el siguiente, si ya se valorizó este) hasta el mes de su fin (inicio + plazo;
+  si ya pasó, todo este mes), con IGV, y se cobra con el promedio de días de cobro de esa entidad en los últimos 12
+  meses (o 30). Lo valorizado sin factura todavía se cobra a ese plazo desde la última valorización aprobada. No hay
+  cuotas pactadas registradas en los contratos (la forma de pago es texto): no entran. Las órdenes recibidas o aprobadas
+  de los últimos 120 días sin factura se pagan 30 días después de su entrega, con 18 % de IGV. La proyección no
+  inventa ventas nuevas: sin contratos nuevos, la curva baja al final de 2027.
+- **MV-154, lo real:** el cierre de cada mes pasado se cuenta hacia atrás desde el saldo de hoy (así siempre cuadra
+  con los movimientos); no se guarda aparte.
 
 - **MV-152:** cómo se ajusta la venta por «lo que hay en camino»: el promedio entre lo vendido y el camino ponderado
   (sin historial de cuánto del camino se firma). El margen sugerido no baja de la meta anterior. Los días de cobro son

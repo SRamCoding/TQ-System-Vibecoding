@@ -24,6 +24,7 @@ use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
 use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +49,13 @@ final class FinanzasServiceProvider extends ServiceProvider
         PendientesFinanzas::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap(['fondo_gasto' => Models\FondoGasto::class, 'comprobante' => Models\Comprobante::class, 'fondo' => Models\Fondo::class, 'factoring' => Models\Factoring::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        // MV-154: la foto de la proyección de caja, el primer día de cada mes.
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\FotoDeCaja::class]);
+        }
+        $this->callAfterResolving(Schedule::class, function (Schedule $programa): void {
+            $programa->command(Console\FotoDeCaja::class)->monthlyOn(1, '00:30')->timezone('America/Lima')->withoutOverlapping()->onOneServer();
+        });
         $this->loadViewsFrom(__DIR__.'/resources/views', 'finanzas');
         // MV-125: las direcciones de las cajas de antes llevan a las nuevas.
         foreach (['facturas-proveedor' => 'por-pagar', 'tablero-pagos' => 'por-pagar', 'flujo-caja' => 'caja-bancos', 'rendiciones' => 'fondos', 'servicios-vigencia' => 'servicios-recurrentes'] as $antes => $ahora) {

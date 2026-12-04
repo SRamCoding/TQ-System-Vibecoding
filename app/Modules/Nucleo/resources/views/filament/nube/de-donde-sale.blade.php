@@ -59,7 +59,8 @@
     </style>
     <div class="tq-nb-cab"><h3><span>{{ $d['titulo'] }}</span>@if ($d['valor'] !== '')<b>{{ $d['valor'] }}</b>@endif</h3></div>
     @foreach ($d['boletas'] ?? [] as $b)
-        @php([$palabra, $cifra] = array_pad(explode(' ', $b['resultado'], 2), 2, ''))
+        @php($k = mb_strpos($b['resultado'], 'S/ '))
+        @php([$palabra, $cifra] = $k === false ? [$b['resultado'], ''] : [trim(mb_substr($b['resultado'], 0, $k)), mb_substr($b['resultado'], $k)])
         <section class="tq-nb-boleta">
             @php([$t1, $t2] = array_pad(explode(' · ', $b['titulo'], 2), 2, null))
             <h4>{{ $t1 }}@if ($t2)<span> · {{ $t2 }}</span>@endif</h4>
@@ -68,7 +69,7 @@
                     @if ($t['origen'] !== '' || $t['url'])<small>{{ $t['origen'] }}@if ($t['url']) · <a href="{{ $t['url'] }}" target="_blank" data-aparte>Ver</a>@endif</small>@endif</div>
             @endforeach
             <div class="tq-nb-raya"></div>
-            <div class="tq-nb-total" data-tono="{{ in_array($palabra, ['Pierdes', 'Faltan', 'Te faltan'], true) ? 'coral' : (in_array($palabra, ['Ganas'], true) ? 'verde' : '') }}"><span>=</span><span>{{ $cifra === '' ? '' : $palabra }}</span><span class="monto">{{ $cifra === '' ? $palabra : $cifra }}</span></div>
+            <div class="tq-nb-total" data-tono="{{ $b['tono'] ?? '' }}"><span>=</span><span>{{ $cifra === '' ? '' : $palabra }}</span><span class="monto">{{ $cifra === '' ? $palabra : $cifra }}</span></div>
             @if ($b['porcentaje'])<p class="tq-nb-pct">{{ $b['porcentaje'] }}</p>@endif
             @foreach ($b['notas'] as $nota)<p class="tq-nb-nota">{{ $nota }}</p>@endforeach
         </section>

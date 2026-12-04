@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Tableros\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -46,7 +47,7 @@ final class AsiVaTechquk extends Page
     {
         $d = app(Datos::class);
 
-        return ['cifras' => $d->cifras(Datos::anio()), 'caja' => $d->caja(), 'viene' => $d->loQueViene()];
+        return ['cifras' => $d->cifras(Datos::anio()), 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene()];
     }
 
     /** MV-146: la nube «De dónde sale» de cada cifra (el mismo cálculo que la cifra). */
@@ -56,7 +57,7 @@ final class AsiVaTechquk extends Page
 
         return match (true) {
             str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
-            str_starts_with($clave, 'mes-') => app(Datos::class)->desgloseMes(substr($clave, 4)),
+            str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
             default => app(Datos::class)->desglose(Datos::anio(), $clave),
         };
     }

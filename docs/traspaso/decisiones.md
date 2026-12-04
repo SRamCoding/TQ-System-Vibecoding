@@ -1452,7 +1452,7 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Dijo Sebastián:** (observaciones-13, punto 7) Finanzas «no se entiende»: seis cajas de tablas sueltas o vistas mínimas. «Que Finanzas cuente el camino del dinero que sale —llega la factura → se programa → se paga → se concilia con el banco → va al contador— con el mismo lenguaje visual de Gerencia de proyectos y Demanda y selección»; «de seis cajas a cinco»: 1. Por pagar (tablero de tres columnas que se arrastran, a Programado con fecha y cuenta, a Pagado con número de operación, orden guardado, panel de la factura), 2. Caja y bancos (tarjetas por cuenta, gráfico de barras del flujo con lo proyectado suave, la línea del saldo y el mes negativo en coral, movimientos con «Por conciliar» y «Conciliados»), 3. Fondos y rendiciones, 4. Servicios recurrentes, 5. Para el contador (una tarjeta por mes, estado, descargas y avisos). Sobre el lienzo (`lienzos/finanzas/finanzas.html`): «Así me gusta, constrúyelo; en el gráfico de barras que se puedan hacer zoom, acercar y alejar».
 - **Decisión:** lo dicho, como el lienzo, con zoom en el gráfico (botones, rueda, pellizco y arrastrar). Reemplaza las seis cajas de Finanzas (MV-021 en lo que toca a Facturas de proveedor).
 - **Alcance:** cruza módulos (navegación del núcleo: `Proceso::cajas()` de Finanzas; el flujo lo usan los tableros)
-- **Estado:** vigente
+- **Estado:** en parte reemplazada por MV-154 (el gráfico de Caja y bancos es la curva de caja)
 - **Commit:** el de «Observación 13.7: Finanzas en cinco cajas (MV-125)»
 
 ### MV-126 · 2026-12-03 · Mien responde «¿qué tengo que hacer hoy?», sobre un registro único de pendientes
@@ -1846,7 +1846,7 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Decisión:** lo dicho. El detalle de cada mes sale con las mismas reglas que el flujo de caja (`detalleDelMes`), así
   que cuadra con sus totales. Caja y bancos de Finanzas no cambia: su gráfico es otro (con zoom, MV-125).
 - **Alcance:** ficha de la portada Techquk
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-154 (la caja como curva)
 - **Commit:** el de «Observación 16.6: la caja de los próximos 6 meses como una cuenta (MV-150)»
 
 ### MV-151 · 2026-12-04 · «Así va Techquk» en medio de las cajas
@@ -1899,3 +1899,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma
 - **Estado:** vigente
 - **Commit:** el de «Observación 17.1: la nube como boleta, con el porqué (MV-153)»
+
+### MV-154 · 2026-12-04 · La caja como una curva: lo esperado contra lo real, con el mes actual al centro
+
+- **Ficha:** `fichas/op-techquk.md` (y Caja y bancos en `fichas/t5-finanzas.md`)
+- **Dijo Sebastián:** (observaciones-17, punto 2, diseño validado) «reemplazar las columnas por una curva del saldo en
+  el banco, mes a mes: Tres líneas: Real …; Esperado …; Proyectado desde hoy …» «Lo esperado se guarda: al empezar
+  cada mes, el sistema guarda una foto de la proyección de caja de los meses que vienen …» «El colchón como una franja
+  coral suave abajo …; una marca vertical dorada “hoy”.» «Una línea de tiempo continua a través de los años … El mes
+  actual siempre al centro … flechas ‹ ›, arrastrar o deslizar …, y la rueda del mouse en horizontal …» «Pasar el mouse
+  por un mes: una guía vertical y, debajo de la curva, cuatro datos …; y una frase … Clic en un mes: la nube …» «La
+  frase de alerta … dicha como falta y sin signos menos …» «Lo proyectado incluye lo que se espera cobrar aunque aún no
+  tenga factura: las valorizaciones futuras …, con el plazo de pago habitual de cada entidad (o 30 días …), y las cuotas
+  pactadas de contratos; y en lo que sale, los compromisos sin factura (órdenes emitidas, planilla, servicios).»
+  «Alcance: … Caja y bancos usa la misma curva y la misma proyección.»
+- **Decisión:** lo dicho, con una sola proyección para toda la app y la foto del 1 de cada mes (tarea programada). Las
+  cuotas pactadas no entran porque los contratos no las registran (supuesto en la ficha). Reemplaza MV-150 y, en Caja y
+  bancos, el gráfico con zoom de MV-125.
+- **Alcance:** cruza módulos (portada Techquk, Finanzas, la regla del colchón y Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 17.2: la caja como una curva, esperado contra real (MV-154)»

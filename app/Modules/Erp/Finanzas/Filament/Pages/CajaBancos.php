@@ -6,7 +6,9 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Models\MovimientoCaja;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use BackedEnum;
 
 /**
@@ -17,6 +19,8 @@ use BackedEnum;
  */
 final class CajaBancos extends Base
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'caja-bancos';
 
     protected static ?string $title = 'Caja y bancos';
@@ -52,8 +56,16 @@ final class CajaBancos extends Base
         $cuentas = $t->cuentas();
         $actual = collect($cuentas)->firstWhere('cuenta', $this->cuenta);
 
-        return ['cuentas' => $cuentas, 'grafico' => $t->grafico(), 'movimientos' => $t->movimientos($this->cuenta, $this->conciliados),
+        return ['cuentas' => $cuentas, 'curva' => app(ProyeccionCaja::class)->curva(), 'movimientos' => $t->movimientos($this->cuenta, $this->conciliados),
             'porConciliar' => $actual['por_conciliar'] ?? 0, 'conciliadosN' => MovimientoCaja::query()->where('cuenta', $this->cuenta)->where('conciliado', true)->count(),
             'puede' => self::puede(FinanzasService::PERMISO_PAGAR)];
+    }
+
+    /** MV-154: la nube de un mes de la curva (la misma de la portada Techquk). */
+    protected function desglose(array $arguments): ?array
+    {
+        $clave = (string) ($arguments['clave'] ?? '');
+
+        return str_starts_with($clave, 'mes-') ? app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)) : null;
     }
 }
