@@ -25,11 +25,15 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
+use Livewire\Attributes\Url;
 use RuntimeException;
 
 /**
- * MVP rápido (ficha t2-presupuesto-empresa): el presupuesto de la empresa del año: sus líneas por sede y rubro con los
- * doce meses, el comparativo por sede y mes con sus alertas, y los botones Registrar gasto directo, Traspasar y Aprobar.
+ * MVP rápido (ficha t2-presupuesto-empresa): el presupuesto de la empresa del año, con los botones Registrar gasto
+ * directo, Traspasar y Aprobar. Observación 16.2.4 (MV-143): arriba las cifras del año; chips por ciudad de la sede y
+ * «Pasados»; una tarjeta por rubro y sede con su % usado; clic: su panel con los meses, sus gastos y sus traspasos.
+ * «Ver como grilla de 12 meses» deja la vista de antes (la grilla y el comparativo).
  */
 final class PresupuestoDeLaEmpresa extends Page implements HasTable
 {
@@ -42,6 +46,13 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
     public int $anio = 2026;
+
+    #[Url(except: 'tarjetas')]
+    public string $vista = 'tarjetas';
+
+    /** Chip: '' (todas), una ciudad, 'Empresa' o 'pasados'. */
+    #[Url(except: '')]
+    public string $chip = '';
 
     public static function canAccess(): bool
     {
@@ -71,10 +82,57 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     {
         $hasta = $this->anio < (int) Calendario::ahora()->format('Y') ? 12 : (int) Calendario::ahora()->format('n');
 
-        return $schema->components([
+        $tarjetas = View::make('presupuestos::empresa.tarjetas')->viewData(fn (): array => $this->datosTarjetas());
+
+        return $schema->components($this->vista === 'grilla' ? [
+            View::make('presupuestos::empresa.alternar')->viewData(['vista' => 'grilla']),
             EmbeddedTable::make(),
             View::make('presupuestos::empresa.comparativo')->viewData(['filas' => $this->servicio()->comparativo($this->anio, $hasta)]),
-        ]);
+        ] : [$tarjetas]);
+    }
+
+    /** @return array<string, mixed> */
+    private function datosTarjetas(): array
+    {
+        $lineas = $this->servicio()->porLinea($this->anio);
+        $mes = $this->anio < (int) Calendario::ahora()->format('Y') ? 12 : (int) Calendario::ahora()->format('n');
+        $suma = fn (array $ls, string $k, ?int $hasta = null, ?int $solo = null): string => array_reduce($ls, fn (string $a, array $l): string => bcadd($a, $solo !== null ? $l['meses'][$solo - 1][$k]
+            : ($hasta === null ? $l[$k] : array_reduce(array_slice($l['meses'], 0, $hasta), fn (string $b, array $m): string => bcadd($b, $m[$k], 2), '0')), 2), '0');
+        $ciudades = array_values(array_unique(array_column($lineas, 'ciudad')));
+        $visibles = array_values(array_filter($lineas, fn (array $l): bool => match (true) {
+            $this->chip === '' => true, $this->chip === 'pasados' => $l['pct'] > 100, default => $l['ciudad'] === $this->chip
+        }));
+
+        return ['lineas' => $visibles, 'todas' => $lineas, 'ciudades' => $ciudades, 'mes' => $mes, 'chip' => $this->chip,
+            // Lo esperado a hoy: los meses que pasaron y la parte del mes actual que va.
+            'anual' => $suma($lineas, 'presupuestado'), 'gastado' => $suma($lineas, 'gastado'),
+            'esperado' => bcadd($suma($lineas, 'presupuestado', $mes - 1), bcmul($suma($lineas, 'presupuestado', null, $mes), (string) round($this->anio < (int) Calendario::ahora()->format('Y') ? 1 : Calendario::ahora()->day / Calendario::ahora()->daysInMonth, 4), 2), 2),
+            'mesPres' => $suma($lineas, 'presupuestado', null, $mes), 'mesGasto' => $suma($lineas, 'gastado', null, $mes),
+            'pasados' => count(array_filter($lineas, fn (array $l): bool => $l['pct'] > 100)), 'presupuesto' => $this->presupuesto()];
+    }
+
+    public function verComo(string $vista): void
+    {
+        $this->vista = $vista === 'grilla' ? 'grilla' : 'tarjetas';
+    }
+
+    public function elegirChip(string $chip): void
+    {
+        $this->chip = $this->chip === $chip ? '' : $chip;
+    }
+
+    /** Clic en una tarjeta: los meses del rubro (presupuesto contra gasto), sus gastos directos y sus traspasos. */
+    public function lineaAction(): Action
+    {
+        return Action::make('linea')->slideOver()->modalWidth('2xl')
+            ->modalHeading(fn (array $arguments): string => (string) (collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0))['rubro'] ?? 'Rubro'))
+            ->modalDescription(fn (array $arguments): string => (string) (collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0))['sede'] ?? ''))
+            ->modalContent(function (array $arguments) {
+                $l = collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0));
+
+                return $l === null ? new HtmlString('<p>Ese rubro ya no está.</p>') : view('presupuestos::empresa.panel-linea', ['l' => $l, 'gastos' => $this->servicio()->gastosDeLinea($l['id'], $this->anio), 'traspasos' => $this->servicio()->traspasosDeLinea($l['id'])]);
+            })
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
     }
 
     public function table(Table $table): Table

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +28,20 @@ final class TechqukCasosSeeder extends Seeder
                 DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => $antes, 'despues' => $valor, 'motivo' => 'Revisión de medio año', 'user_id' => $gerente, 'created_at' => '2026-07-01 09:00:00']);
             }
         }
+        // MV-143: el presupuesto de la empresa con dos rubros pasados y uno por llegar (gastos directos de diciembre).
+        $presupuesto = app(PresupuestoEmpresaService::class);
+        foreach ([[1, 'Movilidad y viáticos', '5000.00', 'Viáticos de la visita de obra a Valle Norte', 'Transportes Norte Express S.A.C.'],
+            [null, 'Publicidad y ferias', '2000.00', 'Stand en la feria de seguridad electrónica', 'Ferias del Norte E.I.R.L.'],
+            [1, 'Útiles y suministros de oficina', '450.00', 'Útiles de fin de año', 'Librería Central S.R.L.']] as [$sede, $rubro, $monto, $desc, $prov]) {
+            if (DB::table('gastos_demo')->where('descripcion', $desc)->exists()) {
+                continue;
+            }
+            $cc = DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro', $rubro)->where(fn ($q) => $sede === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sede))->value('centro_costo_id');
+            if ($cc !== null) {
+                $presupuesto->gastoDirecto($sede, $rubro, (int) $cc, CarbonImmutable::parse('2026-12-02'), $monto, $monto, $desc, $prov, 'Se pasó del presupuesto del mes (demo)');
+            }
+        }
+
         // Metas por tipo de negocio (línea de solución).
         foreach ([['SOFTWARE', 'ventas', '1800000.00'], ['VIDEOVIGILANCIA', 'margen', '18.00']] as [$linea, $clave, $valor]) {
             $l = DB::table('lineas_solucion')->where('codigo', $linea)->value('id');

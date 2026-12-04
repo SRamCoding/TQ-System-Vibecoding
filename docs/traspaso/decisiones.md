@@ -1707,3 +1707,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (navegación: caja `metas` en Techquk; Finanzas lee la meta de cobro)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.2.3: Metas del año (MV-142)»
+
+### MV-143 · 2026-12-04 · Presupuesto de la empresa en tarjetas por rubro y sede
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-16, punto 2.4) «Arriba: Presupuesto del año, Gastado a la fecha (con “89 % · lo
+  esperado 92 %”), el mes actual (gastado de su presupuesto), Rubros pasados (coral). Botones “Registrar gasto
+  directo” y “Traspasar” arriba a la derecha; “Aprobar” donde corresponda. Chips por sede (Todas, Chiclayo, Lima…) y
+  “Pasados”. Una tarjeta por rubro y sede en tres columnas: nombre, sede, una etiqueta con el % usado (coral si pasó el
+  100 %, ámbar desde el 95 %, gris si no), una barra y “S/ gastado de S/ presupuestado”. Clic: panel con los meses del
+  rubro (barras mensuales de presupuesto contra gasto), sus gastos directos y sus traspasos. “Ver como grilla de 12
+  meses” deja la vista de hoy como alternativa.»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.4: Presupuesto de la empresa en tarjetas (MV-143)»

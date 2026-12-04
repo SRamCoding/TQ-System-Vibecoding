@@ -1,7 +1,7 @@
 # Ficha · Presupuesto de la empresa por sede y mes (2.13)
 
-- **Estado:** aprobada (MV-009)
-- **Versión:** v1
+- **Estado:** en curso (v2, observaciones-16; la v1 quedó aprobada, MV-009)
+- **Versión:** v2 (las tarjetas por rubro y sede, MV-143)
 - **Tramo de la ruta:** T2
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t2-presupuesto-empresa-v1`
 - **Fuentes del diseño:** `docs/planes/activos/2026-11-16-presupuesto-empresa.md` (objetivo, alcance y sus D1 a D6,
@@ -17,6 +17,8 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
 
 ## Decisiones de Sebastián
 
+- **MV-143** (ficha) · El presupuesto de la empresa con cifras arriba, chips por sede y «Pasados», una tarjeta por rubro y
+  sede con su % usado y su panel (meses, gastos directos y traspasos); la grilla de 12 meses queda como alternativa.
 Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 
 - **D2** · Se presupuesta por sede, no por centro de costo; el gasto directo lleva además su sede.
@@ -26,6 +28,21 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 
 ## Pantallas y navegación
+
+- **Vista de tarjetas (MV-143, la de siempre al entrar):** en la barra del proceso Techquk, «Presupuesto de la
+  empresa». Debajo del subtítulo («Aprobado (base) el 05/01/2026») y los botones **Registrar gasto directo** y
+  **Traspasar** (y **Aprobar** si está en borrador), cuatro cifras: **Presupuesto del año** «S/ 338.2 k · aprobado ·
+  13 rubros»; **Gastado a la fecha** con barra fina y «94 % · lo esperado 94 %» (ámbar si va por encima de lo
+  esperado; lo esperado = los meses que pasaron más la parte del mes que va); **el mes actual** «Diciembre S/ 7.5 k
+  de S/ 24.4 k presupuestado» (ámbar desde el 95 %, coral si pasa el 100 %); **Rubros pasados** en coral (clic: los
+  muestra). Chips: **Todas · 13**, una por ciudad de sede (**Chiclayo · 6**, **Lima · 3**) y **Empresa · 4** (las líneas
+  de todas las sedes), y **Pasados · 2** en coral; a la derecha **Ver como grilla de 12 meses** (y desde la grilla, **Ver
+  como tarjetas**). Una tarjeta por rubro y sede, en tres columnas: rubro, sede (y ciudad), una etiqueta con el % usado
+  (coral si pasó el 100 %, ámbar desde el 95 %, gris si no), una barra y «S/ 30,896.00 de S/ 28,200.00». Clic: panel
+  con el total y su %, **Mes a mes** (por mes una barra gris del presupuesto y una del gasto, coral si lo pasa, y
+  «2,496 / 2,400»), **Gastos directos** (descripción, fecha, número, proveedor, monto y, si pasó el saldo, el motivo en
+  coral) y **Traspasos** (salió hacia / entró desde, mes, motivo y monto, en coral o verde). La vista y el chip quedan en
+  la URL.
 
 - **Inicio:** caja «Presupuesto de la empresa» en el área ERP.
 - **Presupuesto de la empresa** `/presupuesto-empresa`: subtítulo con el estado («Aprobado (base) el 05/01/2026 · los
@@ -65,6 +82,11 @@ Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-143:** «gastado» es lo comprometido de los gastos directos (lo mismo que controla el saldo de la sede). Los
+  chips agrupan por la ciudad de la sede (dos sedes de Chiclayo van juntas). Demo (`TechqukCasosSeeder`): gastos de
+  diciembre que dejan Movilidad y viáticos de Chiclayo en 110 %, Publicidad y ferias en 112 % y Útiles de Chiclayo en
+  96 %.
 
 - Las sedes son las de la ficha de Techquk en Personas y empresas; los rubros, una lista fija.
 - El control compara el comprometido (no el ejecutado) con el saldo.
