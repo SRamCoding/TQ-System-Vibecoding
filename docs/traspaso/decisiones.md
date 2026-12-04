@@ -1738,3 +1738,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Cierre; el aviso en Cotizaciones y Presupuestos; IA)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.2.5: Lo aprendido como lecciones (MV-144)»
+
+### MV-145 · 2026-12-04 · Reglas del negocio en frases
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (y `op-techquk.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 2.6) «Cada regla escrita como una frase en lenguaje humano, con sus
+  valores resaltados en azul: “Una cotización con margen menor a 12 % necesita la aprobación de Gerencia.” “Una orden
+  de compra mayor a S/ 20,000 la aprueba el jefe de proyecto; mayor a S/ 80,000, también Gerencia.” “Avisar a Tesorería
+  cuando el saldo proyectado de un mes baje de S/ 50,000.”» «Chips por tema (Aprobaciones, Márgenes, Caja, Alertas,
+  Personal…). Debajo de cada regla: quién la cambió, cuándo, el valor anterior y a cuántas cosas abiertas afecta hoy.
+  Botón “Cambiar”: muestra antes de guardar qué va a cambiar (“2 cotizaciones abiertas pasarían a necesitar
+  aprobación”). Historial completo.»
+- **Decisión:** lo dicho. Las reglas viven en parámetros; la de las órdenes de compra pasa a controlar de verdad quién
+  aprueba según el monto.
+- **Alcance:** cruza módulos (núcleo: registro de reglas; Cotizaciones, Compras, Finanzas, Presupuestos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.6: Reglas del negocio en frases (MV-145)»

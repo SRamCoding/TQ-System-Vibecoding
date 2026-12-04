@@ -110,6 +110,8 @@ final class CotizacionesServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
+        \App\Modules\Crm\Cotizaciones\Reglas\ReglasCotizaciones::declarar($this->app->make(\App\Modules\Nucleo\Reglas\RegistroReglas::class));
         // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
         BuscablesCotizaciones::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.

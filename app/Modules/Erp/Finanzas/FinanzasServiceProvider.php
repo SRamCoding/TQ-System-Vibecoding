@@ -38,6 +38,8 @@ final class FinanzasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
+        \App\Modules\Erp\Finanzas\Reglas\ReglasFinanzas::declarar($this->app->make(\App\Modules\Nucleo\Reglas\RegistroReglas::class));
         // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
         BuscablesFinanzas::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.

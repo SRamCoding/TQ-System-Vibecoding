@@ -134,6 +134,8 @@ final class PresupuestosServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
+        \App\Modules\Erp\Presupuestos\Reglas\ReglasPresupuestos::declarar($this->app->make(\App\Modules\Nucleo\Reglas\RegistroReglas::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesPresupuestos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap([

@@ -325,6 +325,7 @@ use App\Modules\Nucleo\Preferencias\RegistroPreferencias;
 use App\Modules\Nucleo\RegistroAcciones\RegistroAcciones;
 use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
+use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Respaldos\FrecuenciaRespaldo;
 use App\Modules\Nucleo\Respaldos\Respaldador;
 use App\Modules\Nucleo\Respaldos\RespaldadorSpatie;
@@ -421,6 +422,8 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->app->singleton(RegistroPendientesMien::class);
         // Observación 15.7 (MV-134): lo que encuentra el buscador de arriba; cada módulo registra lo suyo.
         $this->app->singleton(RegistroBuscador::class);
+        // Observación 16.2.6 (MV-145): las reglas del negocio en frases; cada módulo declara las suyas.
+        $this->app->singleton(RegistroReglas::class);
         $this->app->singleton(RegistroResumenesAprobacion::class);
         $this->app->singleton(RegistroPestanasFicha::class);
         // Por petición: `once()` guarda ahí los posibles duplicados, que la portada y el filtro piden juntos (plan 1.4m).
@@ -736,7 +739,7 @@ final class NucleoServiceProvider extends ServiceProvider
     {
         $this->app->make(RegistroPantallas::class)->registrar(
             'app',
-            paginas: [Configuracion::class, Filament\Pages\QueAlimentaMien::class, Filament\Clusters\Listas::class, Filament\Clusters\ReglasNegocio::class, Catalogos::class, Alertas::class, InteligenciaArtificial::class, Seguridad::class, MisPreferencias::class, VistaPreviaFechas::class, RenovarClave::class, FaltaGerenteGeneral::class, MisDatos::class, Mien::class, Filament\Pages\PortadaProceso::class, MisAvisos::class, MisAprobaciones::class, SaludDelSistema::class, ConfiguracionInicial::class, RolesPermisos::class, Filament\Pages\SolicitudesPermiso::class, Filament\Pages\TicketsAyuda::class],
+            paginas: [Configuracion::class, Filament\Pages\QueAlimentaMien::class, Filament\Clusters\Listas::class, Filament\Clusters\ReglasNegocio::class, Filament\Clusters\ReglasNegocio\Pages\ReglasEnFrases::class, Catalogos::class, Alertas::class, InteligenciaArtificial::class, Seguridad::class, MisPreferencias::class, VistaPreviaFechas::class, RenovarClave::class, FaltaGerenteGeneral::class, MisDatos::class, Mien::class, Filament\Pages\PortadaProceso::class, MisAvisos::class, MisAprobaciones::class, SaludDelSistema::class, ConfiguracionInicial::class, RolesPermisos::class, Filament\Pages\SolicitudesPermiso::class, Filament\Pages\TicketsAyuda::class],
             recursos: [ParametroResource::class, Filament\Resources\Parametros\ParametroNegocioResource::class, TipoCambioResource::class, EstadoResource::class, MotivoResource::class, SerieDocumentoResource::class, ReglaAprobacionResource::class, PartyResource::class, UsuarioResource::class, UnidadOrganizativaResource::class, ConflictoResource::class, IncompatibilidadResource::class],
         );
     }

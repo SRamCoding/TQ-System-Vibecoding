@@ -23,6 +23,7 @@ use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Numeracion\FormatoNumeracion;
 use App\Modules\Nucleo\Services\ImputacionService;
 use App\Modules\Nucleo\Services\NumeracionService;
+use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +45,9 @@ final readonly class ComprasService
     public const string PERMISO_APROBAR = 'erp.compras.aprobar';
 
     public const string PERMISO_COMPRAR = 'erp.compras.comprar';
+
+    /** MV-145: aprobar órdenes desde el monto de Gerencia (regla «Una orden de compra mayor a … la aprueba …»). */
+    public const string PERMISO_APROBAR_GERENCIA = 'erp.compras.aprobar-gerencia';
 
     public const array ESTADOS_REQ = ['borrador' => 'Borrador', 'por_aprobar' => 'Por aprobar', 'aprobado' => 'Aprobado', 'rechazado' => 'Rechazado', 'atendido' => 'Atendido'];
 
@@ -331,6 +335,19 @@ final readonly class ComprasService
 
             if ($orden->estado !== 'borrador') {
                 throw new RuntimeException("La orden {$orden->codigo} ya está ".mb_strtolower(self::ESTADOS_ORDEN[$orden->estado]).'.');
+            }
+
+            // MV-145: quién aprueba según el monto (sin IGV): desde el de Gerencia, solo Gerencia; desde el del jefe, el jefe
+            // del proyecto de la orden o Gerencia.
+            $total = array_reduce($orden->lineas->all(), fn (string $a, $l): string => bcadd($a, (string) $l->subtotal, 2), '0');
+            $parametros = app(ParametrosService::class);
+            $esGerencia = $quien->can(self::PERMISO_APROBAR_GERENCIA);
+            if (! $esGerencia && bccomp($total, $parametros->decimal('compras.orden_aprueba_gerencia_desde'), 2) > 0) {
+                throw new RuntimeException("La orden {$orden->codigo} pasa de S/ ".number_format((float) $parametros->decimal('compras.orden_aprueba_gerencia_desde'), 0).': la aprueba Gerencia.');
+            }
+            if (! $esGerencia && bccomp($total, $parametros->decimal('compras.orden_aprueba_jefe_desde'), 2) > 0
+                && (int) DB::table('proyectos')->where('id', $orden->proyecto_id)->value('jefe_proyecto_user_id') !== (int) $quien->id) {
+                throw new RuntimeException("La orden {$orden->codigo} pasa de S/ ".number_format((float) $parametros->decimal('compras.orden_aprueba_jefe_desde'), 0).': la aprueba el jefe del proyecto.');
             }
 
             $excesos = $this->excesos($orden);

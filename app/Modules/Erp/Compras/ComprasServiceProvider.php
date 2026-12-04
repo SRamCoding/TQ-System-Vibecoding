@@ -12,6 +12,7 @@ use App\Modules\Erp\Compras\Models\Orden;
 use App\Modules\Erp\Compras\Models\OrdenLinea;
 use App\Modules\Erp\Compras\Models\Requerimiento;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
+use App\Modules\Erp\Compras\Reglas\ReglasCompras;
 use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\PreciosService;
@@ -27,6 +28,7 @@ use App\Modules\Nucleo\Parties\PestanaFicha;
 use App\Modules\Nucleo\Parties\RegistroPestanasFicha;
 use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
+use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -42,6 +44,8 @@ final class ComprasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
+        ReglasCompras::declarar($this->app->make(RegistroReglas::class));
         // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
         BuscablesCompras::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
@@ -55,11 +59,15 @@ final class ComprasServiceProvider extends ServiceProvider
         $permisos->declarar(ComprasService::PERMISO_VER, 'Ver requerimientos, órdenes y almacén');
         $permisos->declarar(ComprasService::PERMISO_REQUERIR, 'Hacer requerimientos');
         $permisos->declarar(ComprasService::PERMISO_APROBAR, 'Aprobar requerimientos y órdenes');
+        $permisos->declarar(ComprasService::PERMISO_APROBAR_GERENCIA, 'Aprobar órdenes de compra grandes (Gerencia)');
         $permisos->declarar(ComprasService::PERMISO_COMPRAR, 'Cotizar, adjudicar, recibir y despachar');
         $permisos->declarar(PreciosService::PERMISO_ACUERDOS, 'Crear y terminar acuerdos de precio con proveedores');
 
         // Observación 10.2 (MV-109): los números de Abastecer.
         $parametros = $this->app->make(RegistroParametros::class);
+        // Observación 16.2.6 (MV-145): quién aprueba una orden según su monto (sin IGV).
+        $parametros->declarar(new DefinicionParametro('compras', 'orden_aprueba_jefe_desde', TipoParametro::Decimal, '20000.00', 'Desde este monto (S/, sin IGV), una orden de compra solo la aprueba el jefe de su proyecto (o Gerencia).'));
+        $parametros->declarar(new DefinicionParametro('compras', 'orden_aprueba_gerencia_desde', TipoParametro::Decimal, '80000.00', 'Desde este monto (S/, sin IGV), una orden de compra solo la aprueba Gerencia.'));
         $parametros->declarar(new DefinicionParametro('compras', 'alerta_precio_pct', TipoParametro::Decimal, '10.0', 'Cuánto (%) puede alejarse un precio estimado u ofertado del último pagado antes de marcarse en coral.'));
         $parametros->declarar(new DefinicionParametro('compras', 'aviso_entrega_dias', TipoParametro::Entero, 2, 'Días antes de la fecha pactada en que una orden sin recibir pasa a «vence pronto» y avisa en Mien.'));
         $parametros->declarar(new DefinicionParametro('compras', 'reposicion_factor_minimo', TipoParametro::Entero, 2, 'Si un ítem no tiene máximo, la reposición automática lleva el stock a su mínimo por este número.'));

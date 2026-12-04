@@ -73,6 +73,15 @@ final class TechqukCasosSeeder extends Seeder
             }
         }
 
+        // MV-145: tres reglas del negocio con su historial de cambios.
+        if (! DB::table('reglas_cambios')->exists()) {
+            foreach ([['cotizacion-margen-minimo', 'crm.cotizacion_margen_minimo', '10.00', '12.00', 'Dos obras municipales salieron con margen bajo', '2026-03-10 10:00:00'],
+                ['orden-quien-aprueba', 'compras.orden_aprueba_gerencia_desde', '100000.00', '80000.00', 'Gerencia quiere ver las compras grandes de equipos importados', '2026-05-04 09:30:00'],
+                ['colchon-caja', 'finanzas.colchon_caja', '40000.00', '50000.00', 'Subió la planilla: el colchón tiene que cubrir un mes', '2026-08-01 08:45:00']] as [$regla, $param, $antes, $despues, $motivo, $cuando]) {
+                DB::table('reglas_cambios')->insert(['regla' => $regla, 'parametro' => $param, 'antes' => $antes, 'despues' => $despues, 'motivo' => $motivo, 'user_id' => $gerente, 'created_at' => $cuando]);
+            }
+        }
+
         // Metas por tipo de negocio (línea de solución).
         foreach ([['SOFTWARE', 'ventas', '1800000.00'], ['VIDEOVIGILANCIA', 'margen', '18.00']] as [$linea, $clave, $valor]) {
             $l = DB::table('lineas_solucion')->where('codigo', $linea)->value('id');

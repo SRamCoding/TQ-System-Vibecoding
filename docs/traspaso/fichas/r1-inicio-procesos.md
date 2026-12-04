@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v33
+- **Versión:** v34 (Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-145** (cruza módulos) · Reglas del negocio en frases con sus valores en azul, por tema, con quién la cambió, el
+  valor anterior, a cuánto afecta hoy, «Cambiar» con la vista previa de lo que cambia, e historial.
 - **MV-094** (cruza módulos) · Toda pantalla usa las variables del ambiente y sus colores de estado con el toque leve del tinte; regla en interfaz.md.
 
 - **MV-093** (cruza módulos) · Tema, preferencias de apariencia, orden de cajas, grupos de filtros, asistente y muelle se aplican al instante en todas las pestañas de la persona en ese navegador.
@@ -117,7 +119,18 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 - **Mien** `/mien`: sus tarjetas de siempre y, debajo, «El tablero de tu rol» con las pestañas de los roles que la
   persona puede ver (`/mien?rol=jefatura|almacen|tesoreria|comercial|gerencia`). `/mi-tablero` lleva a Mien.
 - **Lo que salió de Configuración:**
-  - **Reglas del negocio** `/reglas-negocio`: pestañas «Aprobaciones» (`/reglas-negocio/aprobaciones`, las reglas de
+  - **Reglas del negocio** `/reglas-negocio` (MV-145): abre la pestaña **En frases** (`/reglas-negocio/reglas`), antes de
+    «Aprobaciones» y «Parámetros del negocio». Chips por tema con su cantidad (Todas · 6, Aprobaciones · 2, Márgenes,
+    Caja, Alertas, Personal). Cada regla es una tarjeta: el tema, la frase con sus valores resaltados en azul («Una
+    cotización con margen menor a **12 %** necesita la aprobación de Gerencia.», «Una orden de compra mayor a **S/
+    20,000** la aprueba el jefe de proyecto; mayor a **S/ 80,000**, Gerencia.», «Avisar a Tesorería cuando el saldo
+    proyectado de un mes baje de **S/ 50,000**.», el margen objetivo, la alerta de partida y la jornada de obra);
+    debajo «Cambió <quién> el <fecha> · antes S/ 100,000 · «<motivo>»» (o «Sin cambios desde que se creó») y a cuántas
+    cosas abiertas afecta hoy («Hoy 2 cotizaciones abiertas necesitan aprobación.»); botones **Historial · N** (panel
+    con cada cambio) y **Cambiar** (con `parametros.editar`; los de dinero, `parametros.editar-sensibles`): una ventana
+    con la frase, un campo por valor, «Antes de guardar: 6 cotizaciones abiertas pasarían a necesitar aprobación.» (se
+    recalcula al escribir) y «¿Por qué?» obligatorio.
+  - *(Las pestañas de siempre:)*  pestañas «Aprobaciones» (`/reglas-negocio/aprobaciones`, las reglas de
     aprobación de siempre) y «Parámetros del negocio» (`/reglas-negocio/parametros`).
   - **Listas** `/listas`: «Catálogos» (`/listas/catalogos`) y «Motivos» (`/listas/motivos`).
   - **Configuración** `/configuracion` se queda con lo de plataforma: parámetros de la plataforma, tipo de cambio,
@@ -318,6 +331,12 @@ contar solas, porque no coinciden con ningún proceso).
   motivos, empresa, general) siguen en Configuración.
 
 ## Supuestos sin confirmar
+
+- **Reglas en frases (MV-145):** cada módulo declara sus reglas (`Reglas/Reglas<Modulo>.php`, `RegistroReglas`) sobre
+  parámetros de verdad; cambiar la frase cambia el parámetro. La regla de las órdenes de compra se volvió real con dos
+  parámetros (`compras.orden_aprueba_jefe_desde` 20,000 y `compras.orden_aprueba_gerencia_desde` 80,000, sin IGV): al
+  aprobar, desde el primero solo el jefe del proyecto o Gerencia (`erp.compras.aprobar-gerencia`); desde el segundo,
+  solo Gerencia. «También Gerencia» se simplificó a que la apruebe Gerencia (sin doble firma).
 
 - **v33 · El texto blanco** sobre botones y etiquetas de color se deja fijo (contraste).
 
