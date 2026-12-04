@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Modules\Erp\Cierre\Services\LeccionesService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +41,35 @@ final class TechqukCasosSeeder extends Seeder
             $cc = DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro', $rubro)->where(fn ($q) => $sede === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sede))->value('centro_costo_id');
             if ($cc !== null) {
                 $presupuesto->gastoDirecto($sede, $rubro, (int) $cc, CarbonImmutable::parse('2026-12-02'), $monto, $monto, $desc, $prov, 'Se pasó del presupuesto del mes (demo)');
+            }
+        }
+
+        // MV-144: lo aprendido como lecciones (siete, en cinco causas), y las que la IA sugirió para la cotización de las
+        // 48 cámaras IP (videovigilancia para un gobierno local, como PRY-2024-0001 y PRY-2021-0004).
+        if (! DB::table('lecciones')->exists()) {
+            $lecciones = app(LeccionesService::class);
+            $u = User::query()->find($gerente);
+            $ids = [];
+            foreach ([
+                ['PRY-2024-0001', 'Las cámaras importadas llegan 70 días tarde', 'plazo', 'Pedir los equipos importados antes de firmar o pactar entregas parciales: la penalidad se come el margen.', 'Penalidad', 7],
+                ['PRY-2021-0004', 'La entidad movió los postes a mitad de obra', 'cliente', 'Firmar con la entidad el plano de ubicación de postes y cámaras antes de instalar; cada cambio después, por adenda.', null, 3],
+                ['PRY-2025-0004', 'Los radios llegaron con otro firmware', 'compras', 'Probar un equipo en la oficina antes de llevar el lote a campo y sumar una visita técnica más al presupuesto.', null, 4],
+                ['PRY-2024-0002', 'El desperdicio de cable fue 4 %, no 8 %', 'metrado', 'Usar 5 % de desperdicio en cableado horizontal de colegios.', 'Cableado horizontal', 5],
+                ['PRY-2026-0001', 'Los puntos de red se metraron por plano, no en campo', 'metrado', 'Metrar los puntos de red con una visita a la sede antes de cotizar; el plano de la entidad no trae los recorridos reales.', 'Punto de red Cat 6A certificado', 1],
+                ['PRY-2024-0003', 'La municipalidad pagó a 90 días', 'cobranza', 'Con municipalidades, pactar el pago por entregas parciales o calcular el costo financiero de 90 días en la oferta.', null, 2],
+                ['PRY-2025-0003', 'El subcontrato no tenía penalidad espejo', 'subcontrato', 'Todo subcontrato lleva la misma penalidad diaria que el contrato principal, en proporción a su monto.', null, 2],
+            ] as [$codigo, $titulo, $causa, $hacer, $sobre, $usada]) {
+                $pid = DB::table('proyectos')->where('codigo', $codigo)->value('id');
+                if ($pid !== null && $u !== null) {
+                    $ids[$codigo] = $lecciones->crear($u, (int) $pid, $titulo, $causa, null, $hacer, $sobre);
+                    DB::table('lecciones')->where('id', $ids[$codigo])->update(['usada' => $usada]);
+                }
+            }
+            $cot = DB::table('cotizaciones')->where('numero', 'OP-2026-0012 · COT-01')->value('id');
+            foreach ([['PRY-2024-0001', 'La IA vio: 48 cámaras importadas para un gobierno local, como la videovigilancia de 2024 que pagó penalidad', 9.5], ['PRY-2021-0004', 'La IA vio: cámaras en vía pública de una municipalidad; allí la entidad movió los postes', 8.0]] as [$codigo, $motivo, $pts]) {
+                if ($cot !== null && isset($ids[$codigo])) {
+                    DB::table('leccion_sugerencias')->insert(['leccion_id' => $ids[$codigo], 'contexto_tipo' => 'cotizacion', 'contexto_id' => $cot, 'origen' => 'ia', 'motivo' => $motivo, 'puntaje' => $pts, 'created_at' => now(), 'updated_at' => now()]);
+                }
             }
         }
 

@@ -1722,3 +1722,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.2.4: Presupuesto de la empresa en tarjetas (MV-143)»
+
+### MV-144 · 2026-12-04 · Lo aprendido: lecciones que aparecen cuando hacen falta
+
+- **Ficha:** `fichas/t9-cierre.md` (y `op-techquk.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 2.5) «Cada lección deja de ser texto suelto: tiene título corto, la causa
+  elegida de un catálogo (Metrado, Plazo, Compras, Subcontrato, Cliente, Cobranza, Otro con texto), qué hacer la
+  próxima vez, el proyecto y su tipo de negocio y entidad. Se crea al cerrar un proyecto o desde el panel de 2.2.»
+  «Pantalla: buscador grande, chips por causa con su cantidad, tarjetas en dos columnas (causa, “usada N veces”,
+  título en negrita, qué hacer, proyectos de origen).» «Lo importante: aparece cuando hace falta. Al presupuestar o
+  cotizar algo parecido …, un aviso con borde dorado y foco: “Lo aprendido en 2 obras parecidas” con la lección más útil
+  en una frase y los botones “Ver” y “No aplica”. La IA sugiere cuáles se parecen; la persona decide. Cada vez que
+  alguien la abre, sube su “usada N veces”; “No aplica” se guarda para mejorar la sugerencia.»
+- **Decisión:** lo dicho.
+- **Alcance:** cruza módulos (Cierre; el aviso en Cotizaciones y Presupuestos; IA)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.5: Lo aprendido como lecciones (MV-144)»

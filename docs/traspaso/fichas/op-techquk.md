@@ -19,6 +19,7 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-144** (ficha `t9-cierre.md`) · Lo aprendido como lecciones que aparecen al cotizar algo parecido.
 - **MV-143** (ficha `t2-presupuesto-empresa.md`) · Presupuesto de la empresa en tarjetas por rubro y sede.
 - **MV-142** (ficha) · «Metas del año», caja nueva: Gerencia fija por año ventas, margen al cierre y días de cobro
   (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.

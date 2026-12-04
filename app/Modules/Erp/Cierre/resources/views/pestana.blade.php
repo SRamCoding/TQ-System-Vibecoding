@@ -31,7 +31,12 @@
 
         <x-filament::section heading="Lo aprendido" description="Queda para Preventa como histórico de proyectos similares al armar el siguiente presupuesto.">
             <x-slot name="afterHeader">{{ $this->leccionesAction }}</x-slot>
-            <p class="whitespace-pre-line text-sm">{{ $cierre->lecciones ?: 'Todavía no se escribe.' }}</p>
+            @php($lecciones = \Illuminate\Support\Facades\DB::table('lecciones')->where('proyecto_id', $cierre->proyecto_id)->orderByDesc('id')->get())
+            @forelse ($lecciones as $l)
+                <p class="text-sm"><b>{{ $l->titulo }}</b> · {{ \App\Modules\Erp\Cierre\Services\LeccionesService::CAUSAS[$l->causa] ?? $l->causa }}<br>{{ $l->que_hacer }}</p>
+            @empty
+                <p class="whitespace-pre-line text-sm">{{ $cierre->lecciones ?: 'Todavía no se anota.' }}</p>
+            @endforelse
         </x-filament::section>
     @endif
 

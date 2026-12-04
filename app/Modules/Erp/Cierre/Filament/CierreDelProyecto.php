@@ -11,7 +11,6 @@ use App\Modules\Nucleo\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
@@ -56,13 +55,12 @@ final class CierreDelProyecto extends ComponentePestanaProyecto implements HasAc
             });
     }
 
+    /** MV-144: lo aprendido son lecciones con causa y qué hacer; se anotan en «Lo aprendido», ya ligadas a este proyecto. */
     public function leccionesAction(): Action
     {
-        return Action::make('lecciones')->label('Escribir lo aprendido')->icon('heroicon-o-light-bulb')->color('gray')
+        return Action::make('lecciones')->label('Anotar lo aprendido ↗')->icon('heroicon-o-light-bulb')->color('gray')
             ->visible(fn (): bool => $this->puede() && DB::table('proyecto_cierres')->where('proyecto_id', $this->proyectoId)->exists())
-            ->fillForm(fn (): array => ['lecciones' => DB::table('proyecto_cierres')->where('proyecto_id', $this->proyectoId)->value('lecciones')])
-            ->schema([Textarea::make('lecciones')->label('Qué haríamos distinto en el próximo presupuesto')->rows(6)->required()])
-            ->action(fn (array $data) => app(CierreService::class)->lecciones($this->proyectoId, $data['lecciones']));
+            ->url(fn (): string => '/lo-aprendido?anotar='.$this->proyectoId, shouldOpenInNewTab: true);
     }
 
     public function devolverAction(): Action
