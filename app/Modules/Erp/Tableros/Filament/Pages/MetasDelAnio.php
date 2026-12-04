@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Erp\Tableros\Filament\Pages;
+
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Tableros\Services\MetasEmpresa;
+use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Tiempo\Calendario;
+use BackedEnum;
+use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
+use RuntimeException;
+
+/**
+ * Observación 16.2.3 (MV-142): «Metas del año», la caja nueva del proceso Techquk. Gerencia fija por año la meta de
+ * ventas (S/), de margen al cierre (%) y de días de cobro, y si quiere por tipo de negocio o por sede. Cada meta en su
+ * tarjeta con el avance contra lo esperado a la fecha. Solo Gerencia las cambia; queda el historial.
+ */
+final class MetasDelAnio extends Page
+{
+    protected static ?string $slug = 'metas';
+
+    protected static ?string $title = 'Metas del año';
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-flag';
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    protected string $view = 'tableros::techquk.metas';
+
+    #[Url]
+    public ?int $anio = null;
+
+    public static function canAccess(): bool
+    {
+        $u = Filament::auth()->user();
+
+        return $u instanceof User && $u->can(FinanzasService::PERMISO_VER);
+    }
+
+    public function mount(): void
+    {
+        $this->anio ??= (int) CarbonImmutable::parse(Calendario::hoy())->year;
+    }
+
+    public static function puedeFijar(): bool
+    {
+        return Filament::auth()->user()?->can(MetasEmpresa::PERMISO_FIJAR) ?? false;
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        $hoy = (int) CarbonImmutable::parse(Calendario::hoy())->year;
+        $metas = app(MetasEmpresa::class)->conAvance((int) $this->anio);
+
+        return ['metas' => $metas, 'anios' => [$hoy - 1, $hoy, $hoy + 1], 'puede' => self::puedeFijar(), 'faltan' => array_diff(array_keys(MetasEmpresa::CLAVES), array_column(array_filter($metas, fn ($m) => $m['general']), 'clave'))];
+    }
+
+    /** Cambiar o fijar una meta: el valor nuevo y por qué. */
+    public function cambiarAction(): Action
+    {
+        return Action::make('cambiar')->modalWidth('md')->visible(fn (): bool => self::puedeFijar())
+            ->modalHeading(fn (array $arguments): string => (isset($arguments['id']) ? 'Cambiar la meta' : 'Fijar la meta').' · '.$this->anio)
+            ->fillForm(function (array $arguments): array {
+                $m = isset($arguments['id']) ? DB::table('metas_empresa')->find((int) $arguments['id']) : null;
+
+                return ['clave' => $m->clave ?? ($arguments['clave'] ?? 'ventas'), 'valor' => $m?->valor, 'linea' => $m?->linea_solucion_id, 'sede' => $m?->sede_id, 'motivo' => $m === null ? 'Metas del año' : null];
+            })
+            ->schema(fn (array $arguments): array => [
+                Select::make('clave')->label('Meta')->options(MetasEmpresa::CLAVES)->required()->live()->disabled(isset($arguments['id']))->dehydrated(),
+                Select::make('linea')->label('Tipo de negocio')->placeholder('Toda la empresa')->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all())
+                    ->disabled(isset($arguments['id']))->dehydrated()->visible(fn (Get $get): bool => $get('sede') === null),
+                Select::make('sede')->label('Sede')->placeholder('Toda la empresa')->options(fn (): array => DB::table('party_sedes')->whereNotNull('latitud')->orderBy('nombre')->pluck('nombre', 'id')->all())
+                    ->disabled(isset($arguments['id']))->dehydrated()->visible(fn (Get $get): bool => $get('linea') === null),
+                TextInput::make('valor')->label(fn (Get $get): string => match ($get('clave')) {
+                    'margen' => 'Margen (%)', 'cobranza' => 'Días de cobro', default => 'Ventas del año (S/, sin IGV)'
+                })
+                    ->numeric()->minValue(0.01)->required(),
+                TextInput::make('motivo')->label('¿Por qué?')->required()->maxLength(300)->placeholder('Revisión de medio año'),
+            ])
+            ->action(function (array $data): void {
+                try {
+                    /** @var User $u */
+                    $u = Filament::auth()->user();
+                    app(MetasEmpresa::class)->guardar($u, (int) $this->anio, (string) $data['clave'], bcadd((string) $data['valor'], '0', 2), $data['linea'] ? (int) $data['linea'] : null, $data['sede'] ? (int) $data['sede'] : null, (string) $data['motivo']);
+                    Notification::make()->success()->title('Meta guardada.')->send();
+                } catch (RuntimeException $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                }
+            });
+    }
+
+    public function historialAction(): Action
+    {
+        return Action::make('historial')->slideOver()->modalWidth('lg')->modalHeading(fn (): string => 'Historial de las metas de '.$this->anio)
+            ->modalContent(fn () => view('tableros::techquk.metas-historial', ['cambios' => app(MetasEmpresa::class)->historial((int) $this->anio)]))
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+}

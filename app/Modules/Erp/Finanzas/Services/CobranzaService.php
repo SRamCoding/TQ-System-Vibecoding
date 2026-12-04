@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Finanzas\Services;
 use App\Modules\Erp\Finanzas\Models\Comprobante;
 use App\Modules\Erp\Finanzas\Models\Factoring;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
+use App\Modules\Erp\Tableros\Services\MetasEmpresa;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Services\EmpresaService;
 use App\Modules\Nucleo\Services\ImputacionService;
@@ -421,7 +422,8 @@ final class CobranzaService
             'por_cobrar' => bcadd((string) ($abiertas->sum('saldo') ?: '0'), '0', 2), 'facturas' => $abiertas->count(),
             'vencido' => bcadd((string) ($vencidas->sum('saldo') ?: '0'), '0', 2), 'vencidas' => $vencidas->count(),
             'garantias' => bcadd((string) (DB::table('comprobantes')->where('garantia_estado', 'retenida')->sum('garantia_retenida') ?: '0'), '0', 2),
-            'mes' => $mes, 'dias' => $this->diasPromedio(), 'meta' => app(ParametrosService::class)->entero(self::PARAMETRO_META),
+            'mes' => $mes, 'dias' => $this->diasPromedio(), // MV-142: la meta de días de cobro es la de «Metas del año»; si Gerencia no la fijó, el parámetro de siempre.
+            'meta' => (int) (app(MetasEmpresa::class)->valor((int) now('America/Lima')->year, 'cobranza') ?? app(ParametrosService::class)->entero(self::PARAMETRO_META)),
             'tramos' => $tramos, 'clientes' => $clientes, 'filas' => $filas,
         ];
     }

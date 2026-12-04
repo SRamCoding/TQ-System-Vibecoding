@@ -1,0 +1,76 @@
+{{--
+    Observación 16.2.3 (MV-142): «Metas del año». Chips de año; una tarjeta por meta con su avance contra lo esperado a
+    la fecha (la rayita marca lo esperado), su nota y, para Gerencia, «Cambiar». Debajo, las metas por tipo de negocio o
+    sede. «Historial de cambios» arriba a la derecha.
+--}}
+@php
+    $fmt = fn (array $m, ?string $v) => $v === null ? '—' : match ($m['clave']) { 'margen' => number_format((float) $v, 1).' %', 'cobranza' => number_format((float) $v, 0).' días', default => 'S/ '.((float) $v >= 1e6 ? number_format((float) $v / 1e6, 2).' M' : ((float) $v >= 1000 ? number_format((float) $v / 1000, 0).' k' : number_format((float) $v, 0))) };
+    $generales = array_values(array_filter($metas, fn ($m) => $m['general']));
+    $otras = array_values(array_filter($metas, fn ($m) => ! $m['general']));
+@endphp
+<x-filament-panels::page>
+    <div class="tq-g">
+        @include('nucleo::filament.gerencia.estilos')
+        <style>
+            .tq-mt-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+            .tq-mt-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--g-borde); background: var(--g-sup); color: inherit; border-radius: 10px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+            .tq-mt-btn.prim { background: var(--g-texto); color: var(--g-sup); border-color: var(--g-texto); }
+            .tq-mt-meta { cursor: default; }
+            .tq-mt-meta .grande { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+            .tq-mt-meta .grande b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+            .tq-mt-meta .grande span { color: var(--g-suave); font-size: 13px; }
+            .tq-mt-barra { position: relative; }
+            .tq-mt-barra i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--g-texto); opacity: .55; border-radius: 2px; }
+            .tq-mt-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+            .tq-mt-pie small { font-size: 12.5px; color: var(--g-suave); }
+            .tq-mt-pie small[data-tono="coral"] { color: var(--g-coral); } .tq-mt-pie small[data-tono="ambar"] { color: var(--g-ambar); } .tq-mt-pie small[data-tono="verde"] { color: var(--g-verde); }
+        </style>
+        <div class="tq-mt-cab">
+            <div class="tq-g-chips" role="group" aria-label="Año">
+                @foreach ($anios as $a)<button type="button" class="tq-g-chip" wire:click="$set('anio', {{ $a }})" aria-pressed="{{ $anio === $a ? 'true' : 'false' }}">{{ $a }}</button>@endforeach
+            </div>
+            <span style="display: inline-flex; gap: 8px">
+                <button type="button" class="tq-mt-btn" wire:click="mountAction('historial')">Historial de cambios</button>
+                @if ($puede)<button type="button" class="tq-mt-btn prim" wire:click="mountAction('cambiar')">+ Meta por tipo de negocio o sede</button>@endif
+            </span>
+        </div>
+
+        @if ($generales === [] && $otras === [])
+            <div class="tq-g-bloque tq-g-vacio">Todavía no hay metas para {{ $anio }}.@if ($puede) <button type="button" class="tq-mt-btn prim" style="margin-left: 8px" wire:click="mountAction('cambiar', { clave: 'ventas' })">Fijar las metas de {{ $anio }}</button>@endif</div>
+        @endif
+        <div class="tq-g-tarjetas tres">
+            @foreach ($generales as $m)
+                <div class="tq-g-tarjeta tq-mt-meta" data-tono="{{ $m['tono'] === 'coral' ? 'coral' : '' }}" wire:key="m-{{ $m['id'] }}">
+                    <span class="tq-g-tarjeta-cab"><span><b>{{ $m['titulo'] }}</b><small>{{ $m['ambito'] }} · meta {{ $fmt($m, $m['meta']) }}</small></span></span>
+                    <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
+                    <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%" title="Lo esperado a hoy"></i>@endif</span>
+                    <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                </div>
+            @endforeach
+            @if ($puede)
+                @foreach ($faltan as $f)
+                    <div class="tq-g-tarjeta tq-mt-meta" style="border-style: dashed; justify-content: center; align-items: flex-start">
+                        <b>{{ \App\Modules\Erp\Tableros\Services\MetasEmpresa::CLAVES[$f] }}</b><small style="color: var(--g-suave)">Sin meta para {{ $anio }}</small>
+                        <button type="button" class="tq-mt-btn prim" wire:click="mountAction('cambiar', { clave: '{{ $f }}' })">Fijar</button>
+                    </div>
+                @endforeach
+            @endif
+        </div>
+
+        @if ($otras !== [])
+            <section class="tq-g-bloque">
+                <div class="tq-g-bloque-cab"><h2>Por tipo de negocio o sede</h2></div>
+                <div class="tq-g-tarjetas tres">
+                    @foreach ($otras as $m)
+                        <div class="tq-g-tarjeta tq-mt-meta" wire:key="m-{{ $m['id'] }}">
+                            <span class="tq-g-tarjeta-cab"><span><b>{{ $m['ambito'] }}</b><small>{{ $m['titulo'] }} · meta {{ $fmt($m, $m['meta']) }}</small></span><span class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</span></span>
+                            <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%"></i>@endif</span>
+                            <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+        <p class="tq-g-toca">Las metas alimentan las cifras de «Así va Techquk» y los chips «Bajo / Sobre la meta» de «¿Cuánto se ganó?». La rayita marca lo esperado a hoy.</p>
+    </div>
+</x-filament-panels::page>

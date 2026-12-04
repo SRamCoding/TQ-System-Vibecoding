@@ -26,5 +26,14 @@ final class TechqukCasosSeeder extends Seeder
                 DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => $antes, 'despues' => $valor, 'motivo' => 'Revisión de medio año', 'user_id' => $gerente, 'created_at' => '2026-07-01 09:00:00']);
             }
         }
+        // Metas por tipo de negocio (línea de solución).
+        foreach ([['SOFTWARE', 'ventas', '1800000.00'], ['VIDEOVIGILANCIA', 'margen', '18.00']] as [$linea, $clave, $valor]) {
+            $l = DB::table('lineas_solucion')->where('codigo', $linea)->value('id');
+            if ($l === null || DB::table('metas_empresa')->where('anio', 2026)->where('clave', $clave)->where('linea_solucion_id', $l)->exists()) {
+                continue;
+            }
+            $id = DB::table('metas_empresa')->insertGetId(['anio' => 2026, 'clave' => $clave, 'valor' => $valor, 'linea_solucion_id' => $l, 'created_by' => $gerente, 'updated_by' => $gerente, 'created_at' => '2026-02-03 09:00:00', 'updated_at' => '2026-02-03 09:00:00']);
+            DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => null, 'despues' => $valor, 'motivo' => 'Metas por línea de solución', 'user_id' => $gerente, 'created_at' => '2026-02-03 09:00:00']);
+        }
     }
 }

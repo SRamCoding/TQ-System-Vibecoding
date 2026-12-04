@@ -19,6 +19,8 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-142** (ficha) · «Metas del año», caja nueva: Gerencia fija por año ventas, margen al cierre y días de cobro
+  (y si quiere por tipo de negocio o sede), con su avance contra lo esperado a la fecha e historial de cambios.
 - **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
   su margen y su causa, y el panel «Del margen presupuestado al real».
 - **MV-139** (núcleo) · «Así va Techquk» es una caja más, la primera de la barra del proceso, y la que se abre al
@@ -49,18 +51,40 @@ y las reglas del negocio.
   (cuántas y lo ofertado) → Licitaciones; Contratos por firmar (cuántos y su monto) → Contratos; Cartas fianza por
   vencer en 30 días (en ámbar si hay) → Contratos.
 
+- **Metas del año (MV-142)** `/metas`, tercera caja del proceso (ícono de bandera). Chips de año (el anterior, el
+  actual y el siguiente; queda en la URL). Una tarjeta por meta general, en tres columnas:
+  - **Ventas del año** «Toda la empresa · meta S/ 4.50 M», grande lo vendido a hoy (contratos firmados en el año, sin
+    IGV) en su color, una barra del avance con una rayita en lo esperado a hoy, y «23 % de la meta · lo esperado a hoy
+    93 %». Verde si va igual o sobre lo esperado; ámbar si llega al 85 % de lo esperado; coral si menos.
+  - **Margen al cierre** «meta 15.0 %», grande el margen del año al cierre (MV-141) y «faltan N puntos» o «meta
+    alcanzada»; coral si es negativo, ámbar bajo la meta, verde si la alcanza.
+  - **Días de cobro** «meta 45 días», grande el promedio real (de la emisión al cobro, 12 meses) y «se cobra a
+    tiempo» o «se cobra N días tarde»; verde si no pasa la meta, ámbar hasta 15 días más, coral más.
+  - Sin meta: una tarjeta punteada «Sin meta para 2027 · Fijar» (o «Todavía no hay metas para 2027. Fijar las metas
+    de 2027»).
+  - **Por tipo de negocio o sede:** las demás metas en tarjetas iguales («Software · Ventas del año · meta S/ 1.80
+    M»). Una meta por sede se guarda pero se muestra «Sin medir: los proyectos todavía no tienen sede».
+  - Arriba a la derecha: **Historial de cambios** (panel: cada cambio con meta, antes → después, cuándo, quién y el
+    motivo) y, para Gerencia, **+ Meta por tipo de negocio o sede**. En cada tarjeta, **Cambiar** (solo Gerencia).
+
 ## Operaciones
 
-Ninguna en la portada: solo lee.
+| Operación | Campos | Valida | Qué produce |
+|---|---|---|---|
+| Fijar o cambiar una meta (`erp.metas.fijar`) | Meta (ventas, margen o días de cobro), tipo de negocio o sede (opcional, uno solo), valor (> 0), ¿por qué? (obligatorio, 300) | Solo Gerencia; una meta por año + clave + tipo + sede | Guarda el valor (versión + 1) y su cambio en el historial con antes, después, motivo y quién |
+
+La portada solo lee.
 
 ## Datos
 
 - `metas_empresa` (anio, clave `ventas` | `margen` | `cobranza`, valor decimal(14,2), linea_solucion_id y sede_id
   opcionales, versión, auditoría; única por año + clave + línea + sede) y `metas_empresa_cambios` (meta, antes,
   después, motivo, quién, cuándo). Las metas por vendedor y trimestre siguen en `metas_comerciales`.
+- Permiso `erp.metas.fijar` («Fijar las metas del año»); ver las metas pide `erp.finanzas.ver`. La meta de días de cobro
+  que muestra Cobranzas sale de aquí (si no hay, del parámetro `cobranza.meta_dias`).
 - Parámetro `finanzas.colchon_caja` (decimal, S/ 50,000.00): el colchón de caja (regla del negocio).
 - Demo (`TechqukCasosSeeder`): metas 2026 de ventas S/ 4,500,000.00 (antes 4,000,000.00), margen 15 % (antes 12 %) y
-  cobranza 45 días, con su historial.
+  cobranza 45 días, con su historial; por tipo de negocio: Software ventas S/ 1,800,000.00 y Videovigilancia margen 18 %.
 
 ## Reglas y números
 

@@ -1694,3 +1694,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (Finanzas; lee Presupuestos, Contratos, Oportunidades y las metas de Tableros)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.2.2: ¿Cuánto se ganó? con tarjetas, vistas y su panel (MV-140)»
+
+### MV-142 · 2026-12-04 · Metas del año, caja nueva de Techquk
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-16, punto 2.3) «Metas del año (caja nueva): Gerencia fija por año la meta de
+  ventas (S/), de margen (%), de cobranza (días o % a tiempo) y, si quiere, por tipo de negocio y por sede. Tarjetas
+  con el avance de cada meta contra lo esperado a la fecha. Las metas alimentan las barras de la portada y los chips
+  “Bajo/Sobre la meta”. Solo Gerencia las edita; queda el historial de cambios.»
+- **Decisión:** lo dicho. La cobranza se mide en días promedio de cobro. La meta de días de Cobranzas pasa a salir de
+  aquí (el parámetro queda de respaldo).
+- **Alcance:** cruza módulos (navegación: caja `metas` en Techquk; Finanzas lee la meta de cobro)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.3: Metas del año (MV-142)»
