@@ -27,6 +27,8 @@ pendiente en un registro único del núcleo y Mien los junta; nada queda fuera s
   «ahora», botones urgentes y píldora del rol). Sin «De dónde sale →» por tarjeta: toda la tarjeta se toca y una nota
   abajo. «A vigilar» en frases con etiqueta de cuánto y barras con su rótulo adentro.
 - **MV-128** (ficha) · La frase de la cabecera con sangría (1.25 rem) y lo resaltado en el azul principal, semibold.
+- **MV-149** · La nota debajo de cada cifra de Mien es una sola idea corta («13 puntos detrás del plazo», «en 2
+  cuentas», «negativo en jun. 27», «hoy −3.8 %», «2 clientes sin pagar»); el resto, en su nube.
 - **MV-141** (cruza módulos) · La cifra de margen de Gerencia en Mien es «Margen hoy → al cierre» del año: grande el
   valor al cierre, nota «hoy −3.8 % · va a perder», coral si es negativo, ámbar bajo la meta.
 - **MV-137** (plataforma y Mien) · Mien anclada es pantalla compartida siempre, también al cambiar de módulo: nada

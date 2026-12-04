@@ -19,6 +19,9 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-149** (ficha y Mien) · La nota debajo de cada cifra es una sola idea corta: Vendido «57 % de la meta», Facturado
+  «77 % de lo vendido», Cobrado «Falta cobrar S/ 1.14 M», Margen «meta 15.0 %»; la meta en soles, lo esperado a la
+  fecha y lo de más de 60 días quedan en la nube.
 - **MV-147** y **MV-148** (plataforma) · «Lo que viene» lleva a lo que nombra, filtrado, en otra pestaña.
 - **MV-141** (cruza módulos) · Tres cálculos que engañaban: Vendido del año = contratos firmados (o con buena pro) en el
   año, sin IGV; facturado y cobrado en la misma base, sin IGV; el margen en dos tiempos («hoy → al cierre»), en la

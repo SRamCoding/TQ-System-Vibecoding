@@ -195,6 +195,7 @@ lo que se construya después también:
   registros) y el enlace a esos registros filtrados, lo que la forma (los más grandes primero, «+ N más») y el alcance
   (qué entra y qué no, contra qué se compara, a qué hora se calculó). Lo estimado lleva «proyectado». Los números de la
   nube salen del mismo cálculo que la cifra, nunca de otro. Ninguna cifra importante nueva se muestra sin su desglose.
+  La nota debajo de una cifra (en las portadas y en Mien) es una sola idea corta; lo demás va en su nube (MV-149).
 - **El buscador de arriba encuentra todo** (MV-134). Cada módulo declara lo suyo en `RegistroBuscador` del núcleo,
   en `Buscador/Buscables<Modulo>.php`, que su provider llama en `boot()`: sus tipos (`TipoBuscable`: nombre del
   grupo, ícono, permiso de su pantalla y cómo buscar, con `RegistroBuscador::coincide()` para que no importen tildes

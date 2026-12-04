@@ -1817,3 +1817,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma y las pantallas con cifras, nubes, alertas o pendientes
 - **Estado:** vigente
 - **Commit:** el de «Observaciones 16.7 y 16.8: enlaces a lo que nombran, en otra pestaña (MV-147, MV-148)»
+
+### MV-149 · 2026-12-04 · Notas cortas debajo de cada cifra
+
+- **Ficha:** `fichas/op-techquk.md` (y `op-mien.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 9) Las notas «mezclan varios datos y no se entienden». «Notas de una
+  sola idea: Vendido: solo “85 % de la meta”. (La meta en soles y lo esperado a la fecha quedan en su nube.) Cobrado:
+  solo “Falta cobrar S/ 830 k” (lo facturado que aún no se cobra, sin IGV). Lo que lleva más de 60 días queda en su nube.
+  Facturado sigue con “77 % de lo vendido” y Margen con lo del punto 5.» «Regla para las cifras de las portadas y de
+  Mien: la nota de abajo es una sola idea corta; el resto, en la nube.»
+- **Decisión:** lo dicho; la regla queda en ARCHITECTURE.md junto a la de la nube.
+- **Alcance:** ficha de la portada Techquk y Mien
+- **Estado:** vigente
+- **Commit:** las notas de la portada salieron con «Observación 16.5» (0dda630); las de Mien y la regla, con «Observación 16.9: notas cortas (MV-149)»
