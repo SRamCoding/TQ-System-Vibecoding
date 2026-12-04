@@ -214,21 +214,53 @@ final class AsiVaTechquk
     }
 
     /**
-     * La caja de los próximos 6 meses (este y los 5 que siguen): ingresos, egresos, saldo, lo proyectado y el primer mes
-     * en que el saldo queda bajo el colchón (regla del negocio `finanzas.colchon_caja`).
+     * Observación 16.6 (MV-150): la caja de los próximos 6 meses como una cuenta. Por mes: lo que hay al empezar, lo
+     * que entra, lo que sale y lo que queda (inicio + entra − sale), con el mes bajo el colchón (regla del negocio
+     * `finanzas.colchon_caja`) en coral y el que queda a menos del doble del colchón en ámbar. Arriba, lo que hay hoy en
+     * el banco.
      *
-     * @return array{meses: list<array<string, mixed>>, colchon: float, bajo: ?array<string, mixed>}
+     * @return array{meses: list<array<string, mixed>>, colchon: float, banco: float, bajo: ?array<string, mixed>}
      */
     public function caja(): array
     {
         $hoy = CarbonImmutable::parse(Calendario::hoy())->format('Y-m');
-        $meses = array_values(array_slice(array_values(array_filter(app(TesoreriaService::class)->grafico(), fn (array $m): bool => $m['mes'] >= $hoy)), 0, 6));
+        $todos = array_values(app(TesoreriaService::class)->grafico());
+        $i0 = (int) array_key_first(array_filter($todos, fn (array $m): bool => $m['mes'] >= $hoy));
+        $meses = array_slice($todos, $i0, 6);
         $colchon = (float) app(ParametrosService::class)->decimal('finanzas.colchon_caja');
-        $bajo = collect($meses)->first(fn (array $m): bool => $m['saldo'] < $colchon);
+        $banco = array_sum(array_map(fn (array $c): float => (float) $c['saldo'], app(TesoreriaService::class)->cuentas()));
         $nombre = fn (string $mes): string => CarbonImmutable::parse($mes.'-01')->locale('es')->isoFormat('MMMM');
+        $lista = [];
+        foreach ($meses as $k => $m) {
+            $inicio = $i0 + $k > 0 ? (float) $todos[$i0 + $k - 1]['saldo'] : 0.0;
+            $lista[] = [...$m, 'nombre' => ucfirst(CarbonImmutable::parse($m['mes'].'-01')->locale('es')->isoFormat('MMMM')), 'corto' => ucfirst(CarbonImmutable::parse($m['mes'].'-01')->locale('es')->isoFormat('MMM')),
+                'inicio' => $inicio, 'queda' => (float) $m['saldo'], 'tono' => $m['saldo'] < $colchon ? 'coral' : ($m['saldo'] < 2 * $colchon ? 'ambar' : '')];
+        }
+        $bajo = collect($lista)->first(fn (array $m): bool => $m['queda'] < $colchon);
 
-        return ['meses' => array_map(fn (array $m): array => [...$m, 'nombre' => ucfirst(CarbonImmutable::parse($m['mes'].'-01')->locale('es')->isoFormat('MMM')), 'bajo' => $bajo !== null && $m['mes'] === $bajo['mes']], $meses),
-            'colchon' => $colchon, 'bajo' => $bajo === null ? null : ['mes' => $bajo['mes'], 'frase' => 'En '.$nombre($bajo['mes']).' el saldo queda bajo el colchón de '.self::corto($colchon).' ('.self::corto($bajo['saldo']).')']];
+        return ['meses' => $lista, 'colchon' => $colchon, 'banco' => $banco,
+            'bajo' => $bajo === null ? null : ['mes' => $bajo['mes'], 'frase' => 'En '.$nombre($bajo['mes']).' te quedarías con '.self::corto($bajo['queda']).': '.self::corto($colchon - $bajo['queda']).' menos que el colchón']];
+    }
+
+    /** @return array<string, mixed>|null MV-150: qué entra y qué sale en un mes, con la cuenta del mes. */
+    public function desgloseMes(string $mes): ?array
+    {
+        $m = collect($this->caja()['meses'])->firstWhere('mes', $mes);
+        if ($m === null) {
+            return null;
+        }
+        $d = app(FinanzasService::class)->detalleDelMes($mes);
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $filas = [...array_map(fn (array $x): array => ['celdas' => ['Entra · '.$x['quien'], $x['que'], $x['fecha'], '+ '.$n($x['monto'])], 'proyectado' => $x['proyectado']], $d['entra']),
+            ...array_map(fn (array $x): array => ['celdas' => ['Sale · '.$x['quien'], $x['que'], $x['fecha'], '− '.$n($x['monto'])], 'tono' => '', 'proyectado' => $x['proyectado']], $d['sale'])];
+
+        return Desglose::de('La caja de '.mb_strtolower($m['nombre']), 'Queda '.self::corto($m['queda']))
+            ->cuenta($n($m['inicio']).' + '.$n($m['ingresos']).' − '.$n($m['egresos']).' = '.$n($m['queda']))
+            ->termino('Al empezar el mes', 'S/ '.$n($m['inicio']), 'Lo que queda del mes anterior (bancos y caja)', '/caja-bancos')
+            ->termino('Entra', 'S/ '.$n($m['ingresos']), count($d['entra']).' cobros: facturas de venta que vencen en el mes'.($m['mes'] === CarbonImmutable::parse(Calendario::hoy())->format('Y-m') ? ' (y las vencidas)' : '').' y lo ya cobrado', '/cobranzas', signo: '+')
+            ->termino('Sale', 'S/ '.$n($m['egresos']), count($d['sale']).' pagos: proveedores, servicios y planilla', '/por-pagar', proyectado: collect($d['sale'])->contains('proyectado', true), signo: '−')
+            ->filas(['Quién', 'Qué', 'Fecha', 'Monto'], $filas, ['Queda', '', '', $n($m['queda'])])
+            ->alcance('Con IGV, como entra y sale del banco', 'colchón S/ '.$n($this->caja()['colchon']).' (regla del negocio)', '«proyectado»: todavía no tiene factura')->arreglo();
     }
 
     /**

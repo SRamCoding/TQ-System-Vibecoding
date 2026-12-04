@@ -19,6 +19,8 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-150** (ficha) · La caja de los próximos 6 meses como una cuenta por mes (entra, sale, queda), con la frase del
+  mes corto y una línea de apoyo contra el colchón; clic en un mes, qué entra y qué sale.
 - **MV-149** (ficha y Mien) · La nota debajo de cada cifra es una sola idea corta: Vendido «57 % de la meta», Facturado
   «77 % de lo vendido», Cobrado «Falta cobrar S/ 1.14 M», Margen «meta 15.0 %»; la meta en soles, lo esperado a la
   fecha y lo de más de 60 días quedan en la nube.
@@ -53,11 +55,17 @@ y las reglas del negocio.
     nota en ámbar «S/ 615 k lleva más de 60 días por cobrar» y el borde ámbar.
   - **Margen real** «−8.9 %»: coral si es negativo, ámbar si está bajo la meta, verde si la alcanza; la nota «perdiendo
     S/ 262 k · meta 15.0 %» y el borde del mismo color.
-- **«La caja de los próximos 6 meses»** (este mes y los 5 siguientes): barras de ingresos (verde agua) y egresos
-  (coral suave) por mes, lo proyectado más tenue, la línea del saldo con un punto por mes, la línea punteada del
-  colchón y, si el saldo queda debajo, el punto de ese mes en coral más grande y arriba la frase «En febrero el saldo
-  queda bajo el colchón de S/ 50 k (− S/ 139 k)». Al pasar el mouse, cada barra y punto dicen su monto.
-- **«Lo que viene» (MV-147, MV-148):** cada línea lleva a lo que nombra, en otra pestaña: Oportunidades ponderadas →
+- **«La caja de los próximos 6 meses» (MV-150), a todo lo ancho:** arriba «hoy en el banco S/ 256 k · colchón S/ 50 k»
+  y, si algún mes queda corto, la frase en coral «En febrero te quedarías con − S/ 139 k: S/ 189 k menos que el
+  colchón». Seis columnas (este mes y los cinco que siguen), cada una como una cuenta: **Entra + 1.35 M** (verde), **Sale
+  − 801 k** (coral), una rayita y **Queda 816 k** (más grande). Queda = lo que había al empezar el mes + entra − sale.
+  El mes bajo el colchón: fondo y borde coral suave y su «Queda» en coral; a menos del doble del colchón, su «Queda» en
+  ámbar. Debajo, una línea delgada de apoyo con lo que queda cada mes contra la línea punteada del colchón («colchón 50
+  k»), con el punto del primer mes corto en coral; sin barras. «Toca un mes para ver qué entra y qué sale»: su nube con
+  la cuenta («787,013 + 0 − 926,218 = −139,205»), los términos (al empezar, entra, sale) y cada cobro y pago (quién,
+  qué, fecha, monto), los servicios y la planilla de los meses que vienen con «proyectado».
+- **«Lo que viene»** va debajo, en dos columnas.
+- **Las líneas de «Lo que viene» (MV-147, MV-148):** cada línea lleva a lo que nombra, en otra pestaña: Oportunidades ponderadas →
   Oportunidades filtradas por las etapas abiertas; Contratos por firmar → Contratos con el filtro «Por completar» (si es
   uno, su ficha); Licitaciones en evaluación (estado presentada) y Cartas fianza por vencer en 30 días (en ámbar si hay)
   abren su «De dónde sale» con cada registro (si es uno solo, van directo a él). Cada carta: contrato y entidad, tipo y

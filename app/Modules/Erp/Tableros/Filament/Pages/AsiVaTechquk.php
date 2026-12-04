@@ -54,6 +54,10 @@ final class AsiVaTechquk extends Page
     {
         $clave = (string) ($arguments['clave'] ?? '');
 
-        return str_starts_with($clave, 'viene-') ? app(Datos::class)->desgloseViene($clave) : app(Datos::class)->desglose(Datos::anio(), $clave);
+        return match (true) {
+            str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
+            str_starts_with($clave, 'mes-') => app(Datos::class)->desgloseMes(substr($clave, 4)),
+            default => app(Datos::class)->desglose(Datos::anio(), $clave),
+        };
     }
 }

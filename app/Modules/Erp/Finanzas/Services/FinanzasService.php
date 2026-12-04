@@ -351,6 +351,53 @@ final readonly class FinanzasService
         return $filas;
     }
 
+    /**
+     * Observación 16.6 (MV-150): qué entra y qué sale en un mes, renglón por renglón, con las mismas reglas que
+     * `flujo()` (sus totales cuadran con los del mes): lo real (movimientos de caja), las facturas por cobrar y por
+     * pagar que vencen o están programadas en el mes (lo vencido cae en el mes actual) y, en los meses que vienen, los
+     * servicios recurrentes y la planilla (estos, «proyectado»: todavía no tienen factura).
+     *
+     * @return array{entra: list<array{quien: string, que: string, fecha: string, monto: string, proyectado: bool}>, sale: list<array{quien: string, que: string, fecha: string, monto: string, proyectado: bool}>}
+     */
+    public function detalleDelMes(string $clave): array
+    {
+        $mes = CarbonImmutable::parse($clave.'-01');
+        $hoy = Calendario::ahora()->format('Y-m');
+        [$y, $m] = [(int) $mes->format('Y'), (int) $mes->format('n')];
+        $entra = [];
+        $sale = [];
+        foreach (MovimientoCaja::query()->whereYear('fecha', $y)->whereMonth('fecha', $m)->orderBy('fecha')->get() as $mv) {
+            $fila = ['quien' => (string) $mv->cuenta, 'que' => (string) $mv->concepto, 'fecha' => CarbonImmutable::parse($mv->fecha)->format('d/m'), 'monto' => (string) $mv->monto, 'proyectado' => false];
+            $mv->tipo === 'ingreso' ? $entra[] = $fila : $sale[] = $fila;
+        }
+        if ($clave > $hoy) {
+            foreach (DB::table('servicios_vigencia')->where('desde', '<=', $mes->endOfMonth()->toDateString())->where('hasta', '>=', $mes->toDateString())->get() as $sv) {
+                if ($sv->periodicidad === 'mensual' || ($sv->periodicidad === 'anual' && CarbonImmutable::parse($sv->desde)->month === $mes->month)) {
+                    $sale[] = ['quien' => (string) ($sv->proveedor ?? 'Servicio'), 'que' => 'Servicio: '.($sv->descripcion ?? $sv->tipo ?? ''), 'fecha' => $mes->format('m/Y'), 'monto' => (string) $sv->monto_periodo, 'proyectado' => true];
+                }
+            }
+            $planilla = (string) (DB::table('planilla_lineas')->where('planilla_id', DB::table('planillas')->orderByDesc('periodo')->value('id'))->sum('costo_empresa') ?: '0');
+            if (bccomp($planilla, '0', 2) > 0) {
+                $sale[] = ['quien' => 'Planilla', 'que' => 'Costo empresa de la última planilla', 'fecha' => $mes->format('m/Y'), 'monto' => $planilla, 'proyectado' => true];
+            }
+        }
+        if ($clave >= $hoy) {
+            $enMes = fn (string $col) => $clave === $hoy ? "{$col} <= ?" : "to_char({$col}, 'YYYY-MM') = ?";
+            $valor = $clave === $hoy ? $mes->endOfMonth()->toDateString() : $clave;
+            foreach (Comprobante::query()->where('clase', 'venta')->where('estado', 'por_cobrar')->whereRaw($enMes('vencimiento'), [$valor])->orderBy('vencimiento')->get() as $c) {
+                $entra[] = ['quien' => (string) $c->razon_social, 'que' => 'Factura '.$c->serie_numero, 'fecha' => CarbonImmutable::parse($c->vencimiento)->format('d/m'), 'monto' => (string) $c->saldo, 'proyectado' => false];
+            }
+            foreach (Comprobante::query()->where('clase', 'compra')->whereIn('estado', ['por_programar', 'programado'])->whereRaw($enMes('COALESCE(pago_programado, vencimiento)'), [$valor])->orderByRaw('COALESCE(pago_programado, vencimiento)')->get() as $c) {
+                $sale[] = ['quien' => (string) $c->razon_social, 'que' => 'Factura '.$c->serie_numero.($c->estado === 'programado' ? ' · programada' : ''), 'fecha' => CarbonImmutable::parse($c->pago_programado ?? $c->vencimiento)->format('d/m'), 'monto' => (string) $c->saldo, 'proyectado' => false];
+            }
+        }
+        $orden = fn (array $a, array $b): int => (float) $b['monto'] <=> (float) $a['monto'];
+        usort($entra, $orden);
+        usort($sale, $orden);
+
+        return ['entra' => $entra, 'sale' => $sale];
+    }
+
     /** MV-125: lo que cuestan en un mes los servicios recurrentes vigentes (los anuales, en el mes en que empezaron). */
     private function serviciosDelMes(CarbonImmutable $mes): string
     {

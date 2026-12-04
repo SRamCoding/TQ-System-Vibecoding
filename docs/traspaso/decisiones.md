@@ -1830,3 +1830,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha de la portada Techquk y Mien
 - **Estado:** vigente
 - **Commit:** las notas de la portada salieron con «Observación 16.5» (0dda630); las de Mien y la regla, con «Observación 16.9: notas cortas (MV-149)»
+
+### MV-150 · 2026-12-04 · La caja de los próximos 6 meses como una cuenta
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-16, punto 6) «Un solo gráfico mezcla barras …, una línea … y una línea punteada …
+  No se entiende.» «Arriba, en una línea: “hoy en el banco S/ 182 k · colchón S/ 50 k” y, si algún mes queda corto, una
+  frase que lo dice directo en coral …» «Seis columnas, una por mes …, cada una como una cuenta: Entra + 240 k (verde
+  oscuro), Sale − 190 k (coral oscuro), una rayita, Queda 232 k (más grande). “Queda” = lo del banco al empezar el mes +
+  entra − sale. El mes bajo el colchón: tarjeta con fondo y borde coral suave y su “Queda” en coral; el que queda a
+  menos del doble del colchón, su “Queda” en ámbar.» «Debajo, una línea delgada de apoyo … contra la línea punteada del
+  colchón (rotulada “colchón 50 k”), el punto del mes corto en coral. Sin barras.» «Clic en un mes: la nube “De dónde
+  sale” con las facturas que entran … y los pagos que salen …, cada lista con su total, y la cuenta del mes … Lo que aún
+  no tiene factura se marca “proyectado”.»
+- **Decisión:** lo dicho. El detalle de cada mes sale con las mismas reglas que el flujo de caja (`detalleDelMes`), así
+  que cuadra con sus totales. Caja y bancos de Finanzas no cambia: su gráfico es otro (con zoom, MV-125).
+- **Alcance:** ficha de la portada Techquk
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.6: la caja de los próximos 6 meses como una cuenta (MV-150)»

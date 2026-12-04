@@ -4,33 +4,46 @@
 --}}
 @php
     $meses = $caja['meses'];
-    $W = 640; $H = 230; $izq = 52; $der = 14; $arr = 14; $abj = 30;
-    $vals = array_merge([0.0, $caja['colchon']], ...array_map(fn ($m) => [$m['ingresos'], $m['egresos'], $m['saldo']], $meses));
-    // Escala con marcas redondas (50 k, 100 k, 250 k, 500 k, 1 M…), de un valor redondo bajo el mínimo a uno sobre el máximo.
-    $crudo = (max($vals) - min(0, min($vals))) / 4 ?: 1; $pot = 10 ** floor(log10($crudo)); $f = $crudo / $pot;
-    $paso10 = ($f <= 1 ? 1 : ($f <= 2 ? 2 : ($f <= 2.5 ? 2.5 : ($f <= 5 ? 5 : 10)))) * $pot;
-    $min = floor(min(0, min($vals)) / $paso10) * $paso10; $max = ceil(max($vals) / $paso10) * $paso10;
-    $y = fn (float $v) => round($arr + ($max - $v) / ($max - $min) * ($H - $arr - $abj), 1);
-    $n = max(1, count($meses)); $paso = ($W - $izq - $der) / $n; $ancho = min(26, $paso * 0.28);
-    $x = fn (int $i) => $izq + $paso * $i + $paso / 2;
-    $corto = fn (float $v) => ($v < 0 ? '−' : '').(abs($v) >= 1_000_000 ? rtrim(rtrim(number_format(abs($v) / 1_000_000, 2), '0'), '.').' M' : number_format(abs($v) / 1000, 0).' k');
-    $marcas = []; for ($v = $min; $v <= $max + 0.5; $v += $paso10) { $marcas[] = $v; }
+    // La línea de apoyo: lo que queda cada mes, a lo ancho de las seis columnas, contra el colchón.
+    $W = 600; $H = 70; $n = max(1, count($meses));
+    $vals = array_merge([$caja['colchon']], array_column($meses, 'queda'));
+    $max = max($vals); $min = min($vals); $rango = ($max - $min) ?: 1;
+    $y = fn (float $v) => round(8 + ($max - $v) / $rango * ($H - 16), 1);
+    $x = fn (int $i) => round(($i + 0.5) * $W / $n, 1);
+    $k = fn (float $v, bool $sol = true) => ($v < 0 ? '− ' : '').($sol ? 'S/ ' : '').(abs($v) >= 1e6 ? number_format(abs($v) / 1e6, 2).' M' : (abs($v) >= 1000 ? number_format(abs($v) / 1000, 0).' k' : number_format(abs($v), 0)));
 @endphp
 <x-filament-panels::page>
     <div class="tq-g">
         @include('nucleo::filament.gerencia.estilos')
         <style>
-            .tq-vt-cuerpo { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+            .tq-vt-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
             @media (max-width: 1100px) { .tq-vt-cuerpo { grid-template-columns: minmax(0, 1fr); } }
-            .tq-vt-grafico svg { width: 100%; height: auto; display: block; }
-            .tq-vt-grafico text { font-size: 11px; fill: var(--g-suave); font-variant-numeric: tabular-nums; }
-            .tq-vt-leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--g-suave); }
-            .tq-vt-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+            .tq-vt-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+            @media (max-width: 760px) { .tq-vt-meses { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+            .tq-vt-mes { font: inherit; color: inherit; text-align: left; border: 1px solid var(--g-borde); border-radius: 12px; background: var(--g-sup); padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; min-width: 0; transition: border-color .15s; }
+            .tq-vt-mes:hover { border-color: color-mix(in oklab, var(--g-texto) 35%, transparent); }
+            .tq-vt-mes[data-tono="coral"] { background: var(--g-coral-fondo); border-color: color-mix(in oklab, var(--g-coral) 50%, transparent); }
+            .tq-vt-mes .mes { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; gap: 4px; }
+            .tq-vt-mes .mes i { font-style: normal; font-weight: 600; font-size: 10px; color: var(--g-suave); }
+            .tq-vt-mes .linea, .tq-vt-mes .mes, .tq-vt-mes .raya { width: 100%; align-self: stretch; }
+            .tq-vt-mes .linea { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; }
+            .tq-vt-mes .linea > span { color: var(--g-suave); }
+            .tq-vt-mes .linea b { font-weight: 600; white-space: nowrap; }
+            .tq-vt-mes .entra b { color: var(--g-verde); }
+            .tq-vt-mes .sale b { color: var(--g-coral); }
+            .tq-vt-mes .raya { height: 1px; background: var(--g-borde); margin: 2px 0; }
+            .tq-vt-mes .queda b { font-size: 16px; font-weight: 700; }
+            .tq-vt-mes[data-tono="coral"] .queda b { color: var(--g-coral); }
+            .tq-vt-mes[data-tono="ambar"] .queda b { color: var(--g-ambar); }
+            .tq-vt-apoyo { width: 100%; height: 64px; display: block; }
+            .tq-vt-apoyo-pie { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--g-suave); margin-top: -6px; }
+            .tq-vt-apoyo-pie span:first-child { color: var(--g-coral); }
             .tq-vt-aviso { display: flex; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 600; color: var(--g-coral); }
             .tq-vt-aviso::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--g-coral); flex: none; }
-            .tq-vt-viene { display: flex; flex-direction: column; }
+            .tq-vt-viene { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+            @media (max-width: 900px) { .tq-vt-viene { grid-template-columns: minmax(0, 1fr); } }
             .tq-vt-viene a { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-top: 1px solid var(--g-borde); color: inherit; text-decoration: none; border-radius: 8px; }
-            .tq-vt-viene a:first-child { border-top: 0; }
+            .tq-vt-viene a:nth-child(-n+2) { border-top: 0; }
             .tq-vt-viene a:hover { background: var(--g-sup2); }
             .tq-vt-viene .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--g-gris); color: var(--g-suave); flex: none; }
             .tq-vt-viene .ico svg { width: 18px; height: 18px; }
@@ -62,31 +75,31 @@
         <p class="tq-g-toca">Toca una cifra para ver de dónde sale.</p>
 
         <div class="tq-vt-cuerpo">
-            <section class="tq-g-bloque tq-vt-grafico" aria-label="La caja de los próximos 6 meses">
-                <div class="tq-g-bloque-cab"><h2>La caja de los próximos 6 meses</h2><span>Colchón: S/ {{ number_format($caja['colchon'], 0) }} · regla del negocio</span></div>
+            {{-- MV-150: la caja de los próximos 6 meses como una cuenta por mes; debajo, una línea de apoyo contra el colchón. --}}
+            <section class="tq-g-bloque tq-vt-caja" aria-label="La caja de los próximos 6 meses">
+                <div class="tq-g-bloque-cab"><h2>La caja de los próximos 6 meses</h2><span class="n">hoy en el banco {{ $k($caja['banco']) }} · colchón {{ $k($caja['colchon']) }}</span></div>
                 @if ($caja['bajo'] !== null)
                     <div class="tq-vt-aviso">{{ $caja['bajo']['frase'] }}</div>
                 @endif
-                <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Ingresos, egresos y saldo de los próximos 6 meses">
-                    @foreach ($marcas as $v)
-                        <line x1="{{ $izq }}" x2="{{ $W - $der }}" y1="{{ $y($v) }}" y2="{{ $y($v) }}" stroke="var(--g-borde)" stroke-width="1" />
-                        <text x="{{ $izq - 8 }}" y="{{ $y($v) + 4 }}" text-anchor="end">{{ $corto($v) }}</text>
+                <div class="tq-vt-meses">
+                    @foreach ($meses as $m)
+                        <button type="button" class="tq-vt-mes" data-tono="{{ $m['tono'] }}" wire:click="mountAction('deDondeSale', { clave: 'mes-{{ $m['mes'] }}' })" title="Ver qué entra y qué sale en {{ mb_strtolower($m['nombre']) }}">
+                            <span class="mes">{{ $m['nombre'] }}</span>
+                            <span class="linea entra"><span>Entra</span><b class="n">+ {{ $k($m['ingresos'], false) }}</b></span>
+                            <span class="linea sale"><span>Sale</span><b class="n">− {{ $k($m['egresos'], false) }}</b></span>
+                            <span class="raya" aria-hidden="true"></span>
+                            <span class="linea queda"><span>Queda</span><b class="n">{{ $k($m['queda'], false) }}</b></span>
+                        </button>
                     @endforeach
-                    <line x1="{{ $izq }}" x2="{{ $W - $der }}" y1="{{ $y(0) }}" y2="{{ $y(0) }}" stroke="var(--g-suave)" stroke-width="1" />
-                    <line x1="{{ $izq }}" x2="{{ $W - $der }}" y1="{{ $y($caja['colchon']) }}" y2="{{ $y($caja['colchon']) }}" stroke="var(--g-coral)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8" />
-                    <text x="{{ $W - $der }}" y="{{ $y($caja['colchon']) - 5 }}" text-anchor="end" style="fill: var(--g-coral)">colchón</text>
+                </div>
+                <svg class="tq-vt-apoyo" viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="Lo que queda cada mes contra el colchón" preserveAspectRatio="none">
+                    <line x1="0" x2="{{ $W }}" y1="{{ $y($caja['colchon']) }}" y2="{{ $y($caja['colchon']) }}" stroke="var(--g-coral)" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" opacity=".85" />
+                    <polyline points="{{ collect($meses)->map(fn ($m, $i) => $x($i).','.$y($m['queda']))->implode(' ') }}" fill="none" stroke="var(--g-texto)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
                     @foreach ($meses as $i => $m)
-                        @php($op = $m['proyectado'] ? .5 : 1)
-                        <rect x="{{ $x($i) - $ancho - 1 }}" y="{{ $y(max(0, $m['ingresos'])) }}" width="{{ $ancho }}" height="{{ max(0.5, $y(0) - $y(max(0, $m['ingresos']))) }}" rx="3" fill="var(--g-agua)" opacity="{{ $op }}"><title>{{ $m['nombre'] }} · ingresos S/ {{ number_format($m['ingresos'], 2) }}{{ $m['proyectado'] ? ' (proyectado)' : '' }}</title></rect>
-                        <rect x="{{ $x($i) + 1 }}" y="{{ $y(max(0, $m['egresos'])) }}" width="{{ $ancho }}" height="{{ max(0.5, $y(0) - $y(max(0, $m['egresos']))) }}" rx="3" fill="var(--g-coral-suave)" opacity="{{ $op }}"><title>{{ $m['nombre'] }} · egresos S/ {{ number_format($m['egresos'], 2) }}{{ $m['proyectado'] ? ' (proyectado)' : '' }}</title></rect>
-                        <text x="{{ $x($i) }}" y="{{ $H - 10 }}" text-anchor="middle">{{ $m['nombre'] }}</text>
-                    @endforeach
-                    <polyline points="{{ collect($meses)->map(fn ($m, $i) => $x($i).','.$y($m['saldo']))->implode(' ') }}" fill="none" stroke="var(--g-texto)" stroke-width="2" stroke-linejoin="round" />
-                    @foreach ($meses as $i => $m)
-                        <circle cx="{{ $x($i) }}" cy="{{ $y($m['saldo']) }}" r="{{ $m['bajo'] ? 6 : 3.2 }}" fill="{{ $m['bajo'] ? 'var(--g-coral)' : 'var(--g-texto)' }}" stroke="var(--g-sup)" stroke-width="{{ $m['bajo'] ? 2 : 0 }}"><title>{{ $m['nombre'] }} · saldo S/ {{ number_format($m['saldo'], 2) }}</title></circle>
+                        <circle cx="{{ $x($i) }}" cy="{{ $y($m['queda']) }}" r="{{ $m['mes'] === ($caja['bajo']['mes'] ?? null) ? 5 : 2.6 }}" fill="{{ $m['mes'] === ($caja['bajo']['mes'] ?? null) ? 'var(--g-coral)' : 'var(--g-texto)' }}" />
                     @endforeach
                 </svg>
-                <div class="tq-vt-leyenda"><span><i style="background: var(--g-agua)"></i>Ingresos</span><span><i style="background: var(--g-coral-suave)"></i>Egresos</span><span><i style="background: var(--g-texto); height: 3px; vertical-align: 3px"></i>Saldo</span><span>Lo proyectado, más tenue</span></div>
+                <div class="tq-vt-apoyo-pie"><span>colchón {{ $k($caja['colchon'], false) }}</span><span>Toca un mes para ver qué entra y qué sale</span></div>
             </section>
 
             <section class="tq-g-bloque" aria-label="Lo que viene">
