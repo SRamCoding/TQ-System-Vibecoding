@@ -21,6 +21,10 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
   solo esa parte: sin la franja de carga, sin perder el scroll ni lo escrito; la franja queda para cambiar de pantalla.
 - **MV-135** (plataforma) · La columna de Mien anclado vive en el diseño general: la app se acomoda a su izquierda
   (detalle en `op-mien.md`).
+- **MV-147** (plataforma) · Un enlace que sale de una cifra, una alerta o un pendiente lleva a lo que nombra, ya
+  filtrado o abierto en su sección, y la URL guarda el filtro.
+- **MV-148** (plataforma) · Lo que sale de una cifra, una nube, una alerta o un pendiente se abre en otra pestaña, con
+  un «↗» chico al pasar el mouse.
 - **MV-146** (plataforma) · Cada número importante abre la nube «De dónde sale» con números: la cuenta, cada término
   con su origen y su enlace, lo que la forma y el alcance. Una sola pieza para toda la app.
 - **MV-137** (plataforma) · Con Mien anclada, todo lo pegado al borde derecho de la ventana respeta el ancho de la
@@ -109,6 +113,10 @@ Ninguna: son reglas de presentación (el buscador solo lee).
   cierra la capa.
 
 ## Supuestos sin confirmar
+
+- **MV-147:** revisados Mien («A vigilar»: la partida excedida abre el proyecto en «Partidas de control»; el subcontrato,
+  su ficha), las cifras de «Así va Techquk» y «Lo que viene». Los pendientes de Mien ya llevaban a su lugar. El globo de
+  la estrella es una vista previa: sus enlaces siguen siendo navegación (misma pestaña, con Ctrl + clic aparte).
 
 - **MV-146:** la nube va como panel al costado (los desgloses son largos). Las cifras de Mien pasaron al formato nuevo
   con su cuenta, sus filas y su alcance, pero todavía sin la fila de términos con su origen (esa la tienen las de

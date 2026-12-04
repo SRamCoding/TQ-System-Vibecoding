@@ -7,6 +7,14 @@
     - `data-tq-ficha="/url"` (una tarjeta que con un clic abre su panel y con doble clic va a su ficha): Ctrl + clic o
       la rueda abren la ficha en otra pestaña, sin abrir el panel.
 --}}
+<style>
+    /* MV-148: un enlace que sale de una cifra, una nube, una alerta o un pendiente abre aparte: al pasar el mouse lo dice. */
+    a[data-aparte]::after { content: "↗"; display: inline-block; margin-left: 3px; font-size: .85em; opacity: 0; transform: translate(-2px, 1px); transition: opacity .15s, transform .15s; }
+    a[data-aparte]:hover::after, a[data-aparte]:focus-visible::after { opacity: .8; transform: none; }
+    /* MV-147: lo que se abrió desde un enlace que lo nombra (una carta fianza en su contrato), resaltado. */
+    .tq-resaltada, .tq-resaltada > td { background: color-mix(in oklab, #E3A920 16%, transparent) !important; }
+    .tq-resaltada > td:first-child { box-shadow: inset 4px 0 0 #E3A920; }
+</style>
 <script>
     (() => {
         if (window.tqEnlaces) return

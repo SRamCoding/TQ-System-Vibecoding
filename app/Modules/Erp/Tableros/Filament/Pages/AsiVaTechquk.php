@@ -52,6 +52,8 @@ final class AsiVaTechquk extends Page
     /** MV-146: la nube «De dónde sale» de cada cifra (el mismo cálculo que la cifra). */
     protected function desglose(array $arguments): ?array
     {
-        return app(Datos::class)->desglose(Datos::anio(), (string) ($arguments['clave'] ?? ''));
+        $clave = (string) ($arguments['clave'] ?? '');
+
+        return str_starts_with($clave, 'viene-') ? app(Datos::class)->desgloseViene($clave) : app(Datos::class)->desglose(Datos::anio(), $clave);
     }
 }

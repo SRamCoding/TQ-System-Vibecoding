@@ -18,6 +18,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 
 /** MVP rápido (t2-contratos): las garantías con sus dos caras: el monto garantizado y la comisión imputada al proyecto. */
 final class GarantiasRelationManager extends RelationManager
@@ -26,11 +27,15 @@ final class GarantiasRelationManager extends RelationManager
 
     protected static ?string $title = 'Garantías';
 
+    #[Url]
+    public ?int $carta = null;
+
     public function table(Table $table): Table
     {
         $hoy = CarbonImmutable::parse(Calendario::hoy());
 
-        return $table->paginated(false)
+        // MV-147: «Cartas fianza por vencer» llega aquí con la carta resaltada (`?carta=<id>`).
+        return $table->paginated(false)->recordClasses(fn (GarantiaContrato $record): ?string => (int) $this->carta === (int) $record->id ? 'tq-resaltada' : null)
             ->description('Cara 1, la garantía: monto, vencimiento, renovaciones y devolución; no es gasto. Cara 2, el costo: la comisión del banco va a los gastos generales del proyecto. Avisa a 60, 30 y 15 días del vencimiento.')
             ->columns([
                 TextColumn::make('tipo')->label('Garantía')->formatStateUsing(fn (string $state): string => ContratosService::TIPOS_GARANTIA[$state])->description(fn (GarantiaContrato $record): ?string => $record->numero),

@@ -143,7 +143,7 @@ final readonly class CifrasMien
                 if (bccomp($pt['saldo']->presupuestado, '0', 2) > 0 && bccomp($pt['saldo']->comprometido, $pt['saldo']->presupuestado, 2) > 0) {
                     $e = bcsub($pt['saldo']->comprometido, $pt['saldo']->presupuestado, 2);
                     $exceso = bcadd($exceso, $e, 2);
-                    $excedidas[] = ['celdas' => ["{$pt['codigo']} {$pt['nombre']} · {$p->codigo}", self::s($pt['saldo']->presupuestado), self::s($pt['saldo']->comprometido), self::s($e)], 'url' => "/proyectos/{$p->id}", 'tono' => 'coral',
+                    $excedidas[] = ['celdas' => ["{$pt['codigo']} {$pt['nombre']} · {$p->codigo}", self::s($pt['saldo']->presupuestado), self::s($pt['saldo']->comprometido), self::s($e)], 'url' => "/proyectos/{$p->id}?pestana=partidas-de-control::tab", 'tono' => 'coral',
                         'pct' => round((float) $pt['saldo']->comprometido / (float) $pt['saldo']->presupuestado * 100)];
                 }
             }
@@ -350,7 +350,7 @@ final readonly class CifrasMien
                 if ($pres > 0 && (float) $pt['saldo']->comprometido > $pres) {
                     $pct = (float) $pt['saldo']->comprometido / $pres * 100;
                     $alertas[] = ['titulo' => Str::limit((string) $pt['nombre'], 34).' · '.$p->codigo, 'frase' => 'Gastó '.self::s($pt['saldo']->comprometido).' · presupuesto '.self::s($pres),
-                        'etiqueta' => $pct >= 200 ? number_format($pct / 100, 1).' veces' : '+'.number_format($pct - 100, 0).' %', 'tono' => 'coral', 'barras' => [], 'url' => "/proyectos/{$p->id}", 'peso' => $pct];
+                        'etiqueta' => $pct >= 200 ? number_format($pct / 100, 1).' veces' : '+'.number_format($pct - 100, 0).' %', 'tono' => 'coral', 'barras' => [], 'url' => "/proyectos/{$p->id}?pestana=partidas-de-control::tab", 'peso' => $pct];
                 }
             }
         }
@@ -359,7 +359,7 @@ final readonly class CifrasMien
                 if ($e['alarma']) {
                     $alertas[] = ['titulo' => "{$e['codigo']} {$e['subcontratista']}", 'frase' => 'Al subcontratista le pagas más de lo que ya le cobraste al cliente.', 'etiqueta' => 'pagas antes de cobrar', 'tono' => 'ambar',
                         'barras' => [['pct' => (float) $e['avance'], 'rotulo' => 'Le pagaste '.number_format((float) $e['avance'], 0).' %', 'tono' => 'ambar'], ['pct' => (float) $e['cliente'], 'rotulo' => 'Cobraste '.number_format((float) $e['cliente'], 0).' %', 'tono' => 'azul']],
-                        'url' => '/subcontratos', 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
+                        'url' => '/subcontratos/ficha?id='.$e['id'], 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
                 }
             }
         }

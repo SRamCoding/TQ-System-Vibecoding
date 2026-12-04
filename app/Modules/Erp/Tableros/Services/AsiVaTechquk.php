@@ -232,28 +232,82 @@ final class AsiVaTechquk
     }
 
     /**
-     * Lo que viene: oportunidades ponderadas, licitaciones en evaluación, contratos por firmar y cartas fianza por vencer.
+     * Lo que viene (MV-138; MV-147: cada línea lleva a lo que nombra, ya filtrado). Una línea con `url` va directo (si es
+     * un solo registro, a su ficha); una con `nube` abre su «De dónde sale» con cada registro.
      *
-     * @return list<array{titulo: string, valor: string, nota: string, url: string, tono: string, icono: string}>
+     * @return list<array{titulo: string, valor: string, nota: string, url: ?string, nube: ?string, tono: string, icono: string}>
      */
     public function loQueViene(): array
     {
-        $abiertas = DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->whereIn('e.codigo', ['prospecto', 'calificada', 'propuesta_enviada', 'negociacion'])->get(['o.monto_estimado', 'e.codigo']);
+        $abiertas = DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->whereIn('e.codigo', ['prospecto', 'calificada', 'propuesta_enviada', 'negociacion'])->get(['o.id', 'o.monto_estimado', 'e.codigo']);
         $ponderado = $abiertas->reduce(function (float $a, $o): float {
             $e = EtapaAbierta::tryFrom((string) $o->codigo);
 
             return $a + (float) $o->monto_estimado * ($e === null ? 0 : app(PortadaOportunidades::class)->probabilidad($e)) / 100;
         }, 0.0);
-        $lic = DB::table('licitaciones')->where('estado', 'presentada')->get(['monto_ofertado']);
-        $firmar = DB::table('contratos')->where('estado', 'borrador')->get(['monto']);
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $fianzas = DB::table('contrato_garantias')->where('estado', 'vigente')->whereBetween('vencimiento', [$hoy->toDateString(), $hoy->addDays(30)->toDateString()])->get(['monto', 'vencimiento']);
+        $lic = $this->licitacionesEnEvaluacion();
+        $firmar = DB::table('contratos')->where('estado', 'borrador')->get(['id', 'monto']);
+        $fianzas = $this->fianzasPorVencer();
+        $etapas = implode('&', array_map(fn (string $e): string => 'etapa[]='.$e, ['prospecto', 'calificada', 'propuesta_enviada', 'negociacion']));
 
         return [
-            ['titulo' => 'Oportunidades ponderadas', 'valor' => self::corto($ponderado), 'nota' => $abiertas->count().' abiertas · monto por su probabilidad', 'url' => '/oportunidades', 'tono' => '', 'icono' => 'heroicon-o-light-bulb'],
-            ['titulo' => 'Licitaciones en evaluación', 'valor' => (string) $lic->count(), 'nota' => self::corto((float) $lic->sum('monto_ofertado')).' ofertado', 'url' => '/licitaciones', 'tono' => '', 'icono' => 'heroicon-o-trophy'],
-            ['titulo' => 'Contratos por firmar', 'valor' => (string) $firmar->count(), 'nota' => self::corto((float) $firmar->sum('monto')), 'url' => '/contratos', 'tono' => '', 'icono' => 'heroicon-o-document-check'],
-            ['titulo' => 'Cartas fianza por vencer', 'valor' => (string) $fianzas->count(), 'nota' => $fianzas->isEmpty() ? 'ninguna en los próximos 30 días' : self::corto((float) $fianzas->sum('monto')).' en los próximos 30 días', 'url' => '/contratos', 'tono' => $fianzas->isEmpty() ? '' : 'ambar', 'icono' => 'heroicon-o-shield-check'],
+            ['titulo' => 'Oportunidades ponderadas', 'valor' => self::corto($ponderado), 'nota' => $abiertas->count().' abiertas · monto por su probabilidad', 'url' => '/oportunidades?'.$etapas, 'nube' => null, 'tono' => '', 'icono' => 'heroicon-o-light-bulb'],
+            ['titulo' => 'Licitaciones en evaluación', 'valor' => (string) $lic->count(), 'nota' => self::corto((float) $lic->sum('monto_ofertado')).' ofertado',
+                'url' => $lic->count() === 1 ? '/licitaciones/'.$lic->first()->id : null, 'nube' => $lic->count() > 1 ? 'viene-licitaciones' : null, 'tono' => '', 'icono' => 'heroicon-o-trophy'],
+            ['titulo' => 'Contratos por firmar', 'valor' => (string) $firmar->count(), 'nota' => self::corto((float) $firmar->sum('monto')),
+                'url' => $firmar->count() === 1 ? '/contratos/'.$firmar->first()->id : '/contratos?filtro=por_completar', 'nube' => null, 'tono' => '', 'icono' => 'heroicon-o-document-check'],
+            ['titulo' => 'Cartas fianza por vencer', 'valor' => (string) $fianzas->count(), 'nota' => $fianzas->isEmpty() ? 'ninguna en los próximos 30 días' : self::corto((float) $fianzas->sum('monto')).' en los próximos 30 días',
+                'url' => $fianzas->count() === 1 ? self::urlCarta($fianzas->first()) : null, 'nube' => $fianzas->count() > 1 ? 'viene-fianzas' : null, 'tono' => $fianzas->isEmpty() ? '' : 'ambar', 'icono' => 'heroicon-o-shield-check'],
         ];
+    }
+
+    private function licitacionesEnEvaluacion()
+    {
+        return DB::table('licitaciones as l')->leftJoin('cuentas as c', 'c.id', '=', 'l.cuenta_id')->leftJoin('parties as p', 'p.id', '=', 'c.party_id')
+            ->where('l.estado', 'presentada')->orderBy('l.fecha_presentacion')->get(['l.id', 'l.codigo', 'l.nomenclatura', 'l.objeto', 'l.monto_ofertado', 'l.fecha_presentacion', 'p.razon_social']);
+    }
+
+    private function fianzasPorVencer()
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+
+        return DB::table('contrato_garantias as g')->join('contratos as c', 'c.id', '=', 'g.contrato_id')->leftJoin('parties as p', 'p.id', '=', 'c.cliente_party_id')
+            ->where('g.estado', 'vigente')->whereBetween('g.vencimiento', [$hoy->toDateString(), $hoy->addDays(30)->toDateString()])->orderBy('g.vencimiento')
+            ->get(['g.id', 'g.contrato_id', 'g.tipo', 'g.banco', 'g.numero', 'g.monto', 'g.vencimiento', 'c.codigo', 'p.razon_social']);
+    }
+
+    /** El contrato abierto en su pestaña de garantías, con esa carta resaltada. */
+    private static function urlCarta(object $g): string
+    {
+        return "/contratos/{$g->contrato_id}?relation=1&carta={$g->id}";
+    }
+
+    /** @return array<string, mixed>|null La nube de una línea de «Lo que viene»: cada registro con su acción. */
+    public function desgloseViene(string $clave): ?array
+    {
+        $n = fn ($v): string => Desglose::n($v, 0);
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        if ($clave === 'viene-fianzas') {
+            $f = $this->fianzasPorVencer();
+
+            return Desglose::de('Cartas fianza por vencer', (string) $f->count())->cuenta($f->count().' cartas · S/ '.$n($f->sum('monto')).' garantizados')
+                ->filas(['Contrato y entidad', 'Tipo · banco', 'Monto', 'Vence'], $f->map(function ($g) use ($n, $hoy): array {
+                    $dias = (int) $hoy->diffInDays(CarbonImmutable::parse($g->vencimiento), false);
+
+                    return ['celdas' => [$g->codigo.' · '.Str::limit((string) $g->razon_social, 30), (ContratosService::TIPOS_GARANTIA[$g->tipo] ?? $g->tipo).' · '.$g->banco, $n($g->monto),
+                        $dias === 0 ? 'hoy' : "en {$dias} ".($dias === 1 ? 'día' : 'días')], 'url' => self::urlCarta($g), 'tono' => $dias <= 7 ? 'coral' : 'ambar', 'accion' => $dias <= 15 ? 'Renovar' : 'Ver'];
+                })->all())
+                ->alcance('Cartas fianza vigentes que vencen en los próximos 30 días', 'coral si faltan 7 días o menos', 'cada fila abre el contrato en su pestaña de garantías')->arreglo();
+        }
+        if ($clave === 'viene-licitaciones') {
+            $l = $this->licitacionesEnEvaluacion();
+
+            return Desglose::de('Licitaciones en evaluación', (string) $l->count())->cuenta($l->count().' presentadas · S/ '.$n($l->sum('monto_ofertado')).' ofertado')
+                ->filas(['Licitación', 'Entidad', 'Ofertado', 'Presentada'], $l->map(fn ($x): array => ['celdas' => [$x->codigo.' · '.Str::limit((string) $x->objeto, 34), Str::limit((string) $x->razon_social, 26), $n($x->monto_ofertado),
+                    $x->fecha_presentacion ? CarbonImmutable::parse($x->fecha_presentacion)->format('d/m/Y') : '—'], 'url' => "/licitaciones/{$x->id}", 'accion' => 'Ver'])->all())
+                ->alcance('Licitaciones presentadas que esperan resultado')->arreglo();
+        }
+
+        return null;
     }
 }

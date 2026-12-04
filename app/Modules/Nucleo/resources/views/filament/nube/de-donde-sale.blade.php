@@ -41,7 +41,7 @@
             <div class="tq-nb-et">Cada término</div>
             @foreach ($d['terminos'] as $t)
                 <div class="tq-nb-term"><span class="signo">{{ $t['signo'] }}</span><span>{{ $t['nombre'] }}@if ($t['proyectado'])<span class="tq-nb-proy">proyectado</span>@endif</span><span class="monto">{{ $t['monto'] }}</span>
-                    <small>{{ $t['origen'] }}@if ($t['url']) · <a href="{{ $t['url'] }}" target="_blank">Ver ↗</a>@endif</small></div>
+                    <small>{{ $t['origen'] }}@if ($t['url']) · <a href="{{ $t['url'] }}" target="_blank" data-aparte>Ver</a>@endif</small></div>
             @endforeach
         </section>
     @endif
@@ -55,7 +55,7 @@
                         @foreach ($d['filas'] as $i => $f)
                             <tr data-tono="{{ $f['tono'] ?? '' }}" @if ($i >= $mostrar) x-show="todas" x-cloak @endif>
                                 @foreach ($f['celdas'] as $j => $celda)<td>{{ $celda }}@if ($j === 0 && ! empty($f['proyectado']))<span class="tq-nb-proy">proyectado</span>@endif</td>@endforeach
-                                <td>@if (! empty($f['url']))<a href="{{ $f['url'] }}" target="_blank">Abrir ↗</a>@endif</td>
+                                <td>@if (! empty($f['url']))<a href="{{ $f['url'] }}" target="_blank" data-aparte>{{ $f['accion'] ?? 'Abrir' }}</a>@endif</td>
                             </tr>
                         @endforeach
                     </tbody>

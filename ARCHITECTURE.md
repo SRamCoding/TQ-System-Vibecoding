@@ -161,6 +161,17 @@ lo que se construya después también:
   pestaña (`nucleo::filament.enlaces`). Los `redirect()` del servidor quedan para después de una acción (crear,
   aprobar), no para navegar. Desde Mien, todo lo que lleva a otra pantalla se abre en otra pestaña (`target="_blank"`)
   para que Mien quede abierto; lo que se resuelve ahí mismo no abre nada.
+- **Un enlace lleva justo a lo que nombra** (MV-147). Todo enlace que sale de una cifra, una alerta o un pendiente
+  lleva a lo que nombra ya filtrado o abierto en su sección (`/contratos?filtro=por_completar`, `/oportunidades?etapa[]=…`,
+  `/contratos/8?relation=1&carta=5` con la carta resaltada con la clase `tq-resaltada`, `/proyectos/8?pestana=…`), nunca
+  a la lista general del módulo, y la URL guarda ese filtro. Si son varios registros sin un filtro que los junte, abre
+  la nube «De dónde sale» con cada uno; si es uno solo, va directo a él.
+- **Lo que sale de una cifra se abre aparte** (MV-148, amplía MV-131). Todo enlace que sale de una cifra, de una nube
+  «De dónde sale», de una alerta o de un pendiente se abre en otra pestaña (`target="_blank"`), en Mien, en «Así va
+  Techquk», en las portadas y en cualquier tablero: la pantalla de los números queda abierta. Lleva `data-aparte`, que
+  muestra un «↗» chico al pasar el mouse. La navegación normal (barra lateral, cajas, pestañas internas, de una lista a
+  su ficha) sigue en la misma pestaña; lo que se resuelve ahí mismo (aprobar, programar, abrir una nube o un panel) no
+  abre nada.
 - **Se actualiza solo la parte que cambia** (MV-132). Paginar, filtrar con chips, buscar, ordenar, cambiar de
   pestaña interna o abrir un panel cambia la tabla, la lista o el bloque, nunca la página entera: con Livewire (una
   propiedad y su parte de la vista) o en el navegador con Alpine cuando los datos ya están (las páginas de cada grupo

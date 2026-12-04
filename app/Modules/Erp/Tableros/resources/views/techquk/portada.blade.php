@@ -93,7 +93,12 @@
                 <div class="tq-g-bloque-cab"><h2>Lo que viene</h2></div>
                 <div class="tq-vt-viene">
                     @foreach ($viene as $l)
-                        <a href="{{ $l['url'] }}" wire:navigate data-tono="{{ $l['tono'] }}">
+                        @if ($l['nube'])
+                            <a href="#" role="button" data-tono="{{ $l['tono'] }}" x-on:click.prevent="$wire.mountAction('deDondeSale', { clave: '{{ $l['nube'] }}' })">
+                        @else
+                            {{-- MV-147 y MV-148: lleva a lo que nombra, ya filtrado, en otra pestaña. --}}
+                            <a href="{{ $l['url'] }}" target="_blank" data-aparte data-tono="{{ $l['tono'] }}">
+                        @endif
                             <span class="ico"><x-filament::icon :icon="$l['icono']" /></span>
                             <span class="que"><b>{{ $l['titulo'] }}</b><small>{{ $l['nota'] }}</small></span>
                             <span class="tq-g-num">{{ $l['valor'] }}</span><span class="flecha" aria-hidden="true">›</span>

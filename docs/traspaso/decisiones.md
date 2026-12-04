@@ -1789,3 +1789,31 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** plataforma (núcleo, componente único) y las pantallas con cifras
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.4: la nube «De dónde sale» como pieza única (MV-146)»
+
+### MV-147 · 2026-12-04 · Un enlace lleva justo a lo que nombra, no a una lista general
+
+- **Ficha:** `fichas/op-plataforma.md` (y `op-techquk.md`; Contratos: abrir en garantías con la carta resaltada)
+- **Dijo Sebastián:** (observaciones-16, punto 7) «Tocar “Cartas fianza por vencer” abre la nube “De dónde sale” con
+  cada carta que vence en 30 días: contrato y entidad, tipo …, banco, monto, vence en N días (coral si faltan 7 o menos) y
+  su acción (“Renovar” o “Ver”). Cada fila lleva al contrato abierto en su sección de garantías con esa carta resaltada.
+  Si solo hay una, el clic va directo ahí.» «Lo mismo con las otras líneas de “Lo que viene” …» «Regla para todo el
+  sistema: todo enlace que sale de una cifra, una alerta o un pendiente lleva a lo que nombra, ya filtrado o abierto en
+  su sección, nunca a la lista general del módulo; y la URL guarda ese filtro. Escrito en ARCHITECTURE.md. Revisar los
+  enlaces de Mien, del globo, de “A vigilar” y de las portadas.»
+- **Decisión:** lo dicho. Las licitaciones en evaluación, como las cartas, abren su nube con cada una.
+- **Alcance:** plataforma, portada Techquk y Contratos
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 16.7 y 16.8: enlaces a lo que nombran, en otra pestaña (MV-147, MV-148)»
+
+### MV-148 · 2026-12-04 · Lo que sale de una cifra, una nube, una alerta o un pendiente se abre en otra pestaña
+
+- **Ficha:** `fichas/op-plataforma.md`
+- **Dijo Sebastián:** (observaciones-16, punto 8; amplía 15.3) «Todo enlace que sale de una cifra, de una nube “De
+  dónde sale”, de una alerta (“A vigilar”, avisos) o de un pendiente se abre siempre en una pestaña nueva, en Mien, en
+  “Así va Techquk”, en las portadas de los procesos y en cualquier tablero; la pantalla de los números queda abierta.»
+  «No cambia: la navegación normal … sigue en la misma pestaña …» «Esos enlaces llevan un ícono chico de “abre aparte”
+  al pasar el mouse.» «Regla de la plataforma, escrita en ARCHITECTURE.md junto a la de 15.3.»
+- **Decisión:** lo dicho. Amplía MV-131.
+- **Alcance:** plataforma y las pantallas con cifras, nubes, alertas o pendientes
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 16.7 y 16.8: enlaces a lo que nombran, en otra pestaña (MV-147, MV-148)»

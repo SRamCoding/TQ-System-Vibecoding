@@ -19,6 +19,7 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-147** y **MV-148** (plataforma) · «Lo que viene» lleva a lo que nombra, filtrado, en otra pestaña.
 - **MV-141** (cruza módulos) · Tres cálculos que engañaban: Vendido del año = contratos firmados (o con buena pro) en el
   año, sin IGV; facturado y cobrado en la misma base, sin IGV; el margen en dos tiempos («hoy → al cierre»), en la
   portada, en «¿Cuánto se ganó?» y en Mien.
@@ -53,9 +54,12 @@ y las reglas del negocio.
   (coral suave) por mes, lo proyectado más tenue, la línea del saldo con un punto por mes, la línea punteada del
   colchón y, si el saldo queda debajo, el punto de ese mes en coral más grande y arriba la frase «En febrero el saldo
   queda bajo el colchón de S/ 50 k (− S/ 139 k)». Al pasar el mouse, cada barra y punto dicen su monto.
-- **«Lo que viene»:** Oportunidades ponderadas (S/ y cuántas abiertas) → Oportunidades; Licitaciones en evaluación
-  (cuántas y lo ofertado) → Licitaciones; Contratos por firmar (cuántos y su monto) → Contratos; Cartas fianza por
-  vencer en 30 días (en ámbar si hay) → Contratos.
+- **«Lo que viene» (MV-147, MV-148):** cada línea lleva a lo que nombra, en otra pestaña: Oportunidades ponderadas →
+  Oportunidades filtradas por las etapas abiertas; Contratos por firmar → Contratos con el filtro «Por completar» (si es
+  uno, su ficha); Licitaciones en evaluación (estado presentada) y Cartas fianza por vencer en 30 días (en ámbar si hay)
+  abren su «De dónde sale» con cada registro (si es uno solo, van directo a él). Cada carta: contrato y entidad, tipo y
+  banco, monto, «en N días» (coral si faltan 7 o menos) y su acción («Renovar» si faltan 15 días o menos, si no «Ver»),
+  que abre el contrato en su pestaña Garantías con esa carta resaltada en dorado suave.
 
 - **Metas del año (MV-142)** `/metas`, tercera caja del proceso (ícono de bandera). Chips de año (el anterior, el
   actual y el siguiente; queda en la URL). Una tarjeta por meta general, en tres columnas:
