@@ -122,3 +122,141 @@ al proceso Techquk se abre esa caja por defecto. La portada deja de tener un con
 Regla: todo proceso cuya portada tenga contenido propio lo pasa a una caja, para que nunca se pierda al navegar
 (revisar los demás procesos).
 Alcance: navegación (Proceso::cajas() de Techquk) y ficha de Resultados.
+
+## 4. Regla de todo el sistema: cada número importante dice de dónde sale, con números
+
+Se quiere (regla permanente de Sebastián): en todo el sistema, cada número importante (cifras de arriba de cada
+pantalla, totales, porcentajes, márgenes, saldos, avances, contadores de Mien, del globo, de las portadas, de las
+tarjetas) se puede tocar y abre una nube «De dónde sale» que lo explica con números y datos, no con texto:
+1. La cuenta con los valores de hoy, en una línea, como ecuación: «( 2,410,300 − 2,170,900 − 3,800 ) ÷ 2,410,300 =
+   9.8 %».
+2. Cada término en su fila: el nombre, el monto y de dónde viene (módulo y cuántos registros: «Facturación · 38
+   facturas de 9 proyectos», «Compras S/ 1,512,400 · Tareo S/ 381,200 · Subcontratos S/ 277,300»), con enlace a esos
+   registros ya filtrados.
+3. El desglose que forma el número (por proyecto, por partida, por persona, por mes…, lo que corresponda), los más
+   grandes primero, con «+ N más».
+4. El alcance en una línea chica: qué entra y qué no (periodo, filtros, «sin internos», «sin IGV»), contra qué se
+   compara (la meta y de dónde sale) y a qué hora se calculó.
+- Nube pegada a la cifra (o panel al costado si el desglose es largo); Esc cierra. Montos con cifras alineadas.
+- Los números de la nube son siempre los valores reales del sistema en ese momento y cuadran siempre con la cifra
+  (salen del mismo cálculo, no de otro); si un término es estimado o proyectado, lo dice con una etiqueta
+  «proyectado».
+- Una pieza de la plataforma: cada cálculo devuelve su cifra y su desglose (términos, origen, filas, alcance), y la
+  nube es un solo componente para toda la app. Lo que ya tiene «De dónde sale» en texto (Mien, Así va Techquk) pasa a
+  este formato. Regla escrita en ARCHITECTURE.md: ninguna cifra importante nueva se muestra sin su desglose.
+Alcance: plataforma (núcleo, componente único) y todas las pantallas con cifras.
+
+## 5. «Así va Techquk» y «¿Cuánto se ganó?»: tres cálculos que hoy engañan
+
+Hoy (MV-138, AsiVaTechquk):
+- Vendido suma la venta presupuestada de «los proyectos del año» (en ejecución hoy o iniciados en el año): un contrato
+  firmado en 2025 que sigue en ejecución cuenta toda su venta en 2026.
+- Facturado va sin IGV y Cobrado con IGV: comparados, parece que se cobró más de lo facturado.
+- Margen real = (facturado − penalidades − costo real) ÷ facturado, también en proyectos en marcha: el costo de lo ya
+  hecho y aún no facturado (se valoriza el mes siguiente) hace que un proyecto sano salga en rojo.
+Se quiere:
+1. Vendido del año = contratos firmados en el año (fecha de firma o de buena pro), sin IGV.
+2. Facturado y cobrado en la misma base, sin IGV; el IGV se puede ver en la nube de cada uno.
+3. Margen en dos tiempos, juntos en una sola cifra (decisión de Sebastián):
+   - Proyectos en marcha: «Hoy 6.2 % → al terminar 11.5 %».
+     - Hoy = margen real a la fecha sobre lo avanzado: (valorizado a la fecha − costo real − penalidades) ÷ valorizado
+       a la fecha. Ya no se compara con lo facturado.
+     - Al terminar (proyectado) = (venta vigente − costo real a la fecha − costo por gastar − penalidades
+       proyectadas) ÷ venta vigente; el costo por gastar sale de lo presupuestado que falta por ejecutar en cada
+       partida (o lo comprometido si ya lo supera). Etiqueta «proyectado».
+     - Color por el valor al terminar (coral si negativo, ámbar si bajo la meta, verde si la alcanza) y una flecha que
+       dice si va mejorando (al terminar mayor que hoy) o empeorando.
+   - Proyectos terminados: un solo número, el margen real final (sobre lo facturado).
+   - En el año (Así va Techquk): «Hoy 9.8 % → al cierre del año 12.4 %»; la nube (punto 4) separa cuánto viene de
+     proyectos terminados (real) y cuánto de los que están en marcha (hoy y proyectado), con la cuenta de cada uno.
+   - Lo mismo en «¿Cuánto se ganó?» (tarjetas, chips «Van a perder» / «Bajo la meta» por el valor al terminar, la
+     cifra «Van a perder» arriba, y el panel «Del margen presupuestado al real») y en las cifras de Mien con margen.
+Datos de demo: un proyecto en marcha con costo adelantado a su facturación que hoy salía en rojo y con esto sale
+sano; uno en marcha que de verdad va a perder; un contrato firmado en 2025 en ejecución que ya no suma en «Vendido
+2026».
+Alcance: fichas de Resultados y de la portada Techquk; Mien (cifras de margen).
+
+## 6. «La caja de los próximos 6 meses» como una cuenta, no como un gráfico mezclado
+
+Hoy (MV-138, portada.blade.php): un solo gráfico mezcla barras verdes (lo que entra), barras rosadas (lo que sale),
+una línea con puntos (lo que queda) y una línea punteada (el colchón). No se entiende.
+Se quiere:
+- Arriba, en una línea: «hoy en el banco S/ 182 k · colchón S/ 50 k» y, si algún mes queda corto, una frase que lo
+  dice directo en coral: «En abril te quedarías con S/ 38 k: S/ 12 k menos que el colchón».
+- Seis columnas, una por mes (este y los cinco que siguen), cada una como una cuenta: Entra + 240 k (verde oscuro),
+  Sale − 190 k (coral oscuro), una rayita, Queda 232 k (más grande). «Queda» = lo del banco al empezar el mes + entra −
+  sale. El mes bajo el colchón: tarjeta con fondo y borde coral suave y su «Queda» en coral; el que queda a menos del
+  doble del colchón, su «Queda» en ámbar. Montos con cifras alineadas.
+- Debajo, una línea delgada de apoyo con lo que queda cada mes contra la línea punteada del colchón (rotulada
+  «colchón 50 k»), el punto del mes corto en coral. Sin barras.
+- Clic en un mes: la nube «De dónde sale» (punto 4) con las facturas que entran (cliente, número, vencimiento, monto)
+  y los pagos que salen (proveedores, planilla, servicios), cada lista con su total, y la cuenta del mes. Nota chica:
+  «Toca un mes para ver qué entra y qué sale». Lo que aún no tiene factura se marca «proyectado».
+Alcance: ficha de la portada Techquk (y Caja y bancos de Finanzas, si muestra el mismo gráfico).
+
+## 7. Un enlace lleva justo a lo que nombra, no a una lista general
+
+Hoy: en «Así va Techquk · Lo que viene», tocar «Cartas fianza por vencer» lleva a /contratos, la lista general, porque
+las cartas fianza viven dentro de cada contrato (GarantiasRelationManager). Hay que buscarlas a mano.
+Se quiere:
+- Tocar «Cartas fianza por vencer» abre la nube «De dónde sale» (punto 4) con cada carta que vence en 30 días:
+  contrato y entidad, tipo (fiel cumplimiento, adelanto…), banco, monto, vence en N días (coral si faltan 7 o menos) y
+  su acción («Renovar» o «Ver»). Cada fila lleva al contrato abierto en su sección de garantías con esa carta
+  resaltada. Si solo hay una, el clic va directo ahí.
+- Lo mismo con las otras líneas de «Lo que viene»: Oportunidades ponderadas → Oportunidades filtradas por las
+  abiertas; Licitaciones en evaluación → las presentadas; Contratos por firmar → los contratos en borrador.
+- Regla para todo el sistema: todo enlace que sale de una cifra, una alerta o un pendiente lleva a lo que nombra, ya
+  filtrado o abierto en su sección, nunca a la lista general del módulo; y la URL guarda ese filtro. Escrito en
+  ARCHITECTURE.md. Revisar los enlaces de Mien, del globo, de «A vigilar» y de las portadas.
+Alcance: portada Techquk, ficha de Contratos (abrir en garantías con una carta resaltada) y plataforma.
+
+## 8. Lo que sale de una cifra, una nube, una alerta o un pendiente se abre en otra pestaña
+
+Se quiere (amplía el punto 15.3, que lo pedía solo para Mien): todo enlace que sale de una cifra, de una nube «De
+dónde sale», de una alerta («A vigilar», avisos) o de un pendiente se abre siempre en una pestaña nueva, en Mien, en
+«Así va Techquk», en las portadas de los procesos y en cualquier tablero; la pantalla de los números queda abierta.
+Junto con el punto 7: la pestaña nueva abre ya filtrada o en su sección.
+- No cambia: la navegación normal (barra lateral, cajas de los procesos, pestañas internas, ir de una lista a su
+  ficha) sigue en la misma pestaña, con Ctrl + clic para otra pestaña (15.3). Las acciones que se resuelven ahí mismo
+  (Aprobar, Programar, abrir una nube o un panel) no abren nada.
+- Esos enlaces llevan un ícono chico de «abre aparte» al pasar el mouse, para que no sorprenda.
+- Regla de la plataforma, escrita en ARCHITECTURE.md junto a la de 15.3.
+Alcance: plataforma y todas las pantallas con cifras, nubes, alertas o pendientes.
+
+## 9. «Así va Techquk»: notas cortas debajo de cada cifra
+
+Hoy: las notas debajo de las cifras mezclan varios datos y no se entienden: «85 % de la meta de S/ 4.50 M · lo
+esperado a hoy 93 %», «S/ 615 k lleva más de 60 días por cobrar».
+Se quiere (Sebastián): notas de una sola idea:
+- Vendido: solo «85 % de la meta». (La meta en soles y lo esperado a la fecha quedan en su nube.)
+- Cobrado: solo «Falta cobrar S/ 830 k» (lo facturado que aún no se cobra, sin IGV, punto 5). Lo que lleva más de 60
+  días queda en su nube.
+- Facturado sigue con «77 % de lo vendido» y Margen con lo del punto 5 («hoy → al terminar»).
+- Regla para las cifras de las portadas y de Mien: la nota de abajo es una sola idea corta; el resto, en la nube.
+Alcance: ficha de la portada Techquk.
+
+## 10. Fin de año: el sistema le pide a Gerencia fijar las metas del año siguiente
+
+Hoy: las metas del año (ventas, margen, días de cobro) las fija Gerencia en «Metas del año», pero nada se lo
+recuerda; si no las fija, las portadas quedan sin meta.
+Se quiere: que al acercarse el fin de año el sistema se lo pida como un pendiente de Mien (punto 14.1, registro de
+pendientes), a quien tenga el permiso de fijar metas:
+- Desde el 15 de noviembre: pendiente «Para saber» en Mien de Gerencia: «Fija las metas de 2027» con su acción
+  «Fijar metas». Pasa a «Esta semana» desde el 15 de diciembre y a «Urgente» si llega el 1 de enero sin metas (y
+  entonces también un aviso en la campana). Sale solo cuando las metas del año siguiente están fijadas.
+- La pantalla para fijarlas (Metas del año, en pestaña nueva, punto 8) viene con una sugerencia para cada meta, que
+  el gerente acepta o cambia: ventas = lo vendido este año ajustado por lo que hay en camino; margen = el margen real
+  de este año y la meta anterior; días de cobro = el promedio real de este año. Cada sugerencia con su «De dónde
+  sale» (punto 4). Al guardar, queda en el historial de cambios con el motivo «Metas del año».
+- Lo mismo para lo demás que se fija una vez al año (por ejemplo, el Presupuesto de la empresa del año siguiente):
+  cada uno su pendiente de fin de año, en la misma lógica. La lista de «cosas que Gerencia fija cada año» queda en un
+  solo lugar (Reglas del negocio) para que no se escape ninguna.
+Alcance: ficha de Metas del año y del Presupuesto de la empresa; Mien (pendientes de fin de año).
+
+## 11. «Así va Techquk» en medio de las cajas
+
+Hoy (MV-139): «Así va Techquk» es la primera caja de la barra del proceso.
+Se quiere: que vaya en medio, como el centro del proceso. Orden: ¿Cuánto se ganó? · Metas del año · Así va Techquk ·
+Presupuesto de la empresa · Lo aprendido · Reglas del negocio. Sigue abriéndose por defecto al entrar al proceso. Si
+la barra se parte en dos filas en pantallas angostas, «Así va Techquk» queda al centro de la primera.
+Alcance: navegación (Proceso::cajas() de Techquk).
