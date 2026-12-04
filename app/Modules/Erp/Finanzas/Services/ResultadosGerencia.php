@@ -127,7 +127,10 @@ final class ResultadosGerencia
      */
     public function delAnio(int $anio, array $proyectos): array
     {
-        $contratos = Contrato::query()->whereYear('fecha_firma', $anio)->whereNotIn('estado', ['anulado'])->get();
+        // MV-141: vendido del año = contratos firmados en el año; si todavía no se firma, la fecha de la buena pro de su
+        // licitación.
+        $contratos = Contrato::query()->whereNotIn('estado', ['anulado'])
+            ->whereRaw("EXTRACT(YEAR FROM COALESCE(fecha_firma, (SELECT MAX(l.fecha_resultado) FROM licitaciones l WHERE l.oportunidad_id = contratos.oportunidad_id AND l.estado = 'buena_pro'))) = ?", [$anio])->get();
         $ct = app(ContratosService::class);
         $vendido = $contratos->reduce(fn (string $a, Contrato $c): string => bcadd($a, bcdiv((string) $ct->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2), 2), '0');
         $delAnio = array_values(array_filter($proyectos, fn (array $p): bool => $p['estado'] === 'en_marcha' || $p['anio'] === $anio));

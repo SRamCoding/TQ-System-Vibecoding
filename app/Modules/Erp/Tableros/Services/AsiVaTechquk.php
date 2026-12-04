@@ -6,7 +6,10 @@ namespace App\Modules\Erp\Tableros\Services;
 
 use App\Modules\Crm\Oportunidades\Enums\EtapaAbierta;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
+use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
+use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -86,27 +89,44 @@ final class AsiVaTechquk
         $n = count($ps);
         $tonoMargen = (float) $margenPct < 0 ? 'coral' : ($metaMargen !== null && (float) $margenPct < (float) $metaMargen ? 'ambar' : 'verde');
 
+        // MV-141: el vendido y el margen del año salen del mismo cálculo que «¿Cuánto se ganó?».
+        $rg = app(ResultadosGerencia::class);
+        $delAnio = $rg->delAnio($anio, $rg->proyectos());
+        $vendidoAnio = (string) $delAnio['vendido'];
+        $ctS = app(ContratosService::class);
+        $faltaCobrar = bcsub($facturado, $cobrado, 2);
+        $hoyM = $delAnio['hoy'];
+        $finM = $delAnio['final'];
+        $tonoFin = MargenDelProyecto::tono($finM, $metaMargen);
+
         return [
-            ['clave' => 'vendido', 'titulo' => 'Vendido', 'valor' => self::corto((float) $vendido), 'barra' => min(100, $pctDe($vendido, $metaVentas)), 'tono' => '',
-                'nota' => $metaVentas === null ? "{$n} proyectos del año" : number_format($pctDe($vendido, $metaVentas), 0).' % de la meta de '.self::corto((float) $metaVentas).' · lo esperado a hoy '.$esperado.' %',
-                'panel' => ['titulo' => 'Vendido', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'La venta presupuestada (sin IGV) de los proyectos que estuvieron en ejecución en el año: los que están en ejecución hoy y los que empezaron en el año. La meta la fija Gerencia en «Metas del año».',
-                    'cuenta' => 'Σ vendido <em>'.self::s($vendido).'</em>'.($metaVentas === null ? '' : ' ÷ meta <em>'.self::s($metaVentas).'</em> = <em>'.number_format($pctDe($vendido, $metaVentas), 1).' %</em>'),
-                    'cab' => ['Proyecto', 'Estado', 'Vendido'], 'filas' => $filas('vendido'), 'pie' => ['Total', '', self::s($vendido)]]],
+            ['clave' => 'vendido', 'titulo' => 'Vendido', 'valor' => self::corto((float) $vendidoAnio), 'barra' => min(100, $pctDe($vendidoAnio, $metaVentas)), 'tono' => '',
+                'nota' => $metaVentas === null ? $delAnio['contratos']->count().' contratos del año' : number_format($pctDe($vendidoAnio, $metaVentas), 0).' % de la meta',
+                'panel' => ['titulo' => 'Vendido', 'sub' => "Techquk · contratos de {$anio}", 'formula' => 'El monto vigente sin IGV de los contratos firmados en el año (o, si todavía no se firman, con buena pro en el año). Un contrato del año pasado no suma aunque siga en ejecución. Meta: «Metas del año»; lo esperado a hoy, '.$esperado.' %.',
+                    'cuenta' => 'Σ contratos <em>'.self::s($vendidoAnio).'</em>'.($metaVentas === null ? '' : ' ÷ meta <em>'.self::s($metaVentas).'</em> = <em>'.number_format($pctDe($vendidoAnio, $metaVentas), 1).' %</em> · lo esperado a hoy <em>'.$esperado.' %</em>'),
+                    'cab' => ['Contrato', 'Firma o buena pro', 'Sin IGV'],
+                    'filas' => $delAnio['contratos']->map(fn ($c): array => ['celdas' => [$c->codigo.' · '.Str::limit((string) $c->objeto, 34), $c->fecha_firma ? CarbonImmutable::parse($c->fecha_firma)->format('d/m/Y') : 'buena pro', self::s(bcdiv((string) $ctS->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2))], 'url' => "/contratos/{$c->id}"])->all(),
+                    'pie' => ['Total', '', self::s($vendidoAnio)]]],
             ['clave' => 'facturado', 'titulo' => 'Facturado', 'valor' => self::corto((float) $facturado), 'barra' => min(100, $pctDe($facturado, $vendido)), 'tono' => '',
                 'nota' => number_format($pctDe($facturado, $vendido), 0).' % de lo vendido',
-                'panel' => ['titulo' => 'Facturado', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Lo facturado sin IGV (facturas de venta no anuladas; las notas de crédito ya restan) de los mismos proyectos, entre lo vendido.',
-                    'cuenta' => 'Σ facturado <em>'.self::s($facturado).'</em> ÷ vendido <em>'.self::s($vendido).'</em> = <em>'.number_format($pctDe($facturado, $vendido), 1).' %</em>',
-                    'cab' => ['Proyecto', 'Estado', 'Facturado', 'Vendido'], 'filas' => $filas('facturado', 'vendido'), 'pie' => ['Total', '', self::s($facturado), self::s($vendido)]]],
-            ['clave' => 'cobrado', 'titulo' => 'Cobrado', 'valor' => self::corto((float) $cobrado), 'barra' => min(100, $pctDe($cobrado, $facturado)), 'tono' => $viejas->isNotEmpty() ? 'ambar' : '',
-                'nota' => $viejas->isNotEmpty() ? self::corto((float) $sumViejas).' lleva más de 60 días por cobrar' : number_format($pctDe($cobrado, $facturado), 0).' % de lo facturado',
-                'panel' => ['titulo' => 'Cobrado', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Lo cobrado (con IGV) de las facturas de venta de esos proyectos. Aparte, en ámbar, el saldo de toda factura emitida hace más de 60 días que sigue por cobrar.',
-                    'cuenta' => 'Σ cobrado <em>'.self::s($cobrado).'</em> · más de 60 días por cobrar <em>'.self::s($sumViejas).'</em>',
-                    'cab' => ['Factura', 'Cliente', 'Emisión', 'Saldo'], 'filas' => $viejas->map(fn ($c): array => ['celdas' => [$c->serie_numero, Str::limit((string) $c->razon_social, 30), CarbonImmutable::parse($c->emision)->format('d/m/Y'), self::s($c->saldo)], 'url' => "/factura/{$c->id}", 'tono' => 'ambar'])->all()]],
-            ['clave' => 'margen', 'titulo' => 'Margen real', 'valor' => self::pct($margenPct), 'barra' => max(0, min(100, (float) $margenPct * ($metaMargen === null ? 4 : 100 / max(1, (float) $metaMargen)))), 'tono' => $tonoMargen,
-                'nota' => ((float) $margenPct < 0 ? 'perdiendo '.self::corto(-(float) $margen) : 'ganando '.self::corto((float) $margen)).($metaMargen === null ? '' : ' · meta '.self::pct($metaMargen)),
-                'panel' => ['titulo' => 'Margen real', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Lo facturado menos las penalidades y el costo real, entre lo facturado: pesa más el proyecto más grande. Coral si es negativo, ámbar si está bajo la meta, verde si la alcanza.',
-                    'cuenta' => 'Σ margen <em>'.self::s($margen).'</em> ÷ Σ facturado <em>'.self::s($facturado).'</em> = <em>'.self::pct($margenPct).'</em>',
-                    'cab' => ['Proyecto', 'Estado', 'Margen real', 'Facturado'], 'filas' => $filas('margen_real', 'facturado'), 'pie' => ['Total', '', self::s($margen), self::s($facturado)]]],
+                'panel' => ['titulo' => 'Facturado', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Lo facturado sin IGV (facturas de venta no anuladas; las notas de crédito ya restan) de los proyectos del año, entre su venta.',
+                    'cuenta' => 'Σ facturado <em>'.self::s($facturado).'</em> ÷ venta <em>'.self::s($vendido).'</em> = <em>'.number_format($pctDe($facturado, $vendido), 1).' %</em>',
+                    'cab' => ['Proyecto', 'Estado', 'Facturado', 'Venta'], 'filas' => $filas('facturado', 'vendido'), 'pie' => ['Total', '', self::s($facturado), self::s($vendido)]]],
+            ['clave' => 'cobrado', 'titulo' => 'Cobrado', 'valor' => self::corto((float) $cobrado), 'barra' => min(100, $pctDe($cobrado, $facturado)), 'tono' => '',
+                'nota' => 'Falta cobrar '.self::corto((float) $faltaCobrar),
+                'panel' => ['titulo' => 'Cobrado', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Lo cobrado en la misma base que lo facturado (sin IGV: de cada factura, la parte cobrada de su subtotal). Falta cobrar = facturado − cobrado. Aparte, las facturas con más de 60 días por cobrar: '.self::s($sumViejas).'.',
+                    'cuenta' => 'Facturado <em>'.self::s($facturado).'</em> − cobrado <em>'.self::s($cobrado).'</em> = falta cobrar <em>'.self::s($faltaCobrar).'</em>',
+                    'cuenta2' => 'Con IGV: cobrado '.self::s($sum('cobrado_igv')),
+                    'cab' => ['Proyecto', 'Estado', 'Cobrado', 'Facturado'], 'filas' => $filas('cobrado', 'facturado'), 'pie' => ['Total', '', self::s($cobrado), self::s($facturado)]]],
+            ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($finM ?? '0'), 'hoy' => $hoyM === null ? null : self::pct($hoyM), 'mejora' => (float) $finM >= (float) $hoyM,
+                'barra' => max(0, min(100, (float) $finM * ($metaMargen === null ? 4 : 100 / max(1, (float) $metaMargen)))), 'tono' => $tonoFin,
+                'nota' => $metaMargen === null ? 'al cierre, proyectado' : 'meta '.self::pct($metaMargen),
+                'panel' => ['titulo' => 'Margen hoy → al cierre del año', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha (en marcha: valorizado − costo − penalidades; terminados: facturado − costo − penalidades) entre lo valorizado o facturado. Al cierre: lo que se proyecta al terminar cada uno (venta vigente − costo real − costo por gastar − penalidades proyectadas) entre la venta. Proyectado.',
+                    'cuenta' => 'Hoy <em>'.self::s($delAnio['hoy_margen']).'</em> ÷ <em>'.self::s($delAnio['hoy_base']).'</em> = <em>'.self::pct($hoyM ?? '0').'</em>',
+                    'cuenta2' => 'Al cierre (proyectado) <em>'.self::s($delAnio['final_margen']).'</em> ÷ <em>'.self::s($delAnio['final_base']).'</em> = <em>'.self::pct($finM ?? '0').'</em>',
+                    'cab' => ['Proyecto', 'Estado', 'Hoy', 'Al terminar'],
+                    'filas' => array_map(fn (array $p): array => ['celdas' => ["{$p['codigo']} · ".Str::limit($p['nombre'], 30), $p['estado'] === 'terminado' ? 'terminado (real)' : 'en marcha', self::pct($p['margen']['hoy'] ?? '0'), self::pct($p['margen']['final'] ?? '0')],
+                        'url' => "/proyectos/{$p['id']}", 'tono' => $p['margen']['tono'] === 'coral' ? 'coral' : ''], $delAnio['proyectos'])]],
         ];
     }
 

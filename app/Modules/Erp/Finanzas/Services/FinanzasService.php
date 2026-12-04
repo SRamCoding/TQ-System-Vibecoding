@@ -300,7 +300,11 @@ final readonly class FinanzasService
         $margen = bcsub(bcsub($facturado, $penalidades, 2), $costo, 2);
 
         return [
-            'vendido' => $d['venta'] ?? null, 'facturado' => $facturado, 'cobrado' => bcadd((string) ((clone $ventas)->where('estado', 'cobrado')->sum('total') ?: '0'), '0', 2),
+            // MV-141: lo cobrado en la misma base que lo facturado (sin IGV): de cada factura, su subtotal en la parte que ya
+            // se cobró ((total − saldo) ÷ total). Con IGV queda aparte, para su «De dónde sale».
+            'vendido' => $d['venta'] ?? null, 'facturado' => $facturado,
+            'cobrado' => bcadd((string) ((clone $ventas)->where('total', '>', 0)->selectRaw('COALESCE(SUM(subtotal * (total - saldo) / total), 0) AS c')->value('c') ?: '0'), '0', 2),
+            'cobrado_igv' => bcadd((string) ((clone $ventas)->selectRaw('COALESCE(SUM(total - saldo), 0) AS c')->value('c') ?: '0'), '0', 2),
             'por_cobrar' => $porCobrar, 'costo' => $costo, 'pagado_costo' => $d['pagado'] ?? '0.00', 'por_pagar' => bcadd($porPagar, '0', 2), 'margen_real' => $margen, 'penalidades' => $penalidades,
             'margen_pct' => bccomp($facturado, '0', 2) > 0 ? bcmul(bcdiv($margen, $facturado, 6), '100', 1) : null, 'caja' => bcsub($ingresos, $egresos, 2),
         ];

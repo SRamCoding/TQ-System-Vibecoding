@@ -82,6 +82,23 @@ final class TechqukCasosSeeder extends Seeder
             }
         }
 
+        // MV-141: un proyecto sano que con el cálculo de antes salía en rojo (costo adelantado a su facturación): el
+        // mantenimiento de CCTV de la clínica tiene una valorización aprobada que todavía no se factura y trabajo recién
+        // hecho.
+        $pry = DB::table('proyectos')->where('codigo', 'PRY-2025-0002')->value('id');
+        $ct = DB::table('contratos')->where('codigo', 'CT-2025-0002')->value('id');
+        if ($pry !== null && $ct !== null && ! DB::table('gastos_demo')->where('descripcion', 'Mantenimiento preventivo de noviembre, adelantado')->exists()) {
+            DB::table('valorizaciones')->insert(['contrato_id' => $ct, 'numero' => (int) DB::table('valorizaciones')->where('contrato_id', $ct)->max('numero') + 1, 'periodo' => '2026-11', 'periodo_base' => '2025-12', 'avance' => '52000.00', 'factor' => '1.0000', 'reajuste' => '0.00', 'amortizacion_directo' => '0.00', 'amortizacion_materiales' => '0.00', 'retencion' => '0.00', 'penalidad' => '0.00', 'neto' => '52000.00',
+                'estado' => 'aprobada', 'aprobada_at' => '2026-12-01 10:00:00', 'created_at' => '2026-12-01 10:00:00', 'updated_at' => '2026-12-01 10:00:00']);
+            $gastos = app(\App\Modules\Erp\Presupuestos\Services\GastosDemoService::class);
+            foreach ([['PC-01.01', 'Mantenimiento preventivo de noviembre, adelantado', '7000.00'], ['PC-01.02', 'Atención correctiva de noviembre', '1200.00']] as [$codigo, $desc, $monto]) {
+                $partida = DB::table('partidas_control')->where('proyecto_id', $pry)->where('codigo', $codigo)->value('id');
+                if ($partida !== null) {
+                    $gastos->registrar((int) $partida, $desc, 'Servicios Técnicos Valle Norte E.I.R.L.', \Carbon\CarbonImmutable::parse('2026-11-28'), $monto, $monto, '0.00');
+                }
+            }
+        }
+
         // Metas por tipo de negocio (línea de solución).
         foreach ([['SOFTWARE', 'ventas', '1800000.00'], ['VIDEOVIGILANCIA', 'margen', '18.00']] as [$linea, $clave, $valor]) {
             $l = DB::table('lineas_solucion')->where('codigo', $linea)->value('id');

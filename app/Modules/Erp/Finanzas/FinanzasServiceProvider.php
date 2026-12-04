@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Finanzas;
 use App\Modules\Erp\Finanzas\Buscador\BuscablesFinanzas;
 use App\Modules\Erp\Finanzas\Filament\Pages\Resultados;
 use App\Modules\Erp\Finanzas\Mien\PendientesFinanzas;
+use App\Modules\Erp\Finanzas\Reglas\ReglasFinanzas;
 use App\Modules\Erp\Finanzas\Resumen\TarjetaResultado;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Proyectos\Resumen\RegistroTarjetasResumen;
@@ -20,6 +21,7 @@ use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
 use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
+use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -39,7 +41,7 @@ final class FinanzasServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
-        \App\Modules\Erp\Finanzas\Reglas\ReglasFinanzas::declarar($this->app->make(\App\Modules\Nucleo\Reglas\RegistroReglas::class));
+        ReglasFinanzas::declarar($this->app->make(RegistroReglas::class));
         // Observación 15.7 (MV-134): lo de este módulo que encuentra el buscador de arriba.
         BuscablesFinanzas::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.

@@ -1754,3 +1754,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (núcleo: registro de reglas; Cotizaciones, Compras, Finanzas, Presupuestos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.2.6: Reglas del negocio en frases (MV-145)»
+
+### MV-141 · 2026-12-04 · Tres cálculos que engañaban: vendido del año, cobrado sin IGV y el margen en dos tiempos
+
+- **Ficha:** `fichas/op-techquk.md` (y `t5-finanzas.md`, `op-mien.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 5) «Vendido del año = contratos firmados en el año (fecha de firma o de
+  buena pro), sin IGV.» «Facturado y cobrado en la misma base, sin IGV; el IGV se puede ver en la nube de cada uno.»
+  «Margen en dos tiempos, juntos en una sola cifra (decisión de Sebastián): proyectos en marcha “Hoy 6.2 % → al
+  terminar 11.5 %”. Hoy = (valorizado a la fecha − costo real − penalidades) ÷ valorizado a la fecha. … Al terminar
+  (proyectado) = (venta vigente − costo real a la fecha − costo por gastar − penalidades proyectadas) ÷ venta vigente;
+  el costo por gastar sale de lo presupuestado que falta por ejecutar en cada partida (o lo comprometido si ya lo
+  supera). Etiqueta “proyectado”. Color por el valor al terminar … y una flecha que dice si va mejorando o empeorando.
+  Proyectos terminados: un solo número, el margen real final.» «En el año: “Hoy 9.8 % → al cierre del año 12.4 %”.»
+  «Lo mismo en “¿Cuánto se ganó?” … y en las cifras de Mien con margen.»
+- **Decisión:** lo dicho. El vendido y el margen del año salen de un solo cálculo (`ResultadosGerencia`) que usan la
+  portada, «¿Cuánto se ganó?», Metas del año y Mien.
+- **Alcance:** cruza módulos (Finanzas, Tableros, Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.5: vendido, cobrado y margen en dos tiempos (MV-141)»

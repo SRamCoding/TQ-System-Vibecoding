@@ -88,8 +88,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   conciliar · 1 factura de compra sin XML» y los botones **Ventas**, **Compras** y **Movimientos** (CSV, como antes).
 - *(Lo que sigue hasta «Proyecto → Resumen» describe las pantallas de Finanzas de la v5, reemplazadas por la v6.)*
 - **¿Cuánto se ganó?** `/resultados` (MV-140, margen en dos tiempos MV-141; la tabla plana de antes salió):
-  - **Arriba, año en curso:** Vendido del año (contratos firmados en el año, sin IGV: «S/ 1.02 M · 2 contratos
-    firmados en 2026»), Costo real (de los proyectos del año), **Margen hoy → al cierre** («−3.9 % ↘ −14.9 %», color
+  - **Arriba, año en curso:** Vendido del año (contratos firmados o con buena pro en el año, sin IGV: «S/ 2.55 M · 3
+    contratos firmados o con buena pro en 2026»; MV-141), Costo real (de los proyectos del año), **Margen hoy → al cierre** («−3.9 % ↘ −14.9 %», color
     por el valor al cierre, nota «meta 15.0 %») y **Van a perder** (coral; «2 en marcha · 1 cerrado»; clic filtra).
     Toda cifra abre su «De dónde sale».
   - **Chips de vista:** Por proyecto (por omisión), Por tipo de negocio, Por entidad, Por año. **Chips de filtro** con
@@ -234,6 +234,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   proyecto. Al pagar la entidad entra base − adelanto y la detracción; la factura queda cobrada.
 
 ## Supuestos sin confirmar
+
+- **MV-141:** `FinanzasService::resultado()` devuelve `cobrado` sin IGV (la parte cobrada del subtotal) y `cobrado_igv`
+  con IGV.
 
 - **¿Cuánto se ganó? (MV-140):** tipo de negocio = la línea de solución de la oportunidad del proyecto («Otro» si no
   tiene); entidad = el nivel de gobierno de la cuenta del cliente («Privado» si no tiene); año = el de inicio del

@@ -8,6 +8,8 @@ use App\Modules\Crm\Oportunidades\Enums\EtapaAbierta;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
+use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
+use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Erp\Presupuestos\Services\DineroDelProyecto;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
@@ -301,9 +303,23 @@ final readonly class CifrasMien
             ['clave' => 'contratos', 'titulo' => 'Contratos en ejecución', 'valor' => self::s($total), 'tono' => '', 'serie' => null, 'nota' => $contratos->count().' contratos vigentes',
                 'panel' => ['titulo' => 'Contratos en ejecución', 'sub' => 'Gerencia', 'formula' => 'La suma del monto vigente (con adendas) de los contratos vigentes.', 'cuenta' => '<em>'.self::s($total).'</em>', 'cab' => ['Contrato', 'Monto vigente', 'Avance', 'Plazo'],
                     'filas' => $contratos->map(fn (Contrato $c): array => ['celdas' => ["{$c->codigo} · ".Str::limit((string) $c->objeto, 30), self::s($ct->montoVigente($c)), self::pct($ct->avancePct($c) ?? 0), self::pct($ct->tiempoPct($c))], 'url' => "/contratos/{$c->id}"])->values()->all()]],
-            ['clave' => 'margen', 'titulo' => 'Margen ponderado', 'valor' => self::pct($ponderado), 'tono' => (float) $ponderado < 0 ? 'coral' : ((float) $ponderado < 10 ? 'ambar' : ''), 'serie' => null, 'nota' => (float) $ponderado < 0 ? 'perdiendo sobre lo vendido' : ((float) $ponderado < 10 ? 'margen bajo sobre lo vendido' : 'proyectado sobre lo vendido'),
-                'panel' => ['titulo' => 'Margen ponderado', 'sub' => 'Gerencia · proyectos en ejecución', 'formula' => 'La suma de los márgenes proyectados entre la suma de lo vendido: pesa más el proyecto más grande.', 'cuenta' => 'Margen <em>'.self::s($previsto).'</em> ÷ vendido <em>'.self::s($vendido).'</em> = <em>'.self::pct($ponderado).'</em>',
-                    'cab' => ['Proyecto', 'Vendido', 'Margen', '%'], 'filas' => $filas]],
+            // MV-141: el margen del año en dos tiempos, el mismo de «Así va Techquk» y «¿Cuánto se ganó?».
+            (function (): array {
+                $rg = app(ResultadosGerencia::class);
+                $anio = ResultadosGerencia::anio();
+                $a = $rg->delAnio($anio, $rg->proyectos());
+                $meta = $rg->metaMargen($anio);
+                $tono = MargenDelProyecto::tono($a['final'], $meta);
+
+                return ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($a['final'] ?? '0'), 'tono' => $tono === 'verde' ? '' : $tono, 'serie' => null,
+                    'nota' => 'hoy '.self::pct($a['hoy'] ?? '0').((float) $a['final'] < 0 ? ' · va a perder' : ($meta !== null && (float) $a['final'] < (float) $meta ? ' · bajo la meta' : '')),
+                    'panel' => ['titulo' => 'Margen hoy → al cierre del año', 'sub' => "Gerencia · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha sobre lo avanzado (valorizado o facturado). Al cierre (proyectado): venta vigente − costo real − costo por gastar − penalidades proyectadas, sobre la venta. Los terminados cuentan con su margen real.',
+                        'cuenta' => 'Hoy <em>'.self::s($a['hoy_margen']).'</em> ÷ <em>'.self::s($a['hoy_base']).'</em> = <em>'.self::pct($a['hoy'] ?? '0').'</em>',
+                        'cuenta2' => 'Al cierre <em>'.self::s($a['final_margen']).'</em> ÷ <em>'.self::s($a['final_base']).'</em> = <em>'.self::pct($a['final'] ?? '0').'</em>',
+                        'cab' => ['Proyecto', 'Estado', 'Hoy', 'Al terminar'],
+                        'filas' => array_map(fn (array $p): array => ['celdas' => [$p['codigo'].' · '.Str::limit($p['nombre'], 30), $p['estado'] === 'terminado' ? 'terminado' : 'en marcha', self::pct($p['margen']['hoy'] ?? '0'), self::pct($p['margen']['final'] ?? '0')],
+                            'url' => "/proyectos/{$p['id']}", 'tono' => $p['margen']['tono'] === 'coral' ? 'coral' : ($p['margen']['tono'] === 'ambar' ? 'ambar' : '')], $a['proyectos'])]];
+            })(),
             ['clave' => 'penalidad-g', 'titulo' => 'Penalidad en riesgo', 'valor' => self::s($riesgo), 'tono' => bccomp($riesgo, '0', 2) > 0 ? 'ambar' : '', 'serie' => null, 'nota' => bccomp($riesgo, '0', 2) > 0 ? 'en riesgo por atrasos' : 'ningún contrato atrasado',
                 'panel' => ['titulo' => 'Penalidad en riesgo', 'sub' => 'Gerencia · contratos pasados de plazo', 'formula' => 'Días de atraso × penalidad diaria, hasta el tope menos lo ya aplicado.', 'cuenta' => '<em>'.self::s($riesgo).'</em>', 'cab' => ['Contrato', 'Días', 'Acumulada'],
                     'filas' => $contratos->filter(fn (Contrato $c): bool => bccomp($ct->penalidadEnRiesgo($c), '0', 2) > 0)->map(fn (Contrato $c): array => ['celdas' => [$c->codigo, (string) (-$ct->diasRestantes($c)), self::s($ct->penalidadEnRiesgo($c))], 'url' => "/contratos/{$c->id}", 'tono' => 'coral'])->values()->all()]],

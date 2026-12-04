@@ -19,6 +19,9 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-141** (cruza módulos) · Tres cálculos que engañaban: Vendido del año = contratos firmados (o con buena pro) en el
+  año, sin IGV; facturado y cobrado en la misma base, sin IGV; el margen en dos tiempos («hoy → al cierre»), en la
+  portada, en «¿Cuánto se ganó?» y en Mien.
 - **MV-145** (ficha `r1-inicio-procesos.md`) · Reglas del negocio en frases, con «Cambiar» que muestra qué cambia.
 - **MV-144** (ficha `t9-cierre.md`) · Lo aprendido como lecciones que aparecen al cotizar algo parecido.
 - **MV-143** (ficha `t2-presupuesto-empresa.md`) · Presupuesto de la empresa en tarjetas por rubro y sede.
@@ -86,6 +89,9 @@ La portada solo lee.
 - Permiso `erp.metas.fijar` («Fijar las metas del año»); ver las metas pide `erp.finanzas.ver`. La meta de días de cobro
   que muestra Cobranzas sale de aquí (si no hay, del parámetro `cobranza.meta_dias`).
 - Parámetro `finanzas.colchon_caja` (decimal, S/ 50,000.00): el colchón de caja (regla del negocio).
+- Demo (MV-141): una valorización aprobada sin facturar de S/ 52,000.00 en CT-2025-0002 y S/ 8,200.00 de trabajo de
+  noviembre en PRY-2025-0002 (sano que antes salía en rojo); PRY-2026-0001 va a perder de verdad; CT-2025-0002 y
+  CT-2025-0003 (firmados en 2025, en ejecución) ya no suman en Vendido 2026.
 - Demo (`TechqukCasosSeeder`): metas 2026 de ventas S/ 4,500,000.00 (antes 4,000,000.00), margen 15 % (antes 12 %) y
   cobranza 45 días, con su historial; por tipo de negocio: Software ventas S/ 1,800,000.00 y Videovigilancia margen 18 %.
 
@@ -93,8 +99,19 @@ La portada solo lee.
 
 - **Proyectos del año:** no internos, en ejecución hoy o con fecha de inicio en el año, que tengan venta
   presupuestada. Sus cifras salen de `FinanzasService::resultado()` (el mismo cálculo de «¿Cuánto se ganó?»).
-- **Vendido** = Σ venta presupuestada sin IGV. **Facturado** = Σ facturas de venta no anuladas sin IGV. **Cobrado** =
-  Σ total de las facturas cobradas. **Margen real** = Σ (facturado − penalidades − costo real) ÷ Σ facturado.
+- **Vendido (MV-141)** = Σ monto vigente sin IGV de los contratos firmados en el año (si no se firmó, con buena pro de su
+  licitación en el año). **Facturado** = Σ facturas de venta no anuladas sin IGV de los proyectos del año. **Cobrado** =
+  de cada factura, la parte cobrada de su subtotal (subtotal × (total − saldo) ÷ total): sin IGV, como lo facturado; con
+  IGV, en su «De dónde sale». **Falta cobrar** = facturado − cobrado.
+- **Margen hoy → al cierre (MV-141):** por proyecto `MargenDelProyecto`. En marcha: hoy = (valorizado a la fecha − costo
+  real − penalidades) ÷ valorizado a la fecha (valorizado = lo valorizado aprobado o facturado del contrato, o lo
+  facturado si es mayor); al terminar (proyectado) = (venta vigente sin IGV − costo real − costo por gastar −
+  penalidades proyectadas) ÷ venta vigente; costo por gastar = en cada partida, lo presupuestado (o lo comprometido si
+  ya lo supera) menos lo ejecutado; penalidades proyectadas = las descontadas + la penalidad en riesgo. Terminado: el
+  margen real final sobre lo facturado. El color va por el valor al terminar (coral si negativo, ámbar bajo la meta,
+  verde si la alcanza; en Mien, sin verde) y la flecha ↗ si al terminar queda mejor que hoy, ↘ si peor. El año junta
+  los terminados del año (real) y los que están en marcha. Ejemplo: PRY-2025-0002 con el cálculo de antes
+  (facturado − costo) ÷ facturado = −4.4 %; ahora hoy 19.0 % → al terminar 6.6 % (ámbar).
 - **Lo esperado a hoy** = día del año ÷ días del año.
 - **Colchón:** el primer mes (de este en adelante) con saldo proyectado menor que `finanzas.colchon_caja`.
 - **Oportunidades ponderadas** = Σ monto estimado × probabilidad de su etapa (la misma de Mien). **Licitaciones en

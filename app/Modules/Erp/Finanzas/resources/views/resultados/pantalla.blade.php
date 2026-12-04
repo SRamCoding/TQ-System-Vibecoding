@@ -33,7 +33,7 @@
 
         <div class="tq-g-bloque-cab" style="margin-bottom: -8px"><span class="tq-g-et">Año {{ $anio }}</span></div>
         <div class="tq-g-cifras">
-            <button type="button" class="tq-g-cifra" wire:click="mountAction('deDondeSale', { clave: 'vendido' })"><span>Vendido del año</span><b>{{ $corto($delAnio['vendido']) }}</b><small>{{ $delAnio['contratos']->count() }} contratos firmados en {{ $anio }}</small></button>
+            <button type="button" class="tq-g-cifra" wire:click="mountAction('deDondeSale', { clave: 'vendido' })"><span>Vendido del año</span><b>{{ $corto($delAnio['vendido']) }}</b><small>{{ $delAnio['contratos']->count() }} contratos firmados o con buena pro en {{ $anio }}</small></button>
             <button type="button" class="tq-g-cifra" wire:click="mountAction('deDondeSale', { clave: 'costo' })"><span>Costo real</span><b>{{ $corto($delAnio['costo']) }}</b><small>de {{ count($delAnio['proyectos']) }} proyectos del año</small></button>
             <button type="button" class="tq-g-cifra" data-tono="{{ $tonoAnio }}" wire:click="mountAction('deDondeSale', { clave: 'margen' })"><span>Margen hoy → al cierre</span>
                 <span class="tq-mg grande"><small class="n">{{ $pc($delAnio['hoy']) }}</small><i aria-hidden="true" data-mejora="{{ (float) $delAnio['final'] >= (float) $delAnio['hoy'] ? 'si' : 'no' }}">{{ (float) $delAnio['final'] >= (float) $delAnio['hoy'] ? '↗' : '↘' }}</i><b class="n">{{ $pc($delAnio['final']) }}</b></span>

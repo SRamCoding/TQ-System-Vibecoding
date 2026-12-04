@@ -48,7 +48,12 @@
         <div class="tq-g-cifras">
             @foreach ($cifras as $c)
                 <button type="button" class="tq-g-cifra" data-tono="{{ $c['tono'] }}" wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })">
-                    <span>{{ $c['titulo'] }}</span><b>{{ $c['valor'] }}</b>
+                    <span>{{ $c['titulo'] }}</span>
+                    @if (isset($c['hoy']))
+                        <span style="display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap"><small style="font-size: 15px">{{ $c['hoy'] }}</small><span aria-hidden="true" style="font-weight: 700; color: {{ $c['mejora'] ? 'var(--g-verde)' : 'var(--g-coral)' }}">{{ $c['mejora'] ? '↗' : '↘' }}</span><b>{{ $c['valor'] }}</b></span>
+                    @else
+                        <b>{{ $c['valor'] }}</b>
+                    @endif
                     <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
                     <small>{{ $c['nota'] }}</small>
                 </button>
