@@ -19,6 +19,8 @@ y las reglas del negocio.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
+- **MV-140** (ficha `t5-finanzas.md`) · «¿Cuánto se ganó?» con cifras del año, chips de vista y filtro, tarjetas con
+  su margen y su causa, y el panel «Del margen presupuestado al real».
 - **MV-139** (núcleo) · «Así va Techquk» es una caja más, la primera de la barra del proceso, y la que se abre al
   entrar a Techquk; un proceso no tiene portada con contenido propio. Reemplaza en MV-138 la portada aparte.
 

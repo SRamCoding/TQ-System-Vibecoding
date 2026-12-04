@@ -4,53 +4,111 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
-use App\Modules\Erp\Finanzas\Services\FinanzasService;
-use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\Pages\VerProyecto;
+use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use BackedEnum;
-use Filament\Schemas\Components\EmbeddedTable;
-use Filament\Schemas\Schema;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Table;
-use Illuminate\Support\Facades\DB;
+use Filament\Actions\Action;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Url;
 
-/** MVP rápido (t5-finanzas): la pregunta del sistema: ¿cuánto se ganó realmente en cada proyecto? */
-final class Resultados extends Base implements HasTable
+/**
+ * La pregunta del sistema: ¿cuánto se ganó realmente en cada proyecto? (t5-finanzas; observación 16.2.2, MV-140, con
+ * el margen en dos tiempos de MV-141). Arriba las cifras del año; chips de vista (por proyecto, tipo de negocio,
+ * entidad o año) y de filtro (van a perder, bajo o sobre la meta, en ejecución, cerrados); tarjetas de proyecto con su
+ * margen «hoy → al terminar»; clic: el panel «Del margen presupuestado al real».
+ */
+final class Resultados extends Base
 {
-    use InteractsWithTable;
-
     protected static ?string $slug = 'resultados';
 
     protected static ?string $title = '¿Cuánto se ganó?';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-trophy';
 
-    public function content(Schema $schema): Schema
+    protected string $view = 'finanzas::resultados.pantalla';
+
+    #[Url(except: 'proyecto')]
+    public string $vista = 'proyecto';
+
+    #[Url(except: '')]
+    public string $filtro = '';
+
+    /** Clic en una barra de grupo: «tipo:Software», «entidad:Privado», «anio:2025». */
+    #[Url(except: '')]
+    public string $grupo = '';
+
+    /** @var list<array<string, mixed>>|null */
+    private ?array $proyectos = null;
+
+    /** @return list<array<string, mixed>> */
+    private function proyectos(): array
     {
-        return $schema->components([EmbeddedTable::make()]);
+        return $this->proyectos ??= app(ResultadosGerencia::class)->proyectos();
     }
 
-    public function table(Table $table): Table
+    public function verVista(string $vista): void
     {
-        $m = fn (string $c, string $l) => TextColumn::make($c)->label($l)->alignEnd()->fontFamily('mono')->formatStateUsing(fn ($state): string => $state === null ? '—' : self::s($state));
+        $this->vista = in_array($vista, ['proyecto', 'tipo', 'entidad', 'anio'], true) ? $vista : 'proyecto';
+    }
 
-        return $table
-            ->records(fn (): array => DB::table('proyectos as p')->join('estados as e', 'e.id', '=', 'p.estado_id')->where('p.es_interno', false)->orderBy('p.codigo')->get(['p.id', 'p.codigo', 'p.nombre', 'e.nombre as estado'])
-                ->map(fn (object $p): array => ['__key' => (string) $p->id, 'id' => $p->id, 'codigo' => $p->codigo, 'nombre' => $p->nombre, 'estado' => $p->estado, ...app(FinanzasService::class)->resultado($p->id)])->all())
-            ->paginated(false)
-            ->columns([
-                TextColumn::make('codigo')->label('Proyecto')->fontFamily('mono')->description(fn (array $record): string => mb_substr($record['nombre'], 0, 55).' · '.mb_strtolower($record['estado'])),
-                $m('vendido', 'Vendido'),
-                $m('facturado', 'Facturado'),
-                $m('por_cobrar', 'Por cobrar'),
-                $m('costo', 'Costo real'),
-                $m('por_pagar', 'Por pagar'),
-                TextColumn::make('margen_real')->label('Margen real')->alignEnd()->fontFamily('mono')->weight('bold')
-                    ->formatStateUsing(fn ($state): string => self::s($state))->description(fn (array $record): ?string => $record['margen_pct'] === null ? null : $record['margen_pct'].' %')
-                    ->color(fn ($state): ?string => (float) $state < 0 ? 'danger' : 'success'),
-                $m('caja', 'Caja neta'),
-            ])
-            ->recordUrl(fn (array $record): string => VerProyecto::getUrl(['record' => $record['id']]));
+    public function filtrar(string $filtro): void
+    {
+        $this->filtro = $this->filtro === $filtro ? '' : $filtro;
+    }
+
+    public function elegirGrupo(string $campo, string $valor): void
+    {
+        $this->grupo = $campo.':'.$valor;
+        $this->vista = 'proyecto';
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        $s = app(ResultadosGerencia::class);
+        $anio = ResultadosGerencia::anio();
+        $todos = $this->proyectos();
+        $meta = $s->metaMargen($anio);
+        $filtros = ['pierden' => fn (array $p): bool => $p['pierde'], 'bajo' => fn (array $p): bool => $p['bajo'], 'sobre' => fn (array $p): bool => $p['sobre'],
+            'marcha' => fn (array $p): bool => $p['estado'] === 'en_marcha', 'cerrados' => fn (array $p): bool => $p['estado'] === 'terminado'];
+        $visibles = $todos;
+        if ($this->grupo !== '' && str_contains($this->grupo, ':')) {
+            [$campo, $valor] = explode(':', $this->grupo, 2);
+            $visibles = array_values(array_filter($visibles, fn (array $p): bool => (string) ($p[$campo] ?? '') === $valor));
+        }
+        $cuentas = array_map(fn (\Closure $f): int => count(array_filter($visibles, $f)), $filtros);
+        if (isset($filtros[$this->filtro])) {
+            $visibles = array_values(array_filter($visibles, $filtros[$this->filtro]));
+        }
+
+        return [
+            'anio' => $anio, 'meta' => $meta, 'delAnio' => $s->delAnio($anio, $todos), 'proyectos' => $visibles, 'cuentas' => $cuentas,
+            'grupos' => in_array($this->vista, ['tipo', 'entidad', 'anio'], true) ? $s->porGrupo($todos, $this->vista, $meta) : [],
+        ];
+    }
+
+    /** Clic en una tarjeta: «Del margen presupuestado al real». */
+    public function panelAction(): Action
+    {
+        return Action::make('panel')->slideOver()->modalWidth('xl')
+            ->modalHeading(fn (array $arguments): string => (string) (collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0))['codigo'] ?? 'Proyecto'))
+            ->modalDescription(fn (array $arguments): string => Str::limit((string) (collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0))['nombre'] ?? ''), 90))
+            ->modalContent(function (array $arguments) {
+                $p = collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0));
+                if ($p === null) {
+                    return new HtmlString('<p>Ese proyecto ya no está.</p>');
+                }
+
+                return view('finanzas::resultados.panel', ['p' => $p, 'c' => app(ResultadosGerencia::class)->causas($p['id'], $p['margen']), 'meta' => app(ResultadosGerencia::class)->metaMargen(ResultadosGerencia::anio())]);
+            })
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** Las cifras de arriba: de dónde sale cada una. */
+    public function deDondeSaleAction(): Action
+    {
+        return Action::make('deDondeSale')->slideOver()->modalWidth('2xl')->modalHeading('De dónde sale')
+            ->modalContent(fn (array $arguments) => view('finanzas::resultados.de-donde-sale', ['clave' => (string) ($arguments['clave'] ?? ''), 'a' => app(ResultadosGerencia::class)->delAnio(ResultadosGerencia::anio(), $this->proyectos()), 'anio' => ResultadosGerencia::anio()]))
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
     }
 }

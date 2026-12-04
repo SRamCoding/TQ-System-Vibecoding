@@ -1677,3 +1677,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** navegación (núcleo: `Proceso::cajas()` y `cajaInicial()` de Techquk) y ficha de Resultados
 - **Estado:** vigente
 - **Commit:** el de «Observación 16.3: «Así va Techquk» es la primera caja del proceso (MV-139)»
+
+### MV-140 · 2026-12-04 · «¿Cuánto se ganó?»: por qué se gana o se pierde
+
+- **Ficha:** `fichas/t5-finanzas.md` (y `op-techquk.md`)
+- **Dijo Sebastián:** (observaciones-16, punto 2.2, con el margen en dos tiempos del punto 5) «Arriba: Vendido del año,
+  Costo real, Margen real, Proyectos en pérdida (coral).» «Chips de vista: Por proyecto (por defecto), Por tipo de
+  negocio, Por entidad, Por año. Chips de filtro: Pierde dinero …, Bajo la meta, Sobre la meta, En ejecución,
+  Cerrados.» Tarjetas en dos columnas con el margen en su color, la barra de costo sobre lo vendido y «Se fue en: …»;
+  por grupo, una barra con su margen ponderado; clic en una tarjeta: el panel «Del margen presupuestado al real» con
+  «Dónde se fue el margen» y los botones «Abrir el proyecto» y «Anotar lo aprendido». Y en el pedido de los puntos 4 a
+  11: «en 2.2 la cifra de arriba es “Margen hoy → al cierre”, el chip “Pierde dinero” pasa a “Van a perder” (por el
+  margen al terminar), y cada tarjeta muestra “hoy → al terminar” con su flecha».
+- **Decisión:** lo dicho. El tipo de negocio es la línea de solución de la oportunidad (ya era un catálogo, con
+  «Otro» para lo que no tiene). Reemplaza la tabla de «¿Cuánto se ganó?».
+- **Alcance:** ficha (Finanzas; lee Presupuestos, Contratos, Oportunidades y las metas de Tableros)
+- **Estado:** vigente
+- **Commit:** el de «Observación 16.2.2: ¿Cuánto se ganó? con tarjetas, vistas y su panel (MV-140)»

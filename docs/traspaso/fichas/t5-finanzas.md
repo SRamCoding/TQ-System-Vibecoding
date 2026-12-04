@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v6
+- **Versión:** v7 (observaciones-16: «¿Cuánto se ganó?» con tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -87,8 +87,27 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   (ámbar; «Bajado: ventas; faltan los demás» si se bajó alguno), el aviso «Antes de exportar: 3 movimientos sin
   conciliar · 1 factura de compra sin XML» y los botones **Ventas**, **Compras** y **Movimientos** (CSV, como antes).
 - *(Lo que sigue hasta «Proyecto → Resumen» describe las pantallas de Finanzas de la v5, reemplazadas por la v6.)*
-- **¿Cuánto se ganó?** `/resultados`: por proyecto, vendido, facturado, por cobrar, costo real, por pagar, **margen
-  real** (con su %; rojo si pierde) y caja neta. Cada fila abre el proyecto.
+- **¿Cuánto se ganó?** `/resultados` (MV-140, margen en dos tiempos MV-141; la tabla plana de antes salió):
+  - **Arriba, año en curso:** Vendido del año (contratos firmados en el año, sin IGV: «S/ 1.02 M · 2 contratos
+    firmados en 2026»), Costo real (de los proyectos del año), **Margen hoy → al cierre** («−3.9 % ↘ −14.9 %», color
+    por el valor al cierre, nota «meta 15.0 %») y **Van a perder** (coral; «2 en marcha · 1 cerrado»; clic filtra).
+    Toda cifra abre su «De dónde sale».
+  - **Chips de vista:** Por proyecto (por omisión), Por tipo de negocio, Por entidad, Por año. **Chips de filtro** con
+    su cantidad: Van a perder (coral: al terminar negativo, o real final negativo si está cerrado), Bajo la meta, Sobre
+    la meta, En ejecución, Cerrados (un clic lo pone, otro lo quita). La vista, el filtro y el grupo quedan en la URL.
+  - **Por proyecto:** tarjetas en dos columnas, los que van peor primero. Cada una: código y nombre, tipo de negocio ·
+    cliente · estado; a la derecha el margen: en marcha «hoy ↗ al terminar» (flecha verde si mejora, coral si empeora;
+    el número grande es el de al terminar, en su color), cerrado un solo número. Una barra de costo real sobre lo
+    vendido (coral si pasa el 100 %), «Vendido S/ … · costo S/ …» y, si pierde o está bajo la meta, «Se fue en: <la
+    causa más grande> (S/ …)» en coral o ámbar. Borde coral si pierde.
+  - **Por tipo de negocio / entidad / año:** una fila por grupo con su barra y su margen al terminar ponderado por la
+    venta, en su color, y «N proyectos · S/ …». Clic: vuelve a «Por proyecto» con solo ese grupo («Solo tipo de
+    negocio: Software · Quitar»).
+  - **Clic en una tarjeta:** panel «Del margen presupuestado al real»: Presupuestado (% y S/), Real final o Al
+    terminar (proyectado, con «hoy …»), Diferencia en S/. «Dónde se fue el margen»: cada causa con su monto y su barra
+    proporcional, de mayor a menor (partidas que se pasaron y gastos generales en coral, ahorros y adendas en verde,
+    la penalidad con la etiqueta «proyectado» si es en marcha); al pie la cuenta completa en una línea. Botones «Abrir
+    el proyecto ↗» y «Anotar lo aprendido ↗» (otra pestaña; la lección llega con el proyecto y su causa).
 - **Proyecto → Resumen:** tarjeta **«Resultado real»** (facturado, por cobrar, costo real, por pagar a proveedores,
   margen real con su % y caja neta).
 - **Facturas emitidas** `/facturas-emitidas` (MV-021): las ventas. Comprobante (XML, a mano o emitido), cliente y RUC,
@@ -215,6 +234,11 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   proyecto. Al pagar la entidad entra base − adelanto y la detracción; la factura queda cobrada.
 
 ## Supuestos sin confirmar
+
+- **¿Cuánto se ganó? (MV-140):** tipo de negocio = la línea de solución de la oportunidad del proyecto («Otro» si no
+  tiene); entidad = el nivel de gobierno de la cuenta del cliente («Privado» si no tiene); año = el de inicio del
+  proyecto. Las causas del panel: cada partida contra su presupuesto (en marcha, con lo que le falta por gastar),
+  la penalidad, la venta vigente contra la presupuestada y el costo sin partida, para que sumen exacto la diferencia.
 
 - (v6) Lo vencido por cobrar cuenta como ingreso del mes actual en la proyección (puede ser optimista).
 - (v6) «Pagado · últimos 30 días» en la tercera columna; «Por rendir» = abierto con gastos por aprobar.
