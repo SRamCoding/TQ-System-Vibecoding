@@ -239,8 +239,8 @@ siempre es el de cajas, con o sin barra lateral.
 
 Observación 18.9 (MV-160; amplía MV-033, que solo pintaba la caja del inicio, el ícono de la barra y el título).
 **Mandan las cinco franjas, no las áreas del código.** Dentro de cualquier caja de una franja, su color es el acento
-de toda la pantalla: Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Plataforma gris y Mien (Personal)
-dorado. El acento es la paleta `primary` de Filament, reemplazada en esa pantalla (`Navegacion\AcentoDeFranja`, en el
+de toda la pantalla: Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Plataforma (el módulo Sistema)
+azul pizarra, una mezcla de azul y gris (MV-164; su título y sus cajas siguen grises), y Mien (Personal) dorado. El acento es la paleta `primary` de Filament, reemplazada en esa pantalla (`Navegacion\AcentoDeFranja`, en el
 cuerpo de la página, así cambia también al navegar sin recargar; `<html>` lleva `data-tq-franja`): botón principal,
 pestaña activa, chips elegidos, enlaces, interruptores y casillas, borde del campo con foco, ícono activo de la barra
 lateral y las barras neutras (las que usaban gris o el azul de la app; MV-162 para las de Techquk). La franja de 4 px
@@ -252,8 +252,8 @@ fuera de todo módulo, nada cambia.
 - **No cambian:** los colores que dicen algo (verde, ámbar, rojo: «Qué color lleva un dato»), el texto, los números y
   los fondos de las tarjetas.
 - **Contraste AA** en claro y oscuro y en cada estación: blanco sobre el botón y el acento como texto sobre el fondo,
-  4,5:1 o más (el más justo, Misionales en claro, 5,3:1). El gris de Plataforma casi sin croma y el dorado de Mien
-  oscurecido a ocre en los botones. Lo revisa `php artisan nucleo:contraste-acentos` (en el repo original, una prueba).
+  4,5:1 o más (el más justo, Misionales en claro, 5,3:1). El azul pizarra de Plataforma con poca croma y el dorado de
+  Mien oscurecido a ocre en los botones. Lo revisa `php artisan nucleo:contraste-acentos` (en el repo original, una prueba).
 
 ## Barra lateral
 

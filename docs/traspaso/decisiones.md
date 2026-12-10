@@ -2060,3 +2060,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Cierre, Oportunidades, Licitaciones, Compras, Postventa, Personas y empresas, Listas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.7: lo aprendido cubre todo el ciclo de la empresa (MV-163)»
+
+### MV-164 · 2026-12-10 · Sistema: el acento interno, azul con gris
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (regla en `docs/convenciones/interfaz.md`, «Acento por franja»)
+- **Dijo Sebastián:** «solo para el caso del modulo configuracion el color interno que sea una combinacion de azul y
+  gris, a criterio tuyo que quede bien» y, al precisar, «modulo sistema es».
+- **Decisión:** en el módulo Sistema (franja Plataforma), el acento de la pantalla (botón principal, pestaña activa,
+  chips, enlaces, foco, la franja de 4 px) es azul pizarra (oklch 0.47/0.065, matiz 255; en oscuro, texto 0.78/0.06);
+  el título «SISTEMA», sus cajas y la caja del inicio siguen grises, y juntos hacen la combinación. Reemplaza para
+  Plataforma el gris de MV-160.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Sistema: acento azul pizarra, azul con gris (MV-164)»
