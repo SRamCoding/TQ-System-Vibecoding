@@ -1,7 +1,7 @@
 # Ficha · Cierre del proyecto (flujo 6)
 
-- **Estado:** en curso (v2, observaciones-16; la v1 quedó aprobada, MV-009)
-- **Versión:** v2 (lo aprendido como lecciones que aparecen cuando hacen falta, MV-144)
+- **Estado:** en curso (v3, observaciones-18; la v1 quedó aprobada, MV-009)
+- **Versión:** v3 (lo aprendido cubre todo el ciclo de la empresa, MV-163; v2: lecciones que aparecen cuando hacen falta, MV-144)
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t9-cierre-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-06.md`; `parte-8-criterios-aceptacion.md` (F6: se intenta
@@ -16,6 +16,7 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 
 ## Decisiones de Sebastián
 
+- **MV-163** (cruza módulos) · Lo aprendido cubre todo el ciclo: cada lección tiene un origen (Proyecto, Oportunidad ganada o perdida, Licitación perdida, Compras y proveedores, Postventa); nace en esos momentos con un paso opcional «¿Qué aprendimos?» y desde la ficha de cada uno con «Anotar lo aprendido»; causas por origen en el catálogo (Listas) con «Otro»; el aviso «Lo aprendido en N casos parecidos» sale también en oportunidades, licitaciones, órdenes de compra y tickets (la IA sugiere, la persona decide); chips por origen en la pantalla. Amplía MV-144.
 - **MV-144** (cruza módulos) · Lo aprendido son lecciones con título, causa de un catálogo, qué hacer, proyecto, tipo de
   negocio y entidad; pantalla con buscador, chips por causa y tarjetas; y un aviso «Lo aprendido en N obras parecidas»
   al cotizar o presupuestar algo parecido («la IA sugiere, la persona decide»).
@@ -24,6 +25,32 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 
 ## Pantallas y navegación
 
+- **v3 (MV-163): todo el ciclo.**
+  - **Lo aprendido** `/lo-aprendido`: arriba del todo, chips por origen con su cantidad («Todo el ciclo · 14 ·
+    Proyectos · 8 · Oportunidades · 2 · Licitaciones · 1 · Compras · 2 · Postventa · 1»); debajo, los de causa (las de
+    ese origen, o todas). Elegir un origen suelta la causa elegida. Cada tarjeta dice su origen: «Oportunidad ·
+    OP-2026-0020 · Cámaras corporales para serenazgo · Videovigilancia · Gobierno local». El panel de una lección:
+    «Origen · Oportunidad» con su enlace (otra pestaña) y la ficha (cliente, entidad o proveedor).
+  - **Anotar una lección:** primero «De dónde sale» (Proyecto, Oportunidad, Licitación, Compras y proveedores,
+    Postventa); luego el registro (el proyecto, la oportunidad, la licitación, la orden de compra o el ticket, con
+    buscador; en compras, o solo el proveedor); título corto; la causa, del catálogo de ese origen («Otro» pide
+    «¿Cuál?»); qué hacer la próxima vez; y «De dónde salió» (partida, material o equipo). Se llega con todo puesto
+    desde «Anotar lo aprendido ↗» (otra pestaña): `?origen=oportunidad&id=…`, `?origen=licitacion&id=…`,
+    `?origen=compras&id=<orden>` o `?origen=compras&proveedor=<ficha>`, `?origen=postventa&id=<ticket>`; y como antes
+    `?anotar=<proyecto>&causa=…&sobre=…` desde el panel del margen y el cierre.
+  - **Dónde nace (el paso «¿Qué aprendimos?»):** arriba de la ficha, cuando es el momento y todavía no tiene lección,
+    una franja dorada punteada con la pregunta y «Anotar lo aprendido ↗»: oportunidad ganada («La ganamos. ¿Qué
+    aprendimos para la próxima?») o perdida («La perdimos. ¿Qué aprendimos?»); licitación perdida («No obtuvimos la
+    buena pro. ¿Qué aprendimos?»); orden de compra con una recepción con problema («Una recepción llegó atrasada /
+    incompleta / con mala calidad. ¿Qué aprendimos?»); ticket de postventa resuelto o cerrado («Se cerró el reclamo.
+    ¿Qué aprendimos?»). Fuera del momento, solo el enlace «Anotar lo aprendido ↗», discreto, arriba a la derecha (y en
+    la ficha de un proveedor de Personas y empresas). El cierre del proyecto y el panel del margen, como antes.
+  - **Registrar recepción** (orden de compra) pide además «¿Llegó con algún problema?» (Sin problema, Llegó atrasada,
+    Llegó incompleta, Mala calidad); con problema, el aviso dice «arriba puedes anotar lo aprendido».
+  - **El aviso «Lo aprendido en N casos parecidos»** (antes «obras parecidas») sale también arriba de una oportunidad,
+    una licitación (al preparar el expediente), una orden de compra (lecciones de ese proveedor o de un material
+    parecido, solo de compras), un ticket (cliente o equipo parecido) y la ficha de un proveedor. Igual que antes: la
+    más útil en una frase, «Ver» y «No aplica»; dice el origen de cada lección.
 - **Proyecto → pestaña «Cierre»** (`/proyectos/{id}?pestana=cierre::tab`), la última:
   - «Cerrar proyecto · N pendientes» con la tabla Condición / Estado (✓ en verde lo resuelto; en rojo lo que bloquea;
     en ámbar los avisos) y el botón **Cerrar proyecto** (desactivado si algo bloquea; pide un comentario).
@@ -72,6 +99,11 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 
 ## Datos
 
+- **v3 (MV-163):** `lecciones` suma `origen` (proyecto, oportunidad, licitacion, compras, postventa), `origen_id` (el
+  registro; en compras puede faltar si nace de la ficha del proveedor) y `party_id` (cliente, entidad o proveedor);
+  `proyecto_id` deja de ser obligatorio (se llena si el origen lo tiene: el proyecto, la orden o el ticket). La causa
+  guarda el código del motivo de su lista. `leccion_sugerencias.contexto_tipo` suma oportunidad, licitacion, orden,
+  ticket y proveedor. `recepciones.problema` (atrasada, incompleta, calidad; vacío si no hubo).
 - `lecciones` (título 120, causa `metrado|plazo|compras|subcontrato|cliente|cobranza|otro`, causa_otro 120, qué hacer,
   proyecto, línea de solución y tipo de entidad copiados del proyecto, sobre 200, usada, auditoría) y
   `leccion_sugerencias` (lección, contexto `cotizacion|presupuesto` + id, origen `ia|parecido`, motivo, puntaje, estado
@@ -86,6 +118,18 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 
 ## Reglas y números
 
+- **Parecido (v3, MV-163):** misma ficha (cliente, entidad o proveedor) 3.5 puntos; mismo tipo de negocio 2; mismo tipo
+  de entidad 1.5; algo parecido en partidas, ítems de la orden, objeto o equipo («De dónde salió» contra esos textos,
+  60 % de letras en común) 2. Desde 3.5, se sugiere. No se sugieren las lecciones del mismo registro ni (en una
+  cotización o presupuesto) las de su propio proyecto. En órdenes y proveedores, solo lecciones de compras.
+- **Causas por origen (v3):** cinco listas en Listas → Motivos, «Causas de lo aprendido · <origen>»: de obra
+  (Metrado, Plazo, Compras, Subcontrato, Cliente, Cobranza); oportunidad y licitación, comerciales (Precio, Propuesta
+  técnica, Requisitos de las bases, Tiempo para preparar la propuesta, Relación con el cliente, Competencia); compras
+  (Proveedor incumplió, Calidad del material, Precio de compra mal estimado, Entrega atrasada); postventa (Falla del
+  equipo, Instalación, Uso del cliente); todas con «Otro». Se renombran o desactivan ahí.
+- **Momento de preguntar (v3):** oportunidad en «ganada» o «perdida»; licitación en «perdida»; orden con alguna
+  recepción con problema; ticket «resuelto» o «cerrado». Deja de preguntarse cuando ese registro tiene una lección.
+
 - **Margen real** = vendido (del contrato, con penalidades; si no, lo facturado) − costo ejecutado; % sobre lo vendido.
 - F6 en la demo: Plaza de Armas (PRY-2026-0003) no se puede cerrar: «Órdenes abiertas (OC-2026-0028 recibida
   parcial); Material asignado sin despachar (4 unidades reservadas); Tareo sin cerrar (semana del 16/11)».
@@ -96,6 +140,12 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 
 ## Supuestos sin confirmar
 
+- (v3) «¿Qué aprendimos?» no va dentro de los diálogos de ganar, perder ni del resultado de la licitación (viajan por el
+  navegador y por la acción registrada): es una franja en la ficha, justo después, con el enlace que abre el formulario
+  ya llenado. Lo mismo al cerrar un ticket.
+- (v3) Una licitación «descalificada» es la misma «perdida» (el estado no las distingue); «desierta» no pregunta.
+- (v3) Todo ticket de postventa cuenta como garantía o reclamo.
+- (v3) Una lección de compras desde la ficha del proveedor no tiene orden; se sugiere por el proveedor.
 - **Parecido (MV-144):** una lección se sugiere sola si suma 3.5 puntos: mismo tipo de negocio 2, mismo tipo de
   entidad 1.5, una partida del presupuesto parecida a «sobre» 2. No se sugieren las lecciones del mismo proyecto.
 
@@ -109,6 +159,9 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 
 ## Atajos tomados
 
+- (v3) Las causas leen el catálogo de motivos directo con consultas; las familias las crea el servicio desde el seeder
+  (`asegurarCausas`). El parecido se calcula al abrir la ficha (y se guarda), no con una tarea en segundo plano.
+- (v3) El momento de preguntar se calcula en la vista del aviso, consultando el estado de cada tabla.
 - **La IA de las lecciones (MV-144):** el proceso de IA que compara la cotización con las lecciones no está registrado
   todavía en «Inteligencia artificial»; las sugerencias de la IA de la demo vienen del seeder (como manda AGENTS.md) y
   las demás salen de la regla de parecido. El repo original registra el proceso y deja la regla como respaldo.

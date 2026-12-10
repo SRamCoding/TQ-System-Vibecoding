@@ -14,7 +14,7 @@ class Recepcion extends Model
 
     protected $table = 'recepciones';
 
-    protected $fillable = ['codigo', 'orden_id', 'fecha', 'guia', 'lugar', 'observacion'];
+    protected $fillable = ['codigo', 'orden_id', 'fecha', 'guia', 'lugar', 'observacion', 'problema'];
 
     protected function casts(): array
     {

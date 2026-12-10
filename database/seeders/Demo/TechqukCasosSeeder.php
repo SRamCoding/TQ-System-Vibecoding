@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Modules\Erp\Cierre\Services\LeccionesService;
+use App\Modules\Erp\Presupuestos\Services\GastosDemoService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
@@ -46,6 +47,7 @@ final class TechqukCasosSeeder extends Seeder
 
         // MV-144: lo aprendido como lecciones (siete, en cinco causas), y las que la IA sugirió para la cotización de las
         // 48 cámaras IP (videovigilancia para un gobierno local, como PRY-2024-0001 y PRY-2021-0004).
+        app(LeccionesService::class)->asegurarCausas();
         if (! DB::table('lecciones')->exists()) {
             $lecciones = app(LeccionesService::class);
             $u = User::query()->find($gerente);
@@ -61,7 +63,7 @@ final class TechqukCasosSeeder extends Seeder
             ] as [$codigo, $titulo, $causa, $hacer, $sobre, $usada]) {
                 $pid = DB::table('proyectos')->where('codigo', $codigo)->value('id');
                 if ($pid !== null && $u !== null) {
-                    $ids[$codigo] = $lecciones->crear($u, (int) $pid, $titulo, $causa, null, $hacer, $sobre);
+                    $ids[$codigo] = $lecciones->crear($u, 'proyecto', (int) $pid, $titulo, $causa, null, $hacer, $sobre);
                     DB::table('lecciones')->where('id', $ids[$codigo])->update(['usada' => $usada]);
                 }
             }
@@ -72,6 +74,8 @@ final class TechqukCasosSeeder extends Seeder
                 }
             }
         }
+
+        $this->leccionesDeTodoElCiclo($gerente);
 
         // MV-145: tres reglas del negocio con su historial de cambios.
         if (! DB::table('reglas_cambios')->exists()) {
@@ -90,11 +94,11 @@ final class TechqukCasosSeeder extends Seeder
         if ($pry !== null && $ct !== null && ! DB::table('gastos_demo')->where('descripcion', 'Mantenimiento preventivo de noviembre, adelantado')->exists()) {
             DB::table('valorizaciones')->insert(['contrato_id' => $ct, 'numero' => (int) DB::table('valorizaciones')->where('contrato_id', $ct)->max('numero') + 1, 'periodo' => '2026-11', 'periodo_base' => '2025-12', 'avance' => '52000.00', 'factor' => '1.0000', 'reajuste' => '0.00', 'amortizacion_directo' => '0.00', 'amortizacion_materiales' => '0.00', 'retencion' => '0.00', 'penalidad' => '0.00', 'neto' => '52000.00',
                 'estado' => 'aprobada', 'aprobada_at' => '2026-12-01 10:00:00', 'created_at' => '2026-12-01 10:00:00', 'updated_at' => '2026-12-01 10:00:00']);
-            $gastos = app(\App\Modules\Erp\Presupuestos\Services\GastosDemoService::class);
+            $gastos = app(GastosDemoService::class);
             foreach ([['PC-01.01', 'Mantenimiento preventivo de noviembre, adelantado', '7000.00'], ['PC-01.02', 'Atención correctiva de noviembre', '1200.00']] as [$codigo, $desc, $monto]) {
                 $partida = DB::table('partidas_control')->where('proyecto_id', $pry)->where('codigo', $codigo)->value('id');
                 if ($partida !== null) {
-                    $gastos->registrar((int) $partida, $desc, 'Servicios Técnicos Valle Norte E.I.R.L.', \Carbon\CarbonImmutable::parse('2026-11-28'), $monto, $monto, '0.00');
+                    $gastos->registrar((int) $partida, $desc, 'Servicios Técnicos Valle Norte E.I.R.L.', CarbonImmutable::parse('2026-11-28'), $monto, $monto, '0.00');
                 }
             }
         }
@@ -107,6 +111,59 @@ final class TechqukCasosSeeder extends Seeder
             }
             $id = DB::table('metas_empresa')->insertGetId(['anio' => 2026, 'clave' => $clave, 'valor' => $valor, 'linea_solucion_id' => $l, 'created_by' => $gerente, 'updated_by' => $gerente, 'created_at' => '2026-02-03 09:00:00', 'updated_at' => '2026-02-03 09:00:00']);
             DB::table('metas_empresa_cambios')->insert(['meta_id' => $id, 'antes' => null, 'despues' => $valor, 'motivo' => 'Metas por línea de solución', 'user_id' => $gerente, 'created_at' => '2026-02-03 09:00:00']);
+        }
+    }
+
+    /**
+     * MV-163: lo aprendido de todo el ciclo. Lecciones ya anotadas de una oportunidad y una licitación perdidas, de una
+     * orden con recepción atrasada, de un proveedor y de un reclamo cerrado; y casos esperando su «¿Qué aprendimos?»
+     * (otra oportunidad perdida, otra licitación perdida, otra recepción con problema, otro ticket resuelto). Más dos
+     * sugerencias que ya dejó la IA (en una oportunidad abierta y en una licitación en preparación).
+     */
+    private function leccionesDeTodoElCiclo(int $gerente): void
+    {
+        if (DB::table('lecciones')->where('origen', '!=', 'proyecto')->exists()) {
+            return;
+        }
+        $u = User::query()->find($gerente);
+        if ($u === null) {
+            return;
+        }
+        $s = app(LeccionesService::class);
+        $id = fn (string $tabla, string $col, string $valor): ?int => ($v = DB::table($tabla)->where($col, $valor)->value('id')) === null ? null : (int) $v;
+        $recepcionConProblema = function (?int $orden, string $problema): void {
+            if ($orden !== null && ($r = DB::table('recepciones')->where('orden_id', $orden)->orderByDesc('fecha')->value('id')) !== null) {
+                DB::table('recepciones')->where('id', $r)->update(['problema' => $problema]);
+            }
+        };
+        $recepcionConProblema($id('ordenes', 'codigo', 'OC-2026-0027'), 'atrasada');
+        $recepcionConProblema($id('ordenes', 'codigo', 'OC-2026-0015'), 'calidad');
+
+        $creadas = [];
+        foreach ([
+            ['oportunidad', $id('oportunidades', 'numero', 'OP-2026-0020'), null, 'El ganador ofertó 18 % menos con cámaras sin certificar', 'precio', 'Con municipalidades distritales, cotizar también una opción de cámaras de gama media y explicar en la propuesta por qué la certificación importa.', 'Cámaras corporales', 4],
+            ['oportunidad', $id('oportunidades', 'numero', 'OP-2026-0029'), null, 'El cliente ya tenía otro proveedor de confianza', 'relacion_cliente', 'Antes de cotizar a un agroexportador, preguntar quién le da hoy el servicio y visitar al gerente de planta, no solo a compras.', null, 1],
+            ['licitacion', $id('licitaciones', 'nomenclatura', 'AS-SM-21-2025-MPVN-1'), null, 'Nos descalificaron por la experiencia del residente', 'requisitos_bases', 'Leer el perfil del personal clave de las bases el primer día y, si no lo tenemos, conseguir el CV antes de armar la propuesta.', 'Personal clave', 3],
+            ['compras', $id('ordenes', 'codigo', 'OC-2026-0027'), null, 'Importaciones Andinas entrega los domos 3 semanas tarde', 'entrega_atrasada', 'Pedirle los domos con 4 semanas de holgura o partir la orden con otro proveedor; anotar la fecha prometida en el seguimiento.', 'Cámara IP domo 4 MP', 2],
+            ['compras', null, DB::table('parties')->where('razon_social', 'Redes y Fibra del Pacífico S.A.C.')->value('id'), 'Un lote de fibra llegó con atenuación alta', 'calidad_material', 'Pedir el reporte de prueba OTDR de cada bobina antes de pagar y probar una muestra al recibir.', 'Fibra óptica monomodo', 1],
+            ['postventa', $id('tickets_postventa', 'codigo', 'TK-0009'), null, 'Los domos de 4 MP fallan con la humedad de la costa', 'falla_equipo', 'En zonas costeras, presupuestar domos IP67 con calefactor o una caja estanca; revisar los sellos en cada mantenimiento.', 'Cámara IP domo 4 MP', 2],
+        ] as [$origen, $origenId, $party, $titulo, $causa, $hacer, $sobre, $usada]) {
+            if ($origenId === null && $party === null) {
+                continue;
+            }
+            $leccion = $s->crear($u, $origen, $origenId, $titulo, $causa, null, $hacer, $sobre, $party === null ? null : (int) $party);
+            DB::table('lecciones')->where('id', $leccion)->update(['usada' => $usada]);
+            $creadas[$origen.($origenId ?? 'p')] = $leccion;
+        }
+
+        // La IA ya sugirió: en una oportunidad abierta de un cliente que compara precios y en la licitación que se prepara.
+        foreach ([
+            ['oportunidad', $id('oportunidades', 'numero', 'OP-2026-0006'), $creadas['oportunidad'.$id('oportunidades', 'numero', 'OP-2026-0020')] ?? null, 'La IA vio: CCTV para un cliente que compara por precio, como las cámaras corporales que perdimos por 18 %', 9.0],
+            ['licitacion', $id('licitaciones', 'nomenclatura', 'LP-SM-4-2026-MPVN-2'), $creadas['licitacion'.$id('licitaciones', 'nomenclatura', 'AS-SM-21-2025-MPVN-1')] ?? null, 'La IA vio: la misma municipalidad pide residente con 3 años en videovigilancia, como la vez que nos descalificaron', 9.5],
+        ] as [$tipo, $contexto, $leccion, $motivo, $puntos]) {
+            if ($contexto !== null && $leccion !== null) {
+                DB::table('leccion_sugerencias')->insert(['leccion_id' => $leccion, 'contexto_tipo' => $tipo, 'contexto_id' => $contexto, 'origen' => 'ia', 'motivo' => $motivo, 'puntaje' => $puntos, 'created_at' => now(), 'updated_at' => now()]);
+            }
         }
     }
 }

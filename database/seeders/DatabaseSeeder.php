@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Modules\Erp\Cierre\Services\LeccionesService;
 use App\Modules\Nucleo\database\seeders\NucleoSeeder;
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Models\User;
@@ -22,6 +23,8 @@ final class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(NucleoSeeder::class);
+        // MV-163: las causas de lo aprendido, una familia por origen en Listas (también fuera de local).
+        app(LeccionesService::class)->asegurarCausas();
 
         if (! app()->environment('local')) {
             return;

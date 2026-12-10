@@ -72,6 +72,8 @@ final class VerOrden extends ViewRecord
                         ->map(fn (OrdenLinea $l) => Textarea::make("series_{$l->id}")->label("Series · {$l->descripcion}")->rows(3)->placeholder('Una por línea (o separadas por comas)')
                             ->visible(fn (Get $get): bool => $get('lugar') === 'almacen'))->values()->all(),
                     Textarea::make('observacion')->label('Observación')->rows(2),
+                    // MV-163: el problema, si lo hubo; con él, la orden pregunta «¿Qué aprendimos?».
+                    Select::make('problema')->label('¿Llegó con algún problema?')->placeholder('Sin problema')->options(['atrasada' => 'Llegó atrasada', 'incompleta' => 'Llegó incompleta', 'calidad' => 'Mala calidad']),
                 ])
                 ->action(function (array $data) use ($s): void {
                     $cantidades = [];
@@ -87,7 +89,7 @@ final class VerOrden extends ViewRecord
                         }
                     }
 
-                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null, $series), 'Recepción registrada: el costo pasó a ejecutado.');
+                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null, $series, $data['problema'] ?? null), filled($data['problema'] ?? null) ? 'Recepción registrada con su problema: arriba puedes anotar lo aprendido.' : 'Recepción registrada: el costo pasó a ejecutado.');
                 }),
             Action::make('seguimiento')->label('Seguimiento')->icon('heroicon-o-chat-bubble-left-ellipsis')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'aprobada', 'recibida_parcial'))
                 ->fillForm(fn (): array => ['seguimiento' => $this->orden()->seguimiento])

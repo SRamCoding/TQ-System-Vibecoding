@@ -372,7 +372,7 @@ final readonly class ComprasService
      *
      * @param  array<int, string>  $cantidades  línea de la orden => cantidad recibida
      */
-    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = []): Recepcion
+    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = [], ?string $problema = null): Recepcion
     {
         return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series): Recepcion {
             $orden = Orden::query()->with('lineas')->lockForUpdate()->findOrFail($ordenId);
@@ -381,7 +381,9 @@ final readonly class ComprasService
                 throw new RuntimeException('Solo se recibe una orden aprobada.');
             }
 
-            $rec = Recepcion::query()->create(['codigo' => $this->numero('recepcion', 'REC'), 'orden_id' => $orden->id, 'fecha' => $fecha->toDateString(), 'guia' => $guia, 'lugar' => $lugar, 'observacion' => $observacion]);
+            $rec = Recepcion::query()->create(['codigo' => $this->numero('recepcion', 'REC'), 'orden_id' => $orden->id, 'fecha' => $fecha->toDateString(), 'guia' => $guia, 'lugar' => $lugar, 'observacion' => $observacion,
+                // MV-163: si llegó con problema (atrasada, incompleta, mala calidad), la orden pregunta qué aprendimos.
+                'problema' => in_array($problema, ['atrasada', 'incompleta', 'calidad'], true) ? $problema : null]);
 
             foreach ($orden->lineas as $l) {
                 $cantidad = (string) ($cantidades[$l->id] ?? '0');

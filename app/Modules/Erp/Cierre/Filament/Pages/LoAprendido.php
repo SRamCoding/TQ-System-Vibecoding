@@ -21,10 +21,11 @@ use Livewire\Attributes\Url;
 use RuntimeException;
 
 /**
- * Lo aprendido (t9-cierre; observación 16.2.5, MV-144): las lecciones de los proyectos, cada una con su causa, qué
- * hacer la próxima vez y su proyecto de origen. Buscador grande, chips por causa con su cantidad y tarjetas en dos
- * columnas («usada N veces»). «Anotar lo aprendido» del panel de «¿Cuánto se ganó?» llega aquí con el proyecto y la
- * causa ya puestos (`?anotar=<proyecto>&causa=<causa>&sobre=<lo que se pasó>`).
+ * Lo aprendido (t9-cierre; observación 16.2.5, MV-144; observación 18.7, MV-163): las lecciones de todo el ciclo, cada
+ * una con su origen, su causa, qué hacer la próxima vez y de dónde salió. Buscador grande, chips por origen
+ * (Proyectos · Oportunidades · Licitaciones · Compras · Postventa) y por causa, con su cantidad, y tarjetas en dos
+ * columnas («usada N veces»). «Anotar lo aprendido» llega aquí con el origen ya puesto: `?origen=<origen>&id=<registro>`
+ * (o `?origen=compras&proveedor=<ficha>`), y desde el panel del margen `?anotar=<proyecto>&causa=…&sobre=…`.
  */
 final class LoAprendido extends Page
 {
@@ -42,6 +43,9 @@ final class LoAprendido extends Page
     #[Url(except: '')]
     public string $causa = '';
 
+    #[Url(except: '')]
+    public string $origen = '';
+
     public static function canAccess(): bool
     {
         $u = Filament::auth()->user();
@@ -51,10 +55,14 @@ final class LoAprendido extends Page
 
     public function mount(): void
     {
-        $proyecto = request()->query('anotar');
-        if (is_numeric($proyecto)) {
+        $q = request()->query();
+        $origen = is_numeric($q['anotar'] ?? null) ? 'proyecto' : (string) ($q['origen'] ?? '');
+        $id = $q['anotar'] ?? $q['id'] ?? null;
+        if (isset(LeccionesService::ORIGENES[$origen]) && (is_numeric($id) || is_numeric($q['proveedor'] ?? null))) {
             $this->defaultAction = 'nueva';
-            $this->defaultActionArguments = ['proyecto' => (int) $proyecto, 'causa' => (string) request()->query('causa', ''), 'sobre' => (string) request()->query('sobre', '')];
+            $this->defaultActionArguments = ['origen' => $origen, 'registro' => is_numeric($id) ? (int) $id : null, 'proveedor' => is_numeric($q['proveedor'] ?? null) ? (int) $q['proveedor'] : null,
+                'causa' => (string) ($q['causa'] ?? ''), 'sobre' => (string) ($q['sobre'] ?? '')];
+            $this->origen = '';
         }
     }
 
@@ -63,33 +71,77 @@ final class LoAprendido extends Page
         $this->causa = $this->causa === $causa ? '' : $causa;
     }
 
+    /** MV-163: el chip de origen; al cambiarlo, la causa elegida se suelta (cada origen tiene las suyas). */
+    public function elegirOrigen(string $origen): void
+    {
+        $this->origen = $this->origen === $origen || ! isset(LeccionesService::ORIGENES[$origen]) ? '' : $origen;
+        $this->causa = '';
+    }
+
+    /**
+     * Los registros que se pueden elegir para un origen (el código y el nombre).
+     *
+     * @return array<int, string>
+     */
+    private static function registros(string $origen): array
+    {
+        return match ($origen) {
+            'proyecto' => DB::table('proyectos')->where('es_interno', false)->orderByDesc('codigo')->get(['id', 'codigo', 'nombre'])->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all(),
+            'oportunidad' => DB::table('oportunidades')->orderByDesc('numero')->get(['id', 'numero', 'nombre'])->mapWithKeys(fn ($o): array => [$o->id => "{$o->numero} · {$o->nombre}"])->all(),
+            'licitacion' => DB::table('licitaciones')->orderByDesc('id')->get(['id', 'nomenclatura', 'objeto'])->mapWithKeys(fn ($l): array => [$l->id => "{$l->nomenclatura} · ".mb_strimwidth((string) $l->objeto, 0, 80, '…')])->all(),
+            'compras' => DB::table('ordenes')->orderByDesc('codigo')->get(['id', 'codigo', 'proveedor_nombre'])->mapWithKeys(fn ($o): array => [$o->id => "{$o->codigo} · {$o->proveedor_nombre}"])->all(),
+            'postventa' => DB::table('tickets_postventa')->orderByDesc('codigo')->get(['id', 'codigo', 'equipo'])->mapWithKeys(fn ($t): array => [$t->id => "{$t->codigo} · {$t->equipo}"])->all(),
+            default => [],
+        };
+    }
+
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
         $s = app(LeccionesService::class);
 
-        return ['lecciones' => $s->lista($this->buscar, $this->causa), 'cuentas' => $s->porCausa($this->buscar), 'causas' => LeccionesService::CAUSAS];
+        $origenes = $this->origen === '' ? array_keys(LeccionesService::ORIGENES) : [$this->origen];
+        $causas = [];
+        foreach ($origenes as $o) {
+            $causas += $s->causas($o);
+        }
+
+        return ['lecciones' => $s->lista($this->buscar, $this->causa, $this->origen), 'cuentas' => $s->porCausa($this->buscar, $this->origen), 'causas' => $causas,
+            'origenes' => LeccionesService::ORIGENES, 'porOrigen' => $s->porOrigen($this->buscar)];
     }
 
-    /** Una lección nueva: título corto, causa, qué hacer la próxima vez y su proyecto. */
+    /**
+     * Una lección nueva (MV-163): de dónde sale (origen y el registro: proyecto, oportunidad, licitación, orden de compra
+     * o ticket; en compras, o la ficha del proveedor), título corto, causa del catálogo de ese origen, qué hacer la
+     * próxima vez y, si se quiere, de qué partida, material o equipo salió.
+     */
     public function nuevaAction(): Action
     {
         return Action::make('nueva')->label('Anotar una lección')->modalHeading('Anotar lo aprendido')->modalWidth('lg')
-            ->fillForm(fn (array $arguments): array => ['proyecto' => $arguments['proyecto'] ?? null, 'causa' => isset(LeccionesService::CAUSAS[$arguments['causa'] ?? '']) ? $arguments['causa'] : null, 'sobre' => ($arguments['sobre'] ?? '') ?: null])
+            ->fillForm(fn (array $arguments): array => ['origen' => $arguments['origen'] ?? 'proyecto', 'registro' => $arguments['registro'] ?? null, 'proveedor' => $arguments['proveedor'] ?? null,
+                'causa' => ($arguments['causa'] ?? '') ?: null, 'sobre' => ($arguments['sobre'] ?? '') ?: null])
             ->schema([
-                Select::make('proyecto')->label('Proyecto')->required()->searchable()
-                    ->options(fn (): array => DB::table('proyectos')->where('es_interno', false)->orderByDesc('codigo')->get(['id', 'codigo', 'nombre'])->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all()),
+                Select::make('origen')->label('De dónde sale')->options(array_map(fn (array $o): string => $o['nombre'], LeccionesService::ORIGENES))->required()->live()
+                    ->afterStateUpdated(fn (callable $set) => [$set('registro', null), $set('causa', null)]),
+                Select::make('registro')->searchable()
+                    ->label(fn (Get $get): string => ['proyecto' => 'Proyecto', 'oportunidad' => 'Oportunidad', 'licitacion' => 'Licitación', 'compras' => 'Orden de compra', 'postventa' => 'Ticket'][$get('origen')] ?? 'Registro')
+                    ->options(fn (Get $get): array => self::registros((string) $get('origen')))
+                    ->required(fn (Get $get): bool => ! ($get('origen') === 'compras' && filled($get('proveedor'))))
+                    ->helperText(fn (Get $get): ?string => $get('origen') === 'compras' ? 'O solo el proveedor, abajo, si no es de una orden en particular.' : null),
+                Select::make('proveedor')->label('Proveedor')->searchable()->visible(fn (Get $get): bool => $get('origen') === 'compras')
+                    ->options(fn (): array => DB::table('parties')->whereIn('id', DB::table('ordenes')->whereNotNull('proveedor_party_id')->select('proveedor_party_id'))->orderBy('razon_social')->pluck('razon_social', 'id')->all()),
                 TextInput::make('titulo')->label('Título corto')->required()->maxLength(120)->placeholder('Las cámaras importadas llegan 70 días tarde'),
-                Select::make('causa')->label('Causa')->options(LeccionesService::CAUSAS)->required()->live(),
+                Select::make('causa')->label('Causa')->options(fn (Get $get): array => app(LeccionesService::class)->causas((string) ($get('origen') ?: 'proyecto')))->required()->live(),
                 TextInput::make('causa_otro')->label('¿Cuál?')->maxLength(120)->required()->visible(fn (Get $get): bool => $get('causa') === 'otro'),
                 Textarea::make('que_hacer')->label('Qué hacer la próxima vez')->rows(3)->required(),
-                TextInput::make('sobre')->label('De dónde salió (opcional)')->maxLength(200)->helperText('La partida o la causa del margen; sirve para encontrar obras con partidas parecidas.'),
+                TextInput::make('sobre')->label('De dónde salió (opcional)')->maxLength(200)->helperText('La partida, el material o el equipo; sirve para encontrar casos parecidos.'),
             ])
             ->action(function (array $data): void {
                 try {
                     /** @var User $u */
                     $u = Filament::auth()->user();
-                    app(LeccionesService::class)->crear($u, (int) $data['proyecto'], (string) $data['titulo'], (string) $data['causa'], $data['causa_otro'] ?? null, (string) $data['que_hacer'], $data['sobre'] ?? null);
+                    app(LeccionesService::class)->crear($u, (string) $data['origen'], filled($data['registro'] ?? null) ? (int) $data['registro'] : null, (string) $data['titulo'], (string) $data['causa'],
+                        $data['causa_otro'] ?? null, (string) $data['que_hacer'], $data['sobre'] ?? null, filled($data['proveedor'] ?? null) ? (int) $data['proveedor'] : null);
                     Notification::make()->success()->title('Lección anotada.')->send();
                 } catch (RuntimeException $e) {
                     Notification::make()->danger()->title($e->getMessage())->send();

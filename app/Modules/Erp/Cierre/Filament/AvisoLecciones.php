@@ -11,8 +11,11 @@ use Livewire\Component;
 
 /**
  * Observación 16.2.5 (MV-144): lo aprendido aparece cuando hace falta. Arriba de una cotización o un presupuesto, si
- * hay lecciones de obras parecidas: «Lo aprendido en 2 obras parecidas», con la más útil en una frase y «Ver» (las
+ * hay lecciones de casos parecidos: «Lo aprendido en 2 casos parecidos», con la más útil en una frase y «Ver» (las
  * muestra todas y cuenta como usarlas) o «No aplica» (no vuelve a aparecer aquí y se guarda para mejorar la sugerencia).
+ * Observación 18.7 (MV-163): también arriba de una oportunidad, una licitación, una orden de compra, un ticket y la ficha
+ * de un proveedor; y, cuando es el momento (ganada o perdida, buena pro perdida, recepción con problema, reclamo
+ * cerrado), la pregunta «¿Qué aprendimos?» con «Anotar lo aprendido». Fuera del momento, el enlace solo, discreto.
  */
 final class AvisoLecciones extends Component
 {
@@ -45,6 +48,16 @@ final class AvisoLecciones extends Component
 
     public function render(): View
     {
-        return view('cierre::aviso-lecciones', ['lecciones' => $this->contexto > 0 ? app(LeccionesService::class)->parecidas($this->tipo, $this->contexto) : []]);
+        $s = app(LeccionesService::class);
+        $anotar = match ($this->tipo) {
+            'oportunidad', 'licitacion' => '/lo-aprendido?origen='.$this->tipo.'&id='.$this->contexto,
+            'orden' => '/lo-aprendido?origen=compras&id='.$this->contexto,
+            'ticket' => '/lo-aprendido?origen=postventa&id='.$this->contexto,
+            'proveedor' => '/lo-aprendido?origen=compras&proveedor='.$this->contexto,
+            default => null,
+        };
+
+        return view('cierre::aviso-lecciones', ['lecciones' => $this->contexto > 0 ? $s->parecidas($this->tipo, $this->contexto) : [],
+            'momento' => $this->contexto > 0 ? $s->momento($this->tipo, $this->contexto) : null, 'anotar' => $anotar]);
     }
 }

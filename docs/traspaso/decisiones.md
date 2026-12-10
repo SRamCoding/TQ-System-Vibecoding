@@ -2040,3 +2040,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (proceso Techquk, Finanzas, Mien y los enlaces)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.6: ¿Cuánto se ganó? pasa a ser Margen por proyecto en Así va Techquk (MV-162)»
+
+### MV-163 · 2026-12-10 · Lo aprendido cubre todo el ciclo de la empresa
+
+- **Ficha:** `fichas/t9-cierre.md`
+- **Dijo Sebastián:** (observaciones-18, punto 7) «Cada lección tiene un origen: Proyecto · Oportunidad (ganada o
+  perdida) · Licitación (descalificada o buena pro perdida) · Compras y proveedores · Postventa (garantías y
+  reclamos).» «Dónde nace: al cerrar un proyecto y desde el panel del margen (como hoy); al ganar o perder una
+  oportunidad, paso opcional “¿Qué aprendimos?” junto al motivo; al registrar el resultado de una licitación; en
+  compras, al registrar una recepción con problema (atrasada, incompleta, mala calidad) y desde la ficha del proveedor;
+  en postventa, al cerrar un ticket de garantía o reclamo; y desde la ficha de cualquiera de ellos con “Anotar lo
+  aprendido”.» «Causas por origen en el catálogo (Listas), todas con “Otro” con texto …» «El aviso “Lo aprendido en N
+  casos parecidos” sale también al crear o avanzar una oportunidad parecida …, al preparar el expediente de una
+  licitación …, al elegir proveedor en una orden de compra … y al abrir un ticket de postventa … La IA sugiere y la
+  persona decide.» «En la pantalla Lo aprendido, chips por origen … además de los de causa.»
+- **Decisión:** lo dicho. El paso «¿Qué aprendimos?» va como franja en la ficha, justo después de ganar, perder,
+  registrar el resultado o la recepción con problema, o cerrar el ticket (supuesto en la ficha). Amplía MV-144 (solo
+  proyectos, solo al presupuestar o cotizar).
+- **Alcance:** cruza módulos (Cierre, Oportunidades, Licitaciones, Compras, Postventa, Personas y empresas, Listas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.7: lo aprendido cubre todo el ciclo de la empresa (MV-163)»
