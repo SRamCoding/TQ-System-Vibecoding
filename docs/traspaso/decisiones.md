@@ -2025,3 +2025,18 @@ confirma, recién entonces se vuelve una decisión con su número.
   ¿Cuánto se ganó?)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.8: las barras neutras de Techquk en azul noche (MV-161)»
+
+### MV-162 · 2026-12-10 · «¿Cuánto se ganó?» se fusiona con «Así va Techquk»
+
+- **Ficha:** `fichas/op-techquk.md` (y `fichas/t5-finanzas.md`)
+- **Dijo Sebastián:** (observaciones-18, punto 6) «“¿Cuánto se ganó?” sale de `Proceso::cajas()` y del mapa de procesos.
+  `/resultados` lleva a “Así va Techquk”, a la sección nueva; los enlaces que hoy apuntan ahí (Mien, avisos, paneles),
+  también.» «La portada de Así va Techquk queda, en este orden: las cuatro cifras del año …; la caja de los próximos 6
+  meses; lo que viene; y una sección nueva “Margen por proyecto” con todo lo de ¿Cuánto se ganó? …» «Sin cifras
+  repetidas: … “Costo real” y los proyectos que van a perder van en una línea corta al inicio de la sección.» «Tocar la
+  cifra del margen baja a la sección “Margen por proyecto”; su “De dónde sale” sigue igual.»
+- **Decisión:** lo dicho. Sin la caja, Así va Techquk queda al medio de cinco (Metas, Presupuesto, Así va, Lo
+  aprendido, Reglas). Reemplaza en lo que toca MV-140 (la caja ¿Cuánto se ganó?) y MV-138 (sus seis cajas).
+- **Alcance:** cruza módulos (proceso Techquk, Finanzas, Mien y los enlaces)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.6: ¿Cuánto se ganó? pasa a ser Margen por proyecto en Así va Techquk (MV-162)»

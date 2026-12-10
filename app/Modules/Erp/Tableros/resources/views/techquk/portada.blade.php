@@ -1,6 +1,7 @@
 {{--
     Observación 16.2.1 (MV-138): «Así va Techquk». Debajo de la barra del proceso (sus cinco cajas, gancho PAGE_START):
-    las cuatro cifras del año, la caja mes a mes como una curva (MV-154) y lo que viene.
+    las cuatro cifras del año, la caja mes a mes como una curva (MV-154), lo que viene y (MV-162) «Margen por proyecto».
+    Tocar la cifra del margen baja a esa sección; su «De dónde sale» se abre con el enlace de la tarjeta.
 --}}
 @php
     $k = fn (float $v, bool $sol = true) => ($v < 0 ? '− ' : '').($sol ? 'S/ ' : '').(abs($v) >= 1e6 ? number_format(abs($v) / 1e6, 2).' M' : (abs($v) >= 1000 ? number_format(abs($v) / 1000, 0).' k' : number_format(abs($v), 0)));
@@ -31,7 +32,10 @@
         {{-- Cuatro cifras del año --}}
         <div class="tq-g-cifras">
             @foreach ($cifras as $c)
-                <button type="button" class="tq-g-cifra" data-tono="{{ $c['tono'] }}" wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })">
+                {{-- MV-162: el margen baja a «Margen por proyecto»; su «De dónde sale», con el enlace de abajo. --}}
+                <button type="button" class="tq-g-cifra" data-tono="{{ $c['tono'] }}"
+                    @if ($c['clave'] === 'margen') x-on:click="document.getElementById('margen-por-proyecto')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
+                    @else wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })" @endif>
                     <span>{{ $c['titulo'] }}</span>
                     @if (isset($c['hoy']))
                         <span style="display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap"><small style="font-size: 15px">{{ $c['hoy'] }}</small><span aria-hidden="true" style="font-weight: 700; color: {{ $c['mejora'] ? 'var(--g-verde)' : 'var(--g-ambar)' }}">{{ $c['mejora'] ? '↗' : '↘' }}</span><b>{{ $c['valor'] }}</b></span>
@@ -43,7 +47,7 @@
                     @else
                         <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
                     @endif
-                    <small>{{ $c['nota'] }}</small>
+                    <small>{{ $c['nota'] }}@if ($c['clave'] === 'margen') · <span role="link" tabindex="0" style="text-decoration: underline dotted; text-underline-offset: 3px" wire:click.stop="mountAction('deDondeSale', { clave: 'margen' })" x-on:keydown.enter.stop.prevent="$wire.mountAction('deDondeSale', { clave: 'margen' })">de dónde sale</span>@endif</small>
                 </button>
             @endforeach
         </div>
@@ -73,6 +77,9 @@
                     @endforeach
                 </div>
             </section>
+
+            {{-- MV-162: lo que era «¿Cuánto se ganó?». --}}
+            @include('finanzas::resultados.seccion', $margen)
         </div>
     </div>
 </x-filament-panels::page>

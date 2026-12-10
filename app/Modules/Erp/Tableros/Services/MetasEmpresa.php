@@ -186,7 +186,7 @@ final class MetasEmpresa
         if ($clave === 'ventas') {
             return $D::de("Ventas sugeridas para {$anio}", $d['ventas'] === null ? '—' : 'S/ '.$n($d['ventas']))
                 ->cuenta("({$n($d['vendido'])} + {$n($d['camino'])}) ÷ 2 = {$n($d['promedio'])} ≈ ".$n($d['ventas']))
-                ->termino("Vendido en {$base}", 'S/ '.$n($d['vendido']), 'Contratos · '.$d['delAnio']['contratos']->count()." firmados o con buena pro en {$base}, sin IGV", '/resultados')
+                ->termino("Vendido en {$base}", 'S/ '.$n($d['vendido']), 'Contratos · '.$d['delAnio']['contratos']->count()." firmados o con buena pro en {$base}, sin IGV", '/techquk#margen-por-proyecto')
                 ->termino('En camino, ponderado', 'S/ '.$n($d['camino']), 'Oportunidades · '.$d['abiertas']->count().' abiertas, cada una por la probabilidad de su etapa', '/oportunidades', signo: '+')
                 ->porque(bccomp($d['camino'], $d['vendido'], 2) >= 0 ? 'Lo que hay en camino ('.$D::corto($d['camino']).') es más que lo vendido en '.$base.' ('.$D::corto($d['vendido']).'): la meta sube.' : 'Lo que hay en camino ('.$D::corto($d['camino']).') es menos que lo vendido en '.$base.' ('.$D::corto($d['vendido']).'): la meta baja.')
                 ->filas(['Oportunidad', 'Etapa', 'Monto', '%', 'Ponderado'], $d['abiertas']->map(fn (array $o): array => ['celdas' => [Str::limit($o['nombre'], 34).($o['cliente'] !== '' ? ' · '.Str::limit($o['cliente'], 20) : ''), $o['etapa'], $n($o['monto']), $o['pct'].' %', $n($o['ponderado'])], 'url' => "/oportunidades/{$o['id']}"])->values()->all(),
@@ -199,7 +199,7 @@ final class MetasEmpresa
 
             return $D::de("Margen sugerido para {$anio}", $d['margen'] === null ? '—' : number_format((float) $d['margen'], 1).' %')
                 ->cuenta("el mayor entre {$r} y {$m} = ".($d['margen'] === null ? '—' : number_format((float) $d['margen'], 1).' %'))
-                ->termino("Margen real de {$base}, al terminar", $r, "¿Cuánto se ganó? · los proyectos de {$base}, con lo que falta gastar", '/resultados')
+                ->termino("Margen real de {$base}, al terminar", $r, "Margen por proyecto · los proyectos de {$base}, con lo que falta gastar", '/techquk#margen-por-proyecto')
                 ->porque($d['real'] !== null && $d['metaAntes'] !== null && (float) $d['real'] < (float) $d['metaAntes'] ? "El margen real ({$r}) no llegó a la meta de {$base} ({$m}): se repite la meta, no se baja la vara." : "El margen real ({$r}) pasó la meta de {$base}: la meta sube a lo logrado.")
                 ->termino("Meta de {$base}", $m, "Metas del año · fijada por Gerencia para {$base}", "/metas?anio={$base}", signo: 'o')
                 ->alcance('Sin IGV', 'no se baja la vara: si el real no llegó a la meta, se repite la meta', 'el gerente la acepta o la cambia')->arreglo();

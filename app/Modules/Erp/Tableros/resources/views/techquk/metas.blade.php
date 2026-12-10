@@ -83,6 +83,6 @@
                 </div>
             </section>
         @endif
-        <p class="tq-g-toca">Las metas alimentan las cifras de «Así va Techquk» y los chips «Bajo / Sobre la meta» de «¿Cuánto se ganó?». La rayita marca lo esperado a hoy.</p>
+        <p class="tq-g-toca">Las metas alimentan las cifras de «Así va Techquk» y los chips «Bajo / Sobre la meta» de «Margen por proyecto». La rayita marca lo esperado a hoy.</p>
     </div>
 </x-filament-panels::page>

@@ -4,7 +4,7 @@
 - **Versión:** v2 (2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
 - **Tramo de la ruta:** ronda de cambios (observaciones-16)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-16.md` (punto 2), validado por Sebastián con una maqueta.
-  Cada caja tiene además su ficha: «¿Cuánto se ganó?» en `t5-finanzas.md`, «Presupuesto de la empresa» en
+  Cada caja tiene además su ficha: «Margen por proyecto» (lo que era «¿Cuánto se ganó?», MV-162) en `t5-finanzas.md`, «Presupuesto de la empresa» en
   `t2-presupuesto-empresa.md`, «Lo aprendido» en `t9-cierre.md`, «Reglas del negocio» en `r1-inicio-procesos.md`.
 
 ## Qué hace
@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-162** (cruza módulos) · «¿Cuánto se ganó?» se fusiona con «Así va Techquk»: sale de las cajas y del mapa; la portada queda con las cuatro cifras del año, la caja de los próximos meses, lo que viene y la sección nueva «Margen por proyecto» (chips de vista y filtro, tarjetas, su panel con «Anotar lo aprendido»), que abre con una línea corta «Costo real S/ X · N proyectos van a perder»; tocar el margen baja a la sección; `/resultados` y los enlaces de antes llevan ahí. Reemplaza en lo que toca MV-140 y la caja de MV-138.
 - **MV-161** (cruza módulos) · En todas las cajas de Techquk, las barras sin juicio (antes grises) van en el azul noche de Estratégicos (el acento de la franja, MV-160); solo la barra: números y porcentajes quedan en su color; las barras con juicio siguen verde, ámbar o rojo (MV-158).
 - **MV-157** (cruza módulos) · La barra de «Margen hoy → al cierre» parte del centro (0 %): negativo hacia la izquierda en rojo, positivo hacia la derecha en verde, la meta como marca fina; escala simétrica (cada extremo, el mayor entre el doble de la meta y el margen). En Mien, Así va Techquk y Resultados.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
@@ -50,10 +51,20 @@ y las reglas del negocio.
 
 ## Pantallas y navegación
 
+- **Margen por proyecto (v2, MV-162), al final de la portada, después de «Lo que viene»:** todo lo que era la caja
+  «¿Cuánto se ganó?» (descrita en `t5-finanzas.md`), sin las cifras de arriba (el margen ya está en la portada). Abre
+  con el título y, a la derecha, una línea corta: «Costo real S/ 3.22 M · 3 proyectos van a perder» (el costo abre su
+  «De dónde sale», por origen y por proyecto; los que van a perder, en coral, filtran). Después, los chips de vista
+  (Por proyecto, Por tipo de negocio, Por entidad, Por año) y de filtro (Van a perder, Bajo la meta, Sobre la meta, En
+  ejecución, Cerrados), las tarjetas en dos columnas con «hoy → al terminar» y «Se fue en…», o las barras por grupo; clic
+  en una tarjeta, el panel «Del margen presupuestado al real» con «Anotar lo aprendido». La cifra **Margen hoy → al
+  cierre** de arriba ahora baja (con desplazamiento suave) a esta sección; su «De dónde sale» se abre con el enlace «de
+  dónde sale» de la nota de la tarjeta. `/resultados?vista=…&filtro=…&grupo=…` lleva a `/techquk` con lo mismo y a la
+  sección (`#margen-por-proyecto`); las nubes y los enlaces que apuntaban ahí ya van directo.
 - **Entrar (MV-139, MV-151):** la caja Techquk del inicio y de la barra lateral (`/procesos/techquk`) abre la caja
   **Así va Techquk** (`/techquk`, ícono de tablero con gráfico), en medio de la barra del proceso, marcada. Las cajas,
-  en este orden: ¿Cuánto se ganó?, Metas del año, Así va Techquk, Presupuesto de la empresa, Lo aprendido, Reglas del
-  negocio. Si la barra no cabe en una fila (5, 4 o 3 por fila), Así va Techquk se ve al centro de la primera fila (con
+  en este orden (v2, MV-162: sin «¿Cuánto se ganó?», que pasó a ser la sección «Margen por proyecto»): Metas del año,
+  Presupuesto de la empresa, Así va Techquk (al medio), Lo aprendido, Reglas del negocio. Si la barra no cabe en una fila (5, 4 o 3 por fila), Así va Techquk se ve al centro de la primera fila (con
   4 por fila, en la tercera; con 3, en la segunda); si la persona la arrastró a otro lugar, se respeta su orden. Desde cualquiera, un clic en «Así va Techquk» vuelve al resumen. Debajo de la barra, la frase «Así va
   Techquk.» y el logo, como en todo proceso.
 - **«Año 2026 · los proyectos en ejecución o que empezaron en el año»** y las **cuatro cifras**, cada una con su barra

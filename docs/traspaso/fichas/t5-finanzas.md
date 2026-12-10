@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v7 (observaciones-16: «¿Cuánto se ganó?» con tarjetas, vistas y su panel, MV-140)
+- **Versión:** v8 (observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -39,8 +39,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Pantallas y navegación
 
-- **Inicio (MV-016, MV-021, MV-139):** «¿Cuánto se ganó?» en Techquk, segunda caja después de «Así va Techquk»
-  (que se ve con un clic desde ella, en la barra del proceso); «Facturas emitidas» y «Cobranzas» en Facturación y
+- **Inicio (MV-016, MV-021, MV-139):** v8 (MV-162): «¿Cuánto se ganó?» ya no es caja de Techquk: es la sección
+  «Margen por proyecto» al final de «Así va Techquk» (ver `op-techquk.md`); «Facturas emitidas» y «Cobranzas» en Facturación y
   cobranza; v6 (MV-125): en Finanzas, cinco cajas: «Por pagar», «Caja y bancos», «Fondos y rendiciones», «Servicios
   recurrentes» y «Para el contador» (la portada del proceso con su barra y sus cinco cajas). Las direcciones de las
   cajas de antes (`/facturas-proveedor`, `/tablero-pagos`, `/flujo-caja`, `/rendiciones`, `/servicios-vigencia`)
@@ -92,7 +92,9 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   (ámbar; «Bajado: ventas; faltan los demás» si se bajó alguno), el aviso «Antes de exportar: 3 movimientos sin
   conciliar · 1 factura de compra sin XML» y los botones **Ventas**, **Compras** y **Movimientos** (CSV, como antes).
 - *(Lo que sigue hasta «Proyecto → Resumen» describe las pantallas de Finanzas de la v5, reemplazadas por la v6.)*
-- **¿Cuánto se ganó?** `/resultados` (MV-140, margen en dos tiempos MV-141; la tabla plana de antes salió):
+- **¿Cuánto se ganó?** `/resultados` (MV-140, margen en dos tiempos MV-141; la tabla plana de antes salió). **v8
+  (MV-162): ahora es la sección «Margen por proyecto» de «Así va Techquk»; las cifras de arriba que se describen aquí
+  salieron (el margen está en la portada; costo real y «van a perder», en la línea corta del título). Lo demás, igual:**
   - **Arriba, año en curso:** Vendido del año (contratos firmados o con buena pro en el año, sin IGV: «S/ 2.55 M · 3
     contratos firmados o con buena pro en 2026»; MV-141), Costo real (de los proyectos del año), **Margen hoy → al cierre** («−3.9 % ↘ −14.9 %», color
     por el valor al cierre, nota «meta 15.0 %») y **Van a perder** (coral; «2 en marcha · 1 cerrado»; clic filtra).

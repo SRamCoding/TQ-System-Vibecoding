@@ -107,7 +107,7 @@ final readonly class AsistenteService
                 '/oportunidades' => ['Las cajas que laten no tienen próxima acción: conviene programarla.', 'Arrastra una oportunidad a la siguiente etapa cuando avance.'],
                 '/requerimientos' => ['Cada línea del requerimiento va a una partida: así se ve cómo queda antes de comprar.'],
                 '/por-pagar' => ['Arrastra las facturas: a Programado con fecha y cuenta, a Pagado con su número de operación. Una factura con diferencia en el cruce no se paga.'],
-                '/resultados' => ['Aquí se responde la pregunta del sistema: cuánto se ganó de verdad en cada proyecto.'],
+                '/techquk' => ['Aquí se responde la pregunta del sistema: abajo, en «Margen por proyecto», cuánto se ganó de verdad en cada proyecto.'],
                 '/agenda' => ['Registrar lo que hiciste toma un minuto, y te pide la próxima acción.'],
                 '/licitaciones' => ['El histórico de la entidad dice entre qué porcentajes del referencial suele adjudicar.'],
                 '/tareo' => ['Al cerrar la semana, las horas pasan a ser costo del proyecto.'],

@@ -141,8 +141,9 @@ enum Proceso: string
     {
         return match ($this) {
             self::Mien => ['mien' => null],
-            // MV-138: «Metas del año» es nueva. MV-139: «Así va Techquk» abre el proceso; MV-151: va al medio.
-            self::Techquk => ['resultados' => '¿Cuánto se ganó?', 'metas' => 'Metas del año', 'asi-va-techquk' => 'Así va Techquk', 'presupuesto-empresa' => 'Presupuesto de la empresa', 'lo-aprendido' => 'Lo aprendido', 'reglas-negocio' => 'Reglas del negocio'],
+            // MV-138: «Metas del año» es nueva. MV-139: «Así va Techquk» abre el proceso; MV-151: va al medio (MV-162: sin
+            // «¿Cuánto se ganó?», que pasó a ser su sección «Margen por proyecto»).
+            self::Techquk => ['metas' => 'Metas del año', 'presupuesto-empresa' => 'Presupuesto de la empresa', 'asi-va-techquk' => 'Así va Techquk', 'lo-aprendido' => 'Lo aprendido', 'reglas-negocio' => 'Reglas del negocio'],
             // MV-035: el orden original, con Oportunidades al centro.
             self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.

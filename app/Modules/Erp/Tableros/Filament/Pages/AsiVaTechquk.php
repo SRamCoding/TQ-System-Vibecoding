@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros\Filament\Pages;
 
+use App\Modules\Erp\Finanzas\Filament\Concerns\MargenPorProyecto;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
@@ -16,10 +17,12 @@ use Filament\Pages\Page;
 /**
  * Observación 16.2.1 (MV-138): la portada del proceso Techquk, «Así va Techquk · <año>». Arriba, la barra del proceso
  * con sus cinco cajas; debajo, la empresa entera: cuatro cifras del año, la caja de los próximos 6 meses y lo que
- * viene. Toda cifra abre su «De dónde sale». Mien es lo mío de hoy; Techquk es la empresa.
+ * viene; y (MV-162) «Margen por proyecto», lo que era «¿Cuánto se ganó?». Toda cifra abre su «De dónde sale». Mien es
+ * lo mío de hoy; Techquk es la empresa.
  */
 final class AsiVaTechquk extends Page
 {
+    use MargenPorProyecto;
     use TieneDeDondeSale;
 
     protected static ?string $slug = 'techquk';
@@ -47,7 +50,18 @@ final class AsiVaTechquk extends Page
     {
         $d = app(Datos::class);
 
-        return ['cifras' => $d->cifras(Datos::anio()), 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene()];
+        // MV-162: debajo, la sección «Margen por proyecto» (lo que era «¿Cuánto se ganó?»).
+        return ['cifras' => $d->cifras(Datos::anio()), 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen()];
+    }
+
+    /**
+     * MV-162: la dirección de la sección «Margen por proyecto», con su vista, filtro o grupo si se dan.
+     *
+     * @param  array<string, string>  $parametros
+     */
+    public static function urlMargen(array $parametros = []): string
+    {
+        return self::getUrl($parametros).'#margen-por-proyecto';
     }
 
     /** MV-146: la nube «De dónde sale» de cada cifra (el mismo cálculo que la cifra). */
@@ -58,6 +72,7 @@ final class AsiVaTechquk extends Page
         return match (true) {
             str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
             str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
+            $clave === 'costo' => $this->desgloseCosto(),
             default => app(Datos::class)->desglose(Datos::anio(), $clave),
         };
     }

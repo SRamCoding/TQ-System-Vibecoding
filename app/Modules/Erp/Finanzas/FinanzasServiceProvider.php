@@ -106,7 +106,7 @@ final class FinanzasServiceProvider extends ServiceProvider
 
         $m = $this->app->make(RegistroModulos::class);
         foreach ([
-            ['resultados', '¿Cuánto se ganó?', '/resultados', 'heroicon-o-trophy', 'Por proyecto: vendido, facturado, costo real y margen real', ['¿Cuánto se ganó realmente en cada proyecto?', '¿Qué proyecto pierde dinero?']],
+            // MV-162: «¿Cuánto se ganó?» ya no es caja: es la sección «Margen por proyecto» de «Así va Techquk».
             // MV-021: Comprobantes se parte en emitidas y cobranzas (Facturación y cobranza) y de proveedor (Finanzas).
             ['facturas-emitidas', 'Facturas emitidas', '/facturas-emitidas', 'heroicon-o-document-text', 'Las facturas que emite Techquk, desde sus valorizaciones aprobadas', ['¿Qué falta facturar?']],
             ['cobranzas', 'Cobranzas', '/cobranzas', 'heroicon-o-hand-raised', 'Lo que deben los clientes, lo vencido primero, y lo cobrado', ['¿Quién nos debe y desde cuándo?']],
