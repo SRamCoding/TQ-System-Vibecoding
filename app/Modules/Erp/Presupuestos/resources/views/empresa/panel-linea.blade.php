@@ -11,7 +11,7 @@
         .tq-pl-mes .dos { display: flex; flex-direction: column; gap: 3px; }
         .tq-pl-mes .dos span { display: block; height: 7px; border-radius: 999px; }
         .tq-pl-mes .p { background: var(--g-gris); }
-        .tq-pl-mes .g { background: color-mix(in oklab, var(--g-texto) 50%, transparent); }
+        .tq-pl-mes .g { background: var(--g-acento); } /* MV-161 */
         .tq-pl-mes .g.pasa { background: var(--g-coral); }
         .tq-pl-mes .n { text-align: right; color: var(--g-suave); }
         .tq-pl-fila { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--g-borde); font-size: 13px; }

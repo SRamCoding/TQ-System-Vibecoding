@@ -2012,3 +2012,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la app)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.9: cada módulo con el color de su franja (MV-160)»
+
+### MV-161 · 2026-12-10 · Techquk: las barras neutras, de gris a azul
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-18, punto 8) «en todas las cajas del proceso Techquk, las barras que hoy son grises
+  pasan al azul noche de su franja (Estratégicos), con la regla general del punto 9 y el contraste revisado contra la
+  pista, en claro y oscuro. Solo la barra: números, montos y porcentajes quedan en su color. Las barras con juicio siguen
+  el punto 4 (verde, ámbar, rojo).»
+- **Decisión:** lo dicho: las barras neutras toman el acento de la franja (MV-160), que en Techquk es el azul noche.
+- **Alcance:** cruza módulos (las cajas de Techquk: Así va, Metas, Presupuesto de la empresa, Lo aprendido, Reglas,
+  ¿Cuánto se ganó?)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.8: las barras neutras de Techquk en azul noche (MV-161)»

@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-161** (cruza módulos) · En todas las cajas de Techquk, las barras sin juicio (antes grises) van en el azul noche de Estratégicos (el acento de la franja, MV-160); solo la barra: números y porcentajes quedan en su color; las barras con juicio siguen verde, ámbar o rojo (MV-158).
 - **MV-157** (cruza módulos) · La barra de «Margen hoy → al cierre» parte del centro (0 %): negativo hacia la izquierda en rojo, positivo hacia la derecha en verde, la meta como marca fina; escala simétrica (cada extremo, el mayor entre el doble de la meta y el margen). En Mien, Así va Techquk y Resultados.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
@@ -154,6 +155,13 @@ La portada solo lee.
   cobranza 45 días, con su historial; por tipo de negocio: Software ventas S/ 1,800,000.00 y Videovigilancia margen 18 %.
 
 ## Reglas y números
+
+- **Barras neutras (v2, MV-161):** en las cinco cajas y la portada (el estilo compartido de Gerencia), la barra fina de
+  las cifras, la barra de cada tarjeta (por ejemplo, «Alquiler y mantenimiento de local · Sede principal Valle Norte ·
+  92 %», S/ 71,500.00 de S/ 78,000.00) y la barra de lo gastado por mes del panel de un rubro van en el acento de la
+  franja: azul noche en claro, el azul claro de Estratégicos en oscuro, sobre la pista gris (contraste de sobra en los
+  dos). Con juicio, verde, ámbar o coral. La etiqueta del porcentaje y los montos no cambian de color. De paso, la barra
+  de cada rubro del Presupuesto de la empresa no se veía (le faltaba alto): ahora se ve.
 
 - **Proyectos del año:** no internos, en ejecución hoy o con fecha de inicio en el año, que tengan venta
   presupuestada. Sus cifras salen de `FinanzasService::resultado()` (el mismo cálculo de «¿Cuánto se ganó?»).
