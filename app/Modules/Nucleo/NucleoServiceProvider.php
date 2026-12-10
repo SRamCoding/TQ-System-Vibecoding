@@ -64,7 +64,6 @@ use App\Modules\Nucleo\Acciones\Ia\EditarProveedorIa;
 use App\Modules\Nucleo\Acciones\Ia\MarcarModeloPorDefectoIa;
 use App\Modules\Nucleo\Acciones\Ia\ResolverSugerenciaIa;
 use App\Modules\Nucleo\Acciones\MarcarMomentoVisto;
-use App\Modules\Nucleo\Acciones\MostrarBarraModulos;
 use App\Modules\Nucleo\Acciones\Organigrama\ActivarPuesto;
 use App\Modules\Nucleo\Acciones\Organigrama\ActivarUnidad;
 use App\Modules\Nucleo\Acciones\Organigrama\CrearPuesto;
@@ -219,7 +218,6 @@ use App\Modules\Nucleo\Ia\TextoDeAdjunto;
 use App\Modules\Nucleo\Ia\TextoDePdf;
 use App\Modules\Nucleo\Imagenes\RegistroImagenes;
 use App\Modules\Nucleo\Listeners\RegistrarUltimoAcceso;
-use App\Modules\Nucleo\Listeners\ReiniciarEleccionDeModulos;
 use App\Modules\Nucleo\Listeners\RevisarClaveAlEntrar;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\RegistroSeccionesMien;
@@ -306,7 +304,6 @@ use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Models\UsoAplicacion;
 use App\Modules\Nucleo\Navegacion\AnimacionCaja;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
-use App\Modules\Nucleo\Navegacion\BarraLateral;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\ModulosDeLaBarra;
 use App\Modules\Nucleo\Navegacion\OcultosDelPedido;
@@ -542,7 +539,6 @@ final class NucleoServiceProvider extends ServiceProvider
         // MV-126: las firmas que esperan a la persona son el tipo de pendiente «nucleo.firma» (PendientesNucleo); la
         // tarjeta «Mis aprobaciones» de Mien salió.
         $acciones = $this->app->make(RegistroAcciones::class);
-        $acciones->registrar(MostrarBarraModulos::class);
         $acciones->registrar(ElegirModulos::class);
         $acciones->registrar(CambiarPreferencia::class);
         $acciones->registrar(RestablecerPreferencias::class);
@@ -663,7 +659,6 @@ final class NucleoServiceProvider extends ServiceProvider
             $acciones->registrar($accion);
         }
         Event::listen(Login::class, RegistrarUltimoAcceso::class);
-        Event::listen(Login::class, ReiniciarEleccionDeModulos::class);
         // Plan 1.4h, D5: una contraseña que no cumple la regla obliga a renovarla al entrar.
         Event::listen(Attempting::class, [RevisarClaveAlEntrar::class, 'alIntentar']);
         Event::listen(Login::class, [RevisarClaveAlEntrar::class, 'alEntrar']);
@@ -729,7 +724,7 @@ final class NucleoServiceProvider extends ServiceProvider
         ));
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'nucleo');
-        // Íconos propios del Núcleo (`tq-…`), como los de Heroicons: el interruptor de «Barra de módulos», el apretón de manos
+        // Íconos propios del Núcleo (`tq-…`), como los de Heroicons: el apretón de manos
         // de Personas y empresas (de Lucide, licencia ISC, aviso dentro del archivo) y la persona con el edificio.
         $this->callAfterResolving(IconFactory::class, fn (IconFactory $iconos) => $iconos->add('techquk', ['path' => __DIR__.'/resources/svg', 'prefix' => 'tq']));
 
@@ -1089,13 +1084,12 @@ final class NucleoServiceProvider extends ServiceProvider
             // Navegación (D4): solo al iniciar sesión; si pierde el permiso del módulo, el inicio.
             DefinicionPreferencia::opcion(GrupoPreferencia::Navegacion, 'pantalla_inicio', 'Pantalla al entrar', 'Adónde llegas al iniciar sesión.',
                 'inicio', fn (User $usuario): array => ['inicio' => 'El inicio', ...app(ModulosDeLaBarra::class)->opciones($usuario)]),
-            DefinicionPreferencia::siNo(GrupoPreferencia::Navegacion, 'barra_modulos', 'Mostrar barra de módulos',
-                'Una barra a la izquierda con tus módulos, para cambiar de uno a otro sin volver al inicio.', false)->soloEnEscritorio(),
+            // Observación 18.5 (MV-159): sin «Barra de módulos». La flecha junto al logo muestra u oculta la barra lateral
+            // (siempre angosta) y se recuerda aquí; una cuenta nueva empieza con la barra visible.
+            DefinicionPreferencia::siNo(GrupoPreferencia::Navegacion, 'barra_lateral', 'Barra lateral visible',
+                'La flecha junto al logo la muestra u oculta.', true)->soloEnEscritorio()->sinMostrar(),
             // MV-049: ya no se elige qué módulos ver («Módulos de la barra» se quitó).
-            // Se cambia arrastrando el borde de la barra (plan 1.3d); «Restablecer» la devuelve al ancho inicial.
-            DefinicionPreferencia::numero(GrupoPreferencia::Navegacion, 'ancho_barra', 'Ancho de la barra',
-                'En píxeles; 0 la deja solo con íconos.', BarraLateral::ANCHO_INICIAL, BarraLateral::PLEGADA, BarraLateral::ANCHO_MAXIMO)
-                ->soloSi(fn (int $ancho): bool => BarraLateral::esValido($ancho))->soloEnEscritorio()->sinMostrar(),
+            // MV-159: sin «Ancho de la barra»: la barra lateral es siempre angosta.
         );
     }
 

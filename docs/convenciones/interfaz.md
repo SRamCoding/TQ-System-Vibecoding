@@ -220,36 +220,28 @@ siempre es el de cajas, con o sin barra lateral.
   módulo nuevo no hace nada. Sin JavaScript, la misma pestaña; con Ctrl, Cmd, Shift, Alt o el botón del medio, decide
   el navegador. El enlace no lleva `target`; lleva `rel="noopener"` y la marca `data-tq-pestana`.
 
-## Barra de módulos
+## Barra lateral
 
 Plan 1.4f. La barra lateral se arma con las cajas (`Filament\BarraModulos`), no con la navegación automática de
 Filament.
 
-- **Muestra los permitidos menos los que la persona ocultó**, agrupados por área como el inicio. El módulo abierto
+- **Muestra los permitidos** (MV-049: nadie elige qué módulos ver), agrupados por área como el inicio. El módulo abierto
   queda resaltado también en sus pantallas internas (la URL de la caja es el prefijo). Ocultar nunca da acceso: la
   barra solo dibuja permitidos. «Mien» es de todas las personas, así que toda cuenta tiene al menos ese.
 - **El módulo abierto se pinta con el color de su área** (pedido del desarrollador, 2026-10-23): Personal dorado,
   Núcleo azul noche (el de Filament), CRM morado y ERP turquesa, en el ícono y el nombre. Los tonos de Filament para
   el azul: 700 en modo claro (600 en el dorado, que es el exacto) y 400 en oscuro. Un módulo nuevo no hace nada: lo
   toma de `data-tq-area`. El ícono de «Mien» va dorado siempre, también sin abrirlo.
-- **Se prende o se apaga desde el menú del avatar** («Barra de módulos», con un interruptor típico: apagado, con el
-  color de los demás íconos y la perilla a la izquierda; prendido, la pista en el azul del tema —700 en modo claro, 400
-  en oscuro— y la perilla blanca a la derecha; íconos propios `tq-interruptor-apagado` y `tq-interruptor-prendido` en
-  `Nucleo/resources/svg`; pedido del desarrollador, 2026-10-27, en lugar de la palanca de alarma) y se elige con «Elegir módulos…». Una cuenta nueva empieza sin barra. Todo **al instante, sin
-  recargar**: nunca se pierde lo que se estaba escribiendo. La siguiente página llega del servidor igual.
-- **La ventana «Elegir módulos» sale al prender la barra solo la primera vez de cada inicio de sesión** y solo cuenta
-  si se aceptó (`EleccionDeModulos`, en la sesión de Laravel; la limpia el evento `Login`). Las siguientes veces se
-  prende con lo ya guardado. Inicio de sesión es autenticación completa: con captcha o MFA, la limpieza va al último
-  paso. Se guarda lo oculto, no lo elegido (un módulo recién permitido aparece solo) y siempre queda al menos uno.
-- **Cómo se ve sin recargar:** el servidor dibuja todos los permitidos; los ocultos llevan `tq-oculto` y, con la barra
-  apagada, `<html>` lleva `tq-barra-apagada` (un `<script>` en el `<head>`, antes de dibujar: sin parpadeo). Los
-  ítems llevan `data-modulo` (como su caja) y `data-tq-barra`; cada área, `data-tq-area`. Al guardar, la acción envía
-  el evento `tq-barra-modulos` y el script de `nucleo::filament.navegacion` aplica lo mismo; también envía
-  `refresh-topbar` (de Filament) para que el ícono del menú cambie en el acto.
-- **Los módulos que recién se muestran entran uno por uno**, de arriba abajo (200 ms cada uno; el paso entre ellos se
-  achica para que el último termine antes de 600 ms). Solo al aceptar; al cargar una página, nada se anima. Con
-  «reducir movimiento», sin animación.
-- Lo verifican `BarraModulosTest`, `NavegacionServiceTest` y `PreferenciasBarraModulosTest`.
+- **Siempre angosta, y la flecha la muestra u oculta** (observación 18.5, MV-159; reemplaza el interruptor «Barra de
+  módulos» del menú del avatar, la ventana «Elegir módulos» y la barra ancha de MV-050). La barra lateral va solo con
+  los íconos; el nombre de cada módulo se ve al pasar el mouse. Nunca se ensancha: los botones de expandir y plegar de
+  Filament no se muestran. La **flecha junto al logo** (`Filament\FlechaBarraLateral`) la hace aparecer (‹ apunta a la
+  izquierda: «Ocultar la barra lateral») o desaparecer (› «Mostrar la barra lateral»), al instante y sin recargar, y lo
+  recuerda por persona (preferencia `navegacion.barra_lateral`, sí/no, no se muestra en Mis preferencias). Una cuenta
+  nueva empieza con la barra visible.
+- **Cómo se ve sin parpadeo:** oculta, `<html>` lleva `tq-barra-oculta` desde un `<script>` en el `<head>`, antes de
+  dibujar. El estado plegado de Filament (claves `isOpen` e `isOpenDesktop` de su almacén `sidebar`) se fija en «no»
+  antes de que Alpine lo lea. Los ítems llevan `data-modulo` (como su caja) y `data-tq-barra`; cada área, `data-tq-area`.
 
 ## Mien, el tablero personal
 
@@ -472,8 +464,7 @@ Plan 1.4m (`docs/planes/completados/2026-10-23-interfaz-portada-personas.md`). A
 Plan 1.4f, D9 y D10. **Un solo corte:** `BarraLateral::CORTE_ESCRITORIO` (1024 px, el `lg` de Filament, donde su barra
 deja de ser un menú desplegable). Toda regla por ancho lo lee de ahí (`consultaCelular()`, `consultaEscritorio()`).
 
-- **En el celular no hay barra lateral** ni su botón de menú, ni sus dos ítems del menú del avatar
-  (`tq-solo-escritorio`). Se vuelve al inicio para cambiar de módulo. Las preferencias quedan intactas: solo no se
+- **En el celular no hay barra lateral** ni su botón de menú, ni la flecha junto al logo (`tq-solo-escritorio`). Se vuelve al inicio para cambiar de módulo. Las preferencias quedan intactas: solo no se
   aplican. Se esconde con CSS por ancho (girar la tablet cambia al instante) y con `display: none`, para que el
   teclado y los lectores tampoco lleguen.
 - **La casa para volver al inicio**, a la izquierda del logo, solo en el celular (`tq-solo-celular`) y nunca en el

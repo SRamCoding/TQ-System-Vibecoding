@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v34 (Reglas del negocio en frases, MV-145)
+- **Versión:** v35 (la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-159** (cruza módulos) · Sin la opción «Barra de módulos» (interruptor, preferencia, acción). La flecha junto al logo solo muestra u oculta la barra lateral, siempre angosta con los íconos (el nombre al pasar el mouse); se recuerda por persona; una cuenta nueva empieza visible; en el celular, sin barra. Reemplaza MV-050.
 - **MV-145** (cruza módulos) · Reglas del negocio en frases con sus valores en azul, por tema, con quién la cambió, el
   valor anterior, a cuánto afecta hoy, «Cambiar» con la vista previa de lo que cambia, e historial.
 - **MV-094** (cruza módulos) · Toda pantalla usa las variables del ambiente y sus colores de estado con el toque leve del tinte; regla en interfaz.md.
@@ -419,6 +420,13 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v35** (observaciones-18, punto 5, MV-159): **la barra lateral**, siempre angosta (íconos; el nombre al pasar el
+  mouse; nunca se ensancha). La flecha a la izquierda del logo la muestra u oculta al instante y lo recuerda por
+  persona; una cuenta nueva la tiene visible. Se quitaron del menú del avatar «Barra de módulos» (con su interruptor,
+  su preferencia y su acción registrada `nucleo.mostrar-barra-modulos`), la elección de módulos por sesión y la
+  preferencia oculta «Ancho de la barra». En el celular sigue sin barra ni flecha. La migración borra las
+  preferencias viejas: todos parten con la barra visible.
 
 - **v33** (MV-094): pantallas nuevas con los colores del ambiente; regla en interfaz.md.
 

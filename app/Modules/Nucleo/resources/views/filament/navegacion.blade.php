@@ -4,26 +4,21 @@
       (ColoresMarca). El buscador conserva su fondo. Con la apariencia según el día (plan 1.4ac), la barra y el fondo
       toman el tinte de la temperatura y la hora, y la barra lleva la luz del sol o la luna junto al buscador (LuzDelDia).
     - En modo oscuro, los grises de fondo, tarjetas y bordes suben a un gris carbón (plan 1.4t, ColoresMarca).
-    - El ancho de la barra lateral es el que guardó la persona (`--sidebar-width`, desde el proveedor del panel). Si la
-      guardó plegada, se le dice a Filament antes de que Alpine lea su estado del navegador: la base manda.
-    - Sin la flecha de plegar de Filament: la barra se pliega solo arrastrando el borde (pedido del desarrollador).
-    - El borde que se arrastra lo dibuja `nucleo::filament.borde-barra-lateral`, dentro de la barra.
-    Barra de módulos (plan 1.4f, D5 a D7, BarraModulos):
-    - El servidor dibuja todos los permitidos. Los ocultos llevan `tq-oculto`; un área sin ítems a la vista se esconde.
-    - Apagada, `<html>` lleva `tq-barra-apagada` antes de dibujarse la página (sin parpadeo), y se esconde la barra con
-      tres clases internas de Filament (`fi-sidebar`, `fi-topbar-open-sidebar-btn`, `fi-sidebar-close-overlay`;
-      excepción anotada en docs/convenciones/interfaz.md). La barra y el contenido van en fila: al esconderla, el
-      contenido ocupa el ancho solo.
-    - En el celular (D9) se esconden la barra, su botón y sus ítems del menú; en escritorio, la casa (D10). El corte
-      sale de BarraLateral::CORTE_ESCRITORIO.
-    - Al guardar desde el menú del avatar llega el evento `tq-barra-modulos` y el script aplica lo mismo sin recargar;
-      los ítems que recién se muestran entran uno por uno (D7). Con «reducir movimiento», sin animación.
+    Barra lateral (observación 18.5, MV-159; reemplaza «Barra de módulos» del plan 1.4f y la barra ancha de MV-050):
+    - Siempre angosta, con los íconos: se le dice a Filament que está plegada antes de que Alpine lea su estado del
+      navegador, y sus botones de expandir y plegar no se muestran. El nombre de cada módulo, al pasar el mouse.
+    - La flecha junto al logo (`FlechaBarraLateral`) la muestra u oculta y lo recuerda por persona. Oculta, `<html>`
+      lleva `tq-barra-oculta` desde antes de dibujarse la página (sin parpadeo) y se esconde con tres clases internas
+      de Filament (`fi-sidebar`, `fi-topbar-open-sidebar-btn`, `fi-sidebar-close-overlay`; excepción anotada en
+      docs/convenciones/interfaz.md). La barra y el contenido van en fila: al esconderla, el contenido ocupa el ancho.
+    - El servidor dibuja todos los permitidos; un área sin ítems a la vista se esconde.
+    - En el celular (D9) se esconden la barra, su botón y la flecha; en escritorio, la casa (D10). El corte sale de
+      BarraLateral::CORTE_ESCRITORIO.
 --}}
 @php
     $usuario = filament()->auth()->user();
     $navegacion = app(\App\Modules\Nucleo\Services\NavegacionService::class);
-    $plegada = $usuario instanceof \App\Modules\Nucleo\Models\User && $navegacion->anchoBarra($usuario) === \App\Modules\Nucleo\Navegacion\BarraLateral::PLEGADA;
-    $barraApagada = ! ($usuario instanceof \App\Modules\Nucleo\Models\User && $navegacion->barraVisible($usuario));
+    $barraOculta = ! ($usuario instanceof \App\Modules\Nucleo\Models\User && $navegacion->barraVisible($usuario));
     $luz = $usuario instanceof \App\Modules\Nucleo\Models\User ? \App\Modules\Nucleo\Navegacion\LuzDelDia::para($usuario) : null;
     $estacionDeLaBarra = $usuario instanceof \App\Modules\Nucleo\Models\User ? \App\Modules\Nucleo\Navegacion\EstacionDeLaApariencia::para($usuario) : null;
     $deNoche = \App\Modules\Nucleo\Saludo\Piezas\RegistroPiezasDibujo::luz(\App\Modules\Nucleo\Desarrollo\ModoDesarrollo::ahoraDecorativo()) === \App\Modules\Nucleo\Enums\MomentoDia::Noche;
@@ -72,13 +67,13 @@
         html.dark .fi-global-search-field .fi-input-wrp { background-color: rgb(255 255 255 / 0.07); border-color: rgb(255 255 255 / 0.1); }
         html.dark .fi-global-search-field .fi-input { color: #A1A1AA; }
     @endif
-    /* MV-050: la barra solo se expande o se comprime, con el botón de Filament junto al logo; ya no se arrastra su borde. */
+    /* MV-159: la barra siempre angosta; la flecha propia junto al logo la muestra u oculta (sin los botones de Filament). */
+    .fi-topbar-collapse-sidebar-btn-ctn { display: none !important; }
+    .tq-flecha-barra { display: flex; align-items: center; margin-inline-end: 0.25rem; }
 
-    .tq-borde-barra { display: none; }
-
-    html.tq-barra-apagada .fi-sidebar,
-    html.tq-barra-apagada .fi-topbar-open-sidebar-btn,
-    html.tq-barra-apagada .fi-sidebar-close-overlay { display: none !important; }
+    html.tq-barra-oculta .fi-sidebar,
+    html.tq-barra-oculta .fi-topbar-open-sidebar-btn,
+    html.tq-barra-oculta .fi-sidebar-close-overlay { display: none !important; }
 
     /* Plan 1.4f, D9: en el celular no hay barra ni sus ítems del menú; en escritorio, no hay casa. Las preferencias quedan
        intactas: solo no se aplican. `display: none` para que el teclado y los lectores tampoco lleguen. */
@@ -105,11 +100,6 @@
         .tq-caja-sub, .tq-caja-sub .tq-caja-sub-icono { transition: none; transform: none !important; }
     }
     html.tq-sin-animaciones .tq-caja-sub, html.tq-sin-animaciones .tq-caja-sub .tq-caja-sub-icono { transition: none; transform: none !important; }
-    /* «Barra de módulos» en el menú de la foto: un interruptor típico. Prendido, en el azul del tema (700 en modo claro,
-       400 en oscuro, como el resto del azul); apagado, con el color de los demás íconos. Al pasar el mouse, la perilla
-       amaga ir al otro lado. */
-    .tq-interruptor-prendido .fi-icon { color: var(--primary-700); }
-    .dark .tq-interruptor-prendido .fi-icon { color: var(--primary-400); }
     /* Plan 1.4v (pedido del desarrollador, 2026-10-28): al pasar el mouse, el ícono de un módulo de la barra crece como el de
        las cajas del inicio. Con «reducir movimiento» o «reducir animaciones», quieto. */
     .fi-sidebar-item-btn > .fi-icon { transition: transform 180ms ease-out; }
@@ -118,13 +108,6 @@
         .fi-sidebar-item-btn > .fi-icon { transition: none; transform: none !important; }
     }
     html.tq-sin-animaciones .fi-sidebar-item-btn > .fi-icon { transition: none; transform: none !important; }
-    .tq-interruptor .tq-interruptor-perilla { transition: transform 150ms ease-out; }
-    .tq-interruptor:hover .tq-interruptor-perilla { transform: translateX(1.5px); }
-    .tq-interruptor-prendido:hover .tq-interruptor-perilla { transform: translateX(-1.5px); }
-    @media (prefers-reduced-motion: reduce) {
-        .tq-interruptor .tq-interruptor-perilla { transition: none; transform: none !important; }
-    }
-    html.tq-sin-animaciones .tq-interruptor .tq-interruptor-perilla { transition: none; transform: none !important; }
     /* «Mien» (plan 1.4l, D2): en la barra, solo su ícono va dorado, también sin abrirlo. */
     [data-modulo="mien"] .fi-icon { color: var(--dorado-600); }
     .dark [data-modulo="mien"] .fi-icon { color: var(--dorado-400); }
@@ -141,47 +124,18 @@
     .dark [data-tq-area] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) { color: var(--tq-area-activo-oscuro); }
     [data-tq-area]:not(:has([data-tq-barra]:not(.tq-oculto))) { display: none !important; }
 
-    @keyframes tq-entrar-barra { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-    [data-tq-barra].tq-entrando { animation: tq-entrar-barra 200ms ease-out both; animation-delay: var(--tq-retraso, 0ms); }
-    @media (prefers-reduced-motion: reduce) {
-        [data-tq-barra].tq-entrando { animation: none; }
-    }
-    /* La preferencia «reducir animaciones» (plan 1.4g, D5), aunque el equipo no lo pida. */
-    html.tq-sin-animaciones [data-tq-barra].tq-entrando { animation: none; }
 </style>
-@if ($barraApagada)
-    <script>document.documentElement.classList.add('tq-barra-apagada')</script>
+@if ($barraOculta)
+    <script>document.documentElement.classList.add('tq-barra-oculta')</script>
 @endif
-<script>
-    window.addEventListener(@js(\App\Modules\Nucleo\Filament\BarraModulos::EVENTO), (evento) => {
-        const { visible, ocultos } = evento.detail ?? {}
-        const raiz = document.documentElement
-        const items = [...document.querySelectorAll('[data-tq-barra]')]
-        const aLaVista = (item) => ! raiz.classList.contains('tq-barra-apagada') && ! item.classList.contains('tq-oculto')
-        const antes = new Set(items.filter(aLaVista))
-
-        raiz.classList.toggle('tq-barra-apagada', ! visible)
-        items.forEach((item) => item.classList.toggle('tq-oculto', (ocultos ?? []).includes(item.dataset.modulo)))
-
-        // D7: entran de arriba abajo los que recién se ven; el último termina antes de 600 ms aunque sean muchos.
-        const entran = items.filter((item) => aLaVista(item) && ! antes.has(item))
-        const paso = entran.length > 1 ? Math.min(60, 400 / (entran.length - 1)) : 0
-
-        entran.forEach((item, i) => {
-            item.style.setProperty('--tq-retraso', Math.round(i * paso) + 'ms')
-            item.classList.remove('tq-entrando')
-            void item.offsetWidth
-            item.classList.add('tq-entrando')
-            item.addEventListener('animationend', () => item.classList.remove('tq-entrando'), { once: true })
-        })
-    })
-</script>
 @if ($usuario !== null)
     <script>
         if (window.innerWidth >= @js(\App\Modules\Nucleo\Navegacion\BarraLateral::CORTE_ESCRITORIO)) {
             try {
-                localStorage.setItem('_x_isOpen', @js(json_encode(! $plegada)));
-                localStorage.setItem('_x_isOpenDesktop', @js(json_encode(! $plegada)));
+                // Las claves del almacén `sidebar` de Filament (Alpine `$persist(...).as(...)`, sin prefijo).
+                localStorage.setItem('isOpen', 'false');
+                localStorage.setItem('isOpenDesktop', 'false');
+                if (window.Alpine?.store('sidebar')) { Alpine.store('sidebar').isOpen = false }
             } catch (e) {}
         }
     </script>

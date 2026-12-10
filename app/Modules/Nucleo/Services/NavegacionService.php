@@ -359,16 +359,10 @@ final class NavegacionService
         );
     }
 
-    /** Si la persona prendió la barra de módulos (preferencia `navegacion.barra_modulos`, plan 1.4g). */
+    /** MV-159: si la persona dejó visible la barra lateral con la flecha (preferencia `navegacion.barra_lateral`). */
     public function barraVisible(User $usuario): bool
     {
-        return $this->preferencias->siNo($usuario, 'navegacion.barra_modulos');
-    }
-
-    /** El ancho de su barra en píxeles, o `BarraLateral::PLEGADA` (preferencia `navegacion.ancho_barra`). */
-    public function anchoBarra(User $usuario): int
-    {
-        return $this->preferencias->numero($usuario, 'navegacion.ancho_barra');
+        return $this->preferencias->siNo($usuario, 'navegacion.barra_lateral');
     }
 
     /**
@@ -391,7 +385,7 @@ final class NavegacionService
 
     public function mostrarBarra(User $usuario, bool $visible): void
     {
-        $this->preferencias->cambiar($usuario, 'navegacion.barra_modulos', $visible);
+        $this->preferencias->cambiar($usuario, 'navegacion.barra_lateral', $visible);
     }
 
     /**

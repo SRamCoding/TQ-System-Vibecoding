@@ -7,30 +7,20 @@ namespace App\Modules\Nucleo\Filament;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Services\NavegacionService;
-use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
-use Livewire\Component;
 use Livewire\Livewire;
 
 /**
- * La barra lateral de módulos (plan 1.4f, D5 a D7): se arma con las cajas, no con la navegación automática de Filament,
- * y se prende, se apaga y se elige desde el menú del avatar al instante, sin recargar.
- *
- * El servidor siempre dibuja todos los permitidos (si hay alguno); los ocultos llevan `tq-oculto` y, con la barra
- * apagada, `<html>` lleva `tq-barra-apagada`: el CSS de la vista `navegacion` los esconde. Al guardar, el navegador
- * recibe el evento `tq-barra-modulos` y aplica lo mismo sin recargar. Qué se ve lo decide NavegacionService.
+ * La barra lateral de módulos (plan 1.4f, D5): se arma con las cajas, no con la navegación automática de Filament.
+ * Observación 18.5 (MV-159): siempre angosta (solo íconos, el nombre al pasar el mouse) y la flecha junto al logo la
+ * muestra u oculta (`FlechaBarraLateral`); ya no hay «Barra de módulos» en el menú del avatar. Oculta, `<html>` lleva
+ * `tq-barra-oculta` y el CSS de la vista `navegacion` la esconde. Qué módulos se ven lo decide NavegacionService.
  */
 final class BarraModulos
 {
-    /** Evento del navegador con lo que hay que mostrar: `visible` (bool) y `ocultos` (claves). */
-    public const string EVENTO = 'tq-barra-modulos';
-
-    /** El nombre del ítem del menú de la foto (pedido del desarrollador, 2026-10-23: corto; el interruptor dice el estado). */
-    public const string ETIQUETA = 'Barra de módulos';
-
     /**
      * La navegación del panel: un grupo por área con los permitidos. Sin permitidos, sin barra.
      */
@@ -54,24 +44,10 @@ final class BarraModulos
         return (new NavigationBuilder)->groups($grupos);
     }
 
-    /**
-     * «Barra de módulos» (D6). Prendida, la apaga sin ventana. Apagada, la primera vez de cada inicio de sesión abre
-     * «Elegir módulos» y al aceptar la prende; las siguientes, la prende al instante con lo ya guardado. El ícono dice el
-     * estado como un interruptor típico (pedido del desarrollador, 2026-10-27; antes, una palanca de alarma): apagado,
-     * gris con la perilla a la izquierda; prendido, en el azul del tema con la perilla blanca a la derecha.
-     */
-    public static function accionMostrar(): Action
+    /** MV-159: la flecha que muestra u oculta la barra lateral (gancho antes del logo). */
+    public static function flecha(): string
     {
-        $prendida = self::barraVisible();
-
-        // MV-049: nadie elige qué módulos ver; la barra muestra siempre lo que su rol permite. Prenderla ya no abre
-        // «Elegir módulos».
-        return AccionFilament::desde('nucleo.mostrar-barra-modulos', fn (): array => ['visible' => ! $prendida])
-            ->label(self::ETIQUETA)
-            ->extraAttributes(['class' => 'tq-solo-escritorio tq-interruptor'.($prendida ? ' tq-interruptor-prendido' : '')])
-            ->icon($prendida ? 'tq-interruptor-prendido' : 'tq-interruptor-apagado')
-            ->hidden(fn (): bool => ! self::hayModulos())
-            ->after(fn (Component $livewire) => self::avisar($livewire));
+        return self::usuario() === null ? '' : Livewire::mount(FlechaBarraLateral::class);
     }
 
     private static function item(CajaModulo $caja, bool $oculto, User $usuario): NavigationItem
@@ -89,58 +65,6 @@ final class BarraModulos
                 'data-tq-barra' => true,
                 'class' => $oculto ? 'tq-oculto' : null,
             ]));
-    }
-
-    /** Le dice al navegador lo que quedó guardado, para mostrarlo sin recargar. */
-    private static function avisar(Component $livewire): void
-    {
-        $usuario = self::usuario();
-
-        if ($usuario === null) {
-            return;
-        }
-
-        $navegacion = app(NavegacionService::class);
-        $livewire->dispatch(self::EVENTO, visible: $navegacion->barraVisible($usuario), ocultos: $navegacion->ocultos($usuario));
-        // Filament arma los ítems del menú al empezar la petición: este evento suyo lo redibuja con el ícono al día.
-        $livewire->dispatch('refresh-topbar');
-    }
-
-    /**
-     * Los permitidos en el orden de la barra (por área), para la ventana.
-     *
-     * @return list<CajaModulo>
-     */
-    private static function permitidos(): array
-    {
-        $usuario = self::usuario();
-        $navegacion = app(NavegacionService::class);
-
-        return $usuario === null ? [] : $navegacion->cajasDeProceso($usuario);
-    }
-
-    /** @return list<string> */
-    private static function clavesPermitidas(): array
-    {
-        return array_map(fn (CajaModulo $caja): string => $caja->clave, self::permitidos());
-    }
-
-    /** @return list<string> */
-    private static function lista(mixed $valor): array
-    {
-        return is_array($valor) ? array_values(array_filter($valor, is_string(...))) : [];
-    }
-
-    private static function barraVisible(): bool
-    {
-        $usuario = self::usuario();
-
-        return $usuario !== null && app(NavegacionService::class)->barraVisible($usuario);
-    }
-
-    private static function hayModulos(): bool
-    {
-        return self::permitidos() !== [];
     }
 
     /**

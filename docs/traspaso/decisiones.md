@@ -651,7 +651,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   una transición corta, y el sistema recuerda el último estado de cada persona».
 - **Decisión:** lo dicho; reemplaza el borde arrastrable del repo original (plan 1.3d, D6).
 - **Alcance:** cruza módulos
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-159
 - **Commit:** el de «Observación 4.2: la barra lateral solo se expande o se comprime»
 
 ### MV-051 · 2026-11-20 · Las barras laterales siempre entran, sin barra de desplazamiento
@@ -1964,3 +1964,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (portada Techquk, Mien, Resultados)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.3: la barra del margen parte del centro (MV-157)»
+
+### MV-159 · 2026-12-10 · La barra lateral se muestra u oculta con la flecha; sin «Barra de módulos»
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (regla en `docs/convenciones/interfaz.md`, «Barra lateral»)
+- **Dijo Sebastián:** (observaciones-18, punto 5) «Quitar la opción “Barra de módulos” en todos sus lugares (interruptor,
+  preferencia, acción, sus pruebas).» «La flecha solo hace aparecer o desaparecer la barra lateral, siempre angosta, con
+  los íconos; nunca se ensancha. Los nombres se ven al pasar el mouse, como hoy en la angosta.» «Se recuerda por persona
+  si la dejó visible u oculta; una cuenta nueva empieza visible. En el celular, sin barra, como hasta ahora.»
+- **Decisión:** lo dicho. Reemplaza MV-050 (la barra se expandía o comprimía con el botón) y lo que quedaba del plan
+  1.4f (interruptor en el menú del avatar, «Elegir módulos», cuenta nueva sin barra).
+- **Alcance:** cruza módulos (toda la app)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.5: la flecha muestra u oculta la barra lateral, sin Barra de módulos (MV-159)»

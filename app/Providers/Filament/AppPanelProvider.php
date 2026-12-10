@@ -9,7 +9,6 @@ use App\Modules\Nucleo\Enums\Ocasion;
 use App\Modules\Nucleo\Filament\AvatarIniciales;
 use App\Modules\Nucleo\Filament\BarraModulos;
 use App\Modules\Nucleo\Filament\BienvenidaConfiguracion;
-use App\Modules\Nucleo\Filament\BordeBarraLateral;
 use App\Modules\Nucleo\Filament\BuscadorGeneral;
 use App\Modules\Nucleo\Filament\CampanaAvisos;
 use App\Modules\Nucleo\Filament\ColumnaMien;
@@ -108,7 +107,6 @@ final class AppPanelProvider extends PanelProvider
             ->globalSearch(false)
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth(fn (): string => $this->anchoBarraLateral().'px')
-            ->renderHook(PanelsRenderHook::SIDEBAR_START, fn (): string => Livewire::mount(BordeBarraLateral::class))
             // Plan 1.4g, D4 y D5: tema, letra, densidad y animaciones de la persona, antes de dibujar; el tema elegido con
             // el selector de Filament se guarda en la base.
             // En «Sistema» manda el cielo: responde `prefers-color-scheme` antes de que Filament decida (observación 7.7).
@@ -169,11 +167,11 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): string => rescue(fn (): string => view('nucleo::filament.barra-estacion')->render(), ''))
             // Plan 1.4f, D10: en el celular, una casa a la izquierda del logo para volver al inicio.
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_BEFORE, fn (): string => BarraModulos::irAlInicio())
+            // Observación 18.5 (MV-159): la flecha que muestra u oculta la barra lateral (siempre angosta).
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_BEFORE, fn (): string => BarraModulos::flecha())
             // Plan 1.4b, D10: en el aniversario, el agradecimiento a Dios por los años, entre el logo y el buscador.
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): string => $this->agradecimiento())
             ->userMenuItems([
-                // Plan 1.4f, D6: la barra se prende, se apaga y se elige al instante, sin recargar.
-                'barra-modulos' => fn (): Action => BarraModulos::accionMostrar(),
                 // Plan 1.4h, D4: los datos de la cuenta (cumpleaños, teléfono, contraseña); reemplaza a «Mi cumpleaños».
                 'mis-datos' => fn (): Action => Action::make('misDatos')->label('Mis datos')
                     ->icon('heroicon-o-identification')->url(fn (): string => MisDatos::getUrl()),

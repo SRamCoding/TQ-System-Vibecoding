@@ -7,7 +7,6 @@ namespace App\Modules\Nucleo\Filament\Pages;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Filament\Apariencia;
-use App\Modules\Nucleo\Filament\BarraModulos;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Preferencias\DefinicionPreferencia;
 use App\Modules\Nucleo\Preferencias\FuenteDeLista;
@@ -15,7 +14,6 @@ use App\Modules\Nucleo\Preferencias\GrupoPreferencia;
 use App\Modules\Nucleo\Preferencias\RegistroPreferencias;
 use App\Modules\Nucleo\Preferencias\TipoPreferencia;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
-use App\Modules\Nucleo\Services\NavegacionService;
 use App\Modules\Nucleo\Services\PreferenciasUsuarioService;
 use BackedEnum;
 use Closure;
@@ -219,13 +217,6 @@ final class MisPreferencias extends Page
 
         if ($grupo === GrupoPreferencia::Apariencia) {
             $this->dispatch(Apariencia::EVENTO, clases: Apariencia::clases($usuario), tema: Apariencia::tema($usuario));
-        }
-
-        if ($grupo === GrupoPreferencia::Navegacion) {
-            $navegacion = app(NavegacionService::class);
-            $this->dispatch(BarraModulos::EVENTO, visible: $navegacion->barraVisible($usuario), ocultos: $navegacion->ocultos($usuario));
-            // El ícono de «Mostrar barra de módulos» en el menú del avatar.
-            $this->dispatch('refresh-topbar');
         }
     }
 

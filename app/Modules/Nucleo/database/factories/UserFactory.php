@@ -6,7 +6,6 @@ namespace App\Modules\Nucleo\database\factories;
 
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Models\User;
-use App\Modules\Nucleo\Services\PreferenciasUsuarioService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -41,12 +40,6 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make(self::CLAVE),
             'remember_token' => Str::random(10),
         ];
-    }
-
-    /** Con la barra de módulos prendida (plan 1.4f; preferencia del registro desde la 1.4g). */
-    public function conBarraModulos(): static
-    {
-        return $this->afterCreating(fn (User $usuario) => app(PreferenciasUsuarioService::class)->cambiar($usuario, 'navegacion.barra_modulos', true));
     }
 
     public function inactivo(): static
