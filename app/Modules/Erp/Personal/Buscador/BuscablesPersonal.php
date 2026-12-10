@@ -23,7 +23,7 @@ final class BuscablesPersonal
                 ->get(['colaboradores.id', 'colaboradores.nombres', 'colaboradores.dni', 'colaboradores.es_activo', 'colaboradores.vinculo'])
                 ->map(fn ($c): array => ['id' => $c->id, 'titulo' => (string) $c->nombres, 'contexto' => trim("DNI {$c->dni} · ".str_replace('_', ' ', (string) $c->vinculo).($c->es_activo ? '' : ' · ya no trabaja'), ' ·'),
                     'url' => '/fichas-laborales?tableAction=ficha&tableActionRecord='.$c->id])->all(), 55));
-        $r->pantalla('Planilla', '/planilla', fn (): bool => PersonasService::puedeVerPagos(), ['sueldos', 'boletas', 'pagos'], 'heroicon-o-banknotes', 'Personal · Fichas laborales');
+        $r->pantalla('Pagos del mes', '/planilla', fn (): bool => PersonasService::puedeVerPagos(), ['planilla', 'sueldos', 'boletas', 'pagos'], 'heroicon-o-banknotes', 'Personal · Fichas laborales');
         $r->pantalla('Tareo', '/tareo', fn (): bool => TareoSemanal::canAccess(), ['horas', 'asistencia'], 'heroicon-o-clock', 'Personal · Personal en proyectos');
         $r->accion('Calcular la planilla del mes', '/planilla', fn (): bool => PersonasService::puedeVerPagos(), ['cerrar planilla', 'boletas'], 'heroicon-o-calculator', 'Personal · Planilla');
         $r->accion('Pedir personal', '/vacantes?action=vacante', fn (): bool => Vacantes::canAccess(), ['vacante', 'contratar', 'necesito personal'], 'heroicon-o-user-plus', 'Personal · Demanda y selección');
