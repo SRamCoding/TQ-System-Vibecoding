@@ -1919,3 +1919,14 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (portada Techquk, Finanzas, la regla del colchón y Mien)
 - **Estado:** vigente
 - **Commit:** el de «Observación 17.2: la caja como una curva, esperado contra real (MV-154)»
+
+### MV-155 · 2026-12-10 · Personas y empresas: sin pestañas por tipo
+
+- **Ficha:** `fichas/r1-personas-empresas.md`
+- **Dijo Sebastián:** (observaciones-18, punto 1) «quitar esa barra en las dos vistas. La tabla muestra todas las fichas
+  de la vista elegida, sin división.»
+- **Decisión:** lo dicho. Reemplaza, en lo que toca, la D1 del plan 1.4m (pestañas por tipo con su cantidad) que MV-122
+  había mantenido.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.1: Personas y empresas sin pestañas por tipo (MV-155)»

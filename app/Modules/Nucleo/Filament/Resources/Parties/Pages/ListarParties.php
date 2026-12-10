@@ -6,7 +6,6 @@ namespace App\Modules\Nucleo\Filament\Resources\Parties\Pages;
 
 use App\Modules\Nucleo\Filament\Resources\Parties\PartyResource;
 use App\Modules\Nucleo\Models\Party;
-use App\Modules\Nucleo\Models\RolParty;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
 use App\Modules\Nucleo\Services\CalidadPartiesService;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -25,7 +24,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 
 /**
- * La portada de Personas y empresas (plan 1.4m): pestañas por tipo con su cantidad (D1, sin cajas), los avisos de
+ * La portada de Personas y empresas (plan 1.4m): el menú de papeles (MV-155: sin pestañas por tipo), los avisos de
  * fichas incompletas y de posibles duplicados con «Ver cuáles» (D2 y D3), la tabla y los últimos cambios (D4). Todo
  * filtra en el sitio, sin recargar. Solo lee: lo que se cambia sigue pasando por la ficha y sus acciones registradas.
  */
@@ -116,8 +115,8 @@ final class ListarParties extends ListRecords
     }
 
     /**
-     * «Todos» y una pestaña por cada tipo activo del catálogo, con cuántas fichas activas lo tienen hoy. Un tipo nuevo
-     * del catálogo suma su pestaña solo (D1).
+     * MV-155: sin barra de pestañas por tipo. Queda una sola pestaña, que no se muestra, para que la tabla traiga solo
+     * las fichas del papel elegido en el menú de la izquierda.
      *
      * @return array<string, Tab>
      */
@@ -125,17 +124,9 @@ final class ListarParties extends ListRecords
     {
         $hoy = Calendario::hoy();
         $roles = self::PAPELES[$this->papel ?? '']['roles'] ?? null;
-        $delPapel = fn (Builder $query): Builder => $roles === null ? $query : $query->where(fn (Builder $q) => collect($roles)->each(fn (string $r) => $q->orWhere(fn (Builder $o) => $o->scopes(['conRolVigente' => [$r, $hoy]]))));
-        $pestanas = ['todos' => Tab::make('Todos')->badge($delPapel(Party::query()->where('es_activo', true))->count())->modifyQueryUsing($delPapel)];
 
-        foreach (RolParty::query()->where('es_activo', true)->when($roles !== null, fn ($q) => $q->whereIn('codigo', $roles))->orderBy('nombre')->get(['codigo', 'nombre']) as $tipo) {
-            $codigo = (string) $tipo->codigo;
-            $pestanas[$codigo] = Tab::make($tipo->nombre)
-                ->badge(Party::query()->where('es_activo', true)->scopes(['conRolVigente' => [$codigo, $hoy]])->count())
-                ->modifyQueryUsing(fn (Builder $query): Builder => $query->scopes(['conRolVigente' => [$codigo, $hoy]]));
-        }
-
-        return $pestanas;
+        return ['todos' => Tab::make('Todos')->modifyQueryUsing(fn (Builder $query): Builder => $roles === null ? $query
+            : $query->where(fn (Builder $q) => collect($roles)->each(fn (string $r) => $q->orWhere(fn (Builder $o) => $o->scopes(['conRolVigente' => [$r, $hoy]])))))];
     }
 
     public function content(Schema $schema): Schema
@@ -144,7 +135,6 @@ final class ListarParties extends ListRecords
             Flex::make([
                 View::make('nucleo::filament.parties.papeles-menu')->viewData(fn (): array => ['papeles' => self::PAPELES, 'actual' => $this->papel, 'cuentas' => self::cuentasPapeles()])->grow(false),
                 Group::make([
-                    $this->getTabsContentComponent(),
                     View::make('nucleo::filament.parties.avisos')->viewData(fn (): array => [...$this->avisos, 'filtroCalidad' => $this->filtroCalidad()]),
                     EmbeddedTable::make(),
                     View::make('nucleo::filament.parties.ultimos-cambios')->viewData(fn (): array => [
