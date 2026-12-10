@@ -119,7 +119,7 @@
     [data-tq-area="erp"] { --tq-area-activo: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA_TEXTO }}; --tq-area-activo-oscuro: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA }}; }
     /* MV-033: Estratégicos (azul noche) y Plataforma (gris), también en la barra. */
     [data-tq-area="nucleo"] { --tq-area-activo: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::AZUL_NOCHE }}; --tq-area-activo-oscuro: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::AZUL_NOCHE_OSCURO }}; }
-    [data-tq-area="plataforma"] { --tq-area-activo: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::GRIS_PLATAFORMA }}; --tq-area-activo-oscuro: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::GRIS_PLATAFORMA_OSCURO }}; }
+    [data-tq-area="plataforma"] { --tq-area-activo: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::INDIGO_SISTEMA }}; --tq-area-activo-oscuro: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::INDIGO_SISTEMA_OSCURO }}; }
     [data-tq-area] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) { color: var(--tq-area-activo); }
     .dark [data-tq-area] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > :is(.fi-icon, .fi-sidebar-item-label) { color: var(--tq-area-activo-oscuro); }
     [data-tq-area]:not(:has([data-tq-barra]:not(.tq-oculto))) { display: none !important; }

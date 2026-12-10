@@ -2086,3 +2086,15 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Sistema con más vida: índigo y la franja de la marca (MV-165)»
+
+### MV-166 · 2026-12-10 · La franja Plataforma, en índigo también en el inicio
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (regla en `docs/convenciones/interfaz.md`, «Acento por franja»)
+- **Dijo Sebastián:** (mirando la caja «Sistema» de la franja Plataforma en el inicio, todavía gris) «aqui tambien se
+  cambiaria no ?»
+- **Decisión:** sí. La franja Plataforma deja el gris en todas partes: la caja del inicio (con su degradado de cada
+  estación), el título «Plataforma» del inicio, el ícono activo de la barra lateral y las cajas del proceso Sistema van
+  en el índigo de MV-165 (#4954C2 en claro, #9CAEFF en oscuro). Reemplaza el gris de Plataforma de MV-033.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «La franja Plataforma en índigo también en el inicio (MV-166)»

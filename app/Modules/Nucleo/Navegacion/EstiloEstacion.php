@@ -31,7 +31,8 @@ final class EstiloEstacion
      */
     public const array MATIZ_DE_ESTACION = ['verano' => ['personal' => 85.0, 'nucleo' => 245.0, 'erp' => 195.0, 'crm' => 20.0]];
 
-    private const array AJUSTE_DEL_AREA = ['nucleo' => ['croma' => 0.65, 'oscurecer' => 0.08], 'plataforma' => ['croma' => 0.12]];
+    // MV-166: Plataforma ya no baja su croma (era gris): es índigo.
+    private const array AJUSTE_DEL_AREA = ['nucleo' => ['croma' => 0.65, 'oscurecer' => 0.08]];
 
     /**
      * Por estación y tema, cada parte como [claridad, croma] (nulo: la parte no se usa). El texto blanco del verano es

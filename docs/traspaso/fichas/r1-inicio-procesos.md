@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v38 (Sistema en índigo vivo con la franja de la marca, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v39 (la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-166** (ficha) · La franja Plataforma deja de ser gris en todas partes: su caja del inicio, su título de franja, la barra lateral y el proceso Sistema van en el índigo de MV-165. Reemplaza el gris de Plataforma de MV-033.
 - **MV-165** (ficha) · Sistema con más vida: acento índigo (entre el azul y el morado de la marca) en botones, pestañas, título, cajas del proceso e ícono activo; la franja de 4 px con los tres colores de la marca (turquesa → azul → morado). Reemplaza MV-164.
 - **MV-164** (ficha) · En el módulo Sistema (franja Plataforma) el acento interno es una combinación de azul y gris: azul pizarra; el título y las cajas siguen en gris. Reemplaza para Plataforma el gris del acento de MV-160.
 - **MV-160** (cruza módulos) · Cada módulo se viste con el color de su franja: dentro de una caja de una franja, su color es el acento de toda la pantalla (botón principal, pestaña activa, chips, enlaces, interruptores, foco, ícono activo, barras neutras) y la franja de 4 px va en sus tonos; sigue a la estación; no cambian verde, ámbar, rojo, texto, números ni fondos. AA verificado. Amplía MV-033.
@@ -176,14 +177,16 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
   lo que registra cada módulo: las firmas que esperan a la persona y sus actividades de hoy y vencidas.
 - **Colores por franja (MV-033):** ver la decisión; los títulos de franja usan la versión de texto (4,5:1 o más):
   turquesa `#00788A` y morado `morado-700` en claro. En verano, Estratégicos toma el azul mar (245) y Misionales el agua
-  de piscina (195), al revés que antes, para seguir el color de cada franja; Plataforma no tiene color de verano (gris).
+  de piscina (195), al revés que antes, para seguir el color de cada franja; Plataforma no tiene color de verano (v39,
+  MV-166: es índigo #4954C2 en claro, #9CAEFF en oscuro, en toda estación; antes gris).
 - **Acento por franja (v36, MV-160):** dentro de cualquier pantalla de un proceso (o de Mien), la paleta `primary` es
   la de su franja: botón principal, pestaña activa, chips elegidos, enlaces, interruptores y casillas, foco, ícono
   activo y barras neutras. Ejemplo: en Oportunidades, la pestaña «Mis oportunidades» y «+ Nuevo» van en turquesa; las
   cifras ámbar «9» y «4» no cambian. Tonos (oklch, claridad y croma; el matiz es el del área o el de la estación):
   botón en claro y texto en claro — Misionales 0.50/0.095, De Apoyo 0.48/0.16, Plataforma 0.50/0.17 (v38, MV-165:
   índigo, matiz 274 en toda estación; dentro de Sistema también el título «SISTEMA», sus cajas y el ícono activo de la
-  barra lateral; la franja de 4 px va de turquesa #00DAFF al índigo y al morado #7C6EFF; la caja del inicio sigue gris), Mien 0.50/0.105,
+  barra lateral; la franja de 4 px va de turquesa #00DAFF al índigo y al morado #7C6EFF; v39, MV-166: la caja del
+  inicio y el título de la franja también son índigo), Mien 0.50/0.105,
   Estratégicos el azul noche exacto; botón en oscuro — 0.48/0.09, 0.48/0.16, 0.50/0.17, 0.50/0.105, 0.40/0.20; texto
   en oscuro — 0.84/0.13, 0.80/0.11, 0.77/0.12, 0.84/0.14, 0.70/0.15. El resto de la paleta (50–950) sale de esos tonos.
   La franja de 4 px bajo la barra superior: degradado de izquierda a derecha con los tonos 200, 400, 600 y 300 de la
@@ -438,6 +441,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v39** (MV-166): la franja Plataforma entera pasa de gris a índigo (caja del inicio con su degradado de estación, título de la franja, barra lateral, cajas del proceso).
 
 - **v38** (MV-165): Sistema pasa del azul pizarra a un índigo vivo, con título, cajas e ícono activo en ese color y la franja de 4 px con los tres colores de la marca; contraste 6,3:1 (botón) y 5,8:1 (texto) en claro.
 

@@ -241,7 +241,8 @@ Observación 18.9 (MV-160; amplía MV-033, que solo pintaba la caja del inicio, 
 **Mandan las cinco franjas, no las áreas del código.** Dentro de cualquier caja de una franja, su color es el acento
 de toda la pantalla: Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Plataforma (el módulo Sistema)
 índigo, entre el azul y el morado de la marca (MV-165: dentro de Sistema también su título, sus cajas y su ícono
-activo; su franja de 4 px va de turquesa a índigo y morado, los tres colores de la marca), y Mien (Personal) dorado. El acento es la paleta `primary` de Filament, reemplazada en esa pantalla (`Navegacion\AcentoDeFranja`, en el
+activo; su franja de 4 px va de turquesa a índigo y morado, los tres colores de la marca; MV-166: la franja entera,
+también su caja del inicio, es índigo, `ColoresMarca::INDIGO_SISTEMA`), y Mien (Personal) dorado. El acento es la paleta `primary` de Filament, reemplazada en esa pantalla (`Navegacion\AcentoDeFranja`, en el
 cuerpo de la página, así cambia también al navegar sin recargar; `<html>` lleva `data-tq-franja`): botón principal,
 pestaña activa, chips elegidos, enlaces, interruptores y casillas, borde del campo con foco, ícono activo de la barra
 lateral y las barras neutras (las que usaban gris o el azul de la app; MV-162 para las de Techquk). La franja de 4 px

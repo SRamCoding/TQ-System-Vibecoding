@@ -33,7 +33,7 @@
         /* En claro, bases algo más oscuras para el morado, el gris y el oro: mezcladas con el tinte más cálido siguen en 4,5:1
            o más como texto (sin el ajuste, el gris quedaba en 4,0 y el oro en 4,4). */
         --tq-franja-apoyo: color-mix(in oklch, #8A3FA8 calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
-        --tq-franja-plataforma: color-mix(in oklch, #5E666F calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
+        --tq-franja-plataforma: color-mix(in oklch, #424DB2 calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --tq-oro: color-mix(in oklch, #7A5500 calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --primary-600: color-mix(in oklch, oklch(0.245 0.169 264.466) calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --primary-400: color-mix(in oklch, {{ $C::AZUL_NOCHE_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
@@ -53,7 +53,7 @@
         /* En oscuro, el azul un punto más claro (#7FA8FF): con el tinte más cálido, #6F9BFF quedaba en 4,4:1. */
         --tq-franja-estrategicos: color-mix(in oklch, #7FA8FF calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --tq-franja-apoyo: color-mix(in oklch, {{ $C::LILA_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
-        --tq-franja-plataforma: color-mix(in oklch, {{ $C::GRIS_PLATAFORMA_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
+        --tq-franja-plataforma: color-mix(in oklch, {{ $C::INDIGO_SISTEMA_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --tq-oro: color-mix(in oklch, {{ $C::DORADO_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --primary-600: color-mix(in oklch, {{ $C::principalModoOscuro() }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
     }

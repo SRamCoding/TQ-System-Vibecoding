@@ -26,12 +26,12 @@
             .tq-area[data-area="nucleo"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::AZUL_NOCHE }}; }
             .tq-area[data-area="crm"] { --tq-area-color: var(--morado-600); --tq-area-texto: var(--morado-700); }
             .tq-area[data-area="erp"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA_LOGO_CLARO }}; --tq-area-texto: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA_TEXTO }}; }
-            .tq-area[data-area="plataforma"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::GRIS_PLATAFORMA }}; }
+            .tq-area[data-area="plataforma"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::INDIGO_SISTEMA }}; }
             .dark .tq-area[data-area="personal"] { --tq-area-color: var(--dorado-400); }
             .dark .tq-area[data-area="nucleo"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::AZUL_NOCHE_OSCURO }}; }
             .dark .tq-area[data-area="crm"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::LILA_OSCURO }}; --tq-area-texto: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::LILA_OSCURO }}; }
             .dark .tq-area[data-area="erp"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA }}; --tq-area-texto: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::TURQUESA }}; }
-            .dark .tq-area[data-area="plataforma"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::GRIS_PLATAFORMA_OSCURO }}; }
+            .dark .tq-area[data-area="plataforma"] { --tq-area-color: {{ \App\Modules\Nucleo\Navegacion\ColoresMarca::INDIGO_SISTEMA_OSCURO }}; }
             .tq-area + .tq-area { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); }
             .dark .tq-area + .tq-area { border-top-color: var(--gray-700); }
             .tq-area-encabezado { margin-bottom: 1rem; padding-left: 0.75rem; border-left: 4px solid var(--tq-area-color); }

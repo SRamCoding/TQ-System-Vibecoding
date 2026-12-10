@@ -158,12 +158,12 @@
         .tq-proceso[data-area="nucleo"] { --tq-f: {{ $C::AZUL_NOCHE }}; --tq-f-texto: {{ $C::AZUL_NOCHE }}; }
         .tq-proceso[data-area="crm"] { --tq-f: var(--morado-600); --tq-f-texto: var(--morado-700); }
         .tq-proceso[data-area="erp"] { --tq-f: {{ $C::TURQUESA_LOGO_CLARO }}; --tq-f-texto: {{ $C::TURQUESA_TEXTO }}; }
-        .tq-proceso[data-area="plataforma"] { --tq-f: {{ $C::GRIS_PLATAFORMA }}; --tq-f-texto: {{ $C::GRIS_PLATAFORMA }}; }
+        .tq-proceso[data-area="plataforma"] { --tq-f: {{ $C::INDIGO_SISTEMA }}; --tq-f-texto: {{ $C::INDIGO_SISTEMA }}; }
         .dark .tq-proceso[data-area="personal"] { --tq-f: var(--dorado-400); --tq-f-texto: var(--dorado-400); }
         .dark .tq-proceso[data-area="nucleo"] { --tq-f: {{ $C::AZUL_NOCHE_OSCURO }}; --tq-f-texto: {{ $C::AZUL_NOCHE_OSCURO }}; }
         .dark .tq-proceso[data-area="crm"] { --tq-f: {{ $C::LILA_OSCURO }}; --tq-f-texto: {{ $C::LILA_OSCURO }}; }
         .dark .tq-proceso[data-area="erp"] { --tq-f: {{ $C::TURQUESA }}; --tq-f-texto: {{ $C::TURQUESA }}; }
-        .dark .tq-proceso[data-area="plataforma"] { --tq-f: {{ $C::GRIS_PLATAFORMA_OSCURO }}; --tq-f-texto: {{ $C::GRIS_PLATAFORMA_OSCURO }}; }
+        .dark .tq-proceso[data-area="plataforma"] { --tq-f: {{ $C::INDIGO_SISTEMA_OSCURO }}; --tq-f-texto: {{ $C::INDIGO_SISTEMA_OSCURO }}; }
         .tq-proceso-frase { margin: -0.25rem 0 0; font-size: 0.95rem; line-height: 1.3; font-weight: 500; font-style: italic; text-align: center; color: color-mix(in oklab, var(--tq-f-texto) 55%, var(--gray-500)); }
         .tq-proceso-modulo { margin: calc(6px - 1rem) 0 calc(28px - 1.25rem); font-family: 'Audiowide', ui-sans-serif, sans-serif; font-weight: 400; font-size: 1.375rem; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: var(--tq-f-texto); text-align: center; }
         @media (max-width: 640px) { .tq-proceso-modulo { font-size: 1.125rem; } }

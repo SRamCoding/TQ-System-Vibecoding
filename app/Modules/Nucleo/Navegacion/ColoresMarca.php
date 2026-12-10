@@ -45,9 +45,13 @@ final class ColoresMarca
     /** El turquesa como texto en modo claro: el del logo no llega a 4,5:1 sobre blanco (2,2); este, 5,2. */
     public const string TURQUESA_TEXTO = '#00788A';
 
-    public const string GRIS_PLATAFORMA = '#6E7781';
+    /**
+     * MV-166: la franja Plataforma (el módulo Sistema) ya no es gris: es el índigo de su acento (MV-165), entre el azul
+     * noche y el morado de la marca. En claro, oklch(0.50 0.17 274) (texto y fondo de botón en AA); en oscuro, más claro.
+     */
+    public const string INDIGO_SISTEMA = '#4954C2';
 
-    public const string GRIS_PLATAFORMA_OSCURO = '#9DA5AE';
+    public const string INDIGO_SISTEMA_OSCURO = '#9CAEFF';
 
     /** Fondo de la barra superior en modo claro (plan 1.3d, D4): distingue la barra, del logo al avatar, del resto. */
     public const string PERLA = '#EEEAE2';
@@ -154,7 +158,7 @@ final class ColoresMarca
             AreaModulo::Nucleo => self::AZUL_NOCHE,
             AreaModulo::Crm => $tema === 'claro' ? self::MORADO_CLARO : self::MORADO,
             AreaModulo::Erp => self::TURQUESA,
-            AreaModulo::Plataforma => self::GRIS_PLATAFORMA,
+            AreaModulo::Plataforma => self::INDIGO_SISTEMA,
         }), 1);
     }
 }
