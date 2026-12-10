@@ -151,6 +151,7 @@ use App\Modules\Nucleo\Console\ActualizarCsvUbigeos;
 use App\Modules\Nucleo\Console\ArchivarAvisos;
 use App\Modules\Nucleo\Console\ArchivarPulse;
 use App\Modules\Nucleo\Console\AvisarFinDeAnio;
+use App\Modules\Nucleo\Console\ContrasteAcentos;
 use App\Modules\Nucleo\Console\GerenteGeneral;
 use App\Modules\Nucleo\Console\LatidoProgramador;
 use App\Modules\Nucleo\Console\LeerHistorico;
@@ -729,7 +730,7 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->callAfterResolving(IconFactory::class, fn (IconFactory $iconos) => $iconos->add('techquk', ['path' => __DIR__.'/resources/svg', 'prefix' => 'tq']));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ActualizarCsvUbigeos::class, SincronizarTipoCambioComando::class, PrimerAdministrador::class, GerenteGeneral::class, RevisarAlertas::class, AvisarFinDeAnio::class, LatidoProgramador::class, Respaldar::class, RevisarHuerfanosAdjuntos::class, LeerHistorico::class, ArchivarAvisos::class, ArchivarPulse::class, RecalcularNombresNormalizados::class]);
+            $this->commands([ContrasteAcentos::class, ActualizarCsvUbigeos::class, SincronizarTipoCambioComando::class, PrimerAdministrador::class, GerenteGeneral::class, RevisarAlertas::class, AvisarFinDeAnio::class, LatidoProgramador::class, Respaldar::class, RevisarHuerfanosAdjuntos::class, LeerHistorico::class, ArchivarAvisos::class, ArchivarPulse::class, RecalcularNombresNormalizados::class]);
         }
 
         $this->programarTareas();

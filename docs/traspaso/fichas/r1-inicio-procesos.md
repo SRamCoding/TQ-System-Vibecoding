@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v35 (la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v36 (cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-160** (cruza módulos) · Cada módulo se viste con el color de su franja: dentro de una caja de una franja, su color es el acento de toda la pantalla (botón principal, pestaña activa, chips, enlaces, interruptores, foco, ícono activo, barras neutras) y la franja de 4 px va en sus tonos; sigue a la estación; no cambian verde, ámbar, rojo, texto, números ni fondos. AA verificado. Amplía MV-033.
 - **MV-159** (cruza módulos) · Sin la opción «Barra de módulos» (interruptor, preferencia, acción). La flecha junto al logo solo muestra u oculta la barra lateral, siempre angosta con los íconos (el nombre al pasar el mouse); se recuerda por persona; una cuenta nueva empieza visible; en el celular, sin barra. Reemplaza MV-050.
 - **MV-145** (cruza módulos) · Reglas del negocio en frases con sus valores en azul, por tema, con quién la cambió, el
   valor anterior, a cuánto afecta hoy, «Cambiar» con la vista previa de lo que cambia, e historial.
@@ -174,6 +175,15 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 - **Colores por franja (MV-033):** ver la decisión; los títulos de franja usan la versión de texto (4,5:1 o más):
   turquesa `#00788A` y morado `morado-700` en claro. En verano, Estratégicos toma el azul mar (245) y Misionales el agua
   de piscina (195), al revés que antes, para seguir el color de cada franja; Plataforma no tiene color de verano (gris).
+- **Acento por franja (v36, MV-160):** dentro de cualquier pantalla de un proceso (o de Mien), la paleta `primary` es
+  la de su franja: botón principal, pestaña activa, chips elegidos, enlaces, interruptores y casillas, foco, ícono
+  activo y barras neutras. Ejemplo: en Oportunidades, la pestaña «Mis oportunidades» y «+ Nuevo» van en turquesa; las
+  cifras ámbar «9» y «4» no cambian. Tonos (oklch, claridad y croma; el matiz es el del área o el de la estación):
+  botón en claro y texto en claro — Misionales 0.50/0.095, De Apoyo 0.48/0.16, Plataforma 0.48/0.02, Mien 0.50/0.105,
+  Estratégicos el azul noche exacto; botón en oscuro — 0.48/0.09, 0.48/0.16, 0.46/0.02, 0.50/0.105, 0.40/0.20; texto
+  en oscuro — 0.84/0.13, 0.80/0.11, 0.76/0.02, 0.84/0.14, 0.70/0.15. El resto de la paleta (50–950) sale de esos tonos.
+  La franja de 4 px bajo la barra superior: degradado de izquierda a derecha con los tonos 200, 400, 600 y 300 de la
+  franja; en el inicio, el de la fecha. Todas las combinaciones (5 franjas × 2 temas × 5 estaciones) pasan 4,5:1.
 
 - **Altura de las cajas (MV-034):** inicio, portadas y cajas internas (también Catálogos y las demás pantallas de cajas)
   miden 9 × 7,5 rem; con preguntas, la caja activa crece a 11,5 × 8,75. El nombre más largo, «Flujo de caja y
@@ -333,6 +343,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- (v36, MV-160) Las pantallas que no son de ningún proceso (Mis datos, Mis preferencias, Mis avisos) quedan con el
+  azul de siempre, como el inicio. Mien cuenta como la franja Personal (dorado).
+- (v36, MV-160) Los colores escritos a mano en algunas vistas (chips negros de «¿Cuánto se ganó?», el verde de
+  «Participar») no son `primary` y no cambiaron.
 - **Reglas en frases (MV-145):** cada módulo declara sus reglas (`Reglas/Reglas<Modulo>.php`, `RegistroReglas`) sobre
   parámetros de verdad; cambiar la frase cambia el parámetro. La regla de las órdenes de compra se volvió real con dos
   parámetros (`compras.orden_aprueba_jefe_desde` 20,000 y `compras.orden_aprueba_gerencia_desde` 80,000, sin IGV): al
@@ -420,6 +434,9 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v36** (observaciones-18, punto 9, MV-160): cada módulo se viste con el color de su franja (acento de toda la
+  pantalla y la franja de 4 px), siguiendo a la estación; comando de contraste.
 
 - **v35** (observaciones-18, punto 5, MV-159): **la barra lateral**, siempre angosta (íconos; el nombre al pasar el
   mouse; nunca se ensancha). La flecha a la izquierda del logo la muestra u oculta al instante y lo recuerda por

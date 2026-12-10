@@ -27,6 +27,7 @@ use App\Modules\Nucleo\Http\ExigirClaveRenovada;
 use App\Modules\Nucleo\Http\ExigirGerenteGeneral;
 use App\Modules\Nucleo\Http\UsarBaseDeDatos;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Navegacion\AcentoDeFranja;
 use App\Modules\Nucleo\Navegacion\BarraLateral;
 use App\Modules\Nucleo\Navegacion\ClimaDelEntorno;
 use App\Modules\Nucleo\Navegacion\ColoresMarca;
@@ -163,6 +164,8 @@ final class AppPanelProvider extends PanelProvider
             // Ambientación de la fecha (plan 1.4b, D8): estilos y franja bajo la barra superior. El logo cambia en pocas fechas (D9).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => rescue(fn (): string => view('nucleo::filament.ambientacion.estilos')->render(), ''))
             ->renderHook(PanelsRenderHook::TOPBAR_AFTER, fn (): string => $this->ambientacion('nucleo::filament.ambientacion.franja'))
+            // Observación 18.9 (MV-160): dentro de un módulo, el acento de la pantalla es el color de su franja.
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): string => rescue(fn (): string => AcentoDeFranja::html($this->usuario(), BarraModulos::rutaActual()), ''))
             // Plan 1.4t: en otoño, hojas que caen cada tanto dentro de la barra superior. Es decoración: si falla, nada.
             ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): string => rescue(fn (): string => view('nucleo::filament.barra-estacion')->render(), ''))
             // Plan 1.4f, D10: en el celular, una casa a la izquierda del logo para volver al inicio.

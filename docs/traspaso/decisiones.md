@@ -1994,3 +1994,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (todo el sistema)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.4: rojo solo para pérdidas y lo vencido (MV-158)»
+
+### MV-160 · 2026-12-10 · Cada módulo se viste con el color de su franja
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (regla en `docs/convenciones/interfaz.md`, «Acento por franja»)
+- **Dijo Sebastián:** (observaciones-18, punto 9) «Mandan las cinco franjas (no las áreas del código). Dentro de
+  cualquier caja de una franja, su color es el color de acento de toda la pantalla: botón principal, pestaña activa,
+  chips elegidos, enlaces, interruptores y casillas, borde del campo con foco, ícono activo de la barra lateral y las
+  barras neutras …» «La franja de 4 px bajo la barra superior toma el color del módulo, con el mismo estilo de
+  degradado … En el inicio, fuera de todo módulo, sigue con el degradado de la fecha de hoy.» «El acento sigue a la
+  estación …» «No cambian: los colores que dicen algo (verde, ámbar, rojo; punto 4), el texto, los números y los fondos
+  de las tarjetas.» «Reemplaza en `docs/convenciones/interfaz.md` la regla de que lo decorativo “nunca cambia los
+  colores de botones o estados”: el acento por franja no es adorno, es identidad de navegación. Contraste AA de cada
+  acento en claro y oscuro y en cada estación …, con su prueba.»
+- **Decisión:** lo dicho. Amplía MV-033 (los colores por franja) y reemplaza en la convención la regla citada. La
+  prueba, en este repo, es el comando `nucleo:contraste-acentos`.
+- **Alcance:** cruza módulos (toda la app)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.9: cada módulo con el color de su franja (MV-160)»

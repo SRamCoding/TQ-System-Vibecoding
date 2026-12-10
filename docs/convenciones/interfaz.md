@@ -235,6 +235,26 @@ siempre es el de cajas, con o sin barra lateral.
   módulo nuevo no hace nada. Sin JavaScript, la misma pestaña; con Ctrl, Cmd, Shift, Alt o el botón del medio, decide
   el navegador. El enlace no lleva `target`; lleva `rel="noopener"` y la marca `data-tq-pestana`.
 
+## Acento por franja
+
+Observación 18.9 (MV-160; amplía MV-033, que solo pintaba la caja del inicio, el ícono de la barra y el título).
+**Mandan las cinco franjas, no las áreas del código.** Dentro de cualquier caja de una franja, su color es el acento
+de toda la pantalla: Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Plataforma gris y Mien (Personal)
+dorado. El acento es la paleta `primary` de Filament, reemplazada en esa pantalla (`Navegacion\AcentoDeFranja`, en el
+cuerpo de la página, así cambia también al navegar sin recargar; `<html>` lleva `data-tq-franja`): botón principal,
+pestaña activa, chips elegidos, enlaces, interruptores y casillas, borde del campo con foco, ícono activo de la barra
+lateral y las barras neutras (las que usaban gris o el azul de la app; MV-162 para las de Techquk). La franja de 4 px
+bajo la barra superior va con un degradado de los tonos de esa franja; la barra superior en sí no cambia. En el inicio,
+fuera de todo módulo, nada cambia.
+
+- **Sigue a la estación** como las cajas del inicio (`EstiloEstacion::MATIZ_DE_ESTACION`): en verano De Apoyo va en
+  coral, Misionales en azul mar, Estratégicos en agua de piscina y Mien en sol.
+- **No cambian:** los colores que dicen algo (verde, ámbar, rojo: «Qué color lleva un dato»), el texto, los números y
+  los fondos de las tarjetas.
+- **Contraste AA** en claro y oscuro y en cada estación: blanco sobre el botón y el acento como texto sobre el fondo,
+  4,5:1 o más (el más justo, Misionales en claro, 5,3:1). El gris de Plataforma casi sin croma y el dorado de Mien
+  oscurecido a ocre en los botones. Lo revisa `php artisan nucleo:contraste-acentos` (en el repo original, una prueba).
+
 ## Barra lateral
 
 Plan 1.4f. La barra lateral se arma con las cajas (`Filament\BarraModulos`), no con la navegación automática de
@@ -638,7 +658,9 @@ Plan 1.4b (`docs/planes/completados/2026-10-18-interfaz-saludo.md` al cerrarse).
   «Inicio»): el dibujo animado junto al saludo (80 px; 64 en el celular), una franja de 4 px bajo la barra superior en
   todas las pantallas y, en cinco fechas, los colores o la luz del logo. **Nunca** nada encima del contenido (las otras excepciones son el panel de aplicaciones y la bienvenida de la
   configuración inicial, plan 1.13b), ni confeti sobre
-  formularios o tablas, ni cambiar los colores de botones o estados.
+  formularios o tablas, ni cambiar los colores de estado (verde, ámbar, rojo). Los botones sí toman el acento de su
+  franja (MV-160): eso no es adorno, es identidad de navegación (ver «Acento por franja»). Dentro de un módulo, la
+  franja de 4 px va en los tonos de su franja; en el inicio, con el degradado de la fecha.
 - **Movimiento:** el dibujo y el logo corren al cargar o refrescar la página y en cada cambio entre modo claro y oscuro
   (pedido del desarrollador, 2026-10-26), y quedan quietos; vuelven a correr al pasar el mouse (o al tocarlo).
   Ningún bucle (salvo las hojas que caen en la barra superior en otoño, 1.4t). Con «reducir movimiento», todo quieto.
