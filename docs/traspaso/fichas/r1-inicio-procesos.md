@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v37 (Sistema con acento azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v38 (Sistema en índigo vivo con la franja de la marca, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-165** (ficha) · Sistema con más vida: acento índigo (entre el azul y el morado de la marca) en botones, pestañas, título, cajas del proceso e ícono activo; la franja de 4 px con los tres colores de la marca (turquesa → azul → morado). Reemplaza MV-164.
 - **MV-164** (ficha) · En el módulo Sistema (franja Plataforma) el acento interno es una combinación de azul y gris: azul pizarra; el título y las cajas siguen en gris. Reemplaza para Plataforma el gris del acento de MV-160.
 - **MV-160** (cruza módulos) · Cada módulo se viste con el color de su franja: dentro de una caja de una franja, su color es el acento de toda la pantalla (botón principal, pestaña activa, chips, enlaces, interruptores, foco, ícono activo, barras neutras) y la franja de 4 px va en sus tonos; sigue a la estación; no cambian verde, ámbar, rojo, texto, números ni fondos. AA verificado. Amplía MV-033.
 - **MV-159** (cruza módulos) · Sin la opción «Barra de módulos» (interruptor, preferencia, acción). La flecha junto al logo solo muestra u oculta la barra lateral, siempre angosta con los íconos (el nombre al pasar el mouse); se recuerda por persona; una cuenta nueva empieza visible; en el celular, sin barra. Reemplaza MV-050.
@@ -180,10 +181,11 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
   la de su franja: botón principal, pestaña activa, chips elegidos, enlaces, interruptores y casillas, foco, ícono
   activo y barras neutras. Ejemplo: en Oportunidades, la pestaña «Mis oportunidades» y «+ Nuevo» van en turquesa; las
   cifras ámbar «9» y «4» no cambian. Tonos (oklch, claridad y croma; el matiz es el del área o el de la estación):
-  botón en claro y texto en claro — Misionales 0.50/0.095, De Apoyo 0.48/0.16, Plataforma 0.47/0.065 (v37, MV-164:
-  azul pizarra, matiz 255 en toda estación; el título «SISTEMA», las cajas del proceso y la del inicio siguen grises), Mien 0.50/0.105,
-  Estratégicos el azul noche exacto; botón en oscuro — 0.48/0.09, 0.48/0.16, 0.47/0.065, 0.50/0.105, 0.40/0.20; texto
-  en oscuro — 0.84/0.13, 0.80/0.11, 0.78/0.06, 0.84/0.14, 0.70/0.15. El resto de la paleta (50–950) sale de esos tonos.
+  botón en claro y texto en claro — Misionales 0.50/0.095, De Apoyo 0.48/0.16, Plataforma 0.50/0.17 (v38, MV-165:
+  índigo, matiz 274 en toda estación; dentro de Sistema también el título «SISTEMA», sus cajas y el ícono activo de la
+  barra lateral; la franja de 4 px va de turquesa #00DAFF al índigo y al morado #7C6EFF; la caja del inicio sigue gris), Mien 0.50/0.105,
+  Estratégicos el azul noche exacto; botón en oscuro — 0.48/0.09, 0.48/0.16, 0.50/0.17, 0.50/0.105, 0.40/0.20; texto
+  en oscuro — 0.84/0.13, 0.80/0.11, 0.77/0.12, 0.84/0.14, 0.70/0.15. El resto de la paleta (50–950) sale de esos tonos.
   La franja de 4 px bajo la barra superior: degradado de izquierda a derecha con los tonos 200, 400, 600 y 300 de la
   franja; en el inicio, el de la fecha. Todas las combinaciones (5 franjas × 2 temas × 5 estaciones) pasan 4,5:1.
 
@@ -436,6 +438,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v38** (MV-165): Sistema pasa del azul pizarra a un índigo vivo, con título, cajas e ícono activo en ese color y la franja de 4 px con los tres colores de la marca; contraste 6,3:1 (botón) y 5,8:1 (texto) en claro.
 
 - **v37** (MV-164): el acento de Sistema pasa de gris a azul pizarra (azul con gris); contraste 6,8:1 en claro.
 

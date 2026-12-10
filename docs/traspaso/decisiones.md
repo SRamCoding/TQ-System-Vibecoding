@@ -2071,5 +2071,18 @@ confirma, recién entonces se vuelve una decisión con su número.
   el título «SISTEMA», sus cajas y la caja del inicio siguen grises, y juntos hacen la combinación. Reemplaza para
   Plataforma el gris de MV-160.
 - **Alcance:** ficha
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-165
 - **Commit:** el de «Sistema: acento azul pizarra, azul con gris (MV-164)»
+
+### MV-165 · 2026-12-10 · Sistema con más vida: índigo y los colores de la marca
+
+- **Ficha:** `fichas/r1-inicio-procesos.md` (regla en `docs/convenciones/interfaz.md`, «Acento por franja»)
+- **Dijo Sebastián:** «dale un poco mas de vida porque se ve muy gris, osea algo coherente me entiendes? quizas una
+  combinacion del turquesa, morado azul, no se, no necesarimanete una combinacion, sino usa me entiendes?»
+- **Decisión:** el acento de Sistema es un índigo vivo, entre el azul noche y el morado de la marca (oklch 0.50/0.17,
+  matiz 274; en oscuro, texto 0.77/0.12), en botones, pestañas, enlaces, foco, título «SISTEMA», sus cajas y el ícono
+  activo de la barra lateral; la franja de 4 px va de turquesa a índigo y morado, los tres colores de la marca. La caja
+  del inicio sigue gris. Reemplaza MV-164.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Sistema con más vida: índigo y la franja de la marca (MV-165)»

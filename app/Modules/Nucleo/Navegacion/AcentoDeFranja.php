@@ -34,12 +34,13 @@ final class AcentoDeFranja
         'nucleo' => ['claro' => [0.245, 0.169], 'oscuro' => [0.40, 0.20], 'texto_oscuro' => [0.70, 0.15]],
         'erp' => ['claro' => [0.50, 0.095], 'oscuro' => [0.48, 0.09], 'texto_oscuro' => [0.84, 0.13]],
         'crm' => ['claro' => [0.48, 0.16], 'oscuro' => [0.48, 0.16], 'texto_oscuro' => [0.80, 0.11]],
-        // MV-164: Plataforma (Sistema, con Configuración) en azul pizarra: un azul apagado con gris, no el gris puro.
-        'plataforma' => ['claro' => [0.47, 0.065], 'oscuro' => [0.47, 0.065], 'texto_oscuro' => [0.78, 0.06]],
+        // MV-165: Plataforma (el módulo Sistema) en índigo vivo, entre el azul y el morado de la marca (reemplaza el azul
+        // pizarra de MV-164, que se veía muy gris).
+        'plataforma' => ['claro' => [0.50, 0.17], 'oscuro' => [0.50, 0.17], 'texto_oscuro' => [0.77, 0.12]],
     ];
 
-    /** MV-164: el matiz del azul pizarra de Plataforma (entre el azul noche, 264, y el gris azulado de la marca). */
-    public const float MATIZ_PIZARRA = 255.0;
+    /** MV-165: el matiz del índigo de Sistema: entre el azul noche (264) y el morado de la marca (~290). */
+    public const float MATIZ_SISTEMA = 274.0;
 
     /** Las claridades del resto de la paleta (los tonos que no llevan texto); la croma sale de la del tono 600. */
     private const array ESCALA = [50 => [0.97, 0.10], 100 => [0.94, 0.20], 200 => [0.88, 0.38], 300 => [0.79, 0.62], 500 => [0.60, 1.0],
@@ -63,9 +64,9 @@ final class AcentoDeFranja
     /** El matiz del acento: el de la estación si la estación lo cambia; si no, el del área. */
     public static function matiz(AreaModulo $area, string $tema, ?Temporada $estacion): float
     {
-        // MV-164: el acento de Plataforma es azul pizarra (matiz 255), no el del gris de la marca.
+        // MV-165: el acento de Plataforma es índigo, no el matiz del gris de la marca; no cambia con la estación.
         if ($area === AreaModulo::Plataforma) {
-            return self::MATIZ_PIZARRA;
+            return self::MATIZ_SISTEMA;
         }
 
         return EstiloEstacion::MATIZ_DE_ESTACION[$estacion->value ?? ''][$area->value] ?? ColoresMarca::matizDeArea($area, $tema);
@@ -125,8 +126,17 @@ final class AcentoDeFranja
             }
             $variables[] = "--tq-acento-franja: {$paleta[$tema === 'claro' ? 600 : 400]};";
             $reglas[] = $selector.' { '.implode(' ', $variables).' }';
-            // La franja bajo la barra superior: el mismo degradado de izquierda a derecha, en los tonos de la franja.
-            $reglas[] = "{$selector} .tq-franja { background: linear-gradient(90deg, {$paleta[200]}, {$paleta[400]}, {$paleta[600]}, {$paleta[300]}) !important; }";
+            // La franja bajo la barra superior: el mismo degradado de izquierda a derecha, en los tonos de la franja. MV-165:
+            // en Sistema, lo que hace funcionar todo, los tres colores de la marca (turquesa, azul, morado).
+            $reglas[] = $area === AreaModulo::Plataforma
+                ? "{$selector} .tq-franja { background: linear-gradient(90deg, ".ColoresMarca::TURQUESA.", {$paleta[500]}, ".ColoresMarca::MORADO.') !important; }'
+                : "{$selector} .tq-franja { background: linear-gradient(90deg, {$paleta[200]}, {$paleta[400]}, {$paleta[600]}, {$paleta[300]}) !important; }";
+            // MV-165: dentro de Sistema, su título y sus cajas también toman el índigo (en el inicio su caja sigue gris).
+            if ($area === AreaModulo::Plataforma) {
+                $tono = $paleta[$tema === 'claro' ? 600 : 400];
+                $reglas[] = "{$selector} :is(.tq-proceso, .tq-portada-proceso)[data-area=\"plataforma\"] { --tq-f: {$tono} !important; --tq-f-texto: {$tono} !important; }";
+                $reglas[] = "{$selector} [data-tq-area=\"plataforma\"] { --tq-area-activo: {$tono}; --tq-area-activo-oscuro: {$tono}; }";
+            }
         }
 
         return implode("\n", $reglas);
