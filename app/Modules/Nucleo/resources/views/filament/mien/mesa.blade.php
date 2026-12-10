@@ -248,6 +248,7 @@
                             @foreach ($cifras as $c)
                                 <button type="button" class="tq-mien-cifra" data-tono="{{ $c['tono'] }}" wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })" wire:key="c-{{ $this->rol }}-{{ $c['clave'] }}">
                                     <span>{{ $c['titulo'] }}</span><b>{{ $c['valor'] }}</b><small>{{ $c['nota'] }}</small>{!! $dibujarChispa($c['serie'], $c['tono']) !!}
+                                    @isset($c['barra_margen'])@include('nucleo::filament.gerencia.barra-margen', $c['barra_margen'])@endisset
                                 </button>
                             @endforeach
                         </div>

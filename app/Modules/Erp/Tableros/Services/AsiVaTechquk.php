@@ -118,7 +118,8 @@ final class AsiVaTechquk
                     'cuenta2' => 'Con IGV: cobrado '.self::s($sum('cobrado_igv')),
                     'cab' => ['Proyecto', 'Estado', 'Cobrado', 'Facturado'], 'filas' => $filas('cobrado', 'facturado'), 'pie' => ['Total', '', self::s($cobrado), self::s($facturado)]]],
             ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($finM ?? '0'), 'hoy' => $hoyM === null ? null : self::pct($hoyM), 'mejora' => (float) $finM >= (float) $hoyM,
-                'barra' => max(0, min(100, (float) $finM * ($metaMargen === null ? 4 : 100 / max(1, (float) $metaMargen)))), 'tono' => $tonoFin,
+                // MV-157: la barra parte del centro (0 %): la dibuja `nucleo::filament.gerencia.barra-margen`.
+                'barra' => null, 'barra_margen' => ['valor' => $finM ?? '0', 'meta' => $metaMargen], 'tono' => $tonoFin,
                 'nota' => $metaMargen === null ? 'al cierre, proyectado' : 'meta '.self::pct($metaMargen),
                 'panel' => ['titulo' => 'Margen hoy → al cierre del año', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha (en marcha: valorizado − costo − penalidades; terminados: facturado − costo − penalidades) entre lo valorizado o facturado. Al cierre: lo que se proyecta al terminar cada uno (venta vigente − costo real − costo por gastar − penalidades proyectadas) entre la venta. Proyectado.',
                     'cuenta' => 'Hoy <em>'.self::s($delAnio['hoy_margen']).'</em> ÷ <em>'.self::s($delAnio['hoy_base']).'</em> = <em>'.self::pct($hoyM ?? '0').'</em>',

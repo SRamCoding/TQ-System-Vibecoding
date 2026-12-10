@@ -38,7 +38,11 @@
                     @else
                         <b>{{ $c['valor'] }}</b>
                     @endif
-                    <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
+                    @if (isset($c['barra_margen']))
+                        @include('nucleo::filament.gerencia.barra-margen', $c['barra_margen'])
+                    @else
+                        <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
+                    @endif
                     <small>{{ $c['nota'] }}</small>
                 </button>
             @endforeach

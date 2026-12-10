@@ -1950,3 +1950,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.2: Fichas laborales en tarjetas y Pagos del mes (MV-156)»
+
+### MV-157 · 2026-12-10 · «Margen hoy → al cierre»: la barra parte del centro
+
+- **Ficha:** `fichas/op-techquk.md` (la misma barra en Mien y en Resultados)
+- **Dijo Sebastián:** (observaciones-18, punto 3) «el punto medio de la barra es el 0 %. Negativo: crece desde el centro
+  hacia la izquierda, en rojo. Positivo: desde el centro hacia la derecha, en verde. La meta, una marca fina en la mitad
+  derecha. Escala simétrica: cada extremo es el mayor entre el doble de la meta y el valor del margen (meta 15 % → de
+  −30 % a +30 %); lo que se pase llega al tope sin salirse. En todas las pantallas donde aparece la tarjeta (Mien, Así
+  va Techquk, Resultados).»
+- **Decisión:** lo dicho, en una sola pieza para las tres pantallas. Reemplaza la barra fina que arrancaba a la
+  izquierda (MV-138) en la cifra del margen.
+- **Alcance:** cruza módulos (portada Techquk, Mien, Resultados)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.3: la barra del margen parte del centro (MV-157)»

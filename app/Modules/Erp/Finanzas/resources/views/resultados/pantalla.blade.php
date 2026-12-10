@@ -37,6 +37,7 @@
             <button type="button" class="tq-g-cifra" wire:click="mountAction('deDondeSale', { clave: 'costo' })"><span>Costo real</span><b>{{ $corto($delAnio['costo']) }}</b><small>de {{ count($delAnio['proyectos']) }} proyectos del año</small></button>
             <button type="button" class="tq-g-cifra" data-tono="{{ $tonoAnio }}" wire:click="mountAction('deDondeSale', { clave: 'margen' })"><span>Margen hoy → al cierre</span>
                 <span class="tq-mg grande"><small class="n">{{ $pc($delAnio['hoy']) }}</small><i aria-hidden="true" data-mejora="{{ (float) $delAnio['final'] >= (float) $delAnio['hoy'] ? 'si' : 'no' }}">{{ (float) $delAnio['final'] >= (float) $delAnio['hoy'] ? '↗' : '↘' }}</i><b class="n">{{ $pc($delAnio['final']) }}</b></span>
+                @include('nucleo::filament.gerencia.barra-margen', ['valor' => $delAnio['final'] ?? '0', 'meta' => $meta])
                 <small>{{ $meta === null ? 'al cierre, proyectado' : 'meta '.$pc($meta) }}</small></button>
             <button type="button" class="tq-g-cifra" data-tono="{{ $cuentas['pierden'] > 0 ? 'coral' : '' }}" wire:click="filtrar('pierden')"><span>Van a perder</span><b>{{ $cuentas['pierden'] }}</b><small>{{ $delAnio['van_a_perder'] }} en marcha · {{ $cuentas['pierden'] - $delAnio['van_a_perder'] }} {{ $cuentas['pierden'] - $delAnio['van_a_perder'] === 1 ? 'cerrado' : 'cerrados' }}</small></button>
         </div>

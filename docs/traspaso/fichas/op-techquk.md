@@ -1,7 +1,7 @@
 # Ficha · Techquk, el proceso de Gerencia
 
 - **Estado:** en curso
-- **Versión:** v1 (2026-12-03, observaciones-16, puntos 2 y 3)
+- **Versión:** v2 (2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
 - **Tramo de la ruta:** ronda de cambios (observaciones-16)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-16.md` (punto 2), validado por Sebastián con una maqueta.
   Cada caja tiene además su ficha: «¿Cuánto se ganó?» en `t5-finanzas.md`, «Presupuesto de la empresa» en
@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-157** (cruza módulos) · La barra de «Margen hoy → al cierre» parte del centro (0 %): negativo hacia la izquierda en rojo, positivo hacia la derecha en verde, la meta como marca fina; escala simétrica (cada extremo, el mayor entre el doble de la meta y el margen). En Mien, Así va Techquk y Resultados.
 - **MV-138** (cruza módulos) · Techquk con portada propia «Así va Techquk · <año>»: las cinco cajas arriba, cuatro
   cifras del año con barra fina y nota, la caja de los próximos 6 meses contra el colchón y «Lo que viene». El
   lenguaje visual de Gerencia: cifras arriba, chips, tarjetas, panel al clic, colores que dicen bien o mal.
@@ -64,6 +65,12 @@ y las reglas del negocio.
     nota en ámbar «S/ 615 k lleva más de 60 días por cobrar» y el borde ámbar.
   - **Margen real** «−8.9 %»: coral si es negativo, ámbar si está bajo la meta, verde si la alcanza; la nota «perdiendo
     S/ 262 k · meta 15.0 %» y el borde del mismo color.
+  - **v2 (MV-157): la barra del margen parte del centro.** El punto medio es el 0 %. Negativo: crece desde el centro
+    hacia la izquierda, en coral. Positivo: hacia la derecha, en verde (ámbar si está bajo la meta, MV-158). Una raya
+    gris fina marca el 0 y otra oscura la meta, en la mitad derecha. Escala simétrica: cada extremo es el mayor entre
+    el doble de la meta y el margen (meta 15 % → de −30 % a +30 %; −15.1 % llena la mitad de la mitad izquierda); sin
+    meta, ±30 %. Nunca se sale. Es la misma pieza en la tarjeta del margen de Mien («Cómo va lo tuyo», Gerencia), de
+    Así va Techquk y de Resultados.
 - **«La caja mes a mes» (MV-154, reemplaza las seis columnas de MV-150), a todo lo ancho:** arriba «hoy en el banco
   S/ 256 k · colchón S/ 50 k», la leyenda (Real: línea continua; Esperado: azul punteada; Proyectado desde hoy: de
   puntos) y el botón **Hoy**. Si algún mes que viene queda corto, la alerta en coral, sin signos menos: «En febrero te
@@ -171,6 +178,8 @@ La portada solo lee.
 
 ## Supuestos sin confirmar
 
+- (v2, MV-157) Sin meta de margen, la escala de la barra es ±30 %. El lado positivo bajo la meta va en ámbar (la regla
+  de MV-158), aunque el punto 3 dijera verde para todo lo positivo.
 - **MV-154, la proyección:** lo que falta valorizar de cada contrato vigente (monto vigente sin IGV − lo valorizado)
   se reparte por igual desde este mes (o el siguiente, si ya se valorizó este) hasta el mes de su fin (inicio + plazo;
   si ya pasó, todo este mes), con IGV, y se cobra con el promedio de días de cobro de esa entidad en los últimos 12
