@@ -7,6 +7,7 @@
     $soles = fn ($v) => 'S/ '.number_format((float) $v, 2);
     $tono = fn (string $hex) => 'color-mix(in oklch, '.$hex.' calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, '.$hex.'))';
     $coral = $tono('#D9534A');
+    $ambar = $tono('#B45309'); // observación 18.4: bajo la meta o con problemas sin pérdida, ámbar
 @endphp
 <x-filament-panels::page>
     <style>
@@ -22,9 +23,9 @@
     <div style="display: flex; flex-direction: column; gap: 16px">
         <section class="tq-sv-cifras">
             <div class="tq-sv-card tq-sv-cifra"><div class="t">Tickets abiertos</div><div class="v">{{ $i['abiertos'] }}</div><div class="d">{{ $i['por_vencer'] }} por vencer el plazo</div></div>
-            <div class="tq-sv-card tq-sv-cifra"><div class="t">Plazo cumplido</div><div class="v" style="color: {{ $i['cumplido'] !== null && $i['cumplido'] < $i['meta'] ? $coral : $tono('#17785A') }}">{{ $i['cumplido'] === null ? '—' : $i['cumplido'].' %' }}</div><div class="d">meta {{ $i['meta'] }} % · 6 meses</div></div>
+            <div class="tq-sv-card tq-sv-cifra"><div class="t">Plazo cumplido</div><div class="v" style="color: {{ $i['cumplido'] !== null && $i['cumplido'] < $i['meta'] ? $ambar : $tono('#17785A') }}">{{ $i['cumplido'] === null ? '—' : $i['cumplido'].' %' }}</div><div class="d">meta {{ $i['meta'] }} % · 6 meses</div></div>
             <div class="tq-sv-card tq-sv-cifra"><div class="t">Respuesta promedio</div><div class="v">{{ $i['respuesta_h'] === null ? '—' : $i['respuesta_h'].' h' }}</div><div class="d">solución: {{ $i['solucion_d'] === null ? '—' : $i['solucion_d'].' días' }}</div></div>
-            <div class="tq-sv-card tq-sv-cifra"><div class="t">Equipos que fallan seguido</div><div class="v" style="color: {{ count($i['repetidos']) > 0 ? $coral : 'inherit' }}">{{ count($i['repetidos']) }}</div><div class="d">{{ app(\App\Modules\Nucleo\Services\ParametrosService::class)->entero('postventa.fallas_repetidas') }} o más fallas en {{ app(\App\Modules\Nucleo\Services\ParametrosService::class)->entero('postventa.meses_fallas') }} meses</div></div>
+            <div class="tq-sv-card tq-sv-cifra"><div class="t">Equipos que fallan seguido</div><div class="v" style="color: {{ count($i['repetidos']) > 0 ? $ambar : 'inherit' }}">{{ count($i['repetidos']) }}</div><div class="d">{{ app(\App\Modules\Nucleo\Services\ParametrosService::class)->entero('postventa.fallas_repetidas') }} o más fallas en {{ app(\App\Modules\Nucleo\Services\ParametrosService::class)->entero('postventa.meses_fallas') }} meses</div></div>
             <div class="tq-sv-card tq-sv-cifra"><div class="t">Costo de postventa del año</div><div class="v">{{ $soles($i['costo_anio']) }}</div><div class="d">en garantía, no cobrado</div></div>
         </section>
 
@@ -36,13 +37,13 @@
                     @forelse ($m as $r)
                         <tr><td><span style="font-family: ui-monospace, monospace; font-size: 12px">{{ $r['codigo'] }}</span> {{ \Illuminate\Support\Str::limit($r['nombre'], 60) }}</td>
                             <td class="n">{{ number_format($r['al_entregar'], 1) }} %</td><td class="n">{{ $r['visitas'] }}</td><td class="n">{{ $soles($r['costo']) }}</td>
-                            <td class="n" style="font-weight: 700; color: {{ $r['baja'] ? $coral : 'inherit' }}">{{ number_format($r['con_postventa'], 1) }} %{{ $r['baja'] ? ' ↓' : '' }}</td></tr>
+                            <td class="n" style="font-weight: 700; color: {{ $r['con_postventa'] < 0 ? $coral : ($r['baja'] ? $ambar : 'inherit') }}">{{ number_format($r['con_postventa'], 1) }} %{{ $r['baja'] ? ' ↓' : '' }}</td></tr>
                     @empty
                         <tr><td colspan="5" style="color: var(--gray-500)">Todavía no hay visitas en garantía cargadas a un proyecto.</td></tr>
                     @endforelse
                 </tbody>
             </table>
-            <div style="padding: 8px 14px 12px; font-size: 12px; color: var(--gray-500)">En coral, los que bajaron más de 2 puntos. Lo que se cobra fuera de garantía es ingreso, no costo.</div>
+            <div style="padding: 8px 14px 12px; font-size: 12px; color: var(--gray-500)">En ámbar, los que bajaron más de 2 puntos; en coral, los que quedan en pérdida. Lo que se cobra fuera de garantía es ingreso, no costo.</div>
         </section>
 
         <div class="tq-sv-dos">
@@ -51,7 +52,7 @@
                 @forelse ($i['repetidos'] as $r)
                     <div style="display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--tq-borde, var(--gray-100)); font-size: 13px">
                         <span style="flex: 1"><b style="font-family: ui-monospace, monospace">{{ $r['serie'] }}</b> · {{ \Illuminate\Support\Str::limit($r['descripcion'], 34) }} · {{ $r['instalada_en'] ?? $r['razon_social'] }}<br>
-                            <span style="color: {{ $coral }}; font-weight: 600">{{ $r['fallas'] }} fallas</span>@if ($r['accion'])<span style="color: var(--gray-500)"> · decidido: {{ $r['accion'] === 'cambiar' ? 'cambiar el equipo' : 'reclamar al fabricante' }}</span>@endif</span>
+                            <span style="color: {{ $ambar }}; font-weight: 600">{{ $r['fallas'] }} fallas</span>@if ($r['accion'])<span style="color: var(--gray-500)"> · decidido: {{ $r['accion'] === 'cambiar' ? 'cambiar el equipo' : 'reclamar al fabricante' }}</span>@endif</span>
                         @unless ($r['accion'])
                             {{ ($this->decidirAction)(['serie' => $r['id'], 'accion' => 'reclamar']) }}
                             {{ ($this->decidirAction)(['serie' => $r['id'], 'accion' => 'cambiar']) }}
@@ -69,7 +70,7 @@
                     <div><div style="color: var(--gray-500)">Mejor técnico</div><div style="font-size: 15px; font-weight: 700">{{ $s['tecnicos'][0]['tecnico'] ?? '—' }} {{ isset($s['tecnicos'][0]) ? '· '.$s['tecnicos'][0]['promedio'] : '' }}</div></div>
                 </div>
                 @foreach ($s['tecnicos'] as $tc)<div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--tq-borde, var(--gray-100))"><span>{{ $tc['tecnico'] }}</span><span>{{ $tc['promedio'] }} · {{ $tc['n'] }} {{ $tc['n'] === 1 ? 'respuesta' : 'respuestas' }}</span></div>@endforeach
-                <div style="margin-top: 10px; color: {{ count($s['bajas']) > 0 ? $coral : 'var(--gray-500)' }}">Clientes con nota baja (≤ 2): {{ count($s['bajas']) }}{{ count($s['bajas']) > 0 ? ' · avisados a Gerencia' : '' }}</div>
+                <div style="margin-top: 10px; color: {{ count($s['bajas']) > 0 ? $ambar : 'var(--gray-500)' }}">Clientes con nota baja (≤ 2): {{ count($s['bajas']) }}{{ count($s['bajas']) > 0 ? ' · avisados a Gerencia' : '' }}</div>
                 @foreach ($s['bajas'] as $b)<div style="color: var(--gray-500)"><a href="{{ \App\Modules\Erp\Postventa\Filament\Pages\FichaTicket::getUrl(['ticket' => $b['id']]) }}" wire:navigate>{{ $b['codigo'] }}</a> · {{ $b['razon_social'] }} · {{ $b['encuesta_nota'] }}/5 {{ $b['encuesta_comentario'] ? '«'.$b['encuesta_comentario'].'»' : '' }}</div>@endforeach
             </section>
         </div>

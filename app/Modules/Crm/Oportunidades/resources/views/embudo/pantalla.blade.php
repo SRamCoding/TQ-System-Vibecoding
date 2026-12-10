@@ -137,7 +137,7 @@
                             </span>
                             <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
                                 <span style="font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums">{{ $p['montoTexto'] ?? '' }}</span>
-                                @if ($p['plazo'])<span style="font-size: 12px; font-weight: 600; color: {{ $p['plazo']['urgente'] ? 'var(--tq-e-coral)' : 'var(--tq-e-suave)' }}">{{ $p['plazo']['texto'] }}</span>@endif
+                                @if ($p['plazo'])<span style="font-size: 12px; font-weight: 600; color: {{ $p['plazo']['vencido'] ? 'var(--tq-e-coral)' : ($p['plazo']['urgente'] ? 'var(--warning-600)' : 'var(--tq-e-suave)') }}">{{ $p['plazo']['texto'] }}</span>@endif
                                 <span style="font-size: 12px; color: {{ $p['esperaUrgente'] ? 'var(--tq-e-coral)' : 'var(--tq-e-suave)' }}">{{ $p['espera'] }}</span>
                             </span>
                         </div>

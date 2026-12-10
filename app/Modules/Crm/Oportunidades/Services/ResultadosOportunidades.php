@@ -116,7 +116,8 @@ final readonly class ResultadosOportunidades
 
     /**
      * Metas por ejecutivo del periodo (la del trimestre; el año suma sus trimestres y el mes es un tercio del trimestre)
-     * contra lo ganado (monto de las ganadas con cierre en el periodo): verde cumplida, ámbar 50 % o más, coral menos.
+     * contra lo ganado (monto de las ganadas con cierre en el periodo): verde cumplida, ámbar si falta (observación 18.4:
+     * ir bajo la meta no es una pérdida, nunca coral).
      *
      * @return list<array{id: int, nombre: string, iniciales: string, meta: string, ganado: string, porcentaje: int, falta: string, tono: string}>
      */
@@ -140,7 +141,7 @@ final readonly class ResultadosOportunidades
             $partes = preg_split('/\s+/', trim($u->name)) ?: [];
             $filas[] = ['id' => (int) $u->id, 'nombre' => $u->name, 'iniciales' => mb_strtoupper(mb_substr($partes[0] ?? '', 0, 1).mb_substr($partes[1] ?? '', 0, 1)),
                 'meta' => $meta, 'ganado' => $g, 'porcentaje' => $pct, 'falta' => bccomp($g, $meta, 2) >= 0 ? '0.00' : bcsub($meta, $g, 2),
-                'tono' => $pct >= 100 ? 'verde' : ($pct >= 50 ? 'ambar' : 'coral')];
+                'tono' => $pct >= 100 ? 'verde' : 'ambar'];
         }
 
         return $filas;

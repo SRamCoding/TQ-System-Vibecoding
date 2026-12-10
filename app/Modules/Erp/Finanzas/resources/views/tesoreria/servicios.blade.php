@@ -21,7 +21,7 @@
                         <span class="tq-fz-sub {{ $sv['este_mes'] ? 'tq-fz-azul' : '' }}">{{ $sv['proximo'] ? 'Próximo pago '.$sv['proximo'] : 'Sin pagos pendientes' }}</span>
                     </div>
                     <div class="tq-fz-fila">
-                        <span class="tq-fz-sub {{ $sv['dias'] < \App\Modules\Erp\Finanzas\Services\TesoreriaService::DIAS_SERVICIO ? 'tq-fz-coral' : '' }}">Contrato hasta el {{ $sv['hasta'] }}{{ $sv['ultima_orden'] ? ' · última orden '.$sv['ultima_orden'] : '' }}</span>
+                        <span class="tq-fz-sub {{ $sv['dias'] < 0 ? 'tq-fz-coral' : ($sv['dias'] < \App\Modules\Erp\Finanzas\Services\TesoreriaService::DIAS_SERVICIO ? 'tq-fz-ambar' : '') }}">Contrato hasta el {{ $sv['hasta'] }}{{ $sv['ultima_orden'] ? ' · última orden '.$sv['ultima_orden'] : '' }}</span>
                         @if ($puede && $sv['proximo'])<button type="button" class="tq-fz-boton" wire:click="mountAction('orden', { servicio: {{ $sv['id'] }} })">Orden del periodo</button>@endif
                     </div>
                 </article>

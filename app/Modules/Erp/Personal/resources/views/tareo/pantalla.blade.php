@@ -55,6 +55,8 @@
             .tq-tr-nombre { font-weight: 600; line-height: 1.2; }
             .tq-tr-etiqueta { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 0 0.45rem; border-radius: 9999px; border: 1px solid var(--tq-tr-borde); color: var(--tq-tr-suave); white-space: nowrap; }
             .tq-tr-etiqueta[data-tono="coral"] { border-color: var(--tq-tr-coral); color: var(--tq-tr-coral); }
+            .tq-tr-etiqueta[data-tono="ambar"] { border-color: var(--tq-tr-ambar); color: var(--tq-tr-ambar); }
+            .tq-tr-ambar { color: var(--tq-tr-ambar) !important; }
             .tq-tr-etiqueta[data-tono="acento"] { border-color: var(--tq-tr-acento); color: var(--tq-tr-acento); }
             .tq-tr-celda { width: 3.6rem; padding: 0.3rem 0.35rem; border-radius: 0.4rem; border: 1px solid transparent; background: transparent; text-align: center; font-variant-numeric: tabular-nums; }
             .tq-tr-celda:hover:not([readonly]) { border-color: var(--tq-tr-borde); }
@@ -112,7 +114,7 @@
                     <span class="tq-tr-barra"><span class="tq-tr-lleno" style="width: {{ min(100, $d['manoDeObra']['porcentaje']) }}%" @if ($d['manoDeObra']['porcentaje'] > 100) data-pasa @endif></span></span>
                     <span class="tq-tr-suave" style="font-size: 0.75rem">{{ $soles($d['manoDeObra']['gastado']) }} de {{ $soles($d['manoDeObra']['presupuestado']) }}</span>
                 </div>
-                <div class="tq-tr-cifra"><span class="tq-tr-cifra-titulo">Personas tareadas</span><span @class(['tq-tr-cifra-valor', 'tq-tr-coral' => $d['tareadas'] < $d['asignadas']])>{{ $d['tareadas'] }} de {{ $d['asignadas'] }}</span></div>
+                <div class="tq-tr-cifra"><span class="tq-tr-cifra-titulo">Personas tareadas</span><span @class(['tq-tr-cifra-valor', 'tq-tr-ambar' => $d['tareadas'] < $d['asignadas']])>{{ $d['tareadas'] }} de {{ $d['asignadas'] }}</span></div>
             </section>
 
             <div class="tq-tr-selectores">
@@ -224,7 +226,7 @@
                                                     <span class="tq-tr-nombre">{{ $p['nombres'] }}</span>
                                                     <span class="tq-tr-suave" style="font-size: 0.75rem">{{ $p['categoria'] }}</span>
                                                     <span style="display: flex; flex-wrap: wrap; gap: 0.25rem">
-                                                        <span class="tq-tr-etiqueta" @if ($p['pasa']) data-tono="coral" @endif
+                                                        <span class="tq-tr-etiqueta" @if ($p['pasa']) data-tono="ambar" @endif
                                                             title="{{ collect($p['proyectos'])->map(fn ($x) => $x['codigo'].': '.$x['horas'].' h')->implode(' · ') ?: 'Sin horas esta semana' }}">{{ $p['semana_total'] }} de {{ $p['jornada_total'] }} h</span>
                                                         @if ($p['sctr_mal'])<span class="tq-tr-etiqueta" data-tono="coral">Sin habilitación</span>@endif
                                                     </span>

@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Observación 13.7 (MV-125): Servicios recurrentes (antes «Servicios con vigencia»: alquileres, seguros, SCTR,
- * internet). Tarjetas por servicio con su monto por periodo, su próximo pago y el vencimiento del contrato (coral si
- * vence en menos de 30 días) y «Orden del periodo» en la tarjeta.
+ * internet). Tarjetas por servicio con su monto por periodo, su próximo pago y el vencimiento del contrato (ámbar si
+ * vence en menos de 30 días, coral si ya venció) y «Orden del periodo» en la tarjeta.
  */
 final class ServiciosRecurrentes extends Base
 {

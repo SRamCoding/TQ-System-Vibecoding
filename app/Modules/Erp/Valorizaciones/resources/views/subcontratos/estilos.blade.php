@@ -1,9 +1,9 @@
 {{-- Observaciones 6, punto 12: los estilos de Subcontratos (tarjetas, panel y ficha), con los colores del ambiente. --}}
 <style>
     .tq-sc { --tq-sc-sup: var(--tq-superficie, #fff); --tq-sc-elev: var(--tq-superficie-elevada, #fff); --tq-sc-borde: var(--tq-borde, var(--gray-200)); --tq-sc-suave: var(--tq-texto-suave, var(--gray-500));
-        --tq-sc-erp: var(--tq-franja-misionales, #0790A8); --tq-sc-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --tq-sc-pagado: color-mix(in oklch, #3F8F5A calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3F8F5A)); --tq-sc-poraprobar: color-mix(in oklch, #D99A1E calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #D99A1E)); --tq-sc-resto: color-mix(in oklab, var(--tq-sc-suave) 22%, transparent); }
+        --tq-sc-erp: var(--tq-franja-misionales, #0790A8); --tq-sc-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --tq-sc-ambar: color-mix(in oklch, #B45309 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B45309)); --tq-sc-pagado: color-mix(in oklch, #3F8F5A calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3F8F5A)); --tq-sc-poraprobar: color-mix(in oklch, #D99A1E calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #D99A1E)); --tq-sc-resto: color-mix(in oklab, var(--tq-sc-suave) 22%, transparent); }
     .dark .tq-sc { --tq-sc-sup: var(--tq-superficie, #33302B); --tq-sc-elev: var(--tq-superficie-elevada, #3B3832); --tq-sc-borde: var(--tq-borde, #45413A); --tq-sc-suave: var(--tq-texto-suave, #A8ADB4);
-        --tq-sc-erp: var(--tq-franja-misionales, #7FE9FF); --tq-sc-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --tq-sc-pagado: color-mix(in oklch, #7DC48D calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #7DC48D)); --tq-sc-poraprobar: color-mix(in oklch, #F2C66B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C66B)); }
+        --tq-sc-erp: var(--tq-franja-misionales, #7FE9FF); --tq-sc-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --tq-sc-ambar: color-mix(in oklch, #FDBA74 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #FDBA74)); --tq-sc-pagado: color-mix(in oklch, #7DC48D calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #7DC48D)); --tq-sc-poraprobar: color-mix(in oklch, #F2C66B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C66B)); }
     .tq-sc-num { font-variant-numeric: tabular-nums; }
     .tq-sc-suave { color: var(--tq-sc-suave); }
     .tq-sc-cifras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
@@ -29,7 +29,7 @@
     @media (max-width: 1000px) { .tq-sc-grilla { grid-template-columns: minmax(0, 1fr); } }
     .tq-sc-tarjeta { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 16px 22px; border-radius: 16px; background: var(--tq-sc-sup); border: 1px solid var(--tq-sc-borde); cursor: pointer; text-align: left; user-select: none; transition: transform .18s ease, box-shadow .18s ease; }
     .tq-sc-tarjeta::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--tq-sc-erp); }
-    .tq-sc-tarjeta[data-alarma]::before { background: var(--tq-sc-coral); }
+    .tq-sc-tarjeta[data-alarma]::before { background: var(--tq-sc-ambar); } /* observación 18.4: pagar antes de cobrar no es pérdida: ámbar */
     .tq-sc-tarjeta[data-terminado] { opacity: .78; }
     .tq-sc-tarjeta[data-terminado]::before { background: var(--tq-sc-suave); }
     .tq-sc-tarjeta:hover, .tq-sc-tarjeta:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(0 0 0 / .08); outline: none; }
@@ -52,7 +52,7 @@
     .tq-sc-punto { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }
     .tq-sc-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
     .tq-sc-datos b { display: block; font-size: 14px; font-weight: 700; }
-    .tq-sc-aviso { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--tq-sc-coral); }
+    .tq-sc-aviso { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--tq-sc-ambar); }
     .tq-sc-aviso[data-gris] { color: var(--tq-sc-suave); font-weight: 600; }
     .tq-sc-aviso[data-bien] { color: var(--tq-sc-suave); font-weight: 600; }
     .tq-sc-caja { border-radius: 16px; background: var(--tq-sc-sup); border: 1px solid var(--tq-sc-borde); padding: 18px 20px; }

@@ -1977,3 +1977,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la app)
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.5: la flecha muestra u oculta la barra lateral, sin Barra de módulos (MV-159)»
+
+### MV-158 · 2026-12-10 · Rojo solo para pérdidas claras y para lo vencido o bloqueante
+
+- **Ficha:** `fichas/op-plataforma.md` (regla en `docs/convenciones/interfaz.md`, «Qué color lleva un dato»)
+- **Dijo Sebastián:** (observaciones-18, punto 4) «Rojo (coral) solo en dos casos: (1) pérdida clara de dinero: margen
+  negativo, proyecto que ya gastó más de lo que vendió, resultado o utilidad negativos, caja proyectada en negativo; (2)
+  algo vencido o que bloquea: entrega atrasada, certificación vencida, habilitación incompleta, factura vencida sin
+  cobrar.» «Ámbar: falta o se va atrasado frente a una meta o a lo esperado, sin pérdida ni nada vencido …» «Verde: se
+  cumple o se va mejor de lo esperado.» «Gris o el color normal del texto: sin juicio.» «“Ventas del año” del caso pasa
+  a ámbar (cifra, barra y texto); `ResultadosOportunidades`, que hoy pinta coral bajo el 50 % de la meta, pasa a ámbar;
+  la barra del punto 3 es roja solo a la izquierda del 0.»
+- **Decisión:** lo dicho, revisando cada lugar que decide el color de una cifra, barra o insignia (la lista está en la
+  ficha). Lo que vence pronto pero todavía no vence es ámbar. Reemplaza, en lo que toca, las reglas de color anteriores
+  (por ejemplo, la curva de caja bajo el colchón en coral de MV-154 pasa a ámbar; coral solo si el saldo es negativo).
+- **Alcance:** cruza módulos (todo el sistema)
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.4: rojo solo para pérdidas y lo vencido (MV-158)»

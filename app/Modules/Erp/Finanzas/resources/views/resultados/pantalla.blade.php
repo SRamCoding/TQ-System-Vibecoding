@@ -18,7 +18,7 @@
             .tq-mg small { color: var(--g-suave); font-size: 12.5px; }
             .tq-mg i { font-style: normal; font-weight: 700; color: var(--g-suave); }
             .tq-mg i[data-mejora="si"] { color: var(--g-verde); }
-            .tq-mg i[data-mejora="no"] { color: var(--g-coral); }
+            .tq-mg i[data-mejora="no"] { color: var(--g-ambar); }
             .tq-mg b { font-size: 16px; }
             .tq-mg.grande b { font-size: clamp(20px, 2vw, 26px); }
             .tq-mg.grande small { font-size: 15px; }

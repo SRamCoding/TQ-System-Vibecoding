@@ -91,10 +91,11 @@ final class Tickets extends Page implements HasTable
 
                         return $min < 0 ? 'vencido hace '.intdiv(-$min, 60).' h' : intdiv($min, 60).' h '.($min % 60).' min';
                     })
-                    ->color(fn (array $record): ?string => ! in_array($record['estado'], ['resuelto', 'cerrado'], true) && CarbonImmutable::parse($record['vence_at'])->lt($ahora->addHours(4)) ? 'danger' : null),
+                    // Observación 18.4: coral solo si el plazo ya venció; a menos de 4 horas, ámbar.
+                    ->color(fn (array $record): ?string => in_array($record['estado'], ['resuelto', 'cerrado'], true) ? null : (CarbonImmutable::parse($record['vence_at'])->lt($ahora) ? 'danger' : (CarbonImmutable::parse($record['vence_at'])->lt($ahora->addHours(4)) ? 'warning' : null))),
                 TextColumn::make('estado')->label('Estado')->badge()->formatStateUsing(fn (string $state): string => self::ESTADOS[$state])
                     ->color(fn (string $state): string => match ($state) {
-                        'resuelto', 'cerrado' => 'success', 'con_fabricante' => 'info', 'por_cotizar' => 'danger', default => 'warning'
+                        'resuelto', 'cerrado' => 'success', 'con_fabricante' => 'info', default => 'warning'
                     }),
             ])
             ->filters([SelectFilter::make('vista')->label('Ver')->default('abiertos')->options(['abiertos' => 'Abiertos', 'mios' => 'Míos', 'por_vencer' => 'Por vencer SLA', 'fabricante' => 'Con fabricante', 'cerrados' => 'Cerrados'])->query(fn ($q) => $q)])

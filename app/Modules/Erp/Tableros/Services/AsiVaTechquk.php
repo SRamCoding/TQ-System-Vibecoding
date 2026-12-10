@@ -316,9 +316,9 @@ final class AsiVaTechquk
                     $dias = (int) $hoy->diffInDays(CarbonImmutable::parse($g->vencimiento), false);
 
                     return ['celdas' => [$g->codigo.' · '.Str::limit((string) $g->razon_social, 30), (ContratosService::TIPOS_GARANTIA[$g->tipo] ?? $g->tipo).' · '.$g->banco, $n($g->monto),
-                        $dias === 0 ? 'hoy' : "en {$dias} ".($dias === 1 ? 'día' : 'días')], 'url' => self::urlCarta($g), 'tono' => $dias <= 7 ? 'coral' : 'ambar', 'accion' => $dias <= 15 ? 'Renovar' : 'Ver'];
+                        $dias === 0 ? 'hoy' : "en {$dias} ".($dias === 1 ? 'día' : 'días')], 'url' => self::urlCarta($g), 'tono' => 'ambar', 'accion' => $dias <= 15 ? 'Renovar' : 'Ver'];
                 })->all())
-                ->alcance('Cartas fianza vigentes que vencen en los próximos 30 días', 'coral si faltan 7 días o menos', 'cada fila abre el contrato en su pestaña de garantías')->arreglo();
+                ->alcance('Cartas fianza vigentes que vencen en los próximos 30 días', 'en ámbar: por vencer, todavía no vencen', 'cada fila abre el contrato en su pestaña de garantías')->arreglo();
         }
         if ($clave === 'viene-licitaciones') {
             $l = $this->licitacionesEnEvaluacion();

@@ -18,6 +18,7 @@
             .dark .tq-ct { --tq-ct-sup: var(--tq-superficie, #33302B); --tq-ct-elev: var(--tq-superficie-elevada, #3A3731); --tq-ct-borde: var(--tq-borde, #45413A); --tq-ct-suave: var(--tq-texto-suave, #A8ADB4);
                 --tq-ct-acento: var(--tq-franja-misionales, #7FE9FF); --tq-ct-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); }
             .tq-ct-coral { color: var(--tq-ct-coral); font-weight: 600; }
+            .tq-ct-ambar { color: var(--tq-ct-ambar); font-weight: 600; }
             .tq-ct-suave { color: var(--tq-ct-suave); }
             .tq-ct-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
             .tq-ct-cifra { padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--tq-ct-sup); border: 1px solid var(--tq-ct-borde); }
@@ -55,6 +56,7 @@
             .tq-ct-barra-lleno[data-tono="plazo"] { background: var(--tq-ct-acento); }
             .tq-ct-barra-lleno[data-tono="avance"] { background: var(--tq-ct-verde); }
             .tq-ct-barra-lleno[data-tono="coral"] { background: var(--tq-ct-coral); }
+            .tq-ct-barra-lleno[data-tono="ambar"] { background: var(--tq-ct-ambar); }
             .tq-ct-barra-lleno[data-tono="gris"] { background: var(--gray-400); }
             .tq-ct-barra-texto { font-variant-numeric: tabular-nums; }
             .tq-ct-hitos { position: relative; height: 1.6rem; margin: 0.9rem 0.4rem 0; }
@@ -95,7 +97,7 @@
             <div class="tq-ct-cifra" data-cifra="vigentes"><div class="tq-ct-cifra-titulo">Contratos vigentes</div><div class="tq-ct-cifra-valor">{{ $d['cifras']['vigentes'] }}</div></div>
             <div class="tq-ct-cifra" data-cifra="monto"><div class="tq-ct-cifra-titulo">Monto vigente</div><div class="tq-ct-cifra-valor">{{ $soles($d['cifras']['monto']) }}</div></div>
             <div class="tq-ct-cifra" data-cifra="riesgo"><div class="tq-ct-cifra-titulo">Penalidad en riesgo</div><div @class(['tq-ct-cifra-valor', 'tq-ct-coral' => bccomp($d['cifras']['riesgo'], '0', 2) > 0])>{{ $soles($d['cifras']['riesgo']) }}</div></div>
-            <div class="tq-ct-cifra" data-cifra="fianzas"><div class="tq-ct-cifra-titulo">Cartas fianza a 30 días</div><div @class(['tq-ct-cifra-valor', 'tq-ct-coral' => (int) $d['cifras']['fianzas'] > 0])>{{ $d['cifras']['fianzas'] }}</div></div>
+            <div class="tq-ct-cifra" data-cifra="fianzas"><div class="tq-ct-cifra-titulo">Cartas fianza a 30 días</div><div @class(['tq-ct-cifra-valor', 'tq-ct-ambar' => (int) $d['cifras']['fianzas'] > 0])>{{ $d['cifras']['fianzas'] }}</div></div>
             <div class="tq-ct-cifra" data-cifra="garantizado"><div class="tq-ct-cifra-titulo">Garantizado con bancos</div><div class="tq-ct-cifra-valor">{{ $soles($d['cifras']['garantizado']) }}</div></div>
         </section>
 

@@ -167,7 +167,7 @@ final readonly class TablerosService
                 ['titulo' => 'Qué cobro', 'items' => $cobrar->map(fn ($c): array => ['texto' => "{$c->serie_numero} · {$c->razon_social}", 'nota' => self::s($c->saldo).' · vence '.CarbonImmutable::parse($c->vencimiento)->format('d/m/Y'), 'url' => '/cobranzas',
                     'tono' => $c->vencimiento < $hoy->toDateString() ? 'danger' : null])->values()->all()],
                 ['titulo' => 'La caja de los próximos meses', 'items' => array_map(fn (array $f): array => ['texto' => $f['mes'].($f['proyectado'] ? ' (proyectado)' : ''), 'nota' => 'entra '.self::s($f['ingresos']).' · sale '.self::s($f['egresos']).' · neto '.self::s($f['neto']),
-                    'url' => '/caja-bancos', 'tono' => $minimo !== null && $f['mes'] === $minimo['mes'] && (float) $f['neto'] < 0 ? 'danger' : null], $flujo)],
+                    'url' => '/caja-bancos', 'tono' => $minimo !== null && $f['mes'] === $minimo['mes'] && (float) $f['neto'] < 0 ? 'warning' : null], $flujo)],
             ],
         ];
     }
@@ -245,7 +245,7 @@ final readonly class TablerosService
             ],
             'listas' => [
                 ['titulo' => 'Margen por proyecto', 'items' => array_map(fn (array $m): array => ['texto' => $m['texto'], 'nota' => number_format($m['pct'], 1).' %', 'url' => $m['url'], 'tono' => $m['pct'] < 0 ? 'danger' : ($m['pct'] < 10 ? 'warning' : 'success')], $margenes)],
-                ['titulo' => 'Caja', 'items' => array_map(fn (array $f): array => ['texto' => $f['mes'].($f['proyectado'] ? ' (proyectado)' : ''), 'nota' => 'neto '.self::s($f['neto']), 'url' => '/caja-bancos', 'tono' => (float) $f['neto'] < 0 ? 'danger' : null], $flujo)],
+                ['titulo' => 'Caja', 'items' => array_map(fn (array $f): array => ['texto' => $f['mes'].($f['proyectado'] ? ' (proyectado)' : ''), 'nota' => 'neto '.self::s($f['neto']), 'url' => '/caja-bancos', 'tono' => (float) $f['neto'] < 0 ? 'warning' : null], $flujo)], // 18.4: un mes que sale más de lo que entra no es caja negativa
                 ['titulo' => 'Esperan mi firma', 'items' => [
                     ...$porCotizar->map(fn ($c): array => ['texto' => "Cotización {$c->numero} por aprobar", 'url' => '/cotizaciones'])->values()->all(),
                     ...($firmas > 0 ? [['texto' => "{$firmas} órdenes y requerimientos por aprobar", 'url' => '/mis-aprobaciones']] : []),

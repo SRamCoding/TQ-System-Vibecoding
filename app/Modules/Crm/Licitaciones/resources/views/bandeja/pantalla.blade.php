@@ -70,7 +70,7 @@
         .tq-band-obj { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .tq-band-pie { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--b-suave); }
         .tq-band-dias { margin-left: auto; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--b-suave); }
-        .tq-band-dias[data-urgente] { color: var(--b-coral); }
+        .tq-band-dias[data-urgente] { color: var(--warning-600); } /* observación 18.4: por vencer es ámbar, no coral */
         .tq-band-av { width: 24px; height: 24px; border-radius: 50%; background: color-mix(in oklab, var(--b-azul) 18%, var(--b-sup)); color: var(--b-azul); font: 700 10px Inter, sans-serif; display: inline-flex; align-items: center; justify-content: center; flex: none; }
         .tq-band-tag { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
         .tq-band-det { background: var(--b-sup); border: 1px solid var(--b-borde); border-radius: 14px; padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; min-height: 36rem; animation: tq-band-entra .22s ease both; }
@@ -244,7 +244,7 @@
                     @if ($d['linea'])<span class="tq-band-tag" style="background: var(--b-gris-fondo); color: var(--b-suave)">{{ $d['linea'] }}</span>@endif
                     @if (! $d['enBandeja'])<span class="tq-band-tag" style="background: var(--b-gris-fondo); color: var(--b-suave)">Fuera de tu bandeja · {{ $d['fueraPor'] }}</span>@endif
                     @if ($d['dias'] !== null)
-                        <span style="margin-left: auto"><span class="tq-band-tag" style="background: {{ $d['urgente'] || $d['dias'] < 0 ? 'var(--b-coral-fondo)' : 'var(--b-gris-fondo)' }}; color: {{ $d['urgente'] || $d['dias'] < 0 ? 'var(--b-coral)' : 'var(--b-suave)' }}">{{ $d['dias'] < 0 ? 'Presentación vencida' : ($d['dias'] === 0 ? 'Presentación hoy' : 'Presentación en '.$dias($d['dias'])) }}</span></span>
+                        <span style="margin-left: auto"><span class="tq-band-tag" style="background: {{ $d['dias'] < 0 ? 'var(--b-coral-fondo)' : ($d['urgente'] ? 'color-mix(in oklab, var(--warning-500) 14%, transparent)' : 'var(--b-gris-fondo)') }}; color: {{ $d['dias'] < 0 ? 'var(--b-coral)' : ($d['urgente'] ? 'var(--warning-600)' : 'var(--b-suave)') }}">{{ $d['dias'] < 0 ? 'Presentación vencida' : ($d['dias'] === 0 ? 'Presentación hoy' : 'Presentación en '.$dias($d['dias'])) }}</span></span>
                     @endif
                 </div>
                 <div style="font-size: 20px; font-weight: 700; line-height: 1.3">{!! $marcar($d['objeto'], $d['coincide']) !!}</div>

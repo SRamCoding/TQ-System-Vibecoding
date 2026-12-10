@@ -26,7 +26,7 @@ final readonly class TesoreriaService
     /** Un fondo abierto hace más de estos días se marca en coral. */
     public const int DIAS_FONDO = 15;
 
-    /** Un servicio cuyo contrato vence en menos de estos días se marca en coral. */
+    /** Un servicio cuyo contrato vence en menos de estos días se marca en ámbar (en coral solo si ya venció: observación 18.4). */
     public const int DIAS_SERVICIO = 30;
 
     private static function hoy(): CarbonImmutable
@@ -276,7 +276,7 @@ final readonly class TesoreriaService
                 'monto' => (string) $s->monto_periodo, 'periodicidad' => $s->periodicidad, 'proximo' => $sinMas || $proximo->greaterThan($hasta) ? null : $proximo->format('d/m/Y'),
                 'este_mes' => ! $sinMas && $proximo->lessThanOrEqualTo($hasta) && $proximo->format('Y-m') === $hoy->format('Y-m'),
                 'hasta' => $hasta->format('d/m/Y'), 'dias' => $dias, 'ultima_orden' => $s->ultima_orden ? CarbonImmutable::parse($s->ultima_orden)->format('d/m/Y') : null,
-                'tono' => $dias < self::DIAS_SERVICIO ? 'coral' : ($dias < 60 ? 'ambar' : 'azul')];
+                'tono' => $dias < 0 ? 'coral' : ($dias < 60 ? 'ambar' : 'azul')];
         })->all();
     }
 

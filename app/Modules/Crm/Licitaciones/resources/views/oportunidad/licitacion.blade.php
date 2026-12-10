@@ -1,7 +1,7 @@
 {{--
     MV-076 (observación 7.3): la pestaña «Licitación» de la oportunidad como el lienzo «A · Ruta por pasos»
     (`docs/vibe/pedidos/lienzos/postulacion/Main.dc.html`; la oferta, `Oferta.dc.html`). Cabecera con tipo, etapa y
-    nomenclatura, objeto, entidad y valor referencial, la cuenta regresiva a la presentación (coral a menos de 5 días) y
+    nomenclatura, objeto, entidad y valor referencial, la cuenta regresiva a la presentación (ámbar a menos de 5 días, coral si venció) y
     «Listo para presentar N %». A la izquierda, los ocho pasos (check turquesa si está hecho, número azul resaltado si es
     el actual, gris si falta); a la derecha, el contenido del paso elegido. Recibe lo de `LicitacionDeOportunidad::render()`.
 --}}
@@ -34,7 +34,8 @@
         .tq-pos-av { width: 24px; height: 24px; border-radius: 50%; background: color-mix(in oklab, var(--pos-azul) 18%, var(--pos-sup)); color: var(--pos-azul); font: 700 10px Inter, sans-serif; display: inline-flex; align-items: center; justify-content: center; flex: none; }
         .tq-pos-cab { padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
         .tq-pos-cuenta { text-align: center; padding: 8px 18px; border-radius: 12px; background: var(--pos-gris-fondo); color: var(--pos-suave); }
-        .tq-pos-cuenta[data-urgente] { background: var(--pos-coral-fondo); color: var(--pos-coral); }
+        .tq-pos-cuenta[data-urgente] { background: var(--pos-ambar-fondo); color: var(--pos-ambar); }
+        .tq-pos-cuenta[data-vencido] { background: var(--pos-coral-fondo); color: var(--pos-coral); }
         .tq-pos-barra { height: 8px; background: var(--pos-linea); border-radius: 99px; margin-top: 6px; }
         .tq-pos-barra > span { display: block; height: 8px; background: var(--pos-turquesa); border-radius: 99px; }
         .tq-pos-cuerpo { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -72,6 +73,7 @@
         .tq-pos-bajar .tq-pos-pista > span { display: block; height: 10px; border-radius: 99px; }
         .tq-pos-bajar [data-tono="verde"] { background: var(--pos-verde); color: var(--pos-verde); }
         .tq-pos-bajar [data-tono="ambar"] { background: var(--pos-ambar); color: var(--pos-ambar); }
+        .tq-pos-bajar [data-tono="gris"] { background: var(--pos-suave); color: var(--pos-suave); }
         .tq-pos-bajar [data-tono="coral"] { background: var(--pos-coral); color: var(--pos-coral); }
         .tq-pos-bajar b[data-tono] { background: none; width: 120px; text-align: right; white-space: nowrap; }
         .tq-pos-consulta { border: 1px solid var(--pos-linea); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
@@ -94,7 +96,7 @@
             <div class="tq-pos-sub">{{ $entidad }} · {{ $soles($l->valor_referencial) }} valor referencial</div>
         </div>
         @if ($presentacion !== null && ! $cerrada && $l->estado->value !== 'presentada')
-            <div class="tq-pos-cuenta" @if ($urgente) data-urgente @endif>
+            <div class="tq-pos-cuenta" @if ($diasPresentacion !== null && $diasPresentacion < 0) data-vencido @elseif ($urgente) data-urgente @endif>
                 <div style="font-size: 12px; font-weight: 600">Presentación</div>
                 <div style="font-size: 26px; font-weight: 700">{{ $diasPresentacion < 0 ? 'Venció' : ($diasPresentacion === 0 ? 'Hoy' : ($diasPresentacion === 1 ? '1 día' : $diasPresentacion.' días')) }}</div>
                 <div style="font-size: 12px">{{ str_replace('.', '', $presentacion->locale('es')->translatedFormat('D d M')) }} · 23:59</div>
@@ -266,7 +268,7 @@
                                     <div class="tq-pos-cifra">Precio ofertado (con IGV)
                                         <x-filament::input.wrapper prefix="S/" style="margin-top: 4px; max-width: 12rem"><x-filament::input type="text" inputmode="decimal" wire:model.live.debounce.400ms="precio" aria-label="Precio ofertado" :disabled="! $puede" /></x-filament::input.wrapper>
                                     </div>
-                                    <div class="tq-pos-cifra">Margen<b style="color: {{ $margen !== null && (float) $margen >= 0 ? 'var(--pos-verde)' : 'var(--pos-coral)' }}">{{ $margen === null ? '—' : $margen.' %' }}</b></div>
+                                    <div class="tq-pos-cifra">Margen<b style="color: {{ $margen === null ? 'inherit' : ((float) $margen >= 0 ? 'var(--pos-verde)' : 'var(--pos-coral)') }}">{{ $margen === null ? '—' : $margen.' %' }}</b></div>
                                     <div class="tq-pos-cifra">Sobre el valor referencial<b>{{ $sobreVr === null ? '—' : $sobreVr.' %' }}</b></div>
                                     @if ($puede)<x-filament::button wire:click="guardarOferta" icon="heroicon-o-check">Guardar oferta</x-filament::button>@endif
                                 </div>

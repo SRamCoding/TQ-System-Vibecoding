@@ -36,7 +36,7 @@ final readonly class PostulacionService
         5 => 'Oferta económica', 6 => 'Paquete para el SEACE', 7 => 'Presentar en el SEACE', 8 => 'Resultado',
     ];
 
-    /** A menos de estos días, la cuenta regresiva y los plazos van en coral. */
+    /** A menos de estos días, la cuenta regresiva y los plazos van en ámbar; en coral solo si ya vencieron (observación 18.4). */
     public const int DIAS_URGENTE = 5;
 
     /** El buscador público del SEACE: el sistema solo lo abre; la persona entra con su certificado, usuario y clave. */
@@ -224,10 +224,11 @@ final readonly class PostulacionService
                 $precio = str_ends_with($etiqueta, '(tu oferta)') && $precioActual !== null ? $precioActual : bcdiv(bcmul($vr, (string) $pct, 4), '100', 2);
                 $margen = $this->margenDe($oferta, $precio);
                 $tono = match (true) {
-                    $margen === null => 'coral',
+                    // Observación 18.4: coral solo si a ese precio se pierde; bajo el mínimo pero positivo, ámbar.
+                    $margen === null => 'gris',
+                    bccomp($margen, '0', 1) < 0 => 'coral',
                     bccomp($margen, $minimo, 1) >= 0 => 'verde',
-                    bccomp($margen, bcdiv($minimo, '2', 1), 1) >= 0 => 'ambar',
-                    default => 'coral',
+                    default => 'ambar',
                 };
                 $filas[] = ['etiqueta' => $etiqueta, 'porcentaje' => (string) $pct, 'margen' => $margen, 'tono' => $tono, 'ancho' => (int) max(4, min(100, round((float) ($margen ?? 0) * 3)))];
             }

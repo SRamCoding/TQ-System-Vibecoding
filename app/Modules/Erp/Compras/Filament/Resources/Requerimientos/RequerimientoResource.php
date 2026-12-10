@@ -121,7 +121,7 @@ final class RequerimientoResource extends Resource
                         TextEntry::make('ultimo')->label('Último precio')->fontFamily('mono')
                             ->state(fn (RequerimientoLinea $record): string => self::ultimo($record)['texto'])
                             ->helperText(fn (RequerimientoLinea $record): ?string => self::ultimo($record)['nota'])
-                            ->color(fn (RequerimientoLinea $record): ?string => self::ultimo($record)['alerta'] ? 'danger' : null),
+                            ->color(fn (RequerimientoLinea $record): ?string => self::ultimo($record)['alerta'] ? 'warning' : null), // observación 18.4: aviso, no pérdida
                     ]),
                 ]),
             Section::make('Cómo queda cada partida')->columnSpanFull()->schema([

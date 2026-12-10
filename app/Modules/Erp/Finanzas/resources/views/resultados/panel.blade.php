@@ -1,6 +1,6 @@
 {{--
     MV-140: «Del margen presupuestado al real». Tres cifras (presupuestado, real o al terminar, diferencia), «Dónde se fue
-    el margen» causa por causa con su barra (lo que se llevó en coral, lo que sumó en verde), la cuenta completa al pie
+    el margen» causa por causa con su barra (lo que se llevó en ámbar, o en coral si el proyecto pierde: observación 18.4; lo que sumó en verde), la cuenta completa al pie
     y los botones «Abrir el proyecto» y «Anotar lo aprendido» (con el proyecto y la causa más grande ya puestos).
 --}}
 @php
@@ -8,6 +8,7 @@
     $pc = fn (?string $v) => $v === null ? '—' : ((float) $v < 0 ? '−' : '').number_format(abs((float) $v), 1).' %';
     $max = max(1, ...array_map(fn ($f) => abs((float) $f['monto']), $c['filas'] ?: [['monto' => 1]]));
     $terminado = $p['margen']['estado'] === 'terminado';
+    $malo = $p['margen']['tono'] === 'coral' ? 'coral' : 'ambar';
     $mayor = collect($c['filas'])->filter(fn ($f) => (float) $f['monto'] > 0)->first();
     $causaLeccion = match ($mayor['tipo'] ?? null) { 'penalidad' => 'plazo', 'partida' => 'metrado', default => 'otro' };
 @endphp
@@ -31,7 +32,7 @@
     <div class="tq-rp-tres">
         <div><span>Presupuestado</span><b>{{ $pc($c['presupuestado_pct']) }}</b><small>{{ $s($c['presupuestado']) }}</small></div>
         <div><span>{{ $terminado ? 'Real final' : 'Al terminar (proyectado)' }}</span><b class="tq-g-num" data-tono="{{ $p['margen']['tono'] }}">{{ $pc($c['final_pct']) }}</b><small>{{ $s($c['final']) }}@unless ($terminado) · hoy {{ $pc($p['margen']['hoy']) }}@endunless</small></div>
-        <div><span>Diferencia</span><b class="tq-g-num" data-tono="{{ (float) $c['diferencia'] < 0 ? 'coral' : 'verde' }}">{{ $s($c['diferencia']) }}</b><small>{{ (float) $c['diferencia'] < 0 ? 'se fue del margen' : 'sumó al margen' }}</small></div>
+        <div><span>Diferencia</span><b class="tq-g-num" data-tono="{{ (float) $c['diferencia'] < 0 ? $malo : 'verde' }}">{{ $s($c['diferencia']) }}</b><small>{{ (float) $c['diferencia'] < 0 ? 'se fue del margen' : 'sumó al margen' }}</small></div>
     </div>
     <section style="display: flex; flex-direction: column">
         <span class="tq-g-et" style="margin-bottom: 4px">Dónde se fue el margen</span>
@@ -39,8 +40,8 @@
             @php($sale = (float) $f['monto'] > 0)
             <div class="tq-rp-causa">
                 <span>{{ $f['nombre'] }}@if ($f['tipo'] === 'penalidad' && ! $terminado) <span class="tq-g-etiqueta">proyectado</span>@endif</span>
-                <b class="tq-g-num n" data-tono="{{ $sale ? 'coral' : 'verde' }}">{{ $sale ? '− ' : '+ ' }}{{ $s(abs((float) $f['monto'])) }}</b>
-                <span class="tq-g-barra" data-tono="{{ $sale ? 'coral' : 'verde' }}"><span style="width: {{ max(2, abs((float) $f['monto']) / $max * 100) }}%"></span></span>
+                <b class="tq-g-num n" data-tono="{{ $sale ? $malo : 'verde' }}">{{ $sale ? '− ' : '+ ' }}{{ $s(abs((float) $f['monto'])) }}</b>
+                <span class="tq-g-barra" data-tono="{{ $sale ? $malo : 'verde' }}"><span style="width: {{ max(2, abs((float) $f['monto']) / $max * 100) }}%"></span></span>
             </div>
         @empty
             <p class="tq-g-vacio">El margen va como se presupuestó.</p>

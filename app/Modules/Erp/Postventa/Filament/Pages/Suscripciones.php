@@ -63,7 +63,7 @@ final class Suscripciones extends Page implements HasTable
                 TextColumn::make('costo_mensual')->label('Costo mensual')->alignEnd()->fontFamily('mono')->formatStateUsing(fn ($state): string => number_format((float) $state, 2))
                     ->description(fn (array $record): string => "margen {$record['margen']} %"),
                 TextColumn::make('disponibilidad_real')->label('Disponibilidad')->formatStateUsing(fn ($state, array $record): string => "{$state} % / meta {$record['disponibilidad_meta']} %")
-                    ->color(fn (array $record): ?string => (float) $record['disponibilidad_real'] < (float) $record['disponibilidad_meta'] ? 'danger' : 'success'),
+                    ->color(fn (array $record): ?string => (float) $record['disponibilidad_real'] < (float) $record['disponibilidad_meta'] ? 'warning' : 'success'), // observación 18.4: bajo la meta, ámbar
                 TextColumn::make('renovacion')->label('Renueva')->date('d/m/Y'),
             ]);
     }

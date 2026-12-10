@@ -76,7 +76,8 @@ final class MetasEmpresa
             if ($m->clave === 'ventas') {
                 $actual = $m->linea === null ? (float) $delAnio['vendido'] : $this->vendidoDeLinea($anio, (int) $m->linea_solucion_id);
                 $esperado = $meta * $fraccion;
-                $tono = $actual >= $esperado ? 'verde' : ($actual >= $esperado * 0.85 ? 'ambar' : 'coral');
+                // Observación 18.4: ir bajo lo esperado no es una pérdida: ámbar, nunca coral.
+                $tono = $actual >= $esperado ? 'verde' : 'ambar';
 
                 return [...$base, 'medible' => true, 'actual' => (string) $actual, 'barra' => $meta > 0 ? min(100, $actual / $meta * 100) : 0, 'marca' => round($fraccion * 100, 1), 'tono' => $tono,
                     'nota' => number_format($meta > 0 ? $actual / $meta * 100 : 0, 0).' % de la meta · lo esperado a hoy '.number_format($fraccion * 100, 0).' %'];
@@ -88,7 +89,7 @@ final class MetasEmpresa
                 return [...$base, 'medible' => $actual !== null, 'actual' => $actual, 'barra' => $actual === null ? 0 : max(0, min(100, (float) $actual / max(0.1, $meta) * 100)), 'marca' => 100, 'tono' => $tono,
                     'nota' => $actual === null ? 'Sin proyectos de este tipo en el año' : ((float) $actual < $meta ? 'faltan '.number_format($meta - (float) $actual, 1).' puntos' : 'meta alcanzada')];
             }
-            $tono = $dias === null ? '' : ($dias <= $meta ? 'verde' : ($dias <= $meta + 15 ? 'ambar' : 'coral'));
+            $tono = $dias === null ? '' : ($dias <= $meta ? 'verde' : 'ambar');
 
             return [...$base, 'medible' => $dias !== null, 'actual' => $dias === null ? null : (string) $dias, 'barra' => $dias === null ? 0 : min(100, $meta / max(1, $dias) * 100), 'marca' => 100, 'tono' => $tono,
                 'nota' => $dias === null ? 'Todavía no hay cobros para medir' : ($dias <= $meta ? 'se cobra a tiempo' : 'se cobra '.($dias - (int) $meta).' días tarde')];

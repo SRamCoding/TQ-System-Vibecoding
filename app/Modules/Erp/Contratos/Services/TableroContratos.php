@@ -212,7 +212,7 @@ final readonly class TableroContratos
             if ($t['fianza_30'] && $t['estado'] !== 'borrador') {
                 $d = (int) $t['fianza']['dias'];
                 $avisos['fianzas'][] = ['texto' => "La carta fianza de {$t['codigo']} ".($d < 0 ? 'venció hace '.self::dias(-$d) : ($d === 0 ? 'vence hoy' : 'vence en '.self::dias($d))),
-                    'nota' => $t['fianza']['banco'].' · S/ '.number_format((float) $t['fianza']['monto'], 2), 'url' => $url, 'tono' => $d <= 15 ? 'danger' : 'warning'];
+                    'nota' => $t['fianza']['banco'].' · S/ '.number_format((float) $t['fianza']['monto'], 2), 'url' => $url, 'tono' => $d < 0 ? 'danger' : 'warning'];
             }
 
             if ($t['estado'] === 'vigente' && $t['restan'] <= 7) {
@@ -251,7 +251,8 @@ final readonly class TableroContratos
     }
 
     /**
-     * El semáforo de la carta fianza: verde vigente, ámbar a 60 días o menos, coral a 30 o vencida, gris sin carta.
+     * El semáforo de la carta fianza: verde vigente, ámbar a 60 días o menos, coral solo vencida (observación
+     * 18.4: por vencer no es vencido), gris sin carta.
      *
      * @return array{tono: string, texto: string, dias: ?int, banco: ?string, monto: ?string, vence: ?string}
      */
@@ -267,7 +268,7 @@ final readonly class TableroContratos
 
         $d = (int) $hoy->diffInDays($g->vencimiento, false);
 
-        return ['tono' => $d <= 30 ? 'coral' : ($d <= 60 ? 'ambar' : 'verde'),
+        return ['tono' => $d < 0 ? 'coral' : ($d <= 60 ? 'ambar' : 'verde'),
             'texto' => 'Carta fianza '.($d < 0 ? 'vencida hace '.self::dias(-$d) : ($d <= 60 ? 'vence en '.self::dias($d) : 'vence el '.$g->vencimiento->format('d/m/Y'))),
             'dias' => $d, 'banco' => $g->banco, 'monto' => bcadd((string) $g->monto, '0', 2), 'vence' => $g->vencimiento->format('d/m/Y')];
     }

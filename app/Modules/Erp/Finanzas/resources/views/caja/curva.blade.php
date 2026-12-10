@@ -3,7 +3,8 @@
     Techquk y Caja y bancos. Recibe `$curva` (ProyeccionCaja::curva()). La página que la usa tiene la nube «De dónde
     sale» (TieneDeDondeSale) y atiende las claves «mes-Y-m».
     - Tres líneas: Real (continua), Esperado (azul punteada) y Proyectado desde hoy (de puntos). El colchón, una franja
-      coral suave abajo con su línea punteada; el punto de un mes bajo el colchón, en coral; una marca dorada «hoy».
+      ámbar suave abajo con su línea punteada; el punto de un mes bajo el colchón, en ámbar, y en coral solo si el saldo
+      queda en negativo (observación 18.4); una marca dorada «hoy».
     - Línea de tiempo continua entre años (marca tenue con «2026 | 2027»); el mes actual al centro, cinco a cada lado; se
       navega con ‹ ›, arrastrando, deslizando o con la rueda en horizontal, de a un mes; «Hoy» vuelve a centrar.
     - Al pasar por un mes: guía vertical y, debajo, saldo, esperado, diferencia y entra · sale, con su frase. Clic: la nube.
@@ -58,9 +59,9 @@
             const esp = M.map((m, i) => [i, m]).filter(([, m]) => m.esp !== null).map(([i, m]) => [x(i), y(m.esp)])
             const total = M.length * paso, yc = y(this.d.colchon), yBase = H - bot
             let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Saldo en el banco mes a mes"><defs><clipPath id="tqccClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>`
-            s += `<rect x="0" y="${yc}" width="${W}" height="${Math.max(0, yBase - yc)}" fill="var(--cc-coral)" opacity=".08"/>`
-            s += `<line x1="0" x2="${W}" y1="${yc}" y2="${yc}" stroke="var(--cc-coral)" stroke-dasharray="5 4" opacity=".8"/>`
-            s += `<text x="4" y="${yc + 13}" font-size="11" fill="var(--cc-coral)">bajo el colchón · ${this.s(this.d.colchon)}</text>`
+            s += `<rect x="0" y="${yc}" width="${W}" height="${Math.max(0, yBase - yc)}" fill="var(--cc-ambar)" opacity=".08"/>`
+            s += `<line x1="0" x2="${W}" y1="${yc}" y2="${yc}" stroke="var(--cc-ambar)" stroke-dasharray="5 4" opacity=".8"/>`
+            s += `<text x="4" y="${yc + 13}" font-size="11" fill="var(--cc-ambar)">bajo el colchón · ${this.s(this.d.colchon)}</text>`
             if (lo < 0) s += `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--cc-borde)"/>`
             s += `<g clip-path="url(#tqccClip)"><g class="tq-cc-mov" style="transform: translateX(${-this.ini * paso}px)">`
             M.forEach((m, i) => {
@@ -71,7 +72,7 @@
             s += `<path d="${camino(esp)}" fill="none" stroke="var(--cc-azul)" stroke-width="2" stroke-dasharray="6 4"/>`
             s += `<path d="${camino(real)}" fill="none" stroke="var(--cc-texto)" stroke-width="2.4" stroke-linejoin="round"/>`
             s += `<path d="${camino(proy)}" fill="none" stroke="var(--cc-texto)" stroke-width="2.4" stroke-dasharray="1.5 5" stroke-linecap="round"/>`
-            M.forEach((m, i) => { s += `<circle cx="${x(i)}" cy="${y(m.saldo)}" r="${m.bajo ? 5 : 3.2}" fill="${m.bajo ? 'var(--cc-coral)' : 'var(--cc-texto)'}"/>` })
+            M.forEach((m, i) => { s += `<circle cx="${x(i)}" cy="${y(m.saldo)}" r="${m.bajo ? 5 : 3.2}" fill="${m.saldo < 0 ? 'var(--cc-coral)' : (m.bajo ? 'var(--cc-ambar)' : 'var(--cc-texto)')}"/>` })
             s += `<circle cx="${hoyP[0]}" cy="${hoyP[1]}" r="4.5" fill="var(--cc-oro)"/>`
             s += `<line class="tq-cc-guia" x1="0" x2="0" y1="${top}" y2="${yBase}" stroke="var(--cc-suave)" stroke-dasharray="2 3" opacity="0"/>`
             M.forEach((m, i) => { s += `<rect data-i="${i}" x="${i * paso}" y="0" width="${paso}" height="${H}" fill="transparent" style="cursor: pointer"><title>${m.frase.replace(/"/g, '&quot;')}</title></rect>` })
@@ -90,9 +91,9 @@
 @endonce
 <div class="tq-cc" x-data="tqCurvaCaja(@js($curva))" x-init="iniciar()" wire:ignore>
     <style>
-        .tq-cc { --cc-texto: var(--g-texto, #1F1B16); --cc-suave: var(--g-suave, #716B62); --cc-borde: var(--g-borde, #E8E3D9); --cc-azul: var(--primary-600, #2F4FC9); --cc-coral: #C2532F; --cc-verde: #2F7D4F; --cc-oro: #B8892B;
+        .tq-cc { --cc-texto: var(--g-texto, #1F1B16); --cc-suave: var(--g-suave, #716B62); --cc-borde: var(--g-borde, #E8E3D9); --cc-azul: var(--primary-600, #2F4FC9); --cc-coral: #C2532F; --cc-ambar: #B45309; --cc-verde: #2F7D4F; --cc-oro: #B8892B;
             display: flex; flex-direction: column; gap: 10px; color: var(--cc-texto); }
-        .dark .tq-cc { --cc-texto: var(--g-texto, #F3EFE8); --cc-suave: var(--g-suave, #ABA59B); --cc-borde: var(--g-borde, #46413A); --cc-azul: var(--primary-400, #9DB5FF); --cc-coral: #F87171; --cc-verde: #8FD3A5; --cc-oro: #E3B95C; }
+        .dark .tq-cc { --cc-texto: var(--g-texto, #F3EFE8); --cc-suave: var(--g-suave, #ABA59B); --cc-borde: var(--g-borde, #46413A); --cc-azul: var(--primary-400, #9DB5FF); --cc-coral: #F87171; --cc-ambar: #FDBA74; --cc-verde: #8FD3A5; --cc-oro: #E3B95C; }
         .tq-cc-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
         .tq-cc-ley { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--cc-suave); }
         .tq-cc-ley span { display: inline-flex; align-items: center; gap: 6px; }
@@ -100,8 +101,9 @@
         .tq-cc-nav { display: inline-flex; gap: 6px; }
         .tq-cc-nav button { border: 1px solid var(--cc-borde); background: transparent; color: inherit; border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .tq-cc-nav button:disabled { opacity: .35; cursor: default; }
-        .tq-cc-alerta { color: var(--cc-coral); font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
-        .tq-cc-alerta::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cc-coral); flex: none; transform: translateY(-1px); }
+        .tq-cc-alerta { color: var(--cc-ambar); font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+        .tq-cc-alerta::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; transform: translateY(-1px); }
+        .tq-cc-alerta[data-tono="coral"] { color: var(--cc-coral); }
         .tq-cc-lienzo { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .tq-cc-lienzo svg { display: block; width: 100%; overflow: visible; }
         .tq-cc-flecha { position: absolute; top: 40%; transform: translateY(-50%); z-index: 2; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--cc-borde); background: var(--g-sup, white); color: inherit; font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
@@ -115,7 +117,7 @@
         .tq-cc-dato { border: 1px solid var(--cc-borde); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
         .tq-cc-dato span { font-size: 11.5px; color: var(--cc-suave); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
         .tq-cc-dato b { font-size: 17px; font-variant-numeric: tabular-nums; }
-        .tq-cc-dato b[data-tono="verde"] { color: var(--cc-verde); } .tq-cc-dato b[data-tono="coral"] { color: var(--cc-coral); }
+        .tq-cc-dato b[data-tono="verde"] { color: var(--cc-verde); } .tq-cc-dato b[data-tono="coral"] { color: var(--cc-coral); } .tq-cc-dato b[data-tono="ambar"] { color: var(--cc-ambar); }
         .tq-cc-frase { font-size: 14px; margin: 0; }
         .tq-cc-pie { font-size: 12px; color: var(--cc-suave); margin: 0; }
     </style>
@@ -127,7 +129,7 @@
         </div>
         <span class="tq-cc-nav"><button type="button" x-on:click="centrar()" :disabled="ini === inicioHoy()">Hoy</button></span>
     </div>
-    <template x-if="d.alerta"><div class="tq-cc-alerta" x-text="d.alerta"></div></template>
+    <template x-if="d.alerta"><div class="tq-cc-alerta" :data-tono="d.alertaNegativa ? 'coral' : 'ambar'" x-text="d.alerta"></div></template>
     <div class="tq-cc-lienzo" x-ref="lienzo"
         x-on:wheel="rueda($event)" x-on:pointerdown="tocar($event)" x-on:pointermove="arrastrar($event)" x-on:pointerup="soltar($event)" x-on:pointercancel="soltar($event)"
         x-on:keydown.arrow-left.prevent="ir(-1)" x-on:keydown.arrow-right.prevent="ir(1)" tabindex="0" aria-label="La caja mes a mes; flechas para moverte">
@@ -136,10 +138,10 @@
         <div x-ref="svg"></div>
     </div>
     <div class="tq-cc-datos" aria-live="polite">
-        <div class="tq-cc-dato"><span x-text="sel.tipo === 'pasado' ? 'Real al cierre' : (sel.tipo === 'actual' ? 'Hoy' : 'Proyectado')"></span><b x-text="sel.tipo === 'actual' ? s(sel.hoyN) : s(sel.saldo)" :data-tono="sel.bajo ? 'coral' : ''"></b></div>
+        <div class="tq-cc-dato"><span x-text="sel.tipo === 'pasado' ? 'Real al cierre' : (sel.tipo === 'actual' ? 'Hoy' : 'Proyectado')"></span><b x-text="sel.tipo === 'actual' ? s(sel.hoyN) : s(sel.saldo)" :data-tono="(sel.tipo === 'actual' ? sel.hoyN : sel.saldo) < 0 ? 'coral' : (sel.bajo ? 'ambar' : '')"></b></div>
         <div class="tq-cc-dato"><span>Esperado</span><b x-text="sel.esp === null ? '—' : s(sel.esp)"></b></div>
-        <div class="tq-cc-dato"><span x-text="sel.tipo === 'actual' ? 'Diferencia al cierre' : 'Diferencia'"></span><b x-text="sel.dif === null ? '—' : (Math.abs(sel.dif) < 500 ? 'igual' : (sel.dif > 0 ? '+ ' : '− ') + s(Math.abs(sel.dif)))" :data-tono="sel.dif === null || Math.abs(sel.dif) < 500 ? '' : (sel.dif > 0 ? 'verde' : 'coral')"></b></div>
-        <div class="tq-cc-dato"><span>Entra · sale</span><b x-text="s(sel.entraN) + ' · ' + s(sel.saleN)" :data-tono="sel.entraN >= sel.saleN ? 'verde' : 'coral'"></b></div>
+        <div class="tq-cc-dato"><span x-text="sel.tipo === 'actual' ? 'Diferencia al cierre' : 'Diferencia'"></span><b x-text="sel.dif === null ? '—' : (Math.abs(sel.dif) < 500 ? 'igual' : (sel.dif > 0 ? '+ ' : '− ') + s(Math.abs(sel.dif)))" :data-tono="sel.dif === null || Math.abs(sel.dif) < 500 ? '' : (sel.dif > 0 ? 'verde' : 'ambar')"></b></div>
+        <div class="tq-cc-dato"><span>Entra · sale</span><b x-text="s(sel.entraN) + ' · ' + s(sel.saleN)" :data-tono="sel.entraN >= sel.saleN ? 'verde' : 'ambar'"></b></div>
     </div>
     <p class="tq-cc-frase" x-text="sel.frase"></p>
     <p class="tq-cc-pie">Toca un mes para ver qué entra y qué sale. Lo esperado es la foto de la proyección que el sistema guarda el 1 de cada mes.</p>

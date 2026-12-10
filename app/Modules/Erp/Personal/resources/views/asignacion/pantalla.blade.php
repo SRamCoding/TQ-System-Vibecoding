@@ -1,7 +1,7 @@
 {{--
     Observación 6.7 (MV-067): Personal asignado en tarjetas de dos columnas (una en pantallas angostas), una por persona
     activa: arriba su foto o avatar, nombre, «categoría · vínculo» y el SCTR (coral si está vencido o no tiene); debajo sus
-    cuatro semanas como barritas de ocupación (gris en 0 %, normal hasta 100 %, coral «sobreasignado» si pasa). Clic: el
+    cuatro semanas como barritas de ocupación (gris en 0 %, normal hasta 100 %, ámbar «sobreasignado» si pasa: observación 18.4). Clic: el
     detalle en el panel deslizante.
 --}}
 @php($tarjetas = $this->tarjetas())
@@ -33,13 +33,13 @@
             .tq-pa-barra { position: relative; height: 0.45rem; border-radius: 9999px; background: color-mix(in oklab, var(--tq-pa-suave) 22%, transparent); overflow: hidden; }
             .tq-pa-lleno { position: absolute; inset: 0 auto 0 0; border-radius: 9999px; background: var(--tq-pa-acento); transition: width .3s ease; }
             .tq-pa-semana[data-tono="libre"] .tq-pa-lleno { background: var(--gray-400); }
-            .tq-pa-semana[data-tono="sobre"] .tq-pa-lleno { background: var(--tq-pa-coral); }
+            .tq-pa-semana[data-tono="sobre"] .tq-pa-lleno { background: var(--warning-500); }
             .tq-pa-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
             .tq-pa-semana[data-tono="libre"] .tq-pa-pct { color: var(--tq-pa-suave); font-weight: 500; }
-            .tq-pa-semana[data-tono="sobre"] .tq-pa-pct { color: var(--tq-pa-coral); }
+            .tq-pa-semana[data-tono="sobre"] .tq-pa-pct { color: var(--warning-600); }
             .tq-pa-real { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; padding-top: 0.7rem; border-top: 1px dashed var(--tq-pa-borde); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-            .tq-pa-real-aviso { font-size: 0.72rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: 9999px; color: var(--tq-pa-coral); border: 1px solid var(--tq-pa-coral);
-                background: color-mix(in oklab, var(--tq-pa-coral) 10%, transparent); }
+            .tq-pa-real-aviso { font-size: 0.72rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: 9999px; color: var(--warning-600); border: 1px solid var(--warning-500);
+                background: color-mix(in oklab, var(--warning-500) 10%, transparent); }
             .tq-pa-vacio { padding: 2rem; text-align: center; color: var(--tq-pa-suave); }
             @media (prefers-reduced-motion: reduce) { .tq-pa-tarjeta, .tq-pa-lleno { transition: none; } }
         </style>

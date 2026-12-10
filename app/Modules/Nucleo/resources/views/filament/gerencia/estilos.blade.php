@@ -32,7 +32,7 @@
     .tq-g-cifra[data-tono="ambar"] { border-color: color-mix(in oklab, var(--g-ambar) 45%, transparent); }
     .tq-g-cifra[data-tono="verde"] { border-color: color-mix(in oklab, var(--g-verde) 45%, transparent); }
     .tq-g-cifra[data-tono="coral"] :is(b, small) { color: var(--g-coral); }
-    .tq-g-cifra[data-tono="ambar"] small, .tq-g-cifra[data-tono="ambar"] b.tono { color: var(--g-ambar); }
+    .tq-g-cifra[data-tono="ambar"] :is(b, small) { color: var(--g-ambar); } /* observación 18.4: cifra, barra y nota del mismo color */
     .tq-g-cifra[data-tono="verde"] :is(b, small) { color: var(--g-verde); }
     .tq-g-fina { display: block; width: 100%; align-self: stretch; height: 5px; border-radius: 999px; background: var(--g-gris); overflow: hidden; }
     .tq-g-fina > span { display: block; height: 100%; border-radius: inherit; background: color-mix(in oklab, var(--g-texto) 55%, transparent); }

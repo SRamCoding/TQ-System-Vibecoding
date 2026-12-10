@@ -1,4 +1,4 @@
-{{-- La alarma «le pagas más avance del que cobras» (más de 10 puntos: coral) o «sin valorizar al cliente» (gris). --}}
+{{-- La alarma «le pagas más avance del que cobras» (más de 10 puntos: ámbar, observación 18.4) o «sin valorizar al cliente» (gris). --}}
 @php $C = \App\Modules\Erp\Valorizaciones\Filament\Pages\Subcontratos::class; @endphp
 @if ($e['terminado'])
 @elseif ($e['cliente'] === null)

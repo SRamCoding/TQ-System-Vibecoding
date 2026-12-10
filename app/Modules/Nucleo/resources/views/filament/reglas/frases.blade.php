@@ -33,7 +33,7 @@
                             <div class="tq-rg-meta">
                                 <span>
                                     @foreach ($a['anios'] as $x)
-                                        <a href="{{ $x['url'] }}" target="_blank" data-aparte style="color: {{ $x['fijada'] ? 'var(--g-verde)' : 'var(--g-coral)' }}">{{ $x['anio'] }}: {{ $x['fijada'] ? 'fijado' : 'falta' }}</a>@if (! $loop->last) · @endif
+                                        <a href="{{ $x['url'] }}" target="_blank" data-aparte style="color: {{ $x['fijada'] ? 'var(--g-verde)' : 'var(--g-ambar)' }}">{{ $x['anio'] }}: {{ $x['fijada'] ? 'fijado' : 'falta' }}</a>@if (! $loop->last) · @endif
                                     @endforeach
                                 </span>
                             </div>

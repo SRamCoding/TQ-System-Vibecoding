@@ -130,7 +130,7 @@ final readonly class CifrasMien
         $avanceC = ['clave' => 'avance', 'titulo' => 'Avance valorizado', 'valor' => self::pct($avance), 'tono' => $tono,
             'nota' => $diferencia >= 0 ? self::pct($plazo).' del plazo · va '.self::pct($diferencia).' adelante' : number_format(-$diferencia, 0).' puntos detrás del plazo', 'serie' => $serieAvance,
             'panel' => ['titulo' => 'Avance valorizado', 'sub' => 'Jefatura · contratos vigentes de tus proyectos en ejecución',
-                'formula' => 'Lo valorizado (aprobado o facturado) de tus contratos vigentes entre la suma de sus montos vigentes sin IGV: pesa más el contrato más grande. A su lado, el plazo transcurrido pesado igual. Verde si el avance va por delante del plazo; ámbar si va hasta 10 puntos atrás; coral si va más atrás.',
+                'formula' => 'Lo valorizado (aprobado o facturado) de tus contratos vigentes entre la suma de sus montos vigentes sin IGV: pesa más el contrato más grande. A su lado, el plazo transcurrido pesado igual. Verde si el avance va por delante del plazo; ámbar si va detrás.',
                 'cuenta' => 'Valorizado <em>'.self::s($valorizado).'</em> ÷ montos sin IGV <em>'.self::s($base).'</em> <span style="white-space: nowrap">= <em>'.self::pct($avance).'</em></span>',
                 'cuenta2' => 'Plazo transcurrido ponderado: <em>'.self::pct($plazo).'</em>', 'cab' => ['Contrato', 'Monto sin IGV', 'Valorizado', 'Avance', 'Plazo'], 'filas' => $filas,
                 'pie' => ['Total ponderado', self::s($base), self::s($valorizado), self::pct($avance), self::pct($plazo)]]];
@@ -171,7 +171,8 @@ final readonly class CifrasMien
 
     private static function tonoAvance(float $avance, float $plazo): string
     {
-        return $avance >= $plazo ? '' : ($plazo - $avance <= 10 ? 'ambar' : 'coral');
+        // Observación 18.4: ir detrás del plazo no es una pérdida ni algo vencido: ámbar, nunca coral.
+        return $avance >= $plazo ? '' : 'ambar';
     }
 
     /** @return list<array<string, mixed>> */

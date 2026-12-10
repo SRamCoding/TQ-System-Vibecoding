@@ -23,7 +23,7 @@
                 <tbody class="divide-y divide-gray-100 dark:divide-white/5">
                     @foreach ($partidas as $p)
                         <tr><td class="py-1"><span class="font-mono">{{ $p['codigo'] }}</span> {{ $p['nombre'] }}</td><td class="py-1 text-right font-mono">{{ $n($p['presupuestado']) }}</td><td class="py-1 text-right font-mono">{{ $n($p['ejecutado']) }}</td>
-                            <td @class(['py-1 text-right font-mono', 'text-danger-600' => (float) $p['diferencia'] > 0, 'text-success-600' => (float) $p['diferencia'] < 0])>{{ (float) $p['diferencia'] > 0 ? '+' : '' }}{{ $n($p['diferencia']) }}</td></tr>
+                            <td @class(['py-1 text-right font-mono', 'text-warning-600' => (float) $p['diferencia'] > 0, 'text-success-600' => (float) $p['diferencia'] < 0])>{{ (float) $p['diferencia'] > 0 ? '+' : '' }}{{ $n($p['diferencia']) }}</td></tr>
                     @endforeach
                 </tbody>
             </table>

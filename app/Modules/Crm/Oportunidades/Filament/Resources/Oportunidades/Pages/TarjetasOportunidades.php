@@ -48,7 +48,7 @@ final class TarjetasOportunidades extends Page
 
     public const int POR_PAGINA = 24;
 
-    /** Observación 7.1: a menos de estos días, el plazo de la licitación va en coral. */
+    /** Observación 7.1: a menos de estos días, el plazo de la licitación va en ámbar (en coral solo si venció: observación 18.4). */
     public const int DIAS_URGENTE = 5;
 
     protected static string $resource = OportunidadResource::class;
@@ -194,11 +194,11 @@ final class TarjetasOportunidades extends Page
     }
 
     /**
-     * Observación 7.1: el próximo plazo de la licitación, como se lee en la tarjeta («Presentación en 3 días»); coral a
-     * menos de 5 días o vencido.
+     * Observación 7.1: el próximo plazo de la licitación, como se lee en la tarjeta («Presentación en 3 días»); ámbar a
+     * menos de 5 días, coral si ya venció (observación 18.4).
      *
      * @param  array{etapa: string, fecha: CarbonImmutable, dias: int}|null  $hito
-     * @return array{texto: string, urgente: bool, titulo: string}|null
+     * @return array{texto: string, urgente: bool, vencido: bool, titulo: string}|null
      */
     private static function plazo(?array $hito): ?array
     {
@@ -214,12 +214,12 @@ final class TarjetasOportunidades extends Page
             default => "en {$d} días",
         };
 
-        return ['texto' => "{$hito['etapa']} {$cuando}", 'urgente' => $d < self::DIAS_URGENTE, 'titulo' => $hito['etapa'].': '.$hito['fecha']->format('d/m/Y')];
+        return ['texto' => "{$hito['etapa']} {$cuando}", 'urgente' => $d < self::DIAS_URGENTE, 'vencido' => $d < 0, 'titulo' => $hito['etapa'].': '.$hito['fecha']->format('d/m/Y')];
     }
 
     /**
-     * Observación 9.5 (1): la etiqueta del margen: verde con soles y % si pasa el mínimo, coral «margen bajo» si no, gris
-     * «margen por calcular» sin cotización. Sin barrita.
+     * Observación 9.5 (1): la etiqueta del margen: verde con soles y % si pasa el mínimo, «margen bajo» si no (ámbar si
+     * es positivo, coral si es negativo: observación 18.4), gris «margen por calcular» sin cotización. Sin barrita.
      *
      * @param  array{porcentaje: ?string, monto: string, minimo: string, porAprobar: bool, cotizacion: string}|null  $m
      * @return array{texto: string, tono: string, titulo: string}
@@ -235,7 +235,7 @@ final class TarjetasOportunidades extends Page
         $bajo = bccomp($m['porcentaje'], $m['minimo'], 2) < 0;
 
         return $bajo
-            ? ['texto' => "margen bajo · {$pct} %", 'tono' => 'coral', 'titulo' => "Bajo el mínimo de {$minimo} %".($m['porAprobar'] ? ' · la cotización espera aprobación' : ' · la cotización necesita aprobación')." ({$m['cotizacion']})"]
+            ? ['texto' => "margen bajo · {$pct} %", 'tono' => bccomp($m['porcentaje'], '0', 2) < 0 ? 'coral' : 'ambar', 'titulo' => "Bajo el mínimo de {$minimo} %".($m['porAprobar'] ? ' · la cotización espera aprobación' : ' · la cotización necesita aprobación')." ({$m['cotizacion']})"]
             : ['texto' => 'margen S/ '.number_format((float) $m['monto'], 0).' · '.$pct.' %', 'tono' => 'verde', 'titulo' => "Margen previsto de {$m['cotizacion']} (mínimo {$minimo} %)"];
     }
 

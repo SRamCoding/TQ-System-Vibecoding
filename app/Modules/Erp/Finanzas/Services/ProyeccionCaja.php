@@ -292,7 +292,7 @@ final class ProyeccionCaja
         }
 
         return ['meses' => $meses, 'colchon' => $colchon, 'banco' => (float) $this->banco(), 'iHoy' => $iHoy, 'diaFraccion' => round($hoy->day / $hoy->daysInMonth, 3), 'alerta' => $alerta,
-            'alertaMes' => $corto['mes'] ?? null];
+            'alertaMes' => $corto['mes'] ?? null, 'alertaNegativa' => $corto !== null && $corto['saldo'] < 0];
     }
 
     /** La nube «De dónde sale» de un mes (MV-153, boleta): al empezar, lo que entra y lo que sale por grupo, y lo que queda. */

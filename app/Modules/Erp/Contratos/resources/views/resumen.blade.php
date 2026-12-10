@@ -37,7 +37,7 @@
             <dt class="tq-ct-suave">Garantía</dt>
             <dd class="tq-ct-semaforo">
                 <span class="tq-ct-luz" data-tono="{{ $t['fianza']['tono'] }}" aria-hidden="true"></span>
-                <span @class(['font-semibold', 'tq-ct-coral' => $t['fianza']['tono'] === 'coral'])>{{ $t['fianza']['texto'] }}</span>
+                <span @class(['font-semibold', 'tq-ct-coral' => $t['fianza']['tono'] === 'coral', 'tq-ct-ambar' => $t['fianza']['tono'] === 'ambar'])>{{ $t['fianza']['texto'] }}</span>
             </dd>
             @if ($t['fianza']['banco'])
                 <dd class="tq-ct-suave" style="font-size: 0.75rem">{{ $t['fianza']['banco'] }} · {{ $soles($t['fianza']['monto']) }} · vence {{ $t['fianza']['vence'] }}</dd>

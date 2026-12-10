@@ -77,7 +77,7 @@
                     <tbody>
                         @foreach ($perdemos['contra'] as $c)
                             <tr><td>{{ $c['nombre'] }}</td><td style="text-align: end">{{ $c['veces'] }}</td>
-                                <td style="text-align: end; color: {{ $c['masBarato'] !== null && (float) $c['masBarato'] < 0 ? $colores['coral'] : 'inherit' }}">{{ $c['masBarato'] === null ? 'precio desconocido' : ((float) $c['masBarato'] > 0 ? '+'.$c['masBarato'].' % (más caro)' : str_replace('-', '−', $c['masBarato']).' %') }}</td></tr>
+                                <td style="text-align: end; color: {{ $c['masBarato'] !== null && (float) $c['masBarato'] < 0 ? $colores['ambar'] : 'inherit' }}">{{ $c['masBarato'] === null ? 'precio desconocido' : ((float) $c['masBarato'] > 0 ? '+'.$c['masBarato'].' % (más caro)' : str_replace('-', '−', $c['masBarato']).' %') }}</td></tr>
                         @endforeach
                     </tbody>
                 </table>

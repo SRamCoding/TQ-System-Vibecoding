@@ -224,7 +224,7 @@ final class TableroOportunidades extends Page
             'filas' => [],
             'porCalificar' => array_map(function (array $t) use ($hoy): array {
                 $espera = (int) $t['desde']->startOfDay()->diffInDays($hoy);
-                $plazo = $t['hito'] === null ? null : ['texto' => $t['hito']['etapa'].' '.($t['hito']['dias'] < 0 ? 'venció' : ($t['hito']['dias'] === 0 ? 'hoy' : "en {$t['hito']['dias']} días")), 'urgente' => $t['hito']['dias'] < 5];
+                $plazo = $t['hito'] === null ? null : ['texto' => $t['hito']['etapa'].' '.($t['hito']['dias'] < 0 ? 'venció' : ($t['hito']['dias'] === 0 ? 'hoy' : "en {$t['hito']['dias']} días")), 'urgente' => $t['hito']['dias'] < 5, 'vencido' => $t['hito']['dias'] < 0];
 
                 return [...$t, 'espera' => $espera === 0 ? 'hoy' : ($espera === 1 ? 'hace 1 día' : "hace {$espera} días"), 'esperaUrgente' => $espera >= 3, 'plazo' => $plazo,
                     'montoTexto' => $t['monto'] === null ? null : 'S/ '.number_format((float) $t['monto'], 2)];

@@ -1,14 +1,14 @@
 {{--
     Observación 6.11: la tarjeta de un contrato. Clic: el resumen en el panel deslizante; doble clic: la ficha completa.
-    El borde izquierdo avisa: coral si está vencido, atrasado o con la carta fianza a 30 días; ámbar si la carta vence en
-    60 o si es borrador; gris si ya terminó; turquesa (misionales) si va bien.
+    El borde izquierdo avisa: coral si está vencido o con la carta fianza vencida; ámbar si va atrasado contra su plazo, si
+    la carta vence en 60 días o si es borrador (observación 18.4); gris si ya terminó; turquesa (misionales) si va bien.
 --}}
 @php
     $alerta = match (true) {
         $t['estado'] === 'borrador' => 'ambar',
         $t['estado'] !== 'vigente' => 'gris',
-        $t['vencido'] || $t['atrasado'] || $t['fianza']['tono'] === 'coral' => 'coral',
-        $t['fianza']['tono'] === 'ambar' => 'ambar',
+        $t['vencido'] || $t['fianza']['tono'] === 'coral' => 'coral',
+        $t['atrasado'] || $t['fianza']['tono'] === 'ambar' => 'ambar',
         default => 'bien',
     };
     $ficha = \App\Modules\Erp\Contratos\Filament\Resources\Contratos\Pages\VerContrato::getUrl(['record' => $t['id']]);
@@ -49,7 +49,7 @@
         </span>
         <span class="tq-ct-semaforo" title="{{ $t['fianza']['banco'] ? $t['fianza']['banco'].' · S/ '.number_format((float) $t['fianza']['monto'], 2).' · vence '.$t['fianza']['vence'] : '' }}">
             <span class="tq-ct-luz" data-tono="{{ $t['fianza']['tono'] }}" aria-hidden="true"></span>
-            <span @class(['tq-ct-coral' => $t['fianza']['tono'] === 'coral'])>{{ $t['fianza']['texto'] }}</span>
+            <span @class(['tq-ct-coral' => $t['fianza']['tono'] === 'coral', 'tq-ct-ambar' => $t['fianza']['tono'] === 'ambar'])>{{ $t['fianza']['texto'] }}</span>
         </span>
     </div>
 

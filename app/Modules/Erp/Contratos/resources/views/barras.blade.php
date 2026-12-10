@@ -17,9 +17,9 @@
     <div class="tq-ct-barra-fila">
         <span class="tq-ct-barra-nombre">Avance</span>
         <span class="tq-ct-barra" role="img" aria-label="Avance valorizado {{ $t['avance_pct'] ?? 0 }} %">
-            <span class="tq-ct-barra-lleno" data-tono="{{ $t['avance_pct'] === null ? 'gris' : ($t['atrasado'] ? 'coral' : 'avance') }}" style="width: {{ $avance }}%"></span>
+            <span class="tq-ct-barra-lleno" data-tono="{{ $t['avance_pct'] === null ? 'gris' : ($t['atrasado'] ? 'ambar' : 'avance') }}" style="width: {{ $avance }}%"></span>
         </span>
-        <span @class(['tq-ct-barra-texto', 'tq-ct-coral' => $t['atrasado'], 'tq-ct-suave' => $t['avance_pct'] === null])>
+        <span @class(['tq-ct-barra-texto', 'tq-ct-ambar' => $t['atrasado'], 'tq-ct-suave' => $t['avance_pct'] === null])>
             {{ $t['avance_pct'] ?? '0' }} %@if ($t['atrasado']) · atrasado {{ $t['atraso'] }} puntos @elseif ($t['avance_pct'] === null) · sin valorizaciones @endif
         </span>
     </div>

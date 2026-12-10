@@ -7,7 +7,7 @@
             <tbody class="divide-y divide-gray-100 dark:divide-white/5">
                 @foreach ($filas as $f)
                     <tr><td class="py-1">{{ $f['proyecto'] }}</td><td class="py-1 text-right">{{ $f['horas'] }}</td><td class="py-1 text-right font-mono">{{ number_format((float) $f['estandar'], 2) }}</td><td class="py-1 text-right font-mono">{{ number_format((float) $f['real'], 2) }}</td>
-                        <td @class(['py-1 text-right font-mono', 'text-danger-600' => (float) $f['diferencia'] > 0])>{{ number_format((float) $f['diferencia'], 2) }}</td></tr>
+                        <td @class(['py-1 text-right font-mono', 'text-warning-600' => (float) $f['diferencia'] > 0])>{{ number_format((float) $f['diferencia'], 2) }}</td></tr>
                 @endforeach
             </tbody>
         </table>

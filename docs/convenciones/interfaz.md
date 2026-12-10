@@ -85,6 +85,21 @@ debe comparar con el tema anterior.
 - Excepciones: íconos de aplicación, el logo, las ilustraciones y el texto blanco sobre un botón o etiqueta de color.
 - Comprobarlo con la hora de desarrollo al amanecer, a media tarde, al atardecer y de noche, en claro y en oscuro.
 
+## Qué color lleva un dato (MVP, observación 18.4)
+
+Rige para toda cifra, barra, insignia o texto cuyo color sale de un dato (no para los botones de acción: «Eliminar»,
+«Anular» siguen en rojo). La cifra, su barra y su nota van siempre del mismo color.
+
+- **Rojo (coral, `danger`)** solo en dos casos: (1) **pérdida clara de dinero**: margen negativo, proyecto que gastó
+  más de lo que vendió, resultado o utilidad negativos, caja proyectada en negativo, faltante de inventario; (2) **algo
+  vencido o que bloquea**: entrega o plazo pasado, certificación o carta fianza vencida, habilitación incompleta,
+  factura vencida sin cobrar, penalidad por atraso, requisito que impide cobrar o presentar.
+- **Ámbar (`warning`)**: falta o se va atrasado frente a una meta o a lo esperado, sin pérdida ni nada vencido: ventas
+  bajo la meta, margen positivo pero bajo la meta o el mínimo, avance detrás del plazo, presupuesto que se consume más
+  rápido de lo previsto, caja bajo el colchón pero positiva, algo que vence pronto (todavía no vencido).
+- **Verde (`success`)**: se cumple o se va mejor de lo esperado.
+- **Gris o el color normal del texto**: sin juicio (incluido «sin dato»).
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

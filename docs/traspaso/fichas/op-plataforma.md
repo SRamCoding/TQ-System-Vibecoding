@@ -1,7 +1,7 @@
 # Ficha · Reglas de la plataforma
 
 - **Estado:** en curso
-- **Versión:** v1 (2026-12-03, observaciones-15)
+- **Versión:** v2 (2026-12-10, observaciones-18: la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
 - **Tramo de la ruta:** ronda de cambios (observaciones-15)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-15.md` (puntos 1, 3, 6 y 7) y ARCHITECTURE.md, «Interfaz».
 
@@ -13,6 +13,7 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
 
 ## Decisiones de Sebastián
 
+- **MV-158** (cruza módulos) · Rojo (coral) solo para pérdida clara de dinero (margen o resultado negativo, gastó más de lo que vendió, caja proyectada en negativo) y para lo vencido o bloqueante (entrega atrasada, certificación vencida, habilitación incompleta, factura vencida sin cobrar). Ámbar: falta o va atrasado frente a una meta o lo esperado. Verde: se cumple. Gris o texto normal: sin juicio. Regla en `docs/convenciones/interfaz.md`.
 - **MV-130** (plataforma) · Esc cierra lo último que se abrió, una capa por vez, y el foco vuelve a lo que la abrió;
   si en una ventana hay algo escrito sin guardar, pregunta antes de descartarlo.
 - **MV-131** (plataforma) · Ctrl + clic (Cmd + clic) y la rueda abren en otra pestaña cualquier cosa que lleve a otra
@@ -117,6 +118,23 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Reglas y números
 
+- **Qué color lleva un dato (v2, MV-158).** Coral solo para (1) pérdida clara de dinero y (2) lo vencido o que bloquea;
+  ámbar para ir atrasado o bajo una meta o lo esperado (incluye lo que vence pronto pero aún no vence); verde si se
+  cumple; gris o el texto normal si no hay juicio. La cifra, su barra y su nota van en el mismo tono. Lo que cambió de
+  coral a ámbar (revisado en todo el sistema): Ventas del año y Días de cobro (Metas del año); Metas por ejecutivo
+  (Resultados CRM, antes coral bajo 50 %); Avance valorizado (Mien); avance atrasado de contratos y su borde; cartas
+  fianza por vencer (coral solo vencidas; en Así va, ámbar); servicios recurrentes por vencer; la curva de caja bajo el
+  colchón (coral solo si el saldo queda negativo); la flecha ↘ del margen; causas y diferencia de «Del margen
+  presupuestado al real» (coral si el proyecto termina perdiendo); «margen bajo» positivo de una oportunidad; plazos de
+  licitación por vencer (coral solo vencidos); «¿Cuánto puedo bajar?» bajo el mínimo (sin dato: gris); «Más barato en
+  promedio»; disponibilidad bajo la meta, SLA por vencer y «Por cotizar» (Postventa); plazo cumplido bajo meta, equipos
+  que fallan, clientes con baja nota y margen con postventa que bajó; «Le pagas más de lo que cobraste»; último precio
+  en un requerimiento; partida congelada sobre lo presupuestado; horas reales sobre el estándar, tareo y asignación por
+  encima de la jornada; flujo neto mensual negativo (saldo negativo sigue coral); meta anual sin fijar en Reglas.
+  Lo que sigue en coral: márgenes y resultados negativos, «Van a perder», costo sobre lo vendido, saldos negativos,
+  penalidades, lo vencido (pagos, facturas, hitos, entregas, agenda, tareo sin cerrar, rendiciones tardías), SCTR o
+  habilitación incompleta, requisitos que bloquean un cobro o una licitación, y las acciones destructivas.
+
 - **Qué es la capa de arriba:** cada capa recibe un turno cuando aparece (tras un clic, una tecla o una respuesta del
   servidor); la de turno más alto está arriba y, a igual turno, la que está dentro de la otra. Una capa que se cierra
   por cualquier camino pierde su turno; al volver a abrirse queda arriba.
@@ -129,6 +147,13 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Supuestos sin confirmar
 
+- (v2, MV-158) Las partidas y líneas del presupuesto de la empresa que pasan el 100 % siguen en coral: exceder el
+  presupuesto pide una aprobación aparte (bloquea). Si Sebastián lo ve como «se consume más rápido», pasan a ámbar.
+- (v2, MV-158) El semáforo del proyecto (`DineroDelProyecto`, rojo al pasar el parámetro «semáforo rojo») no cambió.
+- (v2, MV-158) La urgencia de los pendientes de Mien (grupo «Urgente») no es un color de dato: no cambió. Tampoco los
+  estados finales (Perdida, Desierta, Resuelto, Anulado, Rechazado), las vacantes que faltan este mes (bloquean) ni los
+  acentos de la bandeja SEACE (categorías).
+- (v2, MV-158) «Penalidad en riesgo» sigue en ámbar: todavía no es pérdida.
 - **MV-147:** revisados Mien («A vigilar»: la partida excedida abre el proyecto en «Partidas de control»; el subcontrato,
   su ficha), las cifras de «Así va Techquk» y «Lo que viene». Los pendientes de Mien ya llevaban a su lugar. El globo de
   la estrella es una vista previa: sus enlaces siguen siendo navegación (misma pestaña, con Ctrl + clic aparte).
