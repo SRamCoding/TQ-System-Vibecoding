@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v5, observaciones-13; la v1 quedó aprobada)
-- **Versión:** v5
+- **Estado:** en curso (v6, observaciones-18; la v1 quedó aprobada)
+- **Versión:** v6
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-156** (ficha) · Fichas laborales: pestañas «Colaboradores» y «Pagos del mes» (antes Personas y Planilla; rutas y permisos iguales). Colaboradores en tarjetas de dos columnas con solo foto, nombre, «categoría · vínculo», chip de habilitación y dónde está hoy; filtros en una franja (buscador, Categoría, Vínculo, Proyecto y chips Activos · Habilitación incompleta · Por vencer · Se fueron); «Requisitos por categoría» como enlace discreto. Pagos del mes: el mes con flechas y su estado, los botones, tres cifras, la tabla con foto chica y horas, y el costo real contra el estándar. Reemplaza en lo que toca la tabla de Fichas laborales de MV-124.
 - **MV-124** (cruza módulos) · La Planilla vive dentro de Fichas laborales: una caja con las pestañas Personas y Planilla (esta con permiso de planilla); clic en una persona, su panel con Datos, Habilitación, Experiencia y Pagos (Pagos con permiso de planilla: sueldo con su historia, boletas en PDF sin salir, vacaciones y CTS ilustrativas); la caja Planilla sale del inicio y del mapa. Reemplaza el punto 1 de la tanda 12, que no se construyó.
 - **MV-121** (ficha) · Demanda y selección: «Pedir personal» reemplaza «Nueva vacante» y «Abrir vacante» (en cada tarjeta sin pedido con todo puesto, y arriba vacío); «Agregar candidato» sale de arriba y va en cada tarjeta ámbar y su panel, ya sabiendo su pedido; el título del formulario dice lo que se pide y la vacante se llama «pedido de personal» en pantalla.
 - **MV-119** (cruza módulos) · Remuneración, régimen y todo dato de pago (liquidación incluida) solo con el permiso de planilla (`erp.personal.planilla`), en Fichas laborales y en cualquier otra pantalla, panel, tarjeta o exportación que los muestre.
@@ -36,17 +37,25 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 - **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales» y «Demanda y selección» (v5, MV-124:
   la caja «Planilla» salió del inicio y del mapa de procesos; `/planilla` es la pestaña Planilla de Fichas laborales y
   la barra del proceso marca «Fichas laborales»).
-- **Fichas laborales (v5, MV-124): una caja, dos pestañas** arriba, como Asignación y Tareo: **Personas**
-  (`/fichas-laborales`) y **Planilla** (`/planilla`, solo con el permiso de planilla; sin él la pestaña no aparece y la
-  dirección da 403). Las dos abren el **mismo panel de la persona** al hacer clic en una fila; ningún enlace lleva a
-  otra pantalla.
-- **Fichas laborales** `/fichas-laborales`: persona (categoría, vínculo y régimen debajo), remuneración (v5, MV-119: la
-  columna, el régimen y la liquidación solo con el permiso de planilla; sin él no llegan ni a la pantalla), jornada,
-  **habilitación de campo** («hasta dd/mm/aaaa» en verde; v3: «Habilitación incompleta» en coral con «falta SCTR,
-  Inducción de seguridad…» debajo), certificaciones con su vencimiento, experiencia («3 proyectos: …») y salida (motivo
-  y liquidación debajo). Filtro Activos / Que se fueron / Todos. Subtítulo: cuántos documentos vencen en 30 días.
-  Botón de la página (v3): **Requisitos por categoría**. v5 (MV-124): por fila solo **Ficha**; clic en la fila abre el
-  panel de la persona; las acciones de antes (Documento, CV, Foto, Jornada, Salida) pasaron al panel.
+- **Fichas laborales (v5, MV-124; v6, MV-156): una caja, dos pestañas** arriba, como Asignación y Tareo:
+  **Colaboradores** (`/fichas-laborales`) y **Pagos del mes** (`/planilla`, solo con el permiso de planilla; sin él la
+  pestaña no aparece y la dirección da 403). v6: los nombres cambiaron (antes Personas y Planilla; «planilla» ya es un
+  vínculo de la persona y se confundía); rutas y permisos, iguales. Las dos abren el **mismo panel de la persona** al
+  hacer clic; ningún enlace lleva a otra pantalla.
+- **Colaboradores** `/fichas-laborales` (v6, MV-156; reemplaza la tabla de ocho columnas): **tarjetas en dos columnas**
+  (una en pantallas angostas), con el ancho de contenido de siempre. Cada tarjeta, solo: la foto redonda grande (64 px)
+  a la izquierda; el nombre en negrita; «categoría · vínculo» («Técnico · eventual»); un **chip de habilitación** y
+  dónde está hoy («En PRY-2026-0003», varios separados por «·», o «Sin asignar»). Sin sueldo, régimen, jornada,
+  certificaciones ni experiencia (están en el panel). Chip: **coral** «Incompleta · faltan N» si le falta algún
+  requisito (N cuenta lo que falta y lo vencido) o «Venció trabajos en altura» si todo está pero algo venció; **ámbar**
+  «SCTR vence el dd/mm/aaaa» (o «Examen médico…», «Inducción…», la certificación) si lo primero en vencer vence en 30
+  días; **verde** «Habilitado». Al pasar el puntero, el detalle. Arriba, **una sola franja de filtros**: buscador por
+  nombre o DNI; selectores Categoría, Vínculo (planilla / eventual) y Proyecto (los que tienen asignaciones, más «Sin
+  asignar»); debajo, chips sin cantidad: **Activos** (el de entrada) · **Habilitación incompleta** (chip coral) · **Por
+  vencer (30 días)** (chip ámbar) · **Se fueron** (inactivos; la tarjeta cambia la línea de asignación por «Salió el
+  dd/mm/aaaa · motivo»). Sin barra vacía, sin «Filtros activos» y sin el aviso «N documentos vencen en 30 días» (lo
+  reemplaza el chip). **Requisitos por categoría** (v3) es ahora un enlace discreto arriba a la derecha (solo con
+  permiso de planilla). Clic en una tarjeta: el panel de la persona, sin cambios.
 - **Panel de la persona (v5, MV-124; reemplaza la ficha laboral v3):** panel deslizante con el nombre arriba; su foto
   (64 px), «categoría · vínculo», «DNI · en la empresa desde dd/mm/aaaa» y una insignia «Habilitado hasta el …» (verde)
   o «Habilitación incompleta · falta …» (coral). Pestañas:
@@ -112,11 +121,16 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
     **Descartar**, que se abren encima del panel. **Doble clic** en una tarjeta con vacante: la **ficha de la vacante**
     (categoría, proyecto, cantidad, desde, perfil; arriba «Abierta desde … · N candidatos, M contratados»); sin vacante,
     el doble clic abre el panel.
-- **Planilla** `/planilla?periodo=AAAA-MM` (v5: pestaña Planilla de Fichas laborales): subtítulo con el estado, el neto
-  y el costo empresa del mes; tabla por trabajador (horas tareadas debajo, régimen, remuneración, aporte, neto, EsSalud,
-  costo empresa); v5: clic en una persona abre ahí mismo su panel en la pestaña **Pagos**, y **Boleta** por fila abre
-  el PDF encima; debajo «Costo real de las horas contra su costo estándar» por proyecto. Botones: Periodo, Calcular, Cerrar
-  planilla, Exportar a PLAME, Asientos.
+- **Pagos del mes** `/planilla?periodo=AAAA-MM` (v5: pestaña de Fichas laborales; v6, MV-156: se llama «Pagos del
+  mes» y habla el lenguaje de la app): arriba, el **mes con flechas** ‹ › para cambiarlo («Noviembre 2026») y su estado
+  («Abierta» / «Cerrada» / «Sin calcular»), y a la derecha los botones que correspondan: **Calcular** y **Cerrar
+  planilla** (si está abierta; Cerrar solo si ya se calculó), **Exportar a PLAME** y **Asientos** (si existe). Sin el
+  botón «Periodo» ni el subtítulo. **Tres cifras**: Neto a pagar (con «N trabajadores»), Costo empresa (remuneraciones
+  más EsSalud) y Horas contra el estándar («672.1 h de 1,344 h», debajo «671.9 h menos que el estándar (192 h por
+  trabajador)»; sin color: no es un juicio). La tabla por trabajador: su **foto chica** con el nombre y las horas
+  tareadas debajo, régimen, remuneración, aporte, neto, EsSalud, costo empresa, y **Boleta** por fila (el PDF encima);
+  clic en una persona abre ahí mismo su panel en la pestaña Pagos. Debajo, «Costo real de las horas contra su costo
+  estándar» por proyecto.
 - **Tareo → Agregar horas:** campo «Autorización con motivo (solo si su habilitación venció o está incompleta)».
 - **Licitación → Expediente (v3, MV-116):** el requisito «Certificados y experiencia del personal clave» (se reconoce por
   «personal clave» en su nombre) muestra debajo a las personas elegidas (enlace a su hoja · categoría) y, en coral,
@@ -233,6 +247,10 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Supuestos sin confirmar
 
+- (v6) Horas estándar del mes = 192 h × trabajadores de la planilla (la misma base del costo real por hora).
+- (v6) «Dónde está hoy» sale de las asignaciones vigentes hoy (desde ≤ hoy y sin fin o fin ≥ hoy); con varias, todos
+  los códigos. El selector Proyecto ofrece los proyectos con alguna asignación.
+- (v6) En «Se fueron» el chip de habilitación se sigue mostrando (dice cómo quedó su habilitación al salir).
 - (v5) Las dos pestañas son dos direcciones (`/fichas-laborales` y `/planilla`) unidas por las pestañas, como Asignación
   y Tareo; el panel es el mismo en las dos.
 - (v5) Vacaciones y CTS proporcionales al tiempo hasta que el contador dé las reglas (lo pidió Sebastián); sin
@@ -277,6 +295,8 @@ insumos de mano de obra usan `insumos.categoria_costo_hora_id` para su categorí
 
 ## Atajos tomados
 
+- (v6) Las tarjetas de Colaboradores calculan el chip persona por persona (varias consultas por tarjeta) y filtran en
+  memoria por chip y proyecto; sin paginar. Vale para decenas de personas, no para cientos.
 - (v5) El sueldo vigente vive repetido en `colaboradores` (para lo que ya lo leía) y en su historia; se sincroniza al
   guardar un cambio, no cuando llega la fecha de uno futuro.
 - (v5) El visor de PDF es un iframe dentro de una ventana; la dirección se limita a `/personal/…`.
@@ -320,6 +340,9 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 
 ## Cambios desde la versión anterior
 
+- **v6** (observaciones-18, punto 2, MV-156): pestañas Colaboradores y Pagos del mes; Colaboradores en tarjetas con
+  franja de filtros y chips; Requisitos por categoría como enlace; Pagos del mes con el mes a flechas, tres cifras y la
+  foto en la tabla.
 - **v5** (observaciones-13): 4.2-4.5 (MV-124) la Planilla pasa a ser una pestaña de Fichas laborales; panel de la
   persona con pestañas y Pagos; historia del sueldo; boletas en PDF. 3 (MV-121) «Pedir personal» y «Agregar candidato» en las tarjetas; la vacante se llama
   «pedido de personal» en pantalla. 4.1 (MV-119) los sueldos, el régimen y la liquidación dejan de verse sin el permiso de

@@ -1930,3 +1930,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 18.1: Personas y empresas sin pestañas por tipo (MV-155)»
+
+### MV-156 · 2026-12-10 · Fichas laborales: Colaboradores en tarjetas y Pagos del mes
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-18, punto 2, validado en una maqueta fuera del repositorio) «“Personas” pasa a
+  llamarse “Colaboradores” y “Planilla” pasa a “Pagos del mes” … Rutas y permisos, iguales.» «Colaboradores en
+  tarjetas, dos columnas … la foto redonda grande a la izquierda; el nombre en negrita; debajo “categoría · vínculo”; un
+  chip de habilitación (verde “Habilitado”, ámbar “Vence el …” o “SCTR vence el …”, coral “Incompleta · faltan 4” o
+  “Venció trabajos en altura”); y dónde está hoy … Sin sueldo, régimen, jornada, certificaciones ni experiencia.» «Clic
+  en una tarjeta: el panel lateral derecho de siempre … sin cambios.» «Filtros en una sola franja arriba … buscador por
+  nombre o DNI; selectores Categoría, Vínculo y Proyecto (con “Sin asignar”); y debajo chips sin cantidad: Activos · Habilitación
+  incompleta · Por vencer (30 días) · Se fueron. El aviso suelto … se va. En “Se fueron”, … “Salió el dd/mm/aaaa ·
+  motivo”.» «“Requisitos por categoría” … un enlace discreto arriba a la derecha.» «Pagos del mes: … el mes con flechas
+  … y su estado …, con los botones que correspondan …; tres cifras …; la tabla por trabajador con su foto chica y las
+  horas tareadas debajo del nombre …; y debajo “Costo real de las horas contra su costo estándar” por proyecto.»
+- **Decisión:** lo dicho. Reemplaza, en lo que toca, la tabla de Fichas laborales y los nombres de las pestañas de
+  MV-124 (el panel de la persona sigue igual).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 18.2: Fichas laborales en tarjetas y Pagos del mes (MV-156)»

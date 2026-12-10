@@ -106,6 +106,91 @@ final readonly class PersonasService
         return $filas;
     }
 
+    /** Los chips de Colaboradores (MV-156): Activos es el de entrada. */
+    public const array CHIPS_COLABORADORES = ['activos' => 'Activos', 'incompleta' => 'Habilitación incompleta', 'por_vencer' => 'Por vencer (30 días)', 'se_fueron' => 'Se fueron'];
+
+    /**
+     * Observación 18.2 (MV-156): las tarjetas de Colaboradores. Cada una: nombre, «categoría · vínculo», el chip de
+     * habilitación (verde, ámbar si algo vence en 30 días, coral si está incompleta o vencida) y dónde está hoy (o, en
+     * «Se fueron», cuándo salió y por qué). Filtra por chip, texto (nombre o DNI), categoría, vínculo y proyecto
+     * («sin» = sin asignar).
+     *
+     * @return list<array{id: int, nombres: string, dni: string, categoria: string, vinculo: string, avatar: array{nombre: string, sexo: string, foto: ?string}, chip: array{tono: string, texto: string, titulo: string}, linea: string}>
+     */
+    public function tarjetasColaboradores(string $chip = 'activos', string $buscar = '', ?int $categoria = null, ?string $vinculo = null, ?string $proyecto = null): array
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $asignados = DB::table('asignaciones as a')->join('proyectos as p', 'p.id', '=', 'a.proyecto_id')
+            ->where('a.desde', '<=', $hoy->toDateString())->where(fn ($q) => $q->whereNull('a.hasta')->orWhere('a.hasta', '>=', $hoy->toDateString()))
+            ->orderBy('p.codigo')->get(['a.colaborador_id', 'a.proyecto_id', 'p.codigo'])->groupBy('colaborador_id');
+        $texto = mb_strtolower(trim($buscar));
+
+        $filas = DB::table('colaboradores as c')->join('categorias_personal as k', 'k.id', '=', 'c.categoria_id')
+            ->where('c.es_activo', $chip !== 'se_fueron')
+            ->when($categoria !== null, fn ($q) => $q->where('c.categoria_id', $categoria))
+            ->when(in_array($vinculo, ['planilla', 'eventual'], true), fn ($q) => $q->where('c.vinculo', $vinculo))
+            ->when($texto !== '', fn ($q) => $q->where(fn ($w) => $w->whereRaw('LOWER(c.nombres) LIKE ?', ['%'.$texto.'%'])->orWhere('c.dni', 'like', '%'.$texto.'%')))
+            ->orderBy('c.nombres')->get(['c.*', 'k.nombre as categoria']);
+
+        $tarjetas = [];
+        foreach ($filas as $c) {
+            $suyos = $asignados->get($c->id, collect());
+            if ($proyecto === 'sin' && $suyos->isNotEmpty()) {
+                continue;
+            }
+            if ($proyecto !== null && $proyecto !== 'sin' && ! $suyos->contains('proyecto_id', (int) $proyecto)) {
+                continue;
+            }
+            $habil = $this->chipHabilitacion((int) $c->id, $hoy);
+            if (($chip === 'incompleta' && $habil['tono'] !== 'coral') || ($chip === 'por_vencer' && $habil['tono'] !== 'ambar')) {
+                continue;
+            }
+            $linea = $chip === 'se_fueron'
+                ? 'Salió'.($c->salida ? ' el '.CarbonImmutable::parse($c->salida)->format('d/m/Y') : '').($c->motivo_salida ? ' · '.$c->motivo_salida : '')
+                : ($suyos->isEmpty() ? 'Sin asignar' : 'En '.$suyos->pluck('codigo')->unique()->implode(' · '));
+            $tarjetas[] = ['id' => (int) $c->id, 'nombres' => (string) $c->nombres, 'dni' => (string) $c->dni, 'categoria' => (string) $c->categoria, 'vinculo' => (string) $c->vinculo,
+                'avatar' => PersonalService::avatar($c), 'chip' => $habil, 'linea' => $linea];
+        }
+
+        return $tarjetas;
+    }
+
+    /**
+     * El chip de habilitación de una persona: coral si le falta algo («Incompleta · faltan 4») o algo venció («Venció
+     * trabajos en altura»); ámbar si lo primero en vencer vence en 30 días («SCTR vence el 22/12»); verde si no.
+     *
+     * @return array{tono: string, texto: string, titulo: string}
+     */
+    public function chipHabilitacion(int $colaboradorId, ?CarbonImmutable $hoy = null): array
+    {
+        $hoy ??= CarbonImmutable::parse(Calendario::hoy());
+        $req = $this->requisitos($colaboradorId, $hoy);
+        $falta = array_values(array_filter($req, fn (array $r): bool => ! $r['tiene']));
+        $vencido = array_values(array_filter($req, fn (array $r): bool => $r['tiene'] && ! $r['vigente']));
+        if ($falta !== []) {
+            $n = count($falta) + count($vencido);
+
+            return ['tono' => 'coral', 'texto' => 'Incompleta · '.($n === 1 ? 'falta 1' : "faltan {$n}"), 'titulo' => 'Falta: '.implode(', ', array_column([...$falta, ...$vencido], 'requisito'))];
+        }
+        if ($vencido !== []) {
+            return ['tono' => 'coral', 'texto' => 'Venció '.self::corto($vencido[0]['requisito'], true), 'titulo' => 'Venció: '.implode(', ', array_column($vencido, 'requisito'))];
+        }
+        $proximo = collect($req)->filter(fn (array $r): bool => $r['vence'] !== null)->sortBy('vence')->first();
+        if ($proximo !== null && $proximo['vence'] <= $hoy->addDays(30)->toDateString()) {
+            return ['tono' => 'ambar', 'texto' => self::corto($proximo['requisito'], false).' vence el '.CarbonImmutable::parse($proximo['vence'])->format('d/m/Y'), 'titulo' => $proximo['requisito']];
+        }
+
+        return ['tono' => 'verde', 'texto' => 'Habilitado', 'titulo' => $proximo === null ? 'Todo vigente' : 'Todo vigente hasta el '.CarbonImmutable::parse($proximo['vence'])->format('d/m/Y')];
+    }
+
+    /** «SCTR», «Examen médico», «Inducción» o el nombre de la certificación (en minúscula después de «Venció»). */
+    private static function corto(string $requisito, bool $minuscula): string
+    {
+        $corto = ['Examen médico ocupacional' => 'Examen médico', 'Inducción de seguridad' => 'Inducción'][$requisito] ?? $requisito;
+
+        return $minuscula && $corto !== 'SCTR' ? mb_strtolower(mb_substr($corto, 0, 1)).mb_substr($corto, 1) : $corto;
+    }
+
     /** @return list<string> lo que le falta o ya venció («Inducción de seguridad», «Trabajos en altura (venció el 05/12)») */
     public function faltantes(int $colaboradorId, ?CarbonImmutable $al = null): array
     {
@@ -374,6 +459,23 @@ final readonly class PersonasService
     public function cerrarPlanilla(int $planillaId): void
     {
         DB::table('planillas')->where('id', $planillaId)->where('estado', 'borrador')->update(['estado' => 'cerrada', 'cerrada_at' => now(), 'updated_at' => now()]);
+    }
+
+    /**
+     * Observación 18.2 (MV-156): las tres cifras de Pagos del mes. Neto a pagar y costo empresa son la suma de las
+     * líneas; las horas estándar son 192 h por trabajador del mes.
+     *
+     * @return array{neto: string, costo: string, trabajadores: int, horas: string, estandar: string, diferencia: string}
+     */
+    public function resumenPagosDelMes(?int $planillaId): array
+    {
+        $t = DB::table('planilla_lineas')->where('planilla_id', $planillaId ?? 0)
+            ->selectRaw('COALESCE(SUM(neto), 0) AS neto, COALESCE(SUM(costo_empresa), 0) AS costo, COUNT(*) AS n, COALESCE(SUM(horas_tareadas), 0) AS horas')->first();
+        $estandar = bcmul((string) $t->n, (string) self::HORAS_MES, 2);
+        $horas = bcadd((string) $t->horas, '0', 2);
+
+        return ['neto' => bcadd((string) $t->neto, '0', 2), 'costo' => bcadd((string) $t->costo, '0', 2), 'trabajadores' => (int) $t->n,
+            'horas' => $horas, 'estandar' => $estandar, 'diferencia' => bcsub($horas, $estandar, 2)];
     }
 
     /**

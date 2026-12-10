@@ -38,19 +38,22 @@ trait PanelFichaLaboral
         return $c === null ? null : PersonasService::sinDatosDePago((array) $c);
     }
 
-    /** @param  array<string, mixed>  $record  una fila de Personas (id) o de Planilla (colaborador_id) */
-    private static function idColaborador(array $record): int
+    /**
+     * @param  ?array<string, mixed>  $record  una fila de Pagos del mes (colaborador_id)
+     * @param  array<string, mixed>  $arguments  o, desde una tarjeta de Colaboradores (MV-156), `['id' => …]`
+     */
+    private static function idColaborador(?array $record, array $arguments = []): int
     {
-        return (int) ($record['colaborador_id'] ?? $record['id']);
+        return (int) ($record['colaborador_id'] ?? $record['id'] ?? $arguments['id'] ?? 0);
     }
 
     protected function fichaAction(string $pestana = 'datos'): Action
     {
         return Action::make('ficha')->label('Ficha')->color('gray')->icon('heroicon-o-identification')->slideOver()->modalWidth('2xl')
-            ->modalHeading(fn (array $record): string => (string) (DB::table('colaboradores')->where('id', self::idColaborador($record))->value('nombres') ?? ''))
+            ->modalHeading(fn (?array $record, array $arguments): string => (string) (DB::table('colaboradores')->where('id', self::idColaborador($record, $arguments))->value('nombres') ?? ''))
             ->registerModalActions([$this->panelDocumentoAction(), $this->panelCvAction(), $this->panelFotoAction(), $this->panelJornadaAction(), $this->panelSueldoAction(), $this->panelSalidaAction(), $this->panelPdfAction()])
-            ->modalContent(function (Action $action, array $record) use ($pestana) {
-                $id = self::idColaborador($record);
+            ->modalContent(function (Action $action, ?array $record, array $arguments) use ($pestana) {
+                $id = self::idColaborador($record, $arguments);
                 $c = self::filaColaborador($id);
                 if ($c === null) {
                     return new HtmlString('<p>Esa persona ya no existe.</p>');

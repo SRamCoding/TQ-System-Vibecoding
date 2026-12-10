@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
 use App\Modules\Erp\Personal\Filament\Concerns\PanelFichaLaboral;
+use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Flex;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
@@ -28,7 +32,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * MVP rápido (t7-personas): la planilla del mes. Sale de los contratos y del tareo; al cerrarla, las boletas, el archivo
+ * MVP rápido (t7-personas): la planilla del mes (MV-156: la pestaña se llama «Pagos del mes»). Sale de los contratos y del tareo; al cerrarla, las boletas, el archivo
  * para la declaración ante SUNAT (PLAME) y los asientos. Muestra la diferencia entre el costo real y el estándar por proyecto.
  */
 final class Planilla extends Page implements HasTable
@@ -38,7 +42,7 @@ final class Planilla extends Page implements HasTable
 
     protected static ?string $slug = 'planilla';
 
-    protected static ?string $title = 'Planilla';
+    protected static ?string $title = 'Pagos del mes';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
@@ -62,20 +66,29 @@ final class Planilla extends Page implements HasTable
         return DB::table('planillas')->where('periodo', $this->periodo)->first();
     }
 
-    public function getSubheading(): string
+    /** MV-156: las flechas del mes. */
+    public function moverMes(int $paso): void
     {
-        $p = $this->planilla();
-        $t = $p === null ? null : DB::table('planilla_lineas')->where('planilla_id', $p->id)->selectRaw('SUM(neto) AS neto, SUM(costo_empresa) AS costo')->first();
-
-        return "Periodo {$this->periodo} · ".($p === null ? 'sin calcular' : ($p->estado === 'cerrada' ? 'cerrada' : 'en cálculo').' · neto '.number_format((float) $t->neto, 2).' · costo empresa '.number_format((float) $t->costo, 2));
+        $this->periodo = CarbonImmutable::createFromFormat('Y-m-d', $this->periodo.'-01')->addMonthsNoOverflow($paso)->format('Y-m');
+        $this->resetTable();
     }
 
     public function content(Schema $schema): Schema
     {
         $p = $this->planilla();
 
-        // MV-124: es la pestaña Planilla de Fichas laborales.
-        return $schema->components([View::make('personal::pestanas-fichas')->viewData(['activa' => 'planilla']), EmbeddedTable::make(), View::make('personal::diferencia')->viewData(['filas' => $p === null ? [] : app(PersonasService::class)->diferenciaPorProyecto($p->id)])]);
+        // MV-124: es la pestaña Pagos del mes (antes Planilla) de Fichas laborales. MV-156: arriba el mes con sus flechas,
+        // su estado y sus botones; tres cifras; la tabla y, debajo, el costo real de las horas contra el estándar.
+        return $schema->components([
+            View::make('personal::pestanas-fichas')->viewData(['activa' => 'planilla']),
+            Flex::make([
+                View::make('personal::pagos-mes')->viewData(fn (): array => ['periodo' => (string) $this->periodo, 'estado' => $this->planilla()?->estado])->grow(),
+                Actions::make($this->botones())->alignEnd()->grow(false),
+            ])->from('md')->verticallyAlignCenter(),
+            View::make('personal::pagos-cifras')->viewData(fn (): array => ['r' => app(PersonasService::class)->resumenPagosDelMes($this->planilla()?->id)]),
+            EmbeddedTable::make(),
+            View::make('personal::diferencia')->viewData(['filas' => $p === null ? [] : app(PersonasService::class)->diferenciaPorProyecto($p->id)]),
+        ]);
     }
 
     public function table(Table $table): Table
@@ -84,10 +97,12 @@ final class Planilla extends Page implements HasTable
 
         return $table
             ->records(fn (): array => DB::table('planilla_lineas as l')->join('colaboradores as c', 'c.id', '=', 'l.colaborador_id')->where('l.planilla_id', $this->planilla()?->id ?? 0)
-                ->orderBy('c.nombres')->get(['l.*', 'c.nombres', 'c.dni'])->map(fn (object $l): array => ['__key' => (string) $l->id, ...(array) $l])->all())
+                ->orderBy('c.nombres')->get(['l.*', 'c.nombres', 'c.dni', 'c.foto_ruta', 'c.sexo'])
+                ->map(fn (object $l): array => ['__key' => (string) $l->id, ...(array) $l, 'avatar' => PersonalService::avatar(['id' => $l->colaborador_id, 'nombres' => $l->nombres, 'foto_ruta' => $l->foto_ruta, 'sexo' => $l->sexo])])->all())
             ->paginated(false)
             ->columns([
-                TextColumn::make('nombres')->label('Trabajador')->weight('bold')->description(fn (array $record): string => 'DNI '.$record['dni'].' · '.rtrim(rtrim((string) $record['horas_tareadas'], '0'), '.').' h tareadas'),
+                // MV-156: la foto chica y, debajo del nombre, las horas tareadas.
+                ViewColumn::make('nombres')->label('Trabajador')->view('personal::trabajador-columna'),
                 TextColumn::make('regimen')->label('Régimen')->formatStateUsing(fn (string $state): string => strtoupper($state)),
                 $m('remuneracion', 'Remuneración'), $m('aporte', 'Aporte'), $m('neto', 'Neto'), $m('essalud', 'EsSalud 9 %'), $m('costo_empresa', 'Costo empresa'),
             ])
@@ -102,17 +117,12 @@ final class Planilla extends Page implements HasTable
             ->emptyStateHeading('Sin calcular');
     }
 
-    protected function getHeaderActions(): array
+    /** @return list<Action> MV-156: van junto al mes, no en la cabecera. */
+    private function botones(): array
     {
         $abierta = fn (): bool => $this->planilla()?->estado !== 'cerrada';
 
         return [
-            Action::make('periodo')->label('Periodo')->icon('heroicon-o-calendar')->color('gray')->fillForm(fn (): array => ['periodo' => $this->periodo])
-                ->schema([TextInput::make('periodo')->label('Periodo (AAAA-MM)')->required()->regex('/^\d{4}-\d{2}$/')])
-                ->action(function (array $data): void {
-                    $this->periodo = $data['periodo'];
-                    $this->resetTable();
-                }),
             Action::make('calcular')->label('Calcular')->icon('heroicon-o-calculator')->visible($abierta)
                 ->action(function (): void {
                     try {
