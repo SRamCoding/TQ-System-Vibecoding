@@ -152,6 +152,9 @@ registra su regla, y la cinta sale de la misma regla que el filtro de la pantall
   medio** (modal, agenda, confirmación) lo **desenfoca** y aclara un poco, sin oscurecer.
 - El **asistente** está **siempre encima de todo** (única excepción, MV-088): nunca se oscurece, desenfoca ni esconde;
   con un panel del costado abierto se corre al otro lado.
+- El **encabezado y el pie** de todo panel y ventana van con el **mismo fondo opaco** del panel (MV-182): quedan fijos
+  y el contenido se desplaza por debajo sin verse a través. Una línea fina los separa del contenido: la de arriba aparece
+  al bajar y la de abajo mientras quede contenido debajo. Nunca fondo transparente (`php artisan nucleo:paneles-opacos`).
 - Dentro de un panel, los campos con borde y fondo de campo y texto normal (el gris suave solo para la ayuda); los montos
   en soles (`S/ 20,000.00`); lo desactivado legible (4.5:1) con su etiqueta («más adelante»).
 

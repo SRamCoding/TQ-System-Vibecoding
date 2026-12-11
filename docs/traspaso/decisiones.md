@@ -2309,3 +2309,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Contratos, Finanzas, Mien, CRM)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.1: los contratos llevan la sigla CONTR (MV-178)»
+
+### MV-182 · 2026-12-11 · El encabezado y el pie de los paneles, opacos
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-21, punto 5) «el encabezado y el pie de todo panel y modal con el mismo fondo opaco
+  del panel (claro y oscuro), y una línea fina que los separe del contenido cuando hay desplazamiento. El contenido se
+  desplaza por debajo sin que se vea a través. Una prueba que vigile que el encabezado y el pie no sean transparentes.»
+- **Decisión:** lo dicho, para todos los paneles y ventanas desde el estilo global de paneles. La línea del encabezado
+  aparece al bajar y la del pie mientras quede contenido debajo. En lugar de la prueba (este repositorio no lleva
+  pruebas), el comando `php artisan nucleo:paneles-opacos` falla si alguna regla de los módulos les da fondo
+  transparente. Se revisaron desplazados los paneles «Registrar gasto directo» y «Nueva cotización»: el contenido pasa
+  por debajo del título y del pie sin verse a través. Reemplaza en MV-086 el encabezado y el pie transparentes.
+- **Alcance:** cruza módulos (todos los paneles y ventanas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.5: el encabezado y el pie de los paneles, opacos (MV-182)»

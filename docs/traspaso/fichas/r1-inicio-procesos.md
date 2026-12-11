@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v39 (la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v40 (encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -28,6 +28,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 - **MV-093** (cruza módulos) · Tema, preferencias de apariencia, orden de cajas, grupos de filtros, asistente y muelle se aplican al instante en todas las pestañas de la persona en ese navegador.
 
 - **MV-088** (cruza módulos) · El asistente siempre encima de todo (única excepción): ni oscurecido, ni desenfocado, ni escondido; con un panel del costado se corre al otro lado.
+- **MV-182** (cruza módulos) · El encabezado y el pie de todo panel y ventana con el fondo opaco del panel y una línea fina al desplazarse; nunca transparentes.
 - **MV-086** (cruza módulos) · Paneles y ventanas sólidos; costado oscurece (42 %, 58 % en oscuro), medio desenfoca; el asistente se aparta o se esconde.
 
 - **MV-085** (cruza módulos) · La caja queda elegida en cualquier pantalla de su módulo (lista, vistas, crear, editar, ficha, paneles).
@@ -407,6 +408,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- MV-182: lo que vigila que el encabezado y el pie de los paneles sean opacos es un comando (`nucleo:paneles-opacos`) que revisa el CSS de los módulos; en el repo original es una prueba de navegador que mide su color de fondo.
+
 - **El símbolo de Techquk de la barra lateral** es un SVG copiado de `LogoTechquk::PIEZAS` (`tq-logo-techquk`): si
   cambia la forma del logo, hay que regenerarlo; el de la caja sí sale de las mismas piezas.
 
@@ -441,6 +444,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v40** (MV-182): el encabezado y el pie de los paneles y ventanas dejan de ser transparentes (el contenido se veía a través al bajar): toman el fondo del panel, con una línea fina que aparece al desplazarse. El chequeo `nucleo:paneles-opacos` revisa que ninguna regla de los módulos los vuelva transparentes (atajo: en el repo original, una prueba de navegador).
 
 - **v39** (MV-166): la franja Plataforma entera pasa de gris a índigo (caja del inicio con su degradado de estación, título de la franja, barra lateral, cajas del proceso).
 

@@ -16,7 +16,23 @@
         color: var(--tq-texto, inherit);
     }
     .dark .fi-modal-window { background-color: var(--tq-superficie-elevada, var(--gray-900)) !important; }
-    .fi-modal-window .fi-modal-header, .fi-modal-window .fi-modal-footer { background-color: transparent !important; }
+    /* MV-182 (observación 21.5): el encabezado y el pie de todo panel y ventana van con el mismo fondo opaco del panel: al
+       quedar fijos arriba y abajo, el contenido se desplaza por debajo sin verse a través. Una línea fina los separa del
+       contenido: la del encabezado aparece al bajar (con la línea de tiempo del desplazamiento; sin soporte, siempre), la
+       del pie mientras quede contenido debajo. `php artisan nucleo:paneles-opacos` vigila que no vuelvan a ser
+       transparentes. */
+    .fi-modal-window .fi-modal-header, .fi-modal-window .fi-modal-footer { background-color: var(--tq-superficie-elevada, #fff) !important; }
+    .dark .fi-modal-window .fi-modal-header, .dark .fi-modal-window .fi-modal-footer { background-color: var(--tq-superficie-elevada, var(--gray-900)) !important; }
+    .fi-modal.fi-modal-has-sticky-header > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-header {
+        border-bottom: 1px solid var(--tq-borde, rgb(0 0 0 / .08)) !important;
+        animation: tq-panel-linea-arriba linear both; animation-timeline: scroll(nearest block); animation-range: 0 24px;
+    }
+    .fi-modal.fi-modal-has-sticky-footer > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-footer {
+        border-top: 1px solid var(--tq-borde, rgb(0 0 0 / .08)) !important;
+        animation: tq-panel-linea-abajo linear both; animation-timeline: scroll(nearest block); animation-range: calc(100% - 24px) 100%;
+    }
+    @keyframes tq-panel-linea-arriba { from { border-bottom-color: transparent; } to { border-bottom-color: var(--tq-borde, rgb(0 0 0 / .08)); } }
+    @keyframes tq-panel-linea-abajo { from { border-top-color: var(--tq-borde, rgb(0 0 0 / .08)); } to { border-top-color: transparent; } }
     .fi-modal.fi-modal-slide-over > .fi-modal-close-overlay { background-color: rgb(0 0 0 / .42) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .dark .fi-modal.fi-modal-slide-over > .fi-modal-close-overlay { background-color: rgb(0 0 0 / .58) !important; }
     .fi-modal:not(.fi-modal-slide-over) > .fi-modal-close-overlay { background-color: rgb(255 255 255 / .16) !important; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
