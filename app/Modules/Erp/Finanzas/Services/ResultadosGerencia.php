@@ -133,7 +133,10 @@ final class ResultadosGerencia
             ->whereRaw("EXTRACT(YEAR FROM COALESCE(fecha_firma, (SELECT MAX(l.fecha_resultado) FROM licitaciones l WHERE l.oportunidad_id = contratos.oportunidad_id AND l.estado = 'buena_pro'))) = ?", [$anio])->get();
         $ct = app(ContratosService::class);
         $vendido = $contratos->reduce(fn (string $a, Contrato $c): string => bcadd($a, bcdiv((string) $ct->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2), 2), '0');
-        $delAnio = array_values(array_filter($proyectos, fn (array $p): bool => $p['estado'] === 'en_marcha' || $p['anio'] === $anio));
+        // Observación 21.3 (MV-180): un año ya pasado junta solo los proyectos que empezaron en él; los que siguen en marcha
+        // cuentan en el año en curso (y en el siguiente, para sus metas).
+        $enCurso = $anio >= self::anio();
+        $delAnio = array_values(array_filter($proyectos, fn (array $p): bool => ($enCurso && $p['estado'] === 'en_marcha') || $p['anio'] === $anio));
         $hoyM = '0';
         $hoyB = '0';
         $finM = '0';

@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-180** (ficha) · «Año contra año» en Así va Techquk, antes de «Margen por proyecto»: por año con datos, uno al lado del otro, vendido, facturado, cobrado, margen al cierre y el cumplimiento de las metas de ventas y de margen; el año en curso «a la fecha»; arriba, barras de vendido y cobrado con el margen como línea, en los tonos de la franja; cada número abre su «De dónde sale»; más de cinco años, los últimos cinco y «Ver todos».
 - **MV-181** (cruza módulos) · En las cinco cajas de Techquk, lo que falta para la meta (barra de avance y su línea, «faltan N puntos», el monto de una meta que aún no llega) y lo proyectado («al cierre») van en el azul de la franja, no en ámbar ni gris; los números neutros en el color del texto; rojo solo lo negativo, verde la meta cumplida. Fuera de Techquk, igual que antes. Reemplaza aquí el ámbar de MV-158 y el gris del proyectado de MV-176.
 - **MV-176** (cruza módulos) · Las tarjetas que pueden dar negativo (margen hoy → al cierre) van sin barra: hoy grande con su color, una flecha de tendencia dibujada y el proyectado chico y gris; la nota de abajo gris con «de dónde sale» como enlace; una sola pieza. Reemplaza en las tarjetas la barra de MV-157 y MV-170.
 - **MV-170** (cruza módulos) · La barra del margen que parte del centro (MV-157) en toda tarjeta o meta de margen, sin excepción, con una sola pieza: ahora también en Metas del año (la general y las de tipo de negocio o sede) y en las barras por grupo de «Margen por proyecto».
@@ -54,6 +55,16 @@ y las reglas del negocio.
 
 ## Pantallas y navegación
 
+- **Año contra año (v3, MV-180), entre «Lo que viene» y «Margen por proyecto»:** el título y, a la derecha, «N años
+  con datos» (con más de cinco, «Ver todos» / «Ver los últimos cinco»). Una leyenda (Vendido, Cobrado, Margen al
+  cierre) y un gráfico: por año, dos barras juntas (vendido en el acento de la franja, cobrado en su tono claro) con el
+  monto vendido encima, y arriba, en su propia banda (sin segundo eje), el margen al cierre como línea con puntos y su
+  valor (en rojo si es negativo); al pasar el mouse por un año, sus tres números. Debajo, una tabla con un año por
+  columna (el año en curso con fondo suave y «a la fecha»): Vendido, Facturado, Cobrado, Margen al cierre, Meta de
+  ventas («93 %» y debajo «de S/ 2.60 M») y Meta de margen («41 %», «de 14.0 %»); sin meta, «sin meta». Cada número abre
+  el «De dónde sale» de esa cifra en ese año (el de las cifras de arriba); el cumplimiento de una meta abre el de la
+  cifra que mide. Nota al pie: cada año junta los proyectos que empezaron en él; el año en curso, también los que
+  siguen en ejecución.
 - **Margen por proyecto (v2, MV-162), al final de la portada, después de «Lo que viene»:** todo lo que era la caja
   «¿Cuánto se ganó?» (descrita en `t5-finanzas.md`), sin las cifras de arriba (el margen ya está en la portada). Abre
   con el título y, a la derecha, una línea corta: «Costo real S/ 3.22 M · 3 proyectos van a perder» (el costo abre su
@@ -180,6 +191,17 @@ La portada solo lee.
 
 ## Reglas y números
 
+- **Año contra año (v3, MV-180):** años con datos = los que tienen un contrato firmado, una factura de venta o un
+  proyecto (no interno) que empezó, hasta el año en curso; se omite el año pasado que no tenga venta, facturación ni
+  margen. Cada cifra es la de arriba calculada para ese año: vendido = contratos firmados (o con buena pro) en el año;
+  facturado y cobrado = de los proyectos del año; margen al cierre = el del año (terminados reales y en marcha
+  proyectados). Un año ya pasado junta solo los proyectos que empezaron en él; el año en curso y los siguientes suman
+  además los que siguen en ejecución (antes, un año pasado también los sumaba: se corrigió aquí para todas las cifras y
+  Metas del año). Cumplimiento = vendido ÷ meta de ventas y margen al cierre ÷ meta de margen, en %; verde desde 100 %,
+  en el color de lo que falta (azul en Techquk) debajo, rojo si el margen es negativo. Datos de demo: 2024 vendido
+  S/ 2.42 M, margen −3.7 %, 93 % de la meta de ventas (S/ 2.60 M), −26 % de la de margen (14.0 %); 2025 S/ 3.08 M,
+  5.8 %, 96 % y 41 %; 2026 a la fecha S/ 2.55 M, −15.1 %, 57 % y −101 %.
+
 - **Colores de Techquk (v3, MV-181):** dentro del proceso Techquk (la pantalla lo marca en la raíz de la página con su
   proceso), «bajo la meta» y «proyectado» toman el acento de la franja (azul noche en claro, el azul claro de
   Estratégicos en oscuro). Ejemplos en Metas del año 2026: Ventas del año S/ 2.55 M en el color del texto, su barra y
@@ -218,6 +240,12 @@ La portada solo lee.
 
 ## Supuestos sin confirmar
 
+- (v3, MV-180) Un proyecto que empezó un año y sigue en ejecución cuenta en su año de inicio y también en el año en
+  curso (en el año en curso, como siempre). El cumplimiento de la meta de margen se dice en % de la meta («41 % de
+  14.0 %»), también si sale negativo. Las metas de 2024 y 2025 son de demo (no había metas anteriores a 2026).
+- (v3, MV-180) El gráfico no lleva eje de montos ni de porcentajes: los valores van escritos (vendido sobre su barra, el
+  margen junto a su punto) y la tabla de abajo tiene todos los números.
+
 - (v3, MV-181) Dentro de Techquk todo lo que el estilo de Gerencia pintaba en ámbar pasa al azul de la franja, también
   «Cartas fianza por vencer» de «Lo que viene» (una advertencia, no una meta). La curva «La caja mes a mes» es la pieza
   de Finanzas y conserva su ámbar de «bajo el colchón» (advertencia de caja, no una meta).
@@ -255,11 +283,13 @@ La portada solo lee.
 
 ## Cambios desde la versión anterior
 
-- **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181).
+- **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181). «Año contra
+  año» en Así va Techquk (MV-180); un año ya pasado ya no suma los proyectos que hoy siguen en ejecución.
 
 ## Dónde está en el código
 
 - `app/Modules/Erp/Tableros/Filament/Pages/AsiVaTechquk.php`, `Services/AsiVaTechquk.php`, `Services/MetasEmpresa.php`,
+  `Services/AnioContraAnio.php` (MV-180, con la vista `tableros::techquk.anio-contra-anio`),
   la vista `tableros::techquk.portada` y el estilo compartido `nucleo::filament.gerencia.estilos`.
 - La caja `asi-va-techquk` la registra `TablerosServiceProvider`; `Proceso::cajaInicial()` dice con qué caja abre el
   proceso (si no, la del medio) y `PortadaProceso` redirige ahí.

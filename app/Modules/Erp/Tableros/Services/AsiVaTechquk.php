@@ -35,7 +35,8 @@ final class AsiVaTechquk
     public function proyectosDelAnio(int $anio): array
     {
         return DB::table('proyectos as p')->join('estados as e', 'e.id', '=', 'p.estado_id')->where('p.es_interno', false)
-            ->where(fn ($q) => $q->where('e.codigo', 'en_ejecucion')->orWhereYear('p.fecha_inicio', $anio))
+            // MV-180: en un año ya pasado, solo los que empezaron en él (los en ejecución cuentan en el año en curso).
+            ->where(fn ($q) => $q->when($anio >= self::anio(), fn ($q) => $q->where('e.codigo', 'en_ejecucion'))->orWhereYear('p.fecha_inicio', $anio))
             ->orderBy('p.codigo')->get(['p.id', 'p.codigo', 'p.nombre', 'e.nombre as estado'])
             ->map(fn ($p): array => ['id' => (int) $p->id, 'codigo' => (string) $p->codigo, 'nombre' => (string) $p->nombre, 'estado' => (string) $p->estado, 'r' => app(FinanzasService::class)->resultado((int) $p->id)])
             ->filter(fn (array $p): bool => $p['r']['vendido'] !== null)->values()->all();

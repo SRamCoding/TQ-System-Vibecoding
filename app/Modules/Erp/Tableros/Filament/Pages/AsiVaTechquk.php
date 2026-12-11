@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Tableros\Filament\Pages;
 use App\Modules\Erp\Finanzas\Filament\Concerns\MargenPorProyecto;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
+use App\Modules\Erp\Tableros\Services\AnioContraAnio;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -33,6 +34,9 @@ final class AsiVaTechquk extends Page
 
     protected string $view = 'tableros::techquk.portada';
 
+    /** MV-180: «Año contra año» muestra los últimos cinco años; «Ver todos» los abre todos. */
+    public bool $todosLosAnios = false;
+
     public static function canAccess(): bool
     {
         $u = Filament::auth()->user();
@@ -51,7 +55,8 @@ final class AsiVaTechquk extends Page
         $d = app(Datos::class);
 
         // MV-162: debajo, la sección «Margen por proyecto» (lo que era «¿Cuánto se ganó?»).
-        return ['cifras' => $d->cifras(Datos::anio()), 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen()];
+        return ['cifras' => $d->cifras(Datos::anio()), 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen(),
+            'anioContraAnio' => app(AnioContraAnio::class)->filas()]; // MV-180
     }
 
     /**
@@ -73,6 +78,8 @@ final class AsiVaTechquk extends Page
             str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
             str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
             $clave === 'costo' => $this->desgloseCosto(),
+            // MV-180: «Año contra año»: aca-<año>-<cifra>; el cumplimiento de una meta abre la cifra que se mide.
+            str_starts_with($clave, 'aca-') => app(Datos::class)->desglose((int) explode('-', $clave)[1], ['meta_ventas' => 'vendido', 'meta_margen' => 'margen'][explode('-', $clave, 3)[2]] ?? explode('-', $clave, 3)[2]),
             default => app(Datos::class)->desglose(Datos::anio(), $clave),
         };
     }

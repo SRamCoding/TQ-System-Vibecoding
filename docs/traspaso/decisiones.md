@@ -2342,3 +2342,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Tableros, Finanzas, Presupuestos, Cierre, Núcleo)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.4: en Techquk, lo que falta y lo proyectado en azul (MV-181)»
+
+### MV-180 · 2026-12-11 · Así va Techquk: «Año contra año»
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-21, punto 3) «una sección «Año contra año» en Así va Techquk (debajo de lo que ya
+  tiene, antes de «Margen por proyecto»): por cada año con datos, uno al lado del otro, vendido, facturado, cobrado,
+  margen al cierre y cumplimiento de las metas del año … con el año en curso marcado como «a la fecha». Arriba, un
+  gráfico simple de barras por año de vendido y cobrado, con el margen como línea … Cada número abre su «De dónde
+  sale» … Si hay más de cinco años, se ven los últimos cinco y «Ver todos».»
+- **Decisión:** lo dicho. Cada número es la cifra de arriba calculada para ese año, con su mismo «De dónde sale»; el
+  cumplimiento de una meta abre el de la cifra que mide. Para que un año pasado diga lo suyo, un año ya pasado junta
+  solo los proyectos que empezaron en él (antes sumaba también los que hoy siguen en ejecución); vale para todas las
+  cifras por año y para Metas del año. El gráfico pone el margen en su propia banda arriba de las barras, sin segundo
+  eje, con su valor escrito. Se sembraron metas de demo de 2024 y 2025 para ver el cumplimiento.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.3: Así va Techquk con «Año contra año» (MV-180)»

@@ -75,6 +75,9 @@
                 </div>
             </section>
 
+            {{-- MV-180: «Año contra año», antes de «Margen por proyecto». --}}
+            @include('tableros::techquk.anio-contra-anio', ['filas' => $anioContraAnio, 'todos' => $this->todosLosAnios])
+
             {{-- MV-162: lo que era «¿Cuánto se ganó?». --}}
             @include('finanzas::resultados.seccion', $margen)
         </div>
