@@ -7,7 +7,9 @@ namespace App\Modules\Crm\Oportunidades\Filament;
 use App\Modules\Crm\Campanias\Filament\Resources\Leads\LeadResource;
 use App\Modules\Crm\Licitaciones\Filament\Resources\Licitaciones\LicitacionResource;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
+use App\Modules\Crm\Oportunidades\Services\DesgloseCifrasOportunidades;
 use App\Modules\Crm\Oportunidades\Services\ResumenOportunidad;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\View;
@@ -20,6 +22,14 @@ use Livewire\Attributes\Locked;
  */
 trait MuestraLasVistas
 {
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasOportunidades::class)->de((string) ($arguments['clave'] ?? ''));
+    }
+
     /**
      * @var array<string, array{titulo: string, valor: string, valorCompleto: ?string, detalle: string, detalleCompleto?: string, notas: list<string>, alerta: bool}>
      */

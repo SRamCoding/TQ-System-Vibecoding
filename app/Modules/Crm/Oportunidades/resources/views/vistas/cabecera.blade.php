@@ -33,7 +33,8 @@
     <section class="tq-tb" aria-label="Resumen del embudo" style="gap: 0">
         <div class="tq-tb-fila">
             @foreach ($cifras as $clave => $cifra)
-                <div class="tq-tb-tarjeta tq-tb-cifra" data-cifra="{{ $clave }}" @if ($cifra['alerta']) data-aviso @endif>
+                {{-- MV-173: toda cifra se presiona y abre su «De dónde sale». --}}
+                <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="{{ $clave }}" @if ($cifra['alerta']) data-aviso @endif wire:click="mountAction('deDondeSale', { clave: '{{ $clave }}' })">
                     <span class="t">{{ $cifra['titulo'] }}</span>
                     {{-- D16: los montos, cortos a la vista y exactos en el `title` y para el lector de pantalla. --}}
                     <span class="n">
@@ -51,7 +52,7 @@
                         @endisset
                         @foreach ($cifra['notas'] as $nota)<br>{{ $nota }}@endforeach
                     </span>
-                </div>
+                </button>
             @endforeach
         </div>
     </section>

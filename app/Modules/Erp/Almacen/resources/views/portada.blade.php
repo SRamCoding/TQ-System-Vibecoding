@@ -16,7 +16,9 @@
         .tq-alm-chip small { font-size: 11px; color: var(--gray-500); font-variant-numeric: tabular-nums; }
         .tq-alm-chip[aria-pressed="true"] { border-color: var(--primary-500); box-shadow: inset 0 0 0 1px var(--primary-500); background: color-mix(in oklab, var(--primary-500) 8%, var(--tq-superficie, white)); font-weight: 600; }
         .tq-alm-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 12px; }
-        .tq-alm-cifra { padding: 12px 16px; }
+        .tq-alm-cifra { padding: 12px 16px; text-align: start; font: inherit; color: inherit; cursor: pointer; transition: box-shadow .15s ease; }
+        .tq-alm-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-500) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); }
+        .tq-alm-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
         .tq-alm-cifra .t { font-size: 12px; color: var(--gray-500); }
         .tq-alm-cifra .v { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .tq-alm-cifra .d { font-size: 12px; color: var(--gray-500); }
@@ -42,17 +44,17 @@
         </div>
 
         <section class="tq-alm-cifras">
-            <div class="tq-alm-card tq-alm-cifra"><div class="t">Valor del stock</div><div class="v">{{ $soles($c['valor']) }}</div><div class="d">{{ $d['actual']['nombre'] ?? '' }} · costo promedio</div></div>
-            <div class="tq-alm-card tq-alm-cifra"><div class="t">Reservado para obras</div><div class="v">{{ $soles($c['reservado']) }}</div><div class="d">{{ $c['requerimientos'] }} {{ $c['requerimientos'] === 1 ? 'requerimiento aprobado' : 'requerimientos aprobados' }}</div></div>
-            <div class="tq-alm-card tq-alm-cifra"><div class="t">Bajo el mínimo</div><div class="v" style="color: {{ $c['bajoMinimo'] > 0 ? $tono('#C2453C') : 'inherit' }}">{{ $c['bajoMinimo'] }} {{ $c['bajoMinimo'] === 1 ? 'ítem' : 'ítems' }}</div><div class="d">pedir antes de que falten</div></div>
-            <div class="tq-alm-card tq-alm-cifra"><div class="t">Devoluciones de obra este mes</div><div class="v">{{ $soles($c['devoluciones']) }}</div><div class="d">bajaron el costo de {{ $c['devolucionesProyectos'] }} {{ $c['devolucionesProyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></div>
-            <div class="tq-alm-card tq-alm-cifra"><div class="t">Último conteo</div>
+            <button type="button" class="tq-alm-card tq-alm-cifra" wire:click="mountAction('deDondeSale', { clave: 'valor' })"><div class="t">Valor del stock</div><div class="v">{{ $soles($c['valor']) }}</div><div class="d">{{ $d['actual']['nombre'] ?? '' }} · costo promedio</div></button>
+            <button type="button" class="tq-alm-card tq-alm-cifra" wire:click="mountAction('deDondeSale', { clave: 'reservado' })"><div class="t">Reservado para obras</div><div class="v">{{ $soles($c['reservado']) }}</div><div class="d">{{ $c['requerimientos'] }} {{ $c['requerimientos'] === 1 ? 'requerimiento aprobado' : 'requerimientos aprobados' }}</div></button>
+            <button type="button" class="tq-alm-card tq-alm-cifra" wire:click="mountAction('deDondeSale', { clave: 'bajo-minimo' })"><div class="t">Bajo el mínimo</div><div class="v" style="color: {{ $c['bajoMinimo'] > 0 ? $tono('#C2453C') : 'inherit' }}">{{ $c['bajoMinimo'] }} {{ $c['bajoMinimo'] === 1 ? 'ítem' : 'ítems' }}</div><div class="d">pedir antes de que falten</div></button>
+            <button type="button" class="tq-alm-card tq-alm-cifra" wire:click="mountAction('deDondeSale', { clave: 'devoluciones' })"><div class="t">Devoluciones de obra este mes</div><div class="v">{{ $soles($c['devoluciones']) }}</div><div class="d">bajaron el costo de {{ $c['devolucionesProyectos'] }} {{ $c['devolucionesProyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></button>
+            <button type="button" class="tq-alm-card tq-alm-cifra" wire:click="mountAction('deDondeSale', { clave: 'conteo' })"><div class="t">Último conteo</div>
                 @if ($c['ultimoConteo'])
                     <div class="v">{{ str_replace('.', '', $c['ultimoConteo']['fecha']->locale('es')->translatedFormat('d M')) }}</div><div class="d">diferencia {{ $soles($c['ultimoConteo']['diferencia']) }}</div>
                 @else
                     <div class="v">—</div><div class="d">sin conteos cerrados</div>
                 @endif
-            </div>
+            </button>
         </section>
 
         <div class="tq-alm-botones">

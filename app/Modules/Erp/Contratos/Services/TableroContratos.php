@@ -8,6 +8,7 @@ use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Models\HitoContrato;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -80,8 +81,7 @@ final readonly class TableroContratos
         $vigentes = array_filter($tarjetas, fn (array $t): bool => $t['estado'] === 'vigente');
         $suma = fn (array $lista, string $campo): string => array_reduce($lista, fn (string $total, array $t): string => bcadd($total, (string) $t[$campo], 2), '0.00');
         $hasta = CarbonImmutable::parse(Calendario::hoy())->addDays(30)->toDateString();
-        $garantias = DB::table('contrato_garantias as g')->join('contratos as c', 'c.id', '=', 'g.contrato_id')->whereNotIn('c.estado', ['anulado', 'culminado', 'liquidado', 'resuelto'])
-            ->whereIn('g.estado', ['vigente', 'renovada']);
+        $garantias = $this->garantiasVivas();
 
         return [
             'vigentes' => (string) count($vigentes),
@@ -90,6 +90,16 @@ final readonly class TableroContratos
             'fianzas' => (string) (clone $garantias)->where('g.vencimiento', '<=', $hasta)->count(),
             'garantizado' => bcadd((string) ((clone $garantias)->sum('g.monto') ?: '0'), '0', 2),
         ];
+    }
+
+    /**
+     * Las cartas fianza vivas (vigentes o renovadas) de contratos que siguen abiertos: de aquí salen «Cartas fianza a 30
+     * días» y «Garantizado con bancos», y su «De dónde sale» (MV-173).
+     */
+    public function garantiasVivas(): Builder
+    {
+        return DB::table('contrato_garantias as g')->join('contratos as c', 'c.id', '=', 'g.contrato_id')->whereNotIn('c.estado', ['anulado', 'culminado', 'liquidado', 'resuelto'])
+            ->whereIn('g.estado', ['vigente', 'renovada']);
     }
 
     /** @param  array<string, mixed>  $t */

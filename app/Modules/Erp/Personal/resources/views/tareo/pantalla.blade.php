@@ -31,6 +31,9 @@
             .tq-tr-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .tq-tr-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
             .tq-tr-cifra { padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--tq-tr-sup); border: 1px solid var(--tq-tr-borde); display: flex; flex-direction: column; gap: 0.25rem; }
+            button.tq-tr-cifra { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: box-shadow .15s ease; }
+            button.tq-tr-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); }
+            button.tq-tr-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
             .tq-tr-cifra-titulo { font-size: 0.8rem; font-weight: 600; color: var(--tq-tr-suave); }
             .tq-tr-cifra-valor { font-size: 1.375rem; font-weight: 600; line-height: 1.875rem; font-variant-numeric: tabular-nums; }
             .tq-tr-barra { position: relative; height: 0.45rem; border-radius: 9999px; background: color-mix(in oklab, var(--tq-tr-suave) 22%, transparent); overflow: hidden; }
@@ -105,16 +108,17 @@
                 </button>
             </div>
 
+            {{-- MV-173: toda cifra se presiona y abre su «De dónde sale». --}}
             <section class="tq-tr-cifras" aria-label="Cifras de la semana">
-                <div class="tq-tr-cifra"><span class="tq-tr-cifra-titulo">Horas de la semana</span><span class="tq-tr-cifra-valor">{{ $d['horas'] }} h</span></div>
-                <div class="tq-tr-cifra"><span class="tq-tr-cifra-titulo">Costo de la semana</span><span class="tq-tr-cifra-valor">{{ $soles($d['costo']) }}</span></div>
-                <div class="tq-tr-cifra">
+                <button type="button" class="tq-tr-cifra" data-cifra="horas" wire:click="mountAction('deDondeSale', { clave: 'horas' })"><span class="tq-tr-cifra-titulo">Horas de la semana</span><span class="tq-tr-cifra-valor">{{ $d['horas'] }} h</span></button>
+                <button type="button" class="tq-tr-cifra" data-cifra="costo" wire:click="mountAction('deDondeSale', { clave: 'costo' })"><span class="tq-tr-cifra-titulo">Costo de la semana</span><span class="tq-tr-cifra-valor">{{ $soles($d['costo']) }}</span></button>
+                <button type="button" class="tq-tr-cifra" data-cifra="mano" wire:click="mountAction('deDondeSale', { clave: 'mano' })">
                     <span class="tq-tr-cifra-titulo">Mano de obra gastada / presupuestada</span>
                     <span @class(['tq-tr-cifra-valor', 'tq-tr-coral' => $d['manoDeObra']['porcentaje'] > 100])>{{ $d['manoDeObra']['porcentaje'] }} %</span>
                     <span class="tq-tr-barra"><span class="tq-tr-lleno" style="width: {{ min(100, $d['manoDeObra']['porcentaje']) }}%" @if ($d['manoDeObra']['porcentaje'] > 100) data-pasa @endif></span></span>
                     <span class="tq-tr-suave" style="font-size: 0.75rem">{{ $soles($d['manoDeObra']['gastado']) }} de {{ $soles($d['manoDeObra']['presupuestado']) }}</span>
-                </div>
-                <div class="tq-tr-cifra"><span class="tq-tr-cifra-titulo">Personas tareadas</span><span @class(['tq-tr-cifra-valor', 'tq-tr-ambar' => $d['tareadas'] < $d['asignadas']])>{{ $d['tareadas'] }} de {{ $d['asignadas'] }}</span></div>
+                </button>
+                <button type="button" class="tq-tr-cifra" data-cifra="personas" wire:click="mountAction('deDondeSale', { clave: 'personas' })"><span class="tq-tr-cifra-titulo">Personas tareadas</span><span @class(['tq-tr-cifra-valor', 'tq-tr-ambar' => $d['tareadas'] < $d['asignadas']])>{{ $d['tareadas'] }} de {{ $d['asignadas'] }}</span></button>
             </section>
 
             <div class="tq-tr-selectores">

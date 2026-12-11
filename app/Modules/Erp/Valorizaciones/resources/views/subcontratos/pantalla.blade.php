@@ -17,12 +17,13 @@
     <div class="tq-sc" style="display: flex; flex-direction: column; gap: 18px">
         @include('valorizaciones::subcontratos.estilos')
 
+        {{-- MV-173: toda cifra se presiona y abre su «De dónde sale». --}}
         <div class="tq-sc-cifras">
-            <div class="tq-sc-cifra"><b class="tq-sc-num">{{ $cf['vigentes'] }}</b><span>Subcontratos vigentes</span></div>
-            <div class="tq-sc-cifra"><b class="tq-sc-num">{{ $C::soles($cf['comprometido']) }}</b><span>Comprometido</span></div>
-            <div class="tq-sc-cifra"><b class="tq-sc-num">{{ $cf['por_aprobar_cantidad'] }} · {{ $C::soles($cf['por_aprobar']) }}</b><span>Por aprobar</span></div>
-            <div class="tq-sc-cifra"><b class="tq-sc-num">{{ $C::soles($cf['por_pagar']) }}</b><span>Por pagar</span></div>
-            <div class="tq-sc-cifra"><b class="tq-sc-num">{{ $C::soles($cf['retenciones']) }}</b><span>Retenciones por devolver</span></div>
+            <button type="button" class="tq-sc-cifra" data-cifra="vigentes" wire:click="mountAction('deDondeSale', { clave: 'vigentes' })"><b class="tq-sc-num">{{ $cf['vigentes'] }}</b><span>Subcontratos vigentes</span></button>
+            <button type="button" class="tq-sc-cifra" data-cifra="comprometido" wire:click="mountAction('deDondeSale', { clave: 'comprometido' })"><b class="tq-sc-num">{{ $C::soles($cf['comprometido']) }}</b><span>Comprometido</span></button>
+            <button type="button" class="tq-sc-cifra" data-cifra="por_aprobar" wire:click="mountAction('deDondeSale', { clave: 'por_aprobar' })"><b class="tq-sc-num">{{ $cf['por_aprobar_cantidad'] }} · {{ $C::soles($cf['por_aprobar']) }}</b><span>Por aprobar</span></button>
+            <button type="button" class="tq-sc-cifra" data-cifra="por_pagar" wire:click="mountAction('deDondeSale', { clave: 'por_pagar' })"><b class="tq-sc-num">{{ $C::soles($cf['por_pagar']) }}</b><span>Por pagar</span></button>
+            <button type="button" class="tq-sc-cifra" data-cifra="retenciones" wire:click="mountAction('deDondeSale', { clave: 'retenciones' })"><b class="tq-sc-num">{{ $C::soles($cf['retenciones']) }}</b><span>Retenciones por devolver</span></button>
         </div>
 
         <div class="tq-sc-franja">

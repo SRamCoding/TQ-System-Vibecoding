@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros\Filament\Pages;
 
+use App\Modules\Erp\Finanzas\Services\DesgloseCifrasCobranzas;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Tableros\Services\AsiVaTechquk;
 use App\Modules\Erp\Tableros\Services\MetasEmpresa;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -77,7 +79,16 @@ final class MetasDelAnio extends Page
     /** MV-152: «De dónde sale» de cada meta sugerida. */
     protected function desglose(array $arguments): ?array
     {
-        return app(MetasEmpresa::class)->desgloseSugerencia((int) $this->anio, (string) ($arguments['clave'] ?? ''));
+        $clave = (string) ($arguments['clave'] ?? '');
+
+        // Observación 19.3 (MV-173): una meta general abre el «De dónde sale» de su cifra, el mismo de «Así va Techquk»
+        // (ventas y margen) y de Cobranzas (días de cobro).
+        return match ($clave) {
+            'meta-ventas' => app(AsiVaTechquk::class)->desglose((int) $this->anio, 'vendido'),
+            'meta-margen' => app(AsiVaTechquk::class)->desglose((int) $this->anio, 'margen'),
+            'meta-cobranza' => app(DesgloseCifrasCobranzas::class)->de('dias'),
+            default => app(MetasEmpresa::class)->desgloseSugerencia((int) $this->anio, $clave),
+        };
     }
 
     /** MV-152: aceptar la sugerencia tal cual (una, o las que faltan); queda en el historial con el motivo «Metas del año». */

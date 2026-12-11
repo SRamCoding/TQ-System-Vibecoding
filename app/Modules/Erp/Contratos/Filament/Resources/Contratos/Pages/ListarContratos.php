@@ -8,7 +8,9 @@ use App\Modules\Erp\Contratos\Filament\Resources\Contratos\AccionesContrato;
 use App\Modules\Erp\Contratos\Filament\Resources\Contratos\ContratoResource;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
+use App\Modules\Erp\Contratos\Services\DesgloseCifrasContratos;
 use App\Modules\Erp\Contratos\Services\TableroContratos;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Page;
 use Livewire\Attributes\Url;
@@ -20,6 +22,8 @@ use Livewire\Attributes\Url;
  */
 final class ListarContratos extends Page
 {
+    use TieneDeDondeSale;
+
     protected static string $resource = ContratoResource::class;
 
     protected string $view = 'contratos::listado';
@@ -40,6 +44,12 @@ final class ListarContratos extends Page
 
     #[Url]
     public string $orden = 'urgencia';
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasContratos::class)->de((string) ($arguments['clave'] ?? ''));
+    }
 
     public function getBreadcrumbs(): array
     {

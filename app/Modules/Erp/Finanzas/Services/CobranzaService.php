@@ -15,6 +15,7 @@ use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -404,7 +405,8 @@ final class CobranzaService
             $mes['este'] = $espera->isSameMonth($hoy) ? bcadd($mes['este'], (string) $c->saldo, 2) : $mes['este'];
             $mes['siguiente'] = $espera->isSameMonth($hoy->addMonthNoOverflow()) ? bcadd($mes['siguiente'], (string) $c->saldo, 2) : $mes['siguiente'];
 
-            if (($tramo === null || $tramo === $t) && ($cliente === null || $cliente === $clave)) {
+            // Observación 19.3: «vencido» junta los tramos con atraso (lo mismo que la cifra «Vencido»).
+            if (($tramo === null || $tramo === $t || ($tramo === 'vencido' && $t !== 'al_dia')) && ($cliente === null || $cliente === $clave)) {
                 $filas[] = ['id' => (int) $c->id, 'tramo' => $t, 'atraso' => $atraso, 'espera' => $espera] + (array) $c;
             }
         }
@@ -421,7 +423,7 @@ final class CobranzaService
         return [
             'por_cobrar' => bcadd((string) ($abiertas->sum('saldo') ?: '0'), '0', 2), 'facturas' => $abiertas->count(),
             'vencido' => bcadd((string) ($vencidas->sum('saldo') ?: '0'), '0', 2), 'vencidas' => $vencidas->count(),
-            'garantias' => bcadd((string) (DB::table('comprobantes')->where('garantia_estado', 'retenida')->sum('garantia_retenida') ?: '0'), '0', 2),
+            'garantias' => bcadd((string) ($this->consultaGarantias()->sum('garantia_retenida') ?: '0'), '0', 2),
             'mes' => $mes, 'dias' => $this->diasPromedio(), // MV-142: la meta de días de cobro es la de «Metas del año»; si Gerencia no la fijó, el parámetro de siempre.
             'meta' => (int) (app(MetasEmpresa::class)->valor((int) now('America/Lima')->year, 'cobranza') ?? app(ParametrosService::class)->entero(self::PARAMETRO_META)),
             'tramos' => $tramos, 'clientes' => $clientes, 'filas' => $filas,
@@ -431,13 +433,27 @@ final class CobranzaService
     /** Días promedio de cobro (emisión a cobro) de lo cobrado en 12 meses; de un cliente si se da. */
     public function diasPromedio(?string $ruc = null, ?string $razon = null): ?int
     {
-        $q = DB::table('comprobantes as c')->join('movimientos_caja as m', fn ($j) => $j->on('m.comprobante_id', '=', 'c.id')->where('m.tipo', '=', 'ingreso'))
+        $d = DB::query()->fromSub($this->consultaDiasCobro($ruc, $razon), 't')->avg('d');
+
+        return $d === null ? null : (int) round((float) $d);
+    }
+
+    /** Observación 19.3: las facturas con garantía retenida (la cifra «Garantías retenidas» y su «De dónde sale»). */
+    public function consultaGarantias(): Builder
+    {
+        return DB::table('comprobantes')->where('garantia_estado', 'retenida');
+    }
+
+    /**
+     * Observación 19.3: lo cobrado en 12 meses, una fila por factura con `d` = días de la emisión al primer cobro (la base de
+     * `diasPromedio` y de su «De dónde sale»).
+     */
+    public function consultaDiasCobro(?string $ruc = null, ?string $razon = null): Builder
+    {
+        return DB::table('comprobantes as c')->join('movimientos_caja as m', fn ($j) => $j->on('m.comprobante_id', '=', 'c.id')->where('m.tipo', '=', 'ingreso'))
             ->where('c.clase', 'venta')->where('c.estado', 'cobrado')->where('c.tipo', '!=', 'nota_credito')->where('c.emision', '>=', $this->hoy()->subYear()->toDateString())
             ->when($ruc !== null, fn ($w) => $w->where('c.ruc', $ruc))->when($ruc === null && $razon !== null, fn ($w) => $w->where('c.razon_social', $razon))
             ->groupBy('c.id', 'c.emision')->selectRaw('min(m.fecha) - c.emision as d');
-        $d = DB::query()->fromSub($q, 't')->avg('d');
-
-        return $d === null ? null : (int) round((float) $d);
     }
 
     // ── Notas de crédito y débito ───────────────────────────────────────────────────────────────────────────────

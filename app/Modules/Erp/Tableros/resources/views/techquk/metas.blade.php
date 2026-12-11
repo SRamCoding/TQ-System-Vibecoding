@@ -16,6 +16,8 @@
             .tq-mt-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--g-borde); background: var(--g-sup); color: inherit; border-radius: 10px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
             .tq-mt-btn.prim { background: var(--g-texto); color: var(--g-sup); border-color: var(--g-texto); }
             .tq-mt-meta { cursor: default; }
+            .tq-mt-meta[role="button"] { cursor: pointer; }
+            .tq-mt-meta[role="button"]:focus-visible { outline: 2px solid var(--g-acento); outline-offset: 2px; }
             .tq-mt-sug { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; } .tq-mt-sug:hover span { text-decoration: underline; }
             .tq-mt-meta .grande { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
             .tq-mt-meta .grande b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -41,7 +43,9 @@
         @endif
         <div class="tq-g-tarjetas tres">
             @foreach ($generales as $m)
-                <div class="tq-g-tarjeta tq-mt-meta" data-tono="{{ $m['tono'] === 'coral' ? 'coral' : '' }}" wire:key="m-{{ $m['id'] }}">
+                {{-- Observación 19.3 (MV-173): la meta general se presiona y abre «De dónde sale» de su cifra (la misma de «Así va Techquk»). --}}
+                <div class="tq-g-tarjeta tq-mt-meta" data-tono="{{ $m['tono'] === 'coral' ? 'coral' : '' }}" wire:key="m-{{ $m['id'] }}" role="button" tabindex="0"
+                    wire:click="mountAction('deDondeSale', { clave: 'meta-{{ $m['clave'] }}' })" x-on:keydown.enter="$wire.mountAction('deDondeSale', { clave: 'meta-{{ $m['clave'] }}' })">
                     <span class="tq-g-tarjeta-cab"><span><b>{{ $m['titulo'] }}</b><small>{{ $m['ambito'] }} · meta {{ $fmt($m, $m['meta']) }}</small></span></span>
                     <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
                     {{-- Observación 19.6 (MV-170): la meta de margen, con la barra que parte del centro (la misma pieza de todo margen). --}}
@@ -50,7 +54,7 @@
                     @else
                         <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%" title="Lo esperado a hoy"></i>@endif</span>
                     @endif
-                    <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                    <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click.stop="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
                 </div>
             @endforeach
             @if ($puede)

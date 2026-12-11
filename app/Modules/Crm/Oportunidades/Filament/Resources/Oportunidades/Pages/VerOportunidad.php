@@ -14,9 +14,11 @@ use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\OportunidadRe
 use App\Modules\Crm\Oportunidades\Models\Oportunidad;
 use App\Modules\Crm\Oportunidades\Pestanas\BotonOportunidad;
 use App\Modules\Crm\Oportunidades\Pestanas\RegistroPestanasOportunidad;
+use App\Modules\Crm\Oportunidades\Services\DesgloseCifrasFichaOportunidad;
 use App\Modules\Crm\Oportunidades\Services\FotoOportunidadService;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Services\RevisionDeFoto;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -39,6 +41,13 @@ use Livewire\Attributes\On;
 final class VerOportunidad extends ViewRecord
 {
     use CumpleRequisitos;
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): las cifras de «¿Qué falta para avanzar?» abren su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasFichaOportunidad::class)->de((int) $this->record->getKey(), (string) ($arguments['clave'] ?? ''));
+    }
 
     protected static string $resource = OportunidadResource::class;
 

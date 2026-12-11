@@ -64,10 +64,10 @@ final class TarjetaContrato implements TarjetaResumen
         $aplicada = $s->penalidadAplicada($c);
 
         return new ContenidoTarjeta("Contrato {$c->codigo}", array_values(array_filter([
-            new LineaResumen('Plazo', ContratoResource::dias($c), str_starts_with(ContratoResource::dias($c), 'vencido') ? 'danger' : null),
-            new LineaResumen('Penalidad diaria', ContratoResource::soles($s->penalidadDiaria($c)), null, [], 'tope '.ContratoResource::soles($s->tope($c))),
-            bccomp($aplicada, '0', 2) > 0 ? new LineaResumen('Penalidad aplicada', ContratoResource::soles($aplicada), 'danger') : null,
-            new LineaResumen('Garantía', $g === null ? 'Sin garantía vigente' : ContratoResource::soles($g->monto).' · vence '.$g->vencimiento->format('d/m/Y')),
+            new LineaResumen('Plazo', ContratoResource::dias($c), str_starts_with(ContratoResource::dias($c), 'vencido') ? 'danger' : null, como: 'Los días que quedan hasta el fin del plazo del contrato (o los que ya pasó).'),
+            new LineaResumen('Penalidad diaria', ContratoResource::soles($s->penalidadDiaria($c)), null, [], 'tope '.ContratoResource::soles($s->tope($c)), 'Lo que se descuenta por cada día de atraso según la fórmula del contrato; el tope es el máximo que se puede descontar en total.'),
+            bccomp($aplicada, '0', 2) > 0 ? new LineaResumen('Penalidad aplicada', ContratoResource::soles($aplicada), 'danger', como: 'La penalidad por atraso que ya se descontó en las facturas del contrato.') : null,
+            new LineaResumen('Garantía', $g === null ? 'Sin garantía vigente' : ContratoResource::soles($g->monto).' · vence '.$g->vencimiento->format('d/m/Y'), como: 'La carta fianza vigente del contrato: su monto y hasta cuándo vale.'),
         ])), $avisos);
     }
 }

@@ -193,8 +193,10 @@ final readonly class DemandaService
                 continue;
             }
 
+            // MV-173: quiénes están libres (no solo cuántos), para el «De dónde sale» de «Libres hoy».
+            $libres = $personas->where('categoria_id', $cat)->filter(fn (object $p): bool => app(PersonalService::class)->dedicacion((int) $p->id, $hoy) === 0);
             $fila = ['categoria_id' => (int) $cat, 'categoria' => $categorias[$cat] ?? self::SIN_CATEGORIA, 'activos' => $activos,
-                'libres' => $personas->where('categoria_id', $cat)->filter(fn (object $p): bool => app(PersonalService::class)->dedicacion((int) $p->id, $hoy) === 0)->count(), 'meses' => []];
+                'libres' => $libres->count(), 'libres_quienes' => $libres->map(fn (object $p): array => ['id' => (int) $p->id, 'nombres' => (string) $p->nombres])->values()->all(), 'meses' => []];
 
             foreach ($meses as $i => $ms) {
                 $c = $celdas[$cat][$i] ?? ['necesita' => '0', 'hay' => '0', 'probable' => '0', 'fuentes' => [], 'proyectos' => []];

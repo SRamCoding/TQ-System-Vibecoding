@@ -36,11 +36,12 @@
             .tq-fz-agarre { color: var(--fz-suave); letter-spacing: -2px; font-size: 0.75rem; user-select: none; }
         </style>
 
+        {{-- Observación 19.3: cada cifra abre su «De dónde sale». --}}
         <div class="tq-fz-cifras">
-            <div class="tq-fz-cifra" data-tono="coral"><span>Vencido</span><b>S/ {{ number_format((float) $cifras['vencido']['monto'], 2) }}</b><small>{{ $cifras['vencido']['n'] }} {{ $cifras['vencido']['n'] === 1 ? 'factura' : 'facturas' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="ambar"><span>Vence esta semana</span><b>S/ {{ number_format((float) $cifras['semana']['monto'], 2) }}</b><small>{{ $cifras['semana']['n'] }} {{ $cifras['semana']['n'] === 1 ? 'factura' : 'facturas' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="azul"><span>Programado</span><b>S/ {{ number_format((float) $cifras['programado']['monto'], 2) }}</b><small>{{ $cifras['programado']['n'] }} {{ $cifras['programado']['n'] === 1 ? 'pago' : 'pagos' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="verde"><span>Pagado este mes</span><b>S/ {{ number_format((float) $cifras['pagado']['monto'], 2) }}</b><small>{{ $cifras['pagado']['n'] }} {{ $cifras['pagado']['n'] === 1 ? 'pago' : 'pagos' }}</small></div>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'vencido' })" data-tono="coral"><span>Vencido</span><b>S/ {{ number_format((float) $cifras['vencido']['monto'], 2) }}</b><small>{{ $cifras['vencido']['n'] }} {{ $cifras['vencido']['n'] === 1 ? 'factura' : 'facturas' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'semana' })" data-tono="ambar"><span>Vence esta semana</span><b>S/ {{ number_format((float) $cifras['semana']['monto'], 2) }}</b><small>{{ $cifras['semana']['n'] }} {{ $cifras['semana']['n'] === 1 ? 'factura' : 'facturas' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'programado' })" data-tono="azul"><span>Programado</span><b>S/ {{ number_format((float) $cifras['programado']['monto'], 2) }}</b><small>{{ $cifras['programado']['n'] }} {{ $cifras['programado']['n'] === 1 ? 'pago' : 'pagos' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'pagado' })" data-tono="verde"><span>Pagado este mes</span><b>S/ {{ number_format((float) $cifras['pagado']['monto'], 2) }}</b><small>{{ $cifras['pagado']['n'] }} {{ $cifras['pagado']['n'] === 1 ? 'pago' : 'pagos' }}</small></button>
         </div>
 
         <div class="tq-fz-filtros">

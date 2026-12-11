@@ -6,8 +6,10 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Finanzas\Filament\Concerns\AccionesFacturaProveedor;
+use App\Modules\Erp\Finanzas\Services\DesgloseCifrasPorPagar;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -17,6 +19,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 
 /**
  * Observación 13.7 (MV-125): Por pagar (une Facturas de proveedor y Tablero de pagos). Cuatro cifras, chips, y un tablero
@@ -27,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 final class PorPagar extends Base
 {
     use AccionesFacturaProveedor;
+    use TieneDeDondeSale;
 
     protected static ?string $slug = 'por-pagar';
 
@@ -36,10 +40,27 @@ final class PorPagar extends Base
 
     protected string $view = 'finanzas::tesoreria.por-pagar';
 
-    /** todas | vencidas | por_vencer | no_cuadra */
+    /** todas | vencidas | por_vencer | no_cuadra (en la dirección: «Ver en la lista» de una cifra lo pone). */
+    #[Url]
     public string $filtro = 'todas';
 
     public string $buscar = '';
+
+    /** Observación 19.3: `?factura=<id>` (desde «De dónde sale») abre el panel de esa factura. */
+    public function mount(): void
+    {
+        $id = request()->query('factura');
+        if (is_numeric($id)) {
+            $this->defaultAction = 'verFactura';
+            $this->defaultActionArguments = ['id' => (int) $id];
+        }
+    }
+
+    /** Observación 19.3: cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasPorPagar::class)->de((string) ($arguments['clave'] ?? ''));
+    }
 
     public function filtrar(string $filtro): void
     {

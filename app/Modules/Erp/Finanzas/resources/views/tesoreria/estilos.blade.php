@@ -23,6 +23,11 @@
     .tq-fz-cifra small { font-size: 0.75rem; color: var(--fz-suave); }
     .tq-fz-cifra[data-tono="coral"] b { color: var(--fz-coral); } .tq-fz-cifra[data-tono="ambar"] b { color: var(--fz-ambar); }
     .tq-fz-cifra[data-tono="azul"] b { color: var(--fz-azul); } .tq-fz-cifra[data-tono="verde"] b { color: var(--fz-verde); }
+    /* Observación 19.3: la cifra se presiona y abre su «De dónde sale». */
+    button.tq-fz-cifra { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow .15s ease; }
+    button.tq-fz-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); }
+    button.tq-fz-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button.tq-fz-cifra { transition: none; } }
     .tq-fz-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
     .tq-fz-chip { font-size: 0.8rem; padding: 0.2rem 0.75rem; border-radius: 9999px; border: 1px solid var(--fz-borde); background: transparent; color: var(--fz-suave); cursor: pointer; white-space: nowrap; }
     .tq-fz-chip[aria-pressed="true"] { color: inherit; border-color: color-mix(in oklab, currentColor 55%, transparent); font-weight: 600; }

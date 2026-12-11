@@ -20,7 +20,10 @@
         .tq-camp-chip .n { font-size: 11px; font-weight: 600; color: var(--c-suave); background: var(--c-gris-fondo); border-radius: 999px; padding: 1px 7px; }
         .tq-camp-chip[aria-pressed="true"] { background: var(--c-azul-fondo); border-color: var(--c-azul-borde); color: var(--c-azul); font-weight: 600; }
         .tq-camp-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 12px; }
-        .tq-camp-cifra { padding: 14px 16px; }
+        .tq-camp-cifra { padding: 14px 16px; text-align: left; font: inherit; color: inherit; }
+        button.tq-camp-cifra { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+        button.tq-camp-cifra:hover { border-color: color-mix(in oklab, var(--primary-600) 45%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / .06); }
+        button.tq-camp-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
         .tq-camp-cifra .t { font-size: 12px; color: var(--c-suave); }
         .tq-camp-cifra .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .tq-camp-cifra .d { font-size: 12px; color: var(--c-suave); }
@@ -52,11 +55,11 @@
     @if ($this->seccion === 'campanias' && $retorno !== null)
         @php $c = $retorno['cifras']; @endphp
         <section class="tq-camp-cifras" aria-label="Resumen del año">
-            <div class="tq-camp-card tq-camp-cifra"><div class="t">Invertido en {{ $c['anio'] }}</div><div class="v">{{ $soles($c['gastado']) }}</div><div class="d">de {{ $soles($c['presupuesto']) }} presupuestado</div></div>
-            <div class="tq-camp-card tq-camp-cifra"><div class="t">Contactos</div><div class="v">{{ $c['contactos'] }}</div><div class="d">{{ $c['porContacto'] === null ? '—' : $soles($c['porContacto']).' por contacto' }}</div></div>
-            <div class="tq-camp-card tq-camp-cifra"><div class="t">Oportunidades</div><div class="v">{{ $c['oportunidades'] }}</div><div class="d">{{ $c['tasa'] }} % de los contactos</div></div>
-            <div class="tq-camp-card tq-camp-cifra"><div class="t">Ganado</div><div class="v">{{ $soles($c['ganado']) }}</div><div class="d">{{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></div>
-            <div class="tq-camp-card tq-camp-cifra"><div class="t">Retorno</div><div class="v">@include('campanias::retorno', ['r' => $c['retorno'], 'e' => $c['esperado'], 'ganadas' => $c['ganadas'], 'abiertas' => $c['abiertas'], 'gastado' => $c['gastado'], 'tamano' => 22, 'apilado' => true])</div><div class="d">{{ $soles($c['margen']) }} de margen por {{ $soles($c['gastado']) }}</div></div>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><div class="t">Invertido en {{ $c['anio'] }}</div><div class="v">{{ $soles($c['gastado']) }}</div><div class="d">de {{ $soles($c['presupuesto']) }} presupuestado</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><div class="t">Contactos</div><div class="v">{{ $c['contactos'] }}</div><div class="d">{{ $c['porContacto'] === null ? '—' : $soles($c['porContacto']).' por contacto' }}</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'oportunidades' })"><div class="t">Oportunidades</div><div class="v">{{ $c['oportunidades'] }}</div><div class="d">{{ $c['tasa'] }} % de los contactos</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><div class="t">Ganado</div><div class="v">{{ $soles($c['ganado']) }}</div><div class="d">{{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'retorno' })"><div class="t">Retorno</div><div class="v">@include('campanias::retorno', ['r' => $c['retorno'], 'e' => $c['esperado'], 'ganadas' => $c['ganadas'], 'abiertas' => $c['abiertas'], 'gastado' => $c['gastado'], 'tamano' => 22, 'apilado' => true])</div><div class="d">{{ $soles($c['margen']) }} de margen por {{ $soles($c['gastado']) }}</div></button>
         </section>
 
         <div class="tq-camp-grid">

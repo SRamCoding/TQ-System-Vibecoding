@@ -6,6 +6,8 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Models\Comprobante;
 use App\Modules\Erp\Finanzas\Services\CobranzaService;
+use App\Modules\Erp\Finanzas\Services\DesgloseCifrasCobranzas;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -24,6 +26,8 @@ use Livewire\Attributes\Url;
  */
 final class Cobranzas extends Comprobantes
 {
+    use TieneDeDondeSale;
+
     protected const string CLASE = 'venta';
 
     protected static ?string $slug = 'cobranzas';
@@ -38,6 +42,12 @@ final class Cobranzas extends Comprobantes
 
     #[Url]
     public ?string $cliente = null;
+
+    /** Observación 19.3: cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasCobranzas::class)->de((string) ($arguments['clave'] ?? ''));
+    }
 
     public function filtrar(?string $tramo, ?string $cliente): void
     {

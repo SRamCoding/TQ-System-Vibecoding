@@ -6,11 +6,12 @@
 <x-filament-panels::page>
     @include('finanzas::tesoreria.estilos')
     <div class="tq-fz">
+        {{-- Observación 19.3: cada cifra abre su «De dónde sale». --}}
         <div class="tq-fz-cifras">
-            <div class="tq-fz-cifra"><span>Entregado y abierto</span><b>{{ $s($cifras['abierto']['monto']) }}</b><small>{{ $cifras['abierto']['n'] }} {{ $cifras['abierto']['n'] === 1 ? 'fondo' : 'fondos' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="ambar"><span>Por rendir</span><b>{{ $cifras['por_rendir']['n'] }}</b><small>{{ $cifras['por_rendir']['gastos'] }} {{ $cifras['por_rendir']['gastos'] === 1 ? 'gasto por aprobar' : 'gastos por aprobar' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="{{ $cifras['tarde']['n'] > 0 ? 'coral' : '' }}"><span>Abiertos hace más de {{ \App\Modules\Erp\Finanzas\Services\TesoreriaService::DIAS_FONDO }} días</span><b>{{ $cifras['tarde']['n'] }}</b><small>{{ $cifras['tarde']['quien'] ?? 'ninguno' }}</small></div>
-            <div class="tq-fz-cifra" data-tono="verde"><span>Rendido este mes</span><b>{{ $s($cifras['rendido']['monto']) }}</b><small>{{ $cifras['rendido']['n'] }} {{ $cifras['rendido']['n'] === 1 ? 'fondo' : 'fondos' }}</small></div>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'abierto' })"><span>Entregado y abierto</span><b>{{ $s($cifras['abierto']['monto']) }}</b><small>{{ $cifras['abierto']['n'] }} {{ $cifras['abierto']['n'] === 1 ? 'fondo' : 'fondos' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'por_rendir' })" data-tono="ambar"><span>Por rendir</span><b>{{ $cifras['por_rendir']['n'] }}</b><small>{{ $cifras['por_rendir']['gastos'] }} {{ $cifras['por_rendir']['gastos'] === 1 ? 'gasto por aprobar' : 'gastos por aprobar' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'tarde' })" data-tono="{{ $cifras['tarde']['n'] > 0 ? 'coral' : '' }}"><span>Abiertos hace más de {{ \App\Modules\Erp\Finanzas\Services\TesoreriaService::DIAS_FONDO }} días</span><b>{{ $cifras['tarde']['n'] }}</b><small>{{ $cifras['tarde']['quien'] ?? 'ninguno' }}</small></button>
+            <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'rendido' })" data-tono="verde"><span>Rendido este mes</span><b>{{ $s($cifras['rendido']['monto']) }}</b><small>{{ $cifras['rendido']['n'] }} {{ $cifras['rendido']['n'] === 1 ? 'fondo' : 'fondos' }}</small></button>
         </div>
         <div class="tq-fz-filtros">
             @foreach (['todos' => 'Todos'] + $estados as $clave => $nombre)

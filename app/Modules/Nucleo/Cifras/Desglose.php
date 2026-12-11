@@ -30,7 +30,7 @@ final class Desglose
 
     private function __construct(string $titulo, string $valor)
     {
-        $this->d = ['titulo' => $titulo, 'valor' => $valor, 'cuenta' => '', 'terminos' => [], 'cab' => [], 'filas' => [], 'pie' => null, 'alcance' => [], 'boletas' => [], 'porque' => [], 'hora' => Calendario::ahora()->format('H:i')];
+        $this->d = ['titulo' => $titulo, 'valor' => $valor, 'cuenta' => '', 'terminos' => [], 'cab' => [], 'filas' => [], 'pie' => null, 'alcance' => [], 'boletas' => [], 'porque' => [], 'enLista' => null, 'hora' => Calendario::ahora()->format('H:i')];
     }
 
     public static function de(string $titulo, string $valor): self
@@ -66,6 +66,17 @@ final class Desglose
         $this->d['cab'] = $cab;
         $this->d['filas'] = $filas;
         $this->d['pie'] = $pie;
+
+        return $this;
+    }
+
+    /**
+     * Observación 19.3 (MV-173): «Ver en la lista»: la dirección de la lista de la pantalla con el filtro equivalente ya
+     * puesto. La nube la muestra como botón; ir ahí cierra el panel.
+     */
+    public function enLista(string $url, string $texto = 'Ver en la lista'): self
+    {
+        $this->d['enLista'] = ['url' => $url, 'texto' => $texto];
 
         return $this;
     }

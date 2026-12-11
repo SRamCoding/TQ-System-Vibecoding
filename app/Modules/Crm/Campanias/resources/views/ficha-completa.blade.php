@@ -14,6 +14,9 @@
         .tq-cf-card { background: var(--tq-superficie, white); border: 1px solid var(--tq-borde, var(--gray-200)); border-radius: 14px; padding: 16px 18px; }
         .dark .tq-cf-card { background: var(--tq-superficie, var(--gray-900)); border-color: var(--tq-borde, rgb(255 255 255 / .1)); }
         .tq-cf-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; }
+        .tq-cf-cifra { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+        .tq-cf-cifra:hover { border-color: color-mix(in oklab, var(--primary-600) 45%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / .06); }
+        .tq-cf-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
         .tq-cf-cifra .t { font-size: 12px; color: var(--gray-500); }
         .tq-cf-cifra .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
         .tq-cf-cifra .d { font-size: 12px; color: var(--gray-500); }
@@ -46,12 +49,12 @@
     </section>
 
     <section class="tq-cf-cifras">
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Invertido / presupuesto</div><div class="v" @if ($t['sePaso']) style="color: var(--danger-600)" @endif>{{ $soles($t['gastado']) }}</div><div class="d">de {{ $soles($t['presupuesto']) }}</div></div>
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Contactos</div><div class="v">{{ $t['contactos'] }}</div><div class="d">{{ $t['nuevos'] }} nuevos · {{ $t['yaRegistrados'] }} ya registrados</div></div>
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Oportunidades</div><div class="v">{{ $t['oportunidades'] }}</div><div class="d">{{ $t['oportunidades'] }} de {{ $t['contactos'] }}</div></div>
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Ganadas</div><div class="v">{{ $t['ganadas'] }}</div><div class="d">{{ $soles($t['ganado']) }} ganado</div></div>
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Margen de lo ganado{{ $t['margenPrevisto'] && $t['ganadas'] > 0 ? ' (previsto)' : '' }}</div><div class="v">{{ $soles($t['margen']) }}</div></div>
-        <div class="tq-cf-card tq-cf-cifra"><div class="t">Costo por contacto</div><div class="v">{{ $t['contactos'] > 0 && (float) $t['gastado'] > 0 ? $soles(bcdiv($t['gastado'], (string) $t['contactos'], 2)) : '—' }}</div><div class="d">{{ $t['porContactoNuevo'] === null ? 'sin contactos nuevos' : $soles($t['porContactoNuevo']).' por contacto nuevo' }}</div></div>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><div class="t">Invertido / presupuesto</div><div class="v" @if ($t['sePaso']) style="color: var(--danger-600)" @endif>{{ $soles($t['gastado']) }}</div><div class="d">de {{ $soles($t['presupuesto']) }}</div></button>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><div class="t">Contactos</div><div class="v">{{ $t['contactos'] }}</div><div class="d">{{ $t['nuevos'] }} nuevos · {{ $t['yaRegistrados'] }} ya registrados</div></button>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'oportunidades' })"><div class="t">Oportunidades</div><div class="v">{{ $t['oportunidades'] }}</div><div class="d">{{ $t['oportunidades'] }} de {{ $t['contactos'] }}</div></button>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'ganadas' })"><div class="t">Ganadas</div><div class="v">{{ $t['ganadas'] }}</div><div class="d">{{ $soles($t['ganado']) }} ganado</div></button>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'margen' })"><div class="t">Margen de lo ganado{{ $t['margenPrevisto'] && $t['ganadas'] > 0 ? ' (previsto)' : '' }}</div><div class="v">{{ $soles($t['margen']) }}</div></button>
+        <button type="button" class="tq-cf-card tq-cf-cifra" wire:click="mountAction('deDondeSale', { clave: 'por-contacto' })"><div class="t">Costo por contacto</div><div class="v">{{ $t['contactos'] > 0 && (float) $t['gastado'] > 0 ? $soles(bcdiv($t['gastado'], (string) $t['contactos'], 2)) : '—' }}</div><div class="d">{{ $t['porContactoNuevo'] === null ? 'sin contactos nuevos' : $soles($t['porContactoNuevo']).' por contacto nuevo' }}</div></button>
     </section>
 
     <div class="tq-cf-card" style="display: flex; flex-direction: column; gap: 12px">

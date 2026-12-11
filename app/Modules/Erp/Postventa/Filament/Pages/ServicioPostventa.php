@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Postventa\Filament\Pages;
 
+use App\Modules\Erp\Postventa\Services\DesgloseCifrasServicio;
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Erp\Postventa\Services\ServicioService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -20,6 +22,14 @@ use Filament\Pages\Page;
  */
 final class ServicioPostventa extends Page
 {
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasServicio::class)->de((string) ($arguments['clave'] ?? ''));
+    }
+
     protected static ?string $slug = 'postventa/servicio';
 
     protected static ?string $title = 'Servicio y costo de la postventa';

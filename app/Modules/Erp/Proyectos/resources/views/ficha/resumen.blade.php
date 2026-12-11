@@ -14,16 +14,14 @@
         .dark .tq-resumen-linea { border-bottom-color: var(--gray-800); }
         .tq-resumen-linea:last-child { border-bottom: 0; }
         .tq-resumen-linea .tq-valor { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+        button.tq-resumen-linea { cursor: pointer; border-radius: 0.375rem; transition: background-color .15s; }
+        button.tq-resumen-linea:hover { background: color-mix(in oklab, var(--primary-600) 7%, transparent); }
         button.tq-resumen-linea:hover .tq-valor, button.tq-resumen-linea:focus-visible .tq-valor { text-decoration: underline; text-underline-offset: 3px; }
         .tq-resumen-nota { font-size: 0.75rem; color: var(--gray-500); text-align: end; margin-top: -0.2rem; padding-bottom: 0.3rem; }
         .tq-resumen-titulo { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-500); margin: 0.6rem 0 0.2rem; }
         .tq-resumen-titulo:first-child { margin-top: 0; }
         .tq-resumen-aviso { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.35rem 0; font-size: 0.875rem; }
         .tq-resumen-vacio { font-size: 0.875rem; color: var(--gray-500); }
-        .tq-resumen-desglose { display: flex; flex-direction: column; font-size: 0.875rem; }
-        .tq-resumen-desglose li { display: flex; gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid var(--gray-100); }
-        .dark .tq-resumen-desglose li { border-bottom-color: var(--gray-800); }
-        .tq-resumen-desglose .tq-valor { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
     </style>
 
     @foreach ($secciones as $seccion)
@@ -32,27 +30,13 @@
                 <p class="tq-resumen-titulo">{{ $tarjeta->titulo }}</p>
                 <div class="tq-resumen-lineas">
                     @foreach ($tarjeta->lineas as $l => $linea)
-                        @if ($linea->desglose !== [])
-                            <button type="button" class="tq-resumen-linea" x-on:click="$dispatch('open-modal', { id: 'tq-desglose-{{ $seccion->value }}-{{ $t }}-{{ $l }}' })">
-                                <span>{{ $linea->etiqueta }}</span><span class="tq-valor" style="color: {{ $color($linea->tono) }}">{{ $linea->valor }}</span>
-                            </button>
-                            <x-filament::modal id="tq-desglose-{{ $seccion->value }}-{{ $t }}-{{ $l }}" slide-over width="md" :heading="$linea->etiqueta" :description="$linea->valor">
-                                <ul class="tq-resumen-desglose">
-                                    @foreach ($linea->desglose as $fila)
-                                        <li>
-                                            @if ($fila->url !== null)
-                                                <a href="{{ $fila->url }}" wire:navigate class="text-primary-600 dark:text-primary-400">{{ $fila->etiqueta }}</a>
-                                            @else
-                                                <span>{{ $fila->etiqueta }}</span>
-                                            @endif
-                                            <span class="tq-valor">{{ $fila->valor }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </x-filament::modal>
-                        @else
-                            <div class="tq-resumen-linea"><span>{{ $linea->etiqueta }}</span><span class="tq-valor" style="color: {{ $color($linea->tono) }}">{{ $linea->valor }}</span></div>
-                        @endif
+                        {{-- Observación 19.3 (MV-173): todo dato se toca y abre «De dónde sale» (la nube de siempre). --}}
+                        <button type="button" class="tq-resumen-linea" x-on:click="$dispatch('open-modal', { id: 'tq-desglose-{{ $seccion->value }}-{{ $t }}-{{ $l }}' })">
+                            <span>{{ $linea->etiqueta }}</span><span class="tq-valor" style="color: {{ $color($linea->tono) }}">{{ $linea->valor }}</span>
+                        </button>
+                        <x-filament::modal id="tq-desglose-{{ $seccion->value }}-{{ $t }}-{{ $l }}" slide-over width="2xl" heading="De dónde sale">
+                            @include('nucleo::filament.nube.de-donde-sale', ['d' => $linea->deDondeSale($tarjeta->titulo)])
+                        </x-filament::modal>
                         @if ($linea->nota !== null)
                             <p class="tq-resumen-nota">{{ $linea->nota }}</p>
                         @endif

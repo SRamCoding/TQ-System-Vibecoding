@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Presupuestos\Filament;
 
+use App\Modules\Erp\Presupuestos\Services\DesgloseCifrasPresupuestoEmpresa;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -38,6 +40,7 @@ use RuntimeException;
 final class PresupuestoDeLaEmpresa extends Page implements HasTable
 {
     use InteractsWithTable;
+    use TieneDeDondeSale;
 
     protected static ?string $slug = 'presupuesto-empresa';
 
@@ -53,6 +56,13 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     {
         if ($this->anio < 2000) {
             $this->anio = (int) Calendario::ahora()->format('Y');
+        }
+
+        // MV-173: `?linea=<id>` (desde un «De dónde sale») abre el panel de ese rubro.
+        $linea = request()->query('linea');
+        if (is_numeric($linea)) {
+            $this->defaultAction = 'linea';
+            $this->defaultActionArguments = ['id' => (int) $linea];
         }
     }
 
@@ -104,20 +114,20 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     private function datosTarjetas(): array
     {
         $lineas = $this->servicio()->porLinea($this->anio);
-        $mes = $this->anio < (int) Calendario::ahora()->format('Y') ? 12 : (int) Calendario::ahora()->format('n');
-        $suma = fn (array $ls, string $k, ?int $hasta = null, ?int $solo = null): string => array_reduce($ls, fn (string $a, array $l): string => bcadd($a, $solo !== null ? $l['meses'][$solo - 1][$k]
-            : ($hasta === null ? $l[$k] : array_reduce(array_slice($l['meses'], 0, $hasta), fn (string $b, array $m): string => bcadd($b, $m[$k], 2), '0')), 2), '0');
         $ciudades = array_values(array_unique(array_column($lineas, 'ciudad')));
         $visibles = array_values(array_filter($lineas, fn (array $l): bool => match (true) {
             $this->chip === '' => true, $this->chip === 'pasados' => $l['pct'] > 100, default => $l['ciudad'] === $this->chip
         }));
 
-        return ['lineas' => $visibles, 'todas' => $lineas, 'ciudades' => $ciudades, 'mes' => $mes, 'chip' => $this->chip,
-            // Lo esperado a hoy: los meses que pasaron y la parte del mes actual que va.
-            'anual' => $suma($lineas, 'presupuestado'), 'gastado' => $suma($lineas, 'gastado'),
-            'esperado' => $this->anio > (int) Calendario::ahora()->format('Y') ? '0' : bcadd($suma($lineas, 'presupuestado', $mes - 1), bcmul($suma($lineas, 'presupuestado', null, $mes), (string) round($this->anio < (int) Calendario::ahora()->format('Y') ? 1 : Calendario::ahora()->day / Calendario::ahora()->daysInMonth, 4), 2), 2),
-            'mesPres' => $suma($lineas, 'presupuestado', null, $mes), 'mesGasto' => $suma($lineas, 'gastado', null, $mes),
-            'pasados' => count(array_filter($lineas, fn (array $l): bool => $l['pct'] > 100)), 'presupuesto' => $this->presupuesto()];
+        // MV-173: las cifras salen de un solo cálculo, el mismo que usa su «De dónde sale».
+        return ['lineas' => $visibles, 'todas' => $lineas, 'ciudades' => $ciudades, 'chip' => $this->chip, 'presupuesto' => $this->presupuesto()]
+            + app(DesgloseCifrasPresupuestoEmpresa::class)->cifras($lineas, $this->anio);
+    }
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasPresupuestoEmpresa::class)->de((string) ($arguments['clave'] ?? ''), $this->anio);
     }
 
     public function verComo(string $vista): void

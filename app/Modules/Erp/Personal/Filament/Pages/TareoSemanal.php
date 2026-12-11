@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
 use App\Modules\Erp\Compras\Filament\Compras;
+use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\TareoService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -28,6 +30,8 @@ use RuntimeException;
  */
 final class TareoSemanal extends Page
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'tareo';
 
     protected static ?string $title = 'Personal en proyectos';
@@ -56,6 +60,12 @@ final class TareoSemanal extends Page
         $u = Filament::auth()->user();
 
         return $u instanceof User && $u->can(PersonalService::PERMISO_VER);
+    }
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasPersonal::class)->tareo((string) ($arguments['clave'] ?? ''), $this->proyecto, $this->lunes());
     }
 
     public function mount(): void

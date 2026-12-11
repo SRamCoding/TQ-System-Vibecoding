@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Valorizaciones\Filament\Pages;
 
 use App\Modules\Erp\Compras\Filament\Compras;
+use App\Modules\Erp\Valorizaciones\Services\DesgloseCifrasSubcontratos;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -28,6 +30,7 @@ use Livewire\Attributes\Url;
 final class Subcontratos extends Page
 {
     use AccionesDeSubcontrato;
+    use TieneDeDondeSale;
 
     public const array FILTROS = ['por_aprobar' => 'Por aprobar', 'por_pagar' => 'Por pagar', 'con_aviso' => 'Con aviso', 'terminados' => 'Terminados'];
 
@@ -47,6 +50,12 @@ final class Subcontratos extends Page
 
     #[Url]
     public ?int $proyecto = null;
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasSubcontratos::class)->de((string) ($arguments['clave'] ?? ''));
+    }
 
     public static function canAccess(): bool
     {

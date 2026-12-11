@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -42,32 +43,63 @@ final class ServicioService
 
     // ── Indicadores ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** @return array<string, mixed> */
-    public function indicadores(): array
+    /**
+     * Observación 19.3 (MV-173): los registros que forman los indicadores, los mismos para las cifras y para su «De dónde
+     * sale»: tickets abiertos, resueltos del semestre, la primera respuesta de cada ticket y las visitas en garantía del año.
+     *
+     * @return array{desde: CarbonImmutable, abiertos: Collection<int, object>, resueltos: Collection<int, object>, respuestas: list<array{id: int, codigo: string, equipo: string, horas: float}>, visitas: Collection<int, object>}
+     */
+    public function baseIndicadores(): array
     {
         $desde = $this->hoy()->subMonths(6);
-        $resueltos = DB::table('tickets_postventa')->whereNotNull('resuelto_at')->where('abierto_at', '>=', $desde)->get(['id', 'abierto_at', 'resuelto_at', 'vence_at']);
-        $abiertos = DB::table('tickets_postventa')->whereNotIn('estado', ['resuelto', 'cerrado'])->get(['vence_at']);
+        $resueltos = DB::table('tickets_postventa')->whereNotNull('resuelto_at')->where('abierto_at', '>=', $desde)->orderByDesc('resuelto_at')->get(['id', 'codigo', 'equipo', 'abierto_at', 'resuelto_at', 'vence_at']);
+        $abiertos = DB::table('tickets_postventa')->whereNotIn('estado', ['resuelto', 'cerrado'])->orderBy('vence_at')->get(['id', 'codigo', 'equipo', 'estado', 'abierto_at', 'vence_at']);
         $respuestas = [];
 
-        foreach (DB::table('tickets_postventa as t')->where('t.abierto_at', '>=', $desde)->get(['t.id', 't.abierto_at']) as $t) {
+        foreach (DB::table('tickets_postventa as t')->where('t.abierto_at', '>=', $desde)->get(['t.id', 't.codigo', 't.equipo', 't.abierto_at']) as $t) {
             $primera = DB::table('visitas_tecnicas')->where('ticket_id', $t->id)->min(DB::raw("coalesce(programada_at, fecha + time '09:00')"));
 
             if ($primera !== null) {
-                $respuestas[] = max(0, CarbonImmutable::parse($t->abierto_at)->diffInMinutes(CarbonImmutable::parse($primera), false) / 60);
+                $respuestas[] = ['id' => (int) $t->id, 'codigo' => (string) $t->codigo, 'equipo' => (string) $t->equipo, 'horas' => max(0, CarbonImmutable::parse($t->abierto_at)->diffInMinutes(CarbonImmutable::parse($primera), false) / 60)];
             }
         }
 
+        $visitas = DB::table('visitas_tecnicas as v')->leftJoin('tickets_postventa as t', 't.id', '=', 'v.ticket_id')
+            ->where('v.estado', 'cerrada')->where('v.en_garantia', true)->where('v.fecha', '>=', $this->hoy()->startOfYear()->toDateString())
+            ->orderByDesc('v.costo')->get(['v.id', 'v.fecha', 'v.tecnico', 'v.costo', 'v.ticket_id', 'v.plan_id', 't.codigo as ticket']);
+
+        return compact('desde', 'abiertos', 'resueltos', 'respuestas', 'visitas');
+    }
+
+    /** ¿Un ticket abierto vence su plazo en las próximas 24 horas? */
+    public function porVencer(object $ticket): bool
+    {
+        return CarbonImmutable::parse($ticket->vence_at)->between(Calendario::ahora(), Calendario::ahora()->addHours(24));
+    }
+
+    /** Días de solución de un ticket resuelto. */
+    public function diasSolucion(object $ticket): float
+    {
+        return CarbonImmutable::parse($ticket->abierto_at)->diffInHours(CarbonImmutable::parse($ticket->resuelto_at)) / 24;
+    }
+
+    /** @return array<string, mixed> */
+    public function indicadores(): array
+    {
+        $b = $this->baseIndicadores();
+        $resueltos = $b['resueltos'];
+        $abiertos = $b['abiertos'];
+        $respuestas = array_column($b['respuestas'], 'horas');
         $cumplidos = $resueltos->filter(fn ($t) => $t->resuelto_at <= $t->vence_at)->count();
-        $costoAnio = (string) (DB::table('visitas_tecnicas')->where('estado', 'cerrada')->where('en_garantia', true)->where('fecha', '>=', $this->hoy()->startOfYear()->toDateString())->sum('costo') ?: '0');
+        $costoAnio = $b['visitas']->reduce(fn (string $t, object $v): string => bcadd($t, (string) $v->costo, 2), '0');
 
         return [
             'abiertos' => $abiertos->count(),
-            'por_vencer' => $abiertos->filter(fn ($t) => CarbonImmutable::parse($t->vence_at)->between(Calendario::ahora(), Calendario::ahora()->addHours(24)))->count(),
+            'por_vencer' => $abiertos->filter(fn ($t) => $this->porVencer($t))->count(),
             'cumplido' => $resueltos->isEmpty() ? null : (int) round($cumplidos * 100 / $resueltos->count()),
             'meta' => app(ParametrosService::class)->entero(self::PARAMETRO_META),
             'respuesta_h' => $respuestas === [] ? null : number_format(array_sum($respuestas) / count($respuestas), 1),
-            'solucion_d' => $resueltos->isEmpty() ? null : number_format($resueltos->avg(fn ($t) => CarbonImmutable::parse($t->abierto_at)->diffInHours(CarbonImmutable::parse($t->resuelto_at)) / 24), 1),
+            'solucion_d' => $resueltos->isEmpty() ? null : number_format($resueltos->avg(fn ($t) => $this->diasSolucion($t)), 1),
             'repetidos' => $this->repetidos(),
             'costo_anio' => bcadd($costoAnio, '0', 2),
         ];

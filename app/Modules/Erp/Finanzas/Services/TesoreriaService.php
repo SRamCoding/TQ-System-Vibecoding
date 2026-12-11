@@ -10,6 +10,7 @@ use App\Modules\Erp\Finanzas\Models\FondoGasto;
 use App\Modules\Erp\Finanzas\Models\MovimientoCaja;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -42,23 +43,38 @@ final readonly class TesoreriaService
     public function porPagar(): array
     {
         $hoy = self::hoy();
-        $abiertas = Comprobante::query()->where('clase', 'compra')->whereIn('estado', ['por_programar', 'programado']);
-        $vencidas = (clone $abiertas)->where('vencimiento', '<', $hoy->toDateString());
-        $semana = (clone $abiertas)->whereBetween('vencimiento', [$hoy->toDateString(), $hoy->addDays(self::DIAS_SEMANA)->toDateString()]);
-        $programado = Comprobante::query()->where('clase', 'compra')->where('estado', 'programado');
-        $pagadoMes = MovimientoCaja::query()->where('tipo', 'egreso')->whereNotNull('comprobante_id')->whereYear('fecha', $hoy->year)->whereMonth('fecha', $hoy->month)
-            ->whereIn('comprobante_id', Comprobante::query()->where('clase', 'compra')->select('id'));
+        $q = $this->consultasPorPagar();
         $cifra = fn ($q, string $campo = 'saldo'): array => ['monto' => bcadd((string) ((clone $q)->sum($campo) ?: '0'), '0', 2), 'n' => (clone $q)->count()];
 
         $tarjetas = fn ($q) => $q->get()->map(fn (Comprobante $c): array => $this->tarjetaFactura($c, $hoy))->all();
 
         return [
-            'cifras' => ['vencido' => $cifra($vencidas), 'semana' => $cifra($semana), 'programado' => $cifra($programado), 'pagado' => $cifra($pagadoMes, 'monto')],
+            'cifras' => ['vencido' => $cifra($q['vencido']), 'semana' => $cifra($q['semana']), 'programado' => $cifra($q['programado']), 'pagado' => $cifra($q['pagado'], 'monto')],
             'columnas' => [
                 'por_programar' => $tarjetas(Comprobante::query()->where('clase', 'compra')->where('estado', 'por_programar')->orderByRaw('orden_pago IS NULL')->orderBy('orden_pago')->orderBy('vencimiento')),
                 'programado' => $tarjetas(Comprobante::query()->where('clase', 'compra')->where('estado', 'programado')->orderBy('pago_programado')),
                 'pagado' => $tarjetas(Comprobante::query()->where('clase', 'compra')->where('estado', 'pagado')->where('updated_at', '>=', $hoy->subDays(30))->orderByDesc('updated_at')),
             ],
+        ];
+    }
+
+    /**
+     * Observación 19.3: las consultas de las cuatro cifras de Por pagar (vencido, semana y programado sobre facturas de
+     * compra, sumando su saldo; pagado sobre los egresos del mes, sumando su monto). Las usan las cifras y su «De dónde sale».
+     *
+     * @return array{vencido: Builder, semana: Builder, programado: Builder, pagado: Builder}
+     */
+    public function consultasPorPagar(): array
+    {
+        $hoy = self::hoy();
+        $abiertas = Comprobante::query()->where('clase', 'compra')->whereIn('estado', ['por_programar', 'programado']);
+
+        return [
+            'vencido' => (clone $abiertas)->where('vencimiento', '<', $hoy->toDateString()),
+            'semana' => (clone $abiertas)->whereBetween('vencimiento', [$hoy->toDateString(), $hoy->addDays(self::DIAS_SEMANA)->toDateString()]),
+            'programado' => Comprobante::query()->where('clase', 'compra')->where('estado', 'programado'),
+            'pagado' => MovimientoCaja::query()->where('tipo', 'egreso')->whereNotNull('comprobante_id')->whereYear('fecha', $hoy->year)->whereMonth('fecha', $hoy->month)
+                ->whereIn('comprobante_id', Comprobante::query()->where('clase', 'compra')->select('id')),
         ];
     }
 
@@ -158,7 +174,7 @@ final readonly class TesoreriaService
     public function cuentas(): array
     {
         return array_map(function (string $cuenta): array {
-            $q = MovimientoCaja::query()->where('cuenta', $cuenta)->where('fecha', '<=', self::hoy()->toDateString());
+            $q = $this->movimientosAlDia($cuenta);
             $ing = (string) ((clone $q)->where('tipo', 'ingreso')->sum('monto') ?: '0');
             $egr = (string) ((clone $q)->where('tipo', 'egreso')->sum('monto') ?: '0');
             [$nombre, $detalle] = array_pad(explode(' · ', $cuenta, 2), 2, '');
@@ -166,6 +182,37 @@ final readonly class TesoreriaService
             return ['cuenta' => $cuenta, 'nombre' => $nombre, 'detalle' => $detalle, 'saldo' => bcsub($ing, $egr, 2),
                 'por_conciliar' => MovimientoCaja::query()->where('cuenta', $cuenta)->where('conciliado', false)->count()];
         }, FinanzasService::CUENTAS);
+    }
+
+    /** Observación 19.3: los movimientos de una cuenta hasta hoy, los que forman su saldo (tarjeta y «De dónde sale»). */
+    public function movimientosAlDia(string $cuenta): Builder
+    {
+        return MovimientoCaja::query()->where('cuenta', $cuenta)->where('fecha', '<=', self::hoy()->toDateString());
+    }
+
+    /**
+     * Observación 19.3: las cuatro cifras de Fondos y rendiciones, con los fondos que forman cada una (para su «De dónde
+     * sale»). Recibe lo de `fondos()`.
+     *
+     * @param  list<array<string, mixed>>  $fondos
+     * @return array<string, array<string, mixed>>
+     */
+    public function cifrasFondos(array $fondos): array
+    {
+        $hoy = self::hoy();
+        $abiertos = array_values(array_filter($fondos, fn (array $f): bool => $f['estado'] !== 'rendido'));
+        $porRendir = array_values(array_filter($fondos, fn (array $f): bool => $f['estado'] === 'por_rendir'));
+        $tarde = array_values(array_filter($abiertos, fn (array $f): bool => $f['tarde']));
+        $rendidosMes = Fondo::query()->where('estado', 'rendido')->whereYear('updated_at', $hoy->year)->whereMonth('updated_at', $hoy->month)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $rendidos = array_values(array_filter($fondos, fn (array $f): bool => in_array($f['id'], $rendidosMes, true)));
+        $suma = fn (array $lista, string $campo): string => array_reduce($lista, fn (string $t, array $f): string => bcadd($t, (string) $f[$campo], 2), '0.00');
+
+        return [
+            'abierto' => ['monto' => $suma($abiertos, 'monto'), 'n' => count($abiertos), 'fondos' => $abiertos],
+            'por_rendir' => ['n' => count($porRendir), 'gastos' => array_sum(array_column($fondos, 'por_aprobar')), 'fondos' => $porRendir],
+            'tarde' => ['n' => count($tarde), 'quien' => $tarde === [] ? null : $tarde[0]['responsable'].' · '.$tarde[0]['dias'].' días', 'fondos' => $tarde],
+            'rendido' => ['monto' => $suma($rendidos, 'gastado'), 'n' => count($rendidosMes), 'fondos' => $rendidos],
+        ];
     }
 
     /**

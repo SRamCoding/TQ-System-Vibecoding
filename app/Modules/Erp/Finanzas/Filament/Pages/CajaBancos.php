@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Models\MovimientoCaja;
+use App\Modules\Erp\Finanzas\Services\DesgloseCifrasCaja;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use BackedEnum;
+use Livewire\Attributes\Url;
 
 /**
  * Observación 13.7 (MV-125): Caja y bancos (une Flujo de caja y Conciliación). Una tarjeta por cuenta con su saldo de
@@ -29,14 +31,19 @@ final class CajaBancos extends Base
 
     protected string $view = 'finanzas::tesoreria.caja-bancos';
 
+    /** La cuenta elegida (en la dirección: «Ver sus movimientos» del «De dónde sale» de una cuenta la pone). */
+    #[Url]
     public string $cuenta = FinanzasService::CUENTAS[0];
 
     public bool $conciliados = false;
 
+    /** Observación 19.3: tocar una cuenta la elige (sus movimientos, abajo) y abre el «De dónde sale» de su saldo. */
     public function elegirCuenta(string $cuenta): void
     {
-        if (in_array($cuenta, FinanzasService::CUENTAS, true)) {
+        $i = array_search($cuenta, FinanzasService::CUENTAS, true);
+        if ($i !== false) {
             $this->cuenta = $cuenta;
+            $this->mountAction('deDondeSale', ['clave' => 'cuenta-'.$i]);
         }
     }
 
@@ -66,6 +73,10 @@ final class CajaBancos extends Base
     {
         $clave = (string) ($arguments['clave'] ?? '');
 
-        return str_starts_with($clave, 'mes-') ? app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)) : null;
+        return match (true) {
+            str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
+            str_starts_with($clave, 'cuenta-') => app(DesgloseCifrasCaja::class)->de((int) substr($clave, 7)), // Observación 19.3
+            default => null,
+        };
     }
 }

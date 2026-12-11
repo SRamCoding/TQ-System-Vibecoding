@@ -26,10 +26,10 @@
 </style>
 
 <section class="tq-camp-cifras" aria-label="Resumen de los canales">
-    <div class="tq-camp-card tq-camp-cifra"><div class="t">Leads {{ $textoPeriodo }}</div><div class="v">{{ $c['leads'] }}</div><div class="d">de {{ $c['canales'] }} {{ $c['canales'] === 1 ? 'canal' : 'canales' }}</div></div>
-    <div class="tq-camp-card tq-camp-cifra"><div class="t">Calificados</div><div class="v">{{ $c['calificados'] }}</div><div class="d">{{ $c['tasa'] }} % de los leads</div></div>
-    <div class="tq-camp-card tq-camp-cifra"><div class="t">Trae más</div><div class="v">{{ $c['masLeads']['nombre'] ?? '—' }}</div><div class="d">{{ $c['masLeads'] === null ? 'sin leads' : $c['masLeads']['leads'].' leads' }}</div></div>
-    <div class="tq-camp-card tq-camp-cifra"><div class="t">Rinde más</div><div class="v" style="color: var(--c-verde)">{{ $c['rinde']['nombre'] ?? '—' }}</div><div class="d">{{ $c['rinde'] === null ? 'ningún canal con gasto' : $veces($c['rinde']['retorno']).' de retorno' }}</div></div>
+    <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'canal-leads' })"><div class="t">Leads {{ $textoPeriodo }}</div><div class="v">{{ $c['leads'] }}</div><div class="d">de {{ $c['canales'] }} {{ $c['canales'] === 1 ? 'canal' : 'canales' }}</div></button>
+    <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'canal-calificados' })"><div class="t">Calificados</div><div class="v">{{ $c['calificados'] }}</div><div class="d">{{ $c['tasa'] }} % de los leads</div></button>
+    <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'canal-mas-leads' })"><div class="t">Trae más</div><div class="v">{{ $c['masLeads']['nombre'] ?? '—' }}</div><div class="d">{{ $c['masLeads'] === null ? 'sin leads' : $c['masLeads']['leads'].' leads' }}</div></button>
+    <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'canal-rinde' })"><div class="t">Rinde más</div><div class="v" style="color: var(--c-verde)">{{ $c['rinde']['nombre'] ?? '—' }}</div><div class="d">{{ $c['rinde'] === null ? 'ningún canal con gasto' : $veces($c['rinde']['retorno']).' de retorno' }}</div></button>
 </section>
 
 <div class="tq-can-barra">

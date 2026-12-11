@@ -115,6 +115,10 @@
         .tq-cc-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
         @media (max-width: 640px) { .tq-cc-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .tq-cc-dato { border: 1px solid var(--cc-borde); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+        /* Observación 19.3: cada dato abre el «De dónde sale» del mes elegido (el mismo que tocar el mes). */
+        button.tq-cc-dato { background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow .15s ease; }
+        button.tq-cc-dato:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent); }
+        button.tq-cc-dato:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
         .tq-cc-dato span { font-size: 11.5px; color: var(--cc-suave); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
         .tq-cc-dato b { font-size: 17px; font-variant-numeric: tabular-nums; }
         .tq-cc-dato b[data-tono="verde"] { color: var(--cc-verde); } .tq-cc-dato b[data-tono="coral"] { color: var(--cc-coral); } .tq-cc-dato b[data-tono="ambar"] { color: var(--cc-ambar); }
@@ -138,10 +142,10 @@
         <div x-ref="svg"></div>
     </div>
     <div class="tq-cc-datos" aria-live="polite">
-        <div class="tq-cc-dato"><span x-text="sel.tipo === 'pasado' ? 'Real al cierre' : (sel.tipo === 'actual' ? 'Hoy' : 'Proyectado')"></span><b x-text="sel.tipo === 'actual' ? s(sel.hoyN) : s(sel.saldo)" :data-tono="(sel.tipo === 'actual' ? sel.hoyN : sel.saldo) < 0 ? 'coral' : (sel.bajo ? 'ambar' : '')"></b></div>
-        <div class="tq-cc-dato"><span>Esperado</span><b x-text="sel.esp === null ? '—' : s(sel.esp)"></b></div>
-        <div class="tq-cc-dato"><span x-text="sel.tipo === 'actual' ? 'Diferencia al cierre' : 'Diferencia'"></span><b x-text="sel.dif === null ? '—' : (Math.abs(sel.dif) < 500 ? 'igual' : (sel.dif > 0 ? '+ ' : '− ') + s(Math.abs(sel.dif)))" :data-tono="sel.dif === null || Math.abs(sel.dif) < 500 ? '' : (sel.dif > 0 ? 'verde' : 'ambar')"></b></div>
-        <div class="tq-cc-dato"><span>Entra · sale</span><b x-text="s(sel.entraN) + ' · ' + s(sel.saleN)" :data-tono="sel.entraN >= sel.saleN ? 'verde' : 'ambar'"></b></div>
+        <button type="button" class="tq-cc-dato" x-on:click="$wire.mountAction('deDondeSale', { clave: 'mes-' + sel.mes })"><span x-text="sel.tipo === 'pasado' ? 'Real al cierre' : (sel.tipo === 'actual' ? 'Hoy' : 'Proyectado')"></span><b x-text="sel.tipo === 'actual' ? s(sel.hoyN) : s(sel.saldo)" :data-tono="(sel.tipo === 'actual' ? sel.hoyN : sel.saldo) < 0 ? 'coral' : (sel.bajo ? 'ambar' : '')"></b></button>
+        <button type="button" class="tq-cc-dato" x-on:click="$wire.mountAction('deDondeSale', { clave: 'mes-' + sel.mes })"><span>Esperado</span><b x-text="sel.esp === null ? '—' : s(sel.esp)"></b></button>
+        <button type="button" class="tq-cc-dato" x-on:click="$wire.mountAction('deDondeSale', { clave: 'mes-' + sel.mes })"><span x-text="sel.tipo === 'actual' ? 'Diferencia al cierre' : 'Diferencia'"></span><b x-text="sel.dif === null ? '—' : (Math.abs(sel.dif) < 500 ? 'igual' : (sel.dif > 0 ? '+ ' : '− ') + s(Math.abs(sel.dif)))" :data-tono="sel.dif === null || Math.abs(sel.dif) < 500 ? '' : (sel.dif > 0 ? 'verde' : 'ambar')"></b></button>
+        <button type="button" class="tq-cc-dato" x-on:click="$wire.mountAction('deDondeSale', { clave: 'mes-' + sel.mes })"><span>Entra · sale</span><b x-text="s(sel.entraN) + ' · ' + s(sel.saleN)" :data-tono="sel.entraN >= sel.saleN ? 'verde' : 'ambar'"></b></button>
     </div>
     <p class="tq-cc-frase" x-text="sel.frase"></p>
     <p class="tq-cc-pie">Toca un mes para ver qué entra y qué sale. Lo esperado es la foto de la proyección que el sistema guarda el 1 de cada mes.</p>

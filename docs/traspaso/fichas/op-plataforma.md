@@ -1,7 +1,7 @@
 # Ficha · Reglas de la plataforma
 
 - **Estado:** en curso
-- **Versión:** v3 (2026-12-11, observaciones-19: el ámbar que se ve ámbar, MV-169; v2: 2026-12-10, la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
+- **Versión:** v4 (2026-12-11, observaciones-19: toda cifra con su detalle, MV-173; v3: el ámbar que se ve ámbar, MV-169; v2: 2026-12-10, la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
 - **Tramo de la ruta:** ronda de cambios (observaciones-15)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-15.md` (puntos 1, 3, 6 y 7) y ARCHITECTURE.md, «Interfaz».
 
@@ -13,6 +13,7 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
 
 ## Decisiones de Sebastián
 
+- **MV-173** (cruza módulos) · Toda tarjeta de cifra se presiona y abre «De dónde sale»: cómo se calcula, lo que la compone (cada fila abre su ficha) y «Ver en la lista» con el filtro equivalente cuando hay lista. Una cifra nueva siempre trae su detalle.
 - **MV-169** (cruza módulos) · El ámbar es un dorado oscuro que se distingue del coral en tono y en luminosidad (texto en claro #7D5300, barra #D69A1E, en oscuro #F2C25B), en un solo lugar para todo el sistema, con su vigilancia.
 - **MV-158** (cruza módulos) · Rojo (coral) solo para pérdida clara de dinero (margen o resultado negativo, gastó más de lo que vendió, caja proyectada en negativo) y para lo vencido o bloqueante (entrega atrasada, certificación vencida, habilitación incompleta, factura vencida sin cobrar). Ámbar: falta o va atrasado frente a una meta o lo esperado. Verde: se cumple. Gris o texto normal: sin juicio. Regla en `docs/convenciones/interfaz.md`.
 - **MV-130** (plataforma) · Esc cierra lo último que se abrió, una capa por vez, y el foco vuelve a lo que la abrió;
@@ -119,6 +120,18 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Reglas y números
 
+- **Toda cifra con su detalle (v4, MV-173).** Pantallas con sus cifras presionables (la lista completa con lo que
+  explica cada una, en la decisión MV-173): Oportunidades (fila de cifras de sus cuatro vistas y los indicadores de la
+  ficha), Demanda y selección, Remuneraciones, Tareo, Contratos, Presupuesto de la empresa, Subcontratos, Por pagar,
+  Fondos, Cobranzas, Caja y bancos (cuentas y las cajas bajo la curva), Almacén, Postventa › Servicio y costo,
+  Campañas, Canales y la ficha de campaña, el Resumen de la ficha del proyecto y Metas del año; ya lo tenían Mien, su
+  globo, Así va Techquk y Margen por proyecto. «Ver en la lista» lleva a la lista con su filtro en la dirección:
+  Oportunidades `?atencion[0]=atascadas|cierre-vencido`, Demanda `?filtro=buscando`, Tareo `?agrupar=partida`,
+  Contratos `?filtro=vigentes|vencidos`, Presupuesto `?chip=pasados`, Subcontratos `?filtro=por_aprobar|por_pagar`,
+  Por pagar `?filtro=vencidas|por_vencer`, Fondos `?filtro=por_rendir`, Cobranzas `?tramo=vencido` (tramo nuevo: todo
+  lo atrasado), Caja y bancos `?cuenta=`. Direcciones nuevas para abrir un registro desde una fila: `/vacantes?vacante=`,
+  `/personal?ficha=`, `/presupuesto-empresa?linea=`, `/por-pagar?factura=`, `/fondos?fondo=`.
+
 - **El ámbar (v3, MV-169):** texto en claro #7D5300 (6,2:1 sobre el fondo), barra en claro #D69A1E, texto y barra en
   oscuro #F2C25B (8,5:1), fondos suaves #FBF3DC y #3F3520; todos con el leve toque del ambiente. Contra el coral
   (#C2532F en claro, #F87171 en oscuro): distancia oklab 0,139 y 0,201, luminosidad 1,47:1 y 1,67:1. Se unificaron las
@@ -156,6 +169,14 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Supuestos sin confirmar
 
+- (v4, MV-173) Sin detalle a propósito: las cifras dentro de un panel o una ficha que ya es panel (sueldo, vacaciones y
+  CTS del panel de la persona; panel del fondo y de la factura), las metas por tipo de negocio o sede (no hay un
+  servicio por línea), los gráficos que ya muestran su desglose (¿Por qué perdemos?, Metas del trimestre, Satisfacción),
+  los totales vivos de un formulario (oferta económica de la licitación), las tarjetas de trabajo (Para el contador) y
+  «Qué alimenta Mien» (su tabla ya es el desglose).
+- (v4, MV-173) Las filas abren en otra pestaña, como siempre en la nube. La mano de obra lleva a la ficha del proyecto
+  (una partida no tiene pantalla propia). Las filas de Canales no tienen enlace (un canal no tiene ficha).
+- (v4, MV-173) La lista de «Penalidad en riesgo» (vencidos) puede incluir contratos cuya penalidad ya llegó al tope.
 - (v3, MV-169) El texto ámbar en claro es #7D5300 y no el #946200 que se pidió «del orden de»: con #946200 el texto
   ámbar y el coral tenían casi la misma luminosidad (1,14:1) y no se cumplía «diferenciarse también en luminosidad».
 - (v3, MV-169) Los colores de los dibujos (portadas, ambientaciones) y de las categorías de la bandeja del SEACE no
@@ -189,6 +210,10 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Atajos tomados
 
+- (v4, MV-173) El Resumen del proyecto (componente anidado) abre su propio modal con la misma vista de la nube; el texto
+  de cada línea vive en su clase de tarjeta. Remuneraciones y el Resultado real leen tablas de su módulo directo. Cada
+  tarjeta presionable lleva su estilo de realce en el CSS de su pantalla; las de Metas son `div role=button` (tienen
+  dentro el botón «Cambiar»).
 - El buscador consulta cada tabla con `ILIKE` sobre `unaccent` y `strict_word_similarity` de pg_trgm, sin índices ni
   un índice de búsqueda aparte; el repo original puede necesitar índices trigram o un motor de búsqueda.
 - Lo reciente vive en la caché, no en una tabla.

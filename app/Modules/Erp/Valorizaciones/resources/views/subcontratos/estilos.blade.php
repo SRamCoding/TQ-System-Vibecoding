@@ -10,6 +10,9 @@
     @media (max-width: 1100px) { .tq-sc-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tq-sc-cifra { padding: 14px 16px; border-radius: 14px; background: var(--tq-sc-sup); border: 1px solid var(--tq-sc-borde); display: flex; flex-direction: column; gap: 2px; }
     .tq-sc-cifra b { font-size: 20px; font-weight: 800; }
+    button.tq-sc-cifra { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: box-shadow .15s ease; }
+    button.tq-sc-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); }
+    button.tq-sc-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
     .tq-sc-cifra span { font-size: 12px; color: var(--tq-sc-suave); }
     .tq-sc-franja { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
     .tq-sc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--tq-sc-borde); background: var(--tq-sc-sup); color: inherit; cursor: pointer; }

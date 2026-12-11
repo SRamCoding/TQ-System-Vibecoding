@@ -57,13 +57,13 @@
             @media (prefers-reduced-motion: reduce) { .tq-ds-tarjeta, .tq-ds-barra span { transition: none; } }
         </style>
 
-        {{-- MV-171: las cifras con el estilo de los tableros. --}}
+        {{-- MV-171: las cifras con el estilo de los tableros. MV-173: cada una abre su «De dónde sale». --}}
         @include('nucleo::filament.tablero.estilos')
         <div class="tq-tb" style="gap: 0"><div class="tq-tb-fila">
-            <div class="tq-tb-tarjeta tq-tb-cifra" @if ($n['cifras']['faltan'] > 0) data-mal @endif><span class="t">Faltan este mes</span><span class="n">{{ $n['cifras']['faltan'] }}</span></div>
-            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Faltan en 90 días</span><span class="n">{{ $n['cifras']['faltan_90'] }}</span></div>
-            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Pedidos abiertos</span><span class="n">{{ $n['cifras']['vacantes'] }}</span></div>
-            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Libres hoy</span><span class="n">{{ $n['cifras']['libres'] }}</span></div>
+            <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="faltan" wire:click="mountAction('deDondeSale', { clave: 'faltan' })" @if ($n['cifras']['faltan'] > 0) data-mal @endif><span class="t">Faltan este mes</span><span class="n">{{ $n['cifras']['faltan'] }}</span></button>
+            <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="faltan_90" wire:click="mountAction('deDondeSale', { clave: 'faltan_90' })"><span class="t">Faltan en 90 días</span><span class="n">{{ $n['cifras']['faltan_90'] }}</span></button>
+            <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="vacantes" wire:click="mountAction('deDondeSale', { clave: 'vacantes' })"><span class="t">Pedidos abiertos</span><span class="n">{{ $n['cifras']['vacantes'] }}</span></button>
+            <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="libres" wire:click="mountAction('deDondeSale', { clave: 'libres' })"><span class="t">Libres hoy</span><span class="n">{{ $n['cifras']['libres'] }}</span></button>
         </div></div>
 
         <div class="tq-ds-barra-filtros">

@@ -9,6 +9,7 @@
     <div class="tq-fz">
         <style>
             .tq-fz-cuenta { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.85rem 1rem; border-radius: 0.6rem; border: 1px solid var(--fz-borde); background: var(--fz-elev); text-align: left; cursor: pointer; min-width: 0; }
+            .tq-fz-cuenta:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); } /* Observación 19.3: abre el «De dónde sale» de su saldo. */
             .tq-fz-cuenta[aria-pressed="true"] { border-color: var(--tq-franja-apoyo, #8A3FA8); box-shadow: 0 0 0 1px var(--tq-franja-apoyo, #8A3FA8); }
             .tq-fz-cuenta b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
             .tq-fz-grafico { background: var(--fz-elev); border: 1px solid var(--fz-borde); border-radius: 0.6rem; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }

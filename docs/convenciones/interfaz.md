@@ -125,6 +125,15 @@ filas**; el periodo como control segmentado. Pantallas alineadas: Oportunidades 
 Techquk (Así va, Metas del año, Presupuesto de la empresa, Lo aprendido, Margen por proyecto), Demanda y selección y
 Remuneraciones. La mascota tiene un lugar fijo abajo a la izquierda y nunca tapa cifras ni gráficos.
 
+## Toda cifra trae su detalle (MVP, observación 19.3)
+
+MV-173. Toda tarjeta que muestra un dato se presiona (puntero y realce al pasar el mouse; es un `<button>`) y abre el
+mismo panel lateral «De dónde sale» (`TieneDeDondeSale` + `Desglose`): (1) cómo se calcula, en palabras simples
+(`porque`); (2) lo que la compone (`filas`), cada fila abre su ficha; (3) «Ver en la lista» (`enLista`), cuando la
+pantalla tiene una lista debajo con un filtro en la dirección: lleva a la lista con el filtro equivalente y el panel se
+cierra. El detalle sale del mismo cálculo que la cifra, en el servicio del módulo (`DesgloseCifras*`). **Una cifra nueva
+siempre trae su detalle.** No se abre un panel sobre otro panel.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

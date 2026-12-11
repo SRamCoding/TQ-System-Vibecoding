@@ -22,6 +22,9 @@
             .tq-ct-suave { color: var(--tq-ct-suave); }
             .tq-ct-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
             .tq-ct-cifra { padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--tq-ct-sup); border: 1px solid var(--tq-ct-borde); }
+            button.tq-ct-cifra { display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: box-shadow .15s ease; }
+            button.tq-ct-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary-600) 45%, transparent), 0 6px 18px rgb(0 0 0 / .08); }
+            button.tq-ct-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
             .tq-ct-cifra-titulo { font-size: 0.8rem; font-weight: 600; color: var(--tq-ct-suave); }
             .tq-ct-cifra-valor { font-size: 1.375rem; font-weight: 600; line-height: 1.875rem; font-variant-numeric: tabular-nums; }
             .tq-ct-franja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--tq-ct-sup); border: 1px solid var(--tq-ct-borde); }
@@ -93,12 +96,13 @@
             <x-filament::tabs.item :active="$this->vista === 'calendario'" wire:click="poner('vista', 'calendario')" icon="heroicon-o-calendar-days">Calendario de vencimientos</x-filament::tabs.item>
         </x-filament::tabs>
 
+        {{-- MV-173: toda cifra se presiona y abre su «De dónde sale». --}}
         <section class="tq-ct-cifras" aria-label="Resumen de contratos">
-            <div class="tq-ct-cifra" data-cifra="vigentes"><div class="tq-ct-cifra-titulo">Contratos vigentes</div><div class="tq-ct-cifra-valor">{{ $d['cifras']['vigentes'] }}</div></div>
-            <div class="tq-ct-cifra" data-cifra="monto"><div class="tq-ct-cifra-titulo">Monto vigente</div><div class="tq-ct-cifra-valor">{{ $soles($d['cifras']['monto']) }}</div></div>
-            <div class="tq-ct-cifra" data-cifra="riesgo"><div class="tq-ct-cifra-titulo">Penalidad en riesgo</div><div @class(['tq-ct-cifra-valor', 'tq-ct-coral' => bccomp($d['cifras']['riesgo'], '0', 2) > 0])>{{ $soles($d['cifras']['riesgo']) }}</div></div>
-            <div class="tq-ct-cifra" data-cifra="fianzas"><div class="tq-ct-cifra-titulo">Cartas fianza a 30 días</div><div @class(['tq-ct-cifra-valor', 'tq-ct-ambar' => (int) $d['cifras']['fianzas'] > 0])>{{ $d['cifras']['fianzas'] }}</div></div>
-            <div class="tq-ct-cifra" data-cifra="garantizado"><div class="tq-ct-cifra-titulo">Garantizado con bancos</div><div class="tq-ct-cifra-valor">{{ $soles($d['cifras']['garantizado']) }}</div></div>
+            <button type="button" class="tq-ct-cifra" data-cifra="vigentes" wire:click="mountAction('deDondeSale', { clave: 'vigentes' })"><span class="tq-ct-cifra-titulo">Contratos vigentes</span><span class="tq-ct-cifra-valor">{{ $d['cifras']['vigentes'] }}</span></button>
+            <button type="button" class="tq-ct-cifra" data-cifra="monto" wire:click="mountAction('deDondeSale', { clave: 'monto' })"><span class="tq-ct-cifra-titulo">Monto vigente</span><span class="tq-ct-cifra-valor">{{ $soles($d['cifras']['monto']) }}</span></button>
+            <button type="button" class="tq-ct-cifra" data-cifra="riesgo" wire:click="mountAction('deDondeSale', { clave: 'riesgo' })"><span class="tq-ct-cifra-titulo">Penalidad en riesgo</span><span @class(['tq-ct-cifra-valor', 'tq-ct-coral' => bccomp($d['cifras']['riesgo'], '0', 2) > 0])>{{ $soles($d['cifras']['riesgo']) }}</span></button>
+            <button type="button" class="tq-ct-cifra" data-cifra="fianzas" wire:click="mountAction('deDondeSale', { clave: 'fianzas' })"><span class="tq-ct-cifra-titulo">Cartas fianza a 30 días</span><span @class(['tq-ct-cifra-valor', 'tq-ct-ambar' => (int) $d['cifras']['fianzas'] > 0])>{{ $d['cifras']['fianzas'] }}</span></button>
+            <button type="button" class="tq-ct-cifra" data-cifra="garantizado" wire:click="mountAction('deDondeSale', { clave: 'garantizado' })"><span class="tq-ct-cifra-titulo">Garantizado con bancos</span><span class="tq-ct-cifra-valor">{{ $soles($d['cifras']['garantizado']) }}</span></button>
         </section>
 
         @if ($this->vista === 'calendario')

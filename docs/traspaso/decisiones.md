@@ -2192,3 +2192,38 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.7: las familias del catálogo se ven y se administran (MV-172)» (su seeder de demo
   entró antes, por error, en el de la observación 19.5)
+
+### MV-173 · 2026-12-11 · Toda tarjeta de cifra abre su detalle, en todo el sistema
+
+- **Ficha:** `fichas/op-plataforma.md` (regla en `docs/convenciones/interfaz.md`, «Toda cifra trae su detalle»)
+- **Dijo Sebastián:** (observaciones-19, punto 3) «cada tarjeta que muestra un dato se puede presionar y abre el mismo
+  panel lateral “De dónde sale”, con: 1. Cómo se calcula, en palabras simples … 2. La lista de lo que la compone …; al
+  presionar una, se abre su ficha. 3. “Ver en la lista”, cuando la pantalla tiene una lista debajo: aplica el filtro
+  equivalente y cierra el panel. Alcance: todas las tarjetas de cifras del sistema …; la sesión hace el barrido y lista
+  en la decisión cuáles cambió. La tarjeta muestra que se puede presionar … Regla …: una cifra nueva siempre trae su
+  detalle.»
+- **Decisión:** lo dicho, con la pieza única de la nube (`Desglose` suma `enLista`) y un servicio `DesgloseCifras*` por
+  módulo que usa el mismo cálculo que la cifra. Cifras que cambiaron:
+  - Oportunidades: Embudo abierto, Ponderado, Cierran este mes, Atascadas (lista `?atencion[0]=atascadas`), Cierre
+    estimado vencido (`?atencion[0]=cierre-vencido`); ficha: Días en la etapa, Si avanza.
+  - Demanda y selección: Faltan este mes, Faltan en 90 días, Pedidos abiertos (`?filtro=buscando`), Libres hoy.
+    Remuneraciones: Neto a pagar, Costo empresa, Horas contra el estándar. Tareo: Horas, Costo de la semana, Mano de
+    obra (`?agrupar=partida`), Personas tareadas.
+  - Contratos: Vigentes y Monto vigente (`?filtro=vigentes`), Penalidad en riesgo (`?filtro=vencidos`), Cartas fianza a
+    30 días, Garantizado. Subcontratos: Vigentes, Comprometido, Por aprobar, Por pagar, Retenciones (sus filtros).
+  - Presupuesto de la empresa: Presupuesto del año, Gastado a la fecha, el mes, Rubros pasados (`?chip=pasados`; antes
+    aplicaba el chip directo).
+  - Finanzas: Por pagar (Vencido, Vence esta semana, Programado, Pagado este mes), Fondos (Entregado y abierto, Por
+    rendir, Abiertos +15 días, Rendido este mes), Cobranzas (Por cobrar, Vencido, Garantías retenidas, Cobrarás en el
+    mes, Días promedio de cobro), Caja y bancos (cada cuenta, con su boleta entró − salió, y las cuatro cajas bajo la
+    curva).
+  - Almacén: Valor del stock, Reservado para obras, Bajo el mínimo, Devoluciones del mes, Último conteo. Postventa ›
+    Servicio y costo: Tickets abiertos, Plazo cumplido, Respuesta promedio, Equipos que fallan seguido, Costo de
+    postventa del año.
+  - Campañas (Invertido, Contactos, Oportunidades, Ganado, Retorno), Canales, la ficha de campaña; el Resumen de la ficha
+    del proyecto (Plazo, Contrato, Costo, partidas, Resultado real); Metas del año (Ventas, Margen, Días de cobro).
+  - Ya lo tenían y se revisaron: Mien y su globo, Así va Techquk, Margen por proyecto.
+  Sin detalle a propósito, con su porqué: en la ficha (supuestos). Amplía MV-146 (la nube única).
+- **Alcance:** cruza módulos (todo el sistema)
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.3: toda tarjeta de cifra abre su detalle (MV-173)»

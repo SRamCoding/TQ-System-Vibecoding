@@ -9,7 +9,9 @@ use App\Modules\Crm\Campanias\Filament\Resources\Campanias\CampaniaResource;
 use App\Modules\Crm\Campanias\Filament\Resources\Leads\LeadResource;
 use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
+use App\Modules\Crm\Campanias\Services\DesgloseCifrasCampanias;
 use App\Modules\Crm\Campanias\Services\LeadsService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
@@ -38,6 +40,19 @@ use RuntimeException;
 final class ListarCampanias extends Page
 {
     use AtajosDeCampania;
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba (Campañas o Canales) abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        $clave = (string) ($arguments['clave'] ?? '');
+        $s = app(DesgloseCifrasCampanias::class);
+        $periodo = array_key_exists($this->periodo, CampaniasService::PERIODOS) ? $this->periodo : 'mes';
+
+        return str_starts_with($clave, 'canal-')
+            ? $s->deCanales(substr($clave, 6), $periodo, ['mes' => 'del mes', 'trimestre' => 'del trimestre', 'anio' => 'del año'][$periodo])
+            : $s->delAnio($clave, CarbonImmutable::parse(Calendario::hoy())->year);
+    }
 
     protected static string $resource = CampaniaResource::class;
 

@@ -55,6 +55,9 @@
         .tq-nb-corta { font-size: 13px; color: var(--nb-suave); font-variant-numeric: tabular-nums; padding: 6px 0 0 28px; }
         .tq-nb-porque { background: color-mix(in oklab, var(--nb-azul) 8%, transparent); border-left: 3px solid var(--nb-azul); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
         .tq-nb-porque p { margin: 0; } .tq-nb-porque p + p { margin-top: 4px; }
+        .tq-nb-enlista { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none;
+            color: var(--primary-600); background: color-mix(in oklab, var(--primary-600) 10%, transparent); }
+        .dark .tq-nb-enlista { color: var(--primary-400); background: color-mix(in oklab, var(--primary-400) 14%, transparent); }
         .tq-nb-alcance { font-size: 12px; color: var(--nb-suave); border-top: 1px dashed var(--nb-borde); padding-top: 10px; }
     </style>
     <div class="tq-nb-cab"><h3><span>{{ $d['titulo'] }}</span>@if ($d['valor'] !== '')<b>{{ $d['valor'] }}</b>@endif</h3></div>
@@ -110,6 +113,10 @@
                 @endif
             </div>
         </section>
+    @endif
+    @if (! empty($d['enLista']))
+        {{-- MV-173: «Ver en la lista»: la lista de la pantalla con el filtro equivalente; al ir, el panel se cierra. --}}
+        <a href="{{ $d['enLista']['url'] }}" wire:navigate class="tq-nb-enlista">{{ $d['enLista']['texto'] }} →</a>
     @endif
     <p class="tq-nb-alcance">{{ implode(' · ', $d['alcance']) }}{{ $d['alcance'] === [] ? '' : ' · ' }}calculado a las {{ $d['hora'] }}</p>
 </div>

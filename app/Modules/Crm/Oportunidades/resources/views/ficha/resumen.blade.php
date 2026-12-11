@@ -30,6 +30,9 @@
         .tq-op-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
         .tq-op-kpi { padding: 0.5rem 0.6rem; border-radius: 0.5rem; background: var(--gray-50); font-size: 0.75rem; color: var(--gray-500); }
         .dark .tq-op-kpi { background: rgb(255 255 255 / 0.04); }
+        button.tq-op-kpi { text-align: left; font: inherit; font-size: 0.75rem; border: 1px solid transparent; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+        button.tq-op-kpi:hover { border-color: color-mix(in oklab, var(--primary-600) 45%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / .06); }
+        button.tq-op-kpi:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
         .tq-op-kpi b { display: block; font-size: 1.125rem; color: var(--gray-950); font-variant-numeric: tabular-nums; }
         .dark .tq-op-kpi b { color: white; }
         .tq-op-tabla { width: 100%; border-collapse: collapse; font-size: 0.8125rem; margin-top: 0.5rem; }
@@ -79,10 +82,10 @@
                     <p class="tq-op-exp">Nada propio de esta etapa.</p>
                 @endforelse
                 <div class="tq-op-kpis">
-                    <div class="tq-op-kpi">Días en la etapa<b @if ($g['atascada']) style="color: var(--warning-600)" @endif>{{ $g['dias'] }}</b>{{ $g['maximo'] > 0 ? 'Plazo: '.$g['maximo'].' días' : 'Sin plazo' }}</div>
+                    <button type="button" class="tq-op-kpi" wire:click="mountAction('deDondeSale', { clave: 'dias' })">Días en la etapa<b @if ($g['atascada']) style="color: var(--warning-600)" @endif>{{ $g['dias'] }}</b>{{ $g['maximo'] > 0 ? 'Plazo: '.$g['maximo'].' días' : 'Sin plazo' }}</button>
                     {{-- D14: la próxima acción llega con CRM-05; su lugar queda aquí. --}}
                     <div class="tq-op-kpi" data-proxima-accion>Próxima acción<b>—</b>Llega con las actividades</div>
-                    <div class="tq-op-kpi">Si avanza<b>{{ $g['siAvanza'] }} %</b>de probabilidad</div>
+                    <button type="button" class="tq-op-kpi" wire:click="mountAction('deDondeSale', { clave: 'si-avanza' })">Si avanza<b>{{ $g['siAvanza'] }} %</b>de probabilidad</button>
                 </div>
             </x-filament::section>
         @endif

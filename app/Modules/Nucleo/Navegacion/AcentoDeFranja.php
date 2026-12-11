@@ -58,7 +58,9 @@ final class AcentoDeFranja
             return Franja::Personal;
         }
 
-        return app(NavegacionService::class)->procesoDeRuta($usuario, $ruta)['proceso']?->franja();
+        $proceso = app(NavegacionService::class)->procesoDeRuta($usuario, $ruta);
+
+        return $proceso === null ? null : $proceso['proceso']->franja();
     }
 
     /** El matiz del acento: el de la estación si la estación lo cambia; si no, el del área. */

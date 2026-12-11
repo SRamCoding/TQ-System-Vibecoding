@@ -6,9 +6,11 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Finanzas\Models\Fondo;
+use App\Modules\Erp\Finanzas\Services\DesgloseCifrasFondos;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\LectorDeNotas;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -20,6 +22,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Url;
 
 /**
  * Observación 13.7 (MV-125): Fondos y rendiciones. Una tarjeta por fondo entregado (a quién, para qué proyecto, monto,
@@ -29,6 +32,8 @@ use Illuminate\Support\Facades\Storage;
  */
 final class Fondos extends Base
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'fondos';
 
     protected static ?string $title = 'Fondos y rendiciones';
@@ -37,8 +42,25 @@ final class Fondos extends Base
 
     protected string $view = 'finanzas::tesoreria.fondos';
 
-    /** todos | abierto | por_rendir | rendido */
+    /** todos | abierto | por_rendir | rendido (en la dirección: «Ver en la lista» de una cifra lo pone). */
+    #[Url]
     public string $filtro = 'todos';
+
+    /** Observación 19.3: `?fondo=<id>` (desde «De dónde sale») abre el panel de ese fondo. */
+    public function mount(): void
+    {
+        $id = request()->query('fondo');
+        if (is_numeric($id)) {
+            $this->defaultAction = 'verFondo';
+            $this->defaultActionArguments = ['fondo' => (int) $id];
+        }
+    }
+
+    /** Observación 19.3: cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasFondos::class)->de((string) ($arguments['clave'] ?? ''));
+    }
 
     public function filtrar(string $filtro): void
     {
@@ -49,20 +71,11 @@ final class Fondos extends Base
     protected function getViewData(): array
     {
         $fondos = app(TesoreriaService::class)->fondos();
-        $abiertos = array_filter($fondos, fn (array $f): bool => $f['estado'] !== 'rendido');
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $tarde = array_values(array_filter($abiertos, fn (array $f): bool => $f['tarde']));
-        $rendidosMes = Fondo::query()->where('estado', 'rendido')->whereYear('updated_at', $hoy->year)->whereMonth('updated_at', $hoy->month)->pluck('id')->all();
 
         return [
             'fondos' => array_values(array_filter($fondos, fn (array $f): bool => $this->filtro === 'todos' || $f['estado'] === $this->filtro)),
             'cuentas' => ['todos' => count($fondos)] + array_map(fn (string $e): int => count(array_filter($fondos, fn (array $f): bool => $f['estado'] === $e)), ['abierto' => 'abierto', 'por_rendir' => 'por_rendir', 'rendido' => 'rendido']),
-            'cifras' => [
-                'abierto' => ['monto' => array_sum(array_map(fn (array $f): float => (float) $f['monto'], $abiertos)), 'n' => count($abiertos)],
-                'por_rendir' => ['n' => count(array_filter($fondos, fn (array $f): bool => $f['estado'] === 'por_rendir')), 'gastos' => array_sum(array_column($fondos, 'por_aprobar'))],
-                'tarde' => ['n' => count($tarde), 'quien' => $tarde === [] ? null : $tarde[0]['responsable'].' · '.$tarde[0]['dias'].' días'],
-                'rendido' => ['monto' => array_sum(array_map(fn (array $f): float => in_array($f['id'], $rendidosMes, true) ? (float) $f['gastado'] : 0.0, $fondos)), 'n' => count($rendidosMes)],
-            ],
+            'cifras' => app(TesoreriaService::class)->cifrasFondos($fondos),
             'puede' => self::puede(FinanzasService::PERMISO_PAGAR),
         ];
     }

@@ -20,6 +20,7 @@ use App\Modules\Nucleo\Services\NumeracionService;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -181,8 +182,8 @@ final class AlmacenService
 
         $valor = array_reduce($items, fn (string $t, array $i): string => bcadd($t, bcmul($i['stock'], $i['promedio'], 4), 4), '0');
         $reservado = array_reduce($items, fn (string $t, array $i): string => bcadd($t, bcmul($i['reservado'], $i['promedio'], 4), 4), '0');
-        $devoluciones = DB::table('devoluciones_obra')->where('fecha', '>=', $hoy->startOfMonth()->toDateString());
-        $ultimo = DB::table('conteos')->where('almacen_id', $almacenId)->where('estado', 'cerrado')->orderByDesc('fecha')->first(['fecha', 'ajuste_total']);
+        $devoluciones = $this->devolucionesDelMes();
+        $ultimo = DB::table('conteos')->where('almacen_id', $almacenId)->where('estado', 'cerrado')->orderByDesc('fecha')->first(['id', 'fecha', 'ajuste_total']);
 
         return ['cifras' => [
             'valor' => bcadd($valor, '0', 2), 'reservado' => bcadd($reservado, '0', 2),
@@ -190,8 +191,14 @@ final class AlmacenService
             'bajoMinimo' => count(array_filter($items, fn (array $i): bool => $i['bajoMinimo'])),
             'devoluciones' => bcadd((string) ((clone $devoluciones)->selectRaw('COALESCE(SUM(cantidad * costo_unitario), 0) AS v')->value('v')), '0', 2),
             'devolucionesProyectos' => (int) (clone $devoluciones)->distinct()->count('proyecto_id'),
-            'ultimoConteo' => $ultimo === null ? null : ['fecha' => CarbonImmutable::parse($ultimo->fecha), 'diferencia' => (string) $ultimo->ajuste_total],
+            'ultimoConteo' => $ultimo === null ? null : ['id' => (int) $ultimo->id, 'fecha' => CarbonImmutable::parse($ultimo->fecha), 'diferencia' => (string) $ultimo->ajuste_total],
         ], 'items' => $items];
+    }
+
+    /** Observación 19.3: las devoluciones de obra del mes (la cifra de la portada y su «De dónde sale»). */
+    public function devolucionesDelMes(): Builder
+    {
+        return DB::table('devoluciones_obra as d')->where('d.fecha', '>=', CarbonImmutable::parse(Calendario::hoy())->startOfMonth()->toDateString());
     }
 
     /**

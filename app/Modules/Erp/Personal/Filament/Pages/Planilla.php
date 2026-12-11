@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
 use App\Modules\Erp\Personal\Filament\Concerns\PanelFichaLaboral;
+use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -39,6 +41,7 @@ final class Planilla extends Page implements HasTable
 {
     use InteractsWithTable;
     use PanelFichaLaboral;
+    use TieneDeDondeSale;
 
     // Observación 19.2 (MV-168): la caja «Remuneraciones» (antes la pestaña Pagos del mes); `/planilla` redirige aquí.
     protected static ?string $slug = 'remuneraciones';
@@ -55,6 +58,12 @@ final class Planilla extends Page implements HasTable
         $u = Filament::auth()->user();
 
         return $u instanceof User && $u->can(PersonasService::PERMISO_PLANILLA);
+    }
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasPersonal::class)->remuneraciones((string) ($arguments['clave'] ?? ''), $this->planilla()?->id, (string) $this->periodo);
     }
 
     public function mount(): void

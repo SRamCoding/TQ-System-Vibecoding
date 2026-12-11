@@ -14,13 +14,14 @@
 @endphp
 <div class="tq-g">
     @include('nucleo::filament.gerencia.estilos')
+    {{-- MV-173: toda cifra se presiona y abre su «De dónde sale»; «Rubros pasados» filtra desde su «Ver en la lista». --}}
     <div class="tq-g-cifras">
-        <div class="tq-g-cifra" style="cursor: default"><span>Presupuesto del año</span><b>{{ $k($anual) }}</b><small>{{ $presupuesto?->estado === 'aprobado' ? 'aprobado' : 'en borrador' }} · {{ count($todas) }} rubros</small></div>
-        <div class="tq-g-cifra" style="cursor: default" data-tono="{{ $pctG > $pctE ? 'ambar' : '' }}"><span>Gastado a la fecha</span><b>{{ $k($gastado) }}</b>
-            <span class="tq-g-fina"><span style="width: {{ min(100, $pctG) }}%"></span></span><small>{{ number_format($pctG, 0) }} % · lo esperado {{ number_format($pctE, 0) }} %</small></div>
-        <div class="tq-g-cifra" style="cursor: default" data-tono="{{ $pctM > 100 ? 'coral' : ($pctM >= 95 ? 'ambar' : '') }}"><span>{{ ucfirst($meses[$mes - 1]) }}</span><b>{{ $k($mesGasto) }}</b>
-            <span class="tq-g-fina"><span style="width: {{ min(100, $pctM) }}%"></span></span><small>de {{ $k($mesPres) }} presupuestado</small></div>
-        <button type="button" class="tq-g-cifra" data-tono="{{ $pasados > 0 ? 'coral' : '' }}" wire:click="elegirChip('pasados')"><span>Rubros pasados</span><b>{{ $pasados }}</b><small>{{ $pasados === 1 ? 'gastó más que su presupuesto' : 'gastaron más que su presupuesto' }}</small></button>
+        <button type="button" class="tq-g-cifra" wire:click="mountAction('deDondeSale', { clave: 'anual' })"><span>Presupuesto del año</span><b>{{ $k($anual) }}</b><small>{{ $presupuesto?->estado === 'aprobado' ? 'aprobado' : 'en borrador' }} · {{ count($todas) }} rubros</small></button>
+        <button type="button" class="tq-g-cifra" data-tono="{{ $pctG > $pctE ? 'ambar' : '' }}" wire:click="mountAction('deDondeSale', { clave: 'gastado' })"><span>Gastado a la fecha</span><b>{{ $k($gastado) }}</b>
+            <span class="tq-g-fina"><span style="width: {{ min(100, $pctG) }}%"></span></span><small>{{ number_format($pctG, 0) }} % · lo esperado {{ number_format($pctE, 0) }} %</small></button>
+        <button type="button" class="tq-g-cifra" data-tono="{{ $pctM > 100 ? 'coral' : ($pctM >= 95 ? 'ambar' : '') }}" wire:click="mountAction('deDondeSale', { clave: 'mes' })"><span>{{ ucfirst($meses[$mes - 1]) }}</span><b>{{ $k($mesGasto) }}</b>
+            <span class="tq-g-fina"><span style="width: {{ min(100, $pctM) }}%"></span></span><small>de {{ $k($mesPres) }} presupuestado</small></button>
+        <button type="button" class="tq-g-cifra" data-tono="{{ $pasados > 0 ? 'coral' : '' }}" wire:click="mountAction('deDondeSale', { clave: 'pasados' })"><span>Rubros pasados</span><b>{{ $pasados }}</b><small>{{ $pasados === 1 ? 'gastó más que su presupuesto' : 'gastaron más que su presupuesto' }}</small></button>
     </div>
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
         <div class="tq-g-chips" role="group" aria-label="Sede">

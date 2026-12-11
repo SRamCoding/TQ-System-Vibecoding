@@ -8,7 +8,9 @@ use App\Modules\Crm\Campanias\Filament\AtajosDeCampania;
 use App\Modules\Crm\Campanias\Filament\Resources\Campanias\CampaniaResource;
 use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
+use App\Modules\Crm\Campanias\Services\DesgloseCifrasCampanias;
 use App\Modules\Crm\Campanias\Services\LeadsService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -27,6 +29,13 @@ use Illuminate\Support\Facades\DB;
 final class VerCampania extends ViewRecord
 {
     use AtajosDeCampania;
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): cada cifra de la ficha abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasCampanias::class)->deCampania((int) $this->record->getKey(), (string) ($arguments['clave'] ?? ''));
+    }
 
     protected static string $resource = CampaniaResource::class;
 

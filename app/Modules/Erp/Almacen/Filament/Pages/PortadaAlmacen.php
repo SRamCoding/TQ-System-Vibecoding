@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Almacen\Filament\Pages;
 
 use App\Modules\Erp\Almacen\Services\AlmacenService;
+use App\Modules\Erp\Almacen\Services\DesgloseCifrasAlmacen;
 use App\Modules\Erp\Compras\Filament\Compras;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -37,6 +39,14 @@ final class PortadaAlmacen extends Page
     protected static ?string $title = 'Almacén';
 
     protected string $view = 'almacen::portada';
+
+    use TieneDeDondeSale;
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasAlmacen::class)->de((string) ($arguments['clave'] ?? ''), (int) $this->almacen);
+    }
 
     #[Url(as: 'a')]
     public ?int $almacen = null;

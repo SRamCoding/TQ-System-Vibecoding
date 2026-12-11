@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal\Filament\Pages;
 
+use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\NecesidadesService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -21,6 +23,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 use RuntimeException;
 
 /**
@@ -31,6 +34,8 @@ use RuntimeException;
  */
 final class Vacantes extends Page
 {
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'vacantes';
 
     protected static ?string $title = 'Demanda y selección';
@@ -39,7 +44,8 @@ final class Vacantes extends Page
 
     protected string $view = 'personal::vacantes';
 
-    /** El chip elegido: sin_vacante | buscando | probable | cubierta, o vacío para todas. */
+    /** El chip elegido: sin_vacante | buscando | probable | cubierta, o vacío para todas. MV-173: va en la dirección. */
+    #[Url(except: '')]
     public string $filtro = '';
 
     public string $buscar = '';
@@ -49,6 +55,22 @@ final class Vacantes extends Page
         $u = Filament::auth()->user();
 
         return $u instanceof User && $u->can(PersonalService::PERMISO_VER);
+    }
+
+    /** MV-173: `?vacante=<id>` (desde un «De dónde sale») abre la ficha de ese pedido. */
+    public function mount(): void
+    {
+        $id = request()->query('vacante');
+        if (is_numeric($id)) {
+            $this->defaultAction = 'fichaVacante';
+            $this->defaultActionArguments = ['vacante' => (int) $id];
+        }
+    }
+
+    /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
+    protected function desglose(array $arguments): ?array
+    {
+        return app(DesgloseCifrasPersonal::class)->demanda((string) ($arguments['clave'] ?? ''));
     }
 
     /** Un chip se elige y, si se vuelve a tocar, se suelta (todas). */

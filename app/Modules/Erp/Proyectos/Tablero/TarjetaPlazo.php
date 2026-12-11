@@ -52,13 +52,13 @@ final class TarjetaPlazo implements TarjetaResumen
 
         $plazo = self::plazo($proyecto);
         $lineas = [
-            new LineaResumen('Inicio', $proyecto->fecha_inicio->format('d/m/Y')),
-            new LineaResumen('Fin previsto', $proyecto->fecha_fin_prevista->format('d/m/Y')),
+            new LineaResumen('Inicio', $proyecto->fecha_inicio->format('d/m/Y'), como: 'La fecha de inicio registrada en los datos del proyecto.'),
+            new LineaResumen('Fin previsto', $proyecto->fecha_fin_prevista->format('d/m/Y'), como: 'La fecha de fin prevista registrada en los datos del proyecto.'),
         ];
 
         if (in_array($proyecto->estado->codigo, DefinicionProyecto::ACEPTAN_COSTOS, true)) {
-            $lineas[] = new LineaResumen('Plazo transcurrido', $plazo['porcentaje'].' %');
-            $lineas[] = new LineaResumen($plazo['dias'] < 0 ? 'Venció hace' : 'Faltan', abs($plazo['dias']).' '.(abs($plazo['dias']) === 1 ? 'día' : 'días'), $plazo['tono']);
+            $lineas[] = new LineaResumen('Plazo transcurrido', $plazo['porcentaje'].' %', como: 'Los días desde el inicio hasta hoy entre los días del inicio ('.$proyecto->fecha_inicio->format('d/m/Y').') al fin previsto ('.$proyecto->fecha_fin_prevista->format('d/m/Y').').');
+            $lineas[] = new LineaResumen($plazo['dias'] < 0 ? 'Venció hace' : 'Faltan', abs($plazo['dias']).' '.(abs($plazo['dias']) === 1 ? 'día' : 'días'), $plazo['tono'], como: $plazo['dias'] < 0 ? 'Los días desde el fin previsto hasta hoy: el plazo ya pasó.' : 'Los días que quedan desde hoy hasta el fin previsto.');
         }
 
         return new ContenidoTarjeta('Plazo', $lineas);
