@@ -24,7 +24,7 @@ final class CobranzaCasosSeeder extends Seeder
 {
     public function run(): void
     {
-        if (DB::table('siaf_fases')->exists() || ! DB::table('contratos')->where('codigo', 'CT-2026-0001')->exists()) {
+        if (DB::table('siaf_fases')->exists() || ! DB::table('contratos')->where('codigo', 'CONTR-2026-0001')->exists()) {
             return;
         }
 
@@ -61,14 +61,14 @@ final class CobranzaCasosSeeder extends Seeder
         };
 
         // MV-112: la unidad ejecutora de cada entidad (códigos de demo, inventados).
-        foreach (['CT-2026-0001' => '300712', 'CT-2025-0003' => '400918', 'CT-2026-0003' => '301455'] as $codigo => $ue) {
+        foreach (['CONTR-2026-0001' => '300712', 'CONTR-2025-0003' => '400918', 'CONTR-2026-0003' => '301455'] as $codigo => $ue) {
             DB::table('contratos')->where('codigo', $codigo)->update(['unidad_ejecutora' => $ue]);
         }
 
         // La plantilla de requisitos del Gobierno Regional (el resto usa la de siempre).
-        $cob->guardarPlantilla($contrato('CT-2026-0001'), ['Acta de conformidad', 'Informe de valorización', 'Guías de remisión', 'Panel fotográfico', 'Constancia de no adeudo (CCI)', 'Protocolo de pruebas firmado']);
+        $cob->guardarPlantilla($contrato('CONTR-2026-0001'), ['Acta de conformidad', 'Informe de valorización', 'Guías de remisión', 'Panel fotográfico', 'Constancia de no adeudo (CCI)', 'Protocolo de pruebas firmado']);
 
-        // ── Gobierno Regional (CT-2026-0001) ─────────────────────────────────────────────────────────────────────
+        // ── Gobierno Regional (CONTR-2026-0001) ─────────────────────────────────────────────────────────────────────
         // F16 ya emitida (vence 2 nov): girada hace 2 días → aviso en Mien.
         $f16 = $factura('F001-00000016');
         $fases($f16, ['conformidad' => '2026-10-08', 'entregada' => '2026-10-09', 'devengado' => '2026-11-12', 'girado' => $hoy->subDays(2)->toDateString()], '0003977');
@@ -76,9 +76,9 @@ final class CobranzaCasosSeeder extends Seeder
         $cob->gestionar($f16->id, 'llamada', 'Tesorería confirma que se giró; el abono llega en 48 horas.', $hoy->subDays(1));
 
         // Una factura nueva con penalidad (3 días de atraso) y garantía retenida del 10 %: devengada hace 6 días.
-        DB::table('contrato_penalidades')->insert(['contrato_id' => $contrato('CT-2026-0001'), 'fecha' => '2026-11-08', 'dias_atraso' => 3, 'monto' => '1800.00',
+        DB::table('contrato_penalidades')->insert(['contrato_id' => $contrato('CONTR-2026-0001'), 'fecha' => '2026-11-08', 'dias_atraso' => 3, 'monto' => '1800.00',
             'motivo' => 'Entrega del segundo tramo de fibra con 3 días de atraso.', 'created_at' => now(), 'updated_at' => now()]);
-        $g2 = $fin->facturarContrato($contrato('CT-2026-0001'), '200000.00', $d('2026-11-12'));
+        $g2 = $fin->facturarContrato($contrato('CONTR-2026-0001'), '200000.00', $d('2026-11-12'));
         $cob->descuentos($g2->id, '1800.00', 'Penalidad por 3 días de atraso', true);
         $fases($g2, ['conformidad' => '2026-11-14', 'entregada' => '2026-11-15', 'devengado' => $hoy->subDays(6)->toDateString()], '0004821');
         $entregar($g2, ['Panel fotográfico'], ['Acta de conformidad' => 'firmada 14 nov', 'Guías de remisión' => '3 adjuntas', 'Constancia de no adeudo (CCI)' => 'vigente']);
@@ -88,27 +88,27 @@ final class CobranzaCasosSeeder extends Seeder
         $cob->gestionar($g2->id, 'compromiso', 'Tesorería se compromete a girar.', $d('2026-11-22'), $hoy->addDays(5), $cob->desglose($g2->refresh())['llega']);
 
         // Una factura vencida hace 74 días, solo entregada: se vendió al banco (factoring).
-        $g3 = $fin->facturarContrato($contrato('CT-2026-0001'), '60000.00', $d('2026-08-20'));
+        $g3 = $fin->facturarContrato($contrato('CONTR-2026-0001'), '60000.00', $d('2026-08-20'));
         DB::table('comprobantes')->where('id', $g3->id)->update(['vencimiento' => $hoy->subDays(74)->toDateString()]);
         $fases($g3, ['conformidad' => '2026-08-25', 'entregada' => '2026-08-27'], '0002214');
         $entregar($g3);
         $cob->ceder($g3->id, 'Factoring Andino S.A.', '90', '2.1', 60, $hoy->subDays(10), FinanzasService::CUENTAS[0]);
 
-        // ── Hospital Regional (CT-2025-0003) ─────────────────────────────────────────────────────────────────────
+        // ── Hospital Regional (CONTR-2025-0003) ─────────────────────────────────────────────────────────────────────
         // F11 (vence 19 nov): pagada por la entidad; el abono está en el estado de cuenta para conciliar.
         $f11 = $factura('F001-00000011');
         $fases($f11, ['conformidad' => '2026-10-22', 'entregada' => '2026-10-23', 'devengado' => '2026-11-10', 'girado' => '2026-11-26', 'pagado' => '2026-11-30'], '0005102');
         $entregar($f11);
 
         // Una vencida hace más de 90 días, solo con conformidad, con un compromiso de pago incumplido.
-        $h1 = $fin->facturarContrato($contrato('CT-2025-0003'), '150000.00', $d('2026-07-10'));
+        $h1 = $fin->facturarContrato($contrato('CONTR-2025-0003'), '150000.00', $d('2026-07-10'));
         $fases($h1, ['conformidad' => '2026-07-16'], '0001877');
         $entregar($h1, ['Informe de valorización'], ['Informe de valorización' => 'observado: rehacer el metrado de puntos de red']);
         $cob->gestionar($h1->id, 'visita', 'Visita a Logística: el informe vuelve observado; se rehace el metrado.', $d('2026-10-30'));
         $cob->gestionar($h1->id, 'compromiso', 'El jefe de Logística promete conformidad y pago a fin de mes.', $d('2026-11-10'), $d('2026-11-28'), '50000.00');
 
         // Una vencida hace 38 días, devengada.
-        $h2 = $fin->facturarContrato($contrato('CT-2025-0003'), '120000.00', $d('2026-09-25'));
+        $h2 = $fin->facturarContrato($contrato('CONTR-2025-0003'), '120000.00', $d('2026-09-25'));
         $fases($h2, ['conformidad' => '2026-10-01', 'entregada' => '2026-10-02', 'devengado' => '2026-11-24'], '0004410');
         $entregar($h2);
         $cob->gestionar($h2->id, 'correo', 'Se envió la constancia de no adeudo actualizada.', $d('2026-11-18'));

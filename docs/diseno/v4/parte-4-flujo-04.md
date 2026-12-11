@@ -13,7 +13,7 @@ que paga tarde, aquí el ERP propio aporta desde el primer mes.
 |  embarque tarde, una zona de trabajo que la entidad no libera— el simulador responde cuánto
 |  costaría el atraso, y si la causa no es atribuible a Techquk, se tramita una adenda de ampliación
 |  antes del vencimiento.
-|  Simular atraso · CT-2026-018
+|  Simular atraso · CONTR-2026-018
 |  SI LA CONFORMIDAD SE ATRASA
 |  PENALIDAD  |  CONTRA EL MARGEN
 |  7 días  |  El margen estimado de S/ 1,372 se
@@ -36,9 +36,9 @@ Simulador de penalidad. Convierte «¿vale la pena pagar horas extra?» en una c
 |  que se facturó y lo enlaza a su contrato.
 |  Por facturar  |  2 habilitados
 |  Origen  |  Cliente  |  Qué lo habilita  |  Monto
-|  CT-2026-015 · Hito 1  |  EPSEL S.A.  |  Conformidad 12 set  |  87,000.00  |  Subir comprobante
-|  CT-2026-011 · Valorización 3  |  Hospital Regional  |  Aprobada 10 set  |  142,300.00  |  Subir comprobante
-|  CT-2026-018 · Conformidad final Muni. Prov. de Chiclayo pendiente de conformidad  |  24,715.10  |  Subir comprobante
+|  CONTR-2026-015 · Hito 1  |  EPSEL S.A.  |  Conformidad 12 set  |  87,000.00  |  Subir comprobante
+|  CONTR-2026-011 · Valorización 3  |  Hospital Regional  |  Aprobada 10 set  |  142,300.00  |  Subir comprobante
+|  CONTR-2026-018 · Conformidad final Muni. Prov. de Chiclayo pendiente de conformidad  |  24,715.10  |  Subir comprobante
 Bandeja de lo facturable. El comprobante se emite en el facturador de siempre y se sube aquí; lo que no tiene conformidad
 aparece, pero no se puede asociar.
 |  Subir comprobante de venta  |  XML leído  |  Confirmar
@@ -50,7 +50,7 @@ aparece, pero no se puede asociar.
 |  Si solo hay PDF o foto, se lee por visión y cada dato  |  Base · IGV · Total  |  20,945.00 · 3,770.10 · 24,715.10
 |  leído con poca seguridad se marca para revisar.  |  Retención esperada (3  |  741.45
 |  %)
-|  Se asocia a  |  CT-2026-018 · Conformidad final sugerido
+|  Se asocia a  |  CONTR-2026-018 · Conformidad final sugerido
 El comprobante se emite en el facturador de siempre y se sube aquí. El XML trae los datos exactos; el sistema solo sugiere a
 qué hito pertenece y la persona confirma.
 |  Qué queda registrado · comprobante enlazado al hito · cuenta por cobrar por el total · retención o

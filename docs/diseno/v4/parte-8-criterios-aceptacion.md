@@ -15,7 +15,7 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  19,425.00  |  rama donde está
 |  F1  |  Se aprueba el árbol de 9 partidas  |  Proyecto pasa a «en ejecución»; presupuestado
 |  total 19,525.00
-|  F1  |  Se activa el contrato CT-2026-018  |  Penalidad diaria 205.96; tope 2,471.51; alertas de
+|  F1  |  Se activa el contrato CONTR-2026-018  |  Penalidad diaria 205.96; tope 2,471.51; alertas de
 |  hitos programadas
 |  F1  |  Se registra la carta fianza con comisión de  |  Garantía vigente con alertas a 60, 30 y 15 días;
 |  180.00  |  orden de servicio por 180.00 imputada a PC-04
@@ -41,9 +41,9 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  (72 %); la semana ya no se puede editar
 |  F3  |  Se asigna a una persona 60 % a dos proyectos  |  Se marca sobreasignación de 120 %
 |  en la misma semana
-|  F4  |  Se simula un atraso de 7 días en CT-2026-018  |  Penalidad 1,441.72; margen estimado 1,372.00
+|  F4  |  Se simula un atraso de 7 días en CONTR-2026-018  |  Penalidad 1,441.72; margen estimado 1,372.00
 |  pasa a −69.72; no se registra nada
-|  F4  |  Se intenta emitir el comprobante de CT-2026-  |  El botón está deshabilitado
+|  F4  |  Se intenta emitir el comprobante de CONTR-2026-  |  El botón está deshabilitado
 |  018 sin conformidad final
 |  F4  |  Se aplica una cobranza de 30,555.00 a F001-  |  Saldo del comprobante 0.00; retención de 945.00
 |  000868  |  registrada aparte
@@ -69,7 +69,7 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  F2  |  Se sube el XML de E001-000331  |  Datos leídos sin intervención; validado ante SUNAT;
 |  cruce correcto; asiento: 60 = 5,780.00 y 40 =
 |  1,040.40 al debe, 42 = 6,820.40 al haber
-|  F4  |  Se sube el XML de F001-000912  |  Se sugiere asociarlo a CT-2026-018 · Conformidad
+|  F4  |  Se sube el XML de F001-000912  |  Se sugiere asociarlo a CONTR-2026-018 · Conformidad
 |  final; no se asocia hasta que la persona confirma
 |  F5  |  Lisset arrastra la tarjeta del Proveedor Asia a  |  La columna suma 25,420.40 y muestra caja
 |  «próxima semana»  |  restante 53,831.60; el orden se conserva al volver
@@ -84,7 +84,7 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  (ejemplo simplificado)
 |  Roles  |  Se asigna a Lisset el rol de aprobar pagos  |  La grilla marca el cruce y exige registrar un control
 |  además de registrarlos  |  compensatorio
-|  F10  |  Se aprueba la valorización 3 de CT-2026-030  |  Reajuste 2,106.04; amortización directa 14,230.00;
+|  F10  |  Se aprueba la valorización 3 de CONTR-2026-030  |  Reajuste 2,106.04; amortización directa 14,230.00;
 |  (avance 142,300.00, factor 1.0148, adelanto  |  neto 108,776.04; el comprobante aparece en la
 |  directo 10 %, adelanto de materiales según  |  bandeja por facturar por ese neto
 |  consumo 21,400.00)
@@ -99,13 +99,13 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  F10  |  Se aprueba la valorización 2 del subcontrato  |  Neto a pagar 21,000.00; ejecutado en las partidas
 |  SC-2026-007 (28,000.00, adelanto 20 %,  |  del alcance +28,000.00; retención acumulada
 |  retención 5 %)  |  2,625.00
-|  F10  |  Se arma la liquidación de CT-2026-030 con los  |  Saldo a favor 51,020.00; no se puede presentar si
+|  F10  |  Se arma la liquidación de CONTR-2026-030 con los  |  Saldo a favor 51,020.00; no se puede presentar si
 |  datos del ejemplo  |  hay una valorización en borrador
 |  F10  |  Se registra OC-2026-0151 por USD 6,000 a TC  |  Equivalente 22,440.00; diferencia de cambio 72.00
 |  3.740 y se paga a 3.752  |  con su propio asiento
-|  F10  |  Se enlaza CT-2025-044 al Consorcio Vial Norte  |  Cada valorización registra el 40 % como ingreso de
+|  F10  |  Se enlaza CONTR-2025-044 al Consorcio Vial Norte  |  Cada valorización registra el 40 % como ingreso de
 |  con Techquk al 40 % en modo participación  |  Techquk
-|  F10  |  Se configura CT-2026-035 con garantía por  |  Cobrable 45,000.00; retenido acumulado
+|  F10  |  Se configura CONTR-2026-035 con garantía por  |  Cobrable 45,000.00; retenido acumulado
 |  retención del 10 % y se cobra una valorización  |  +5,000.00 visible aparte
 |  de 50,000.00
 |  CRM  |  Se intenta crear una cuenta con el RUC  |  Se bloquea y ofrece abrir la existente
@@ -116,7 +116,7 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  con margen 19.4 % y mínimo 22 %  |  puede enviar al cliente sin aprobación registrada
 |  CRM  |  Se marca LP-2026-014 como presentada con 3  |  No se puede; lista los dos faltantes
 |  de 5 documentos
-|  Frontera  |  Se marca ganada la oportunidad Plaza de  |  Se genera CT-2026-018 con cliente, monto
+|  Frontera  |  Se marca ganada la oportunidad Plaza de  |  Se genera CONTR-2026-018 con cliente, monto
 |  Armas con COT-2026-0190 aceptada  |  24,715.10, condiciones y PRE-2026-031 enlazado;
 |  el proyecto queda «en preparación»
 |  PARTE 9

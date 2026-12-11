@@ -119,7 +119,7 @@ Tablero de Almacén. Almacén no piensa en módulos: piensa en qué entra y qué
 |  S/ 1 294 715  |  objetivo 12 %  |  1 contrato con hito vencido  |  2 entidades
 |  8 contratos
 |  MARGEN POR PROYECTO  |  CAJA  |  ESPERAN MI FIRMA
-|  Ampliación CCTV  |  Punto más bajo: S/ 64,500 en la  |  Adenda CT-2026-011 · vence en 2
+|  Ampliación CCTV  |  Punto más bajo: S/ 64,500 en la  |  Adenda CONTR-2026-011 · vence en 2
 |  24.1 %  |  semana 39  |  días
 |  Data center  |  9.8 %
 |  Plaza de Armas  |  6.6 %  |  Con 30 días de atraso del Estado: S/  |  Gasto directo del mes: 94 % de lo

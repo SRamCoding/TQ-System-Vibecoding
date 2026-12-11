@@ -13,7 +13,7 @@ mecanismo visto desde dos lados: lo que la entidad le hace a Techquk (darle un a
 una garantía, valorizar su avance, reajustar precios, liquidar el contrato), Techquk se lo hace a su
 subcontratista. Se construye una vez y sirve en las dos direcciones. AJUSTE SET 2026
 Este flujo sigue otro caso, porque la Plaza de Armas es un suministro con instalación de 30 días y no
-tiene nada de esto: la Red de fibra del Hospital Regional, CT-2026-030, una obra de S/ 890,000 a
+tiene nada de esto: la Red de fibra del Hospital Regional, CONTR-2026-030, una obra de S/ 890,000 a
 180 días con adelanto directo, adelanto de materiales, fórmula polinómica y un subcontrato de obras
 civiles. Los datos son ficticios.
 |  1  |  Se registran las condiciones del contrato de obra
@@ -23,7 +23,7 @@ civiles. Los datos son ficticios.
 |  del presupuesto), la modalidad de garantía (carta fianza o retención de cada pago), la moneda, y
 |  si se ejecuta en consorcio. Todo se configura por contrato, porque cada uno tiene sus bases y la
 |  ley cambia.
-|  Adelantos · CT-2026-030 · Red de fibra Hospital Regional  |  + Registrar adelanto
+|  Adelantos · CONTR-2026-030 · Red de fibra Hospital Regional  |  + Registrar adelanto
 |  Adelanto  |  Monto  |  % del contrato Garantía  |  Recibido  |  Amortizado  |  Por amortizar
 |  Directo  |  89,000.00  |  10 % GAR-2026-041 · vence 15 mar  |  12 set  |  35,600.00  |  53,400.00
 |  Materiales  |  133,500.00  |  15 % GAR-2026-042 · vence 15 mar  |  20 set  |  0.00  |  133,500.00
@@ -58,7 +58,7 @@ mes. Es cálculo, no criterio.
 |  por precio contractual, más el reajuste con los índices del mes, menos la amortización de los
 |  adelantos, menos la retención si la hay, menos penalidades del periodo. La persona revisa y
 |  aprueba; al aprobarse habilita el comprobante por el neto (flujo 4).
-|  Valorización 3 · set 2026 · CT-2026-030  |  Por aprobar  |  Aprobar y habilitar factura
+|  Valorización 3 · set 2026 · CONTR-2026-030  |  Por aprobar  |  Aprobar y habilitar factura
 |  Concepto  |  Monto
 |  Avance del periodo (metrado × precio contractual)  |  142,300.00
 |  Reajuste por fórmula polinómica (factor 1.0148)  |  2,106.04
@@ -96,7 +96,7 @@ dos direcciones.
 |  sus costos y sus aportes. Si la garantía es por retención, las cuentas por cobrar separan lo
 |  cobrable de lo retenido. Si hay moneda extranjera, todo documento guarda moneda, tipo de
 |  cambio, fecha y fuente, y la diferencia de cambio genera su asiento.
-|  Consorcio Vial Norte · CT-2025-044  |  Techquk 40 %
+|  Consorcio Vial Norte · CONTR-2025-044  |  Techquk 40 %
 |  Integrante  |  % Rol  |  LO QUE CONTROLA EL ERP EN ESTE MODO
 |  Techquk S.A.C.  |  40 % socio · ejecuta el frente de  |  La parte de Techquk del ingreso (40 % de cada
 |  comunicaciones  |  valorización), sus costos, sus aportes al consorcio y el
@@ -109,7 +109,7 @@ dos direcciones.
 |  Todo el contrato con porcentajes  |  sube igual que cualquier otro.
 Consorcios. Como el sistema es de una sola empresa, controla la participación de Techquk; el modo «todo el contrato» existe
 para cuando Techquk es el operador.
-|  Garantía por retención · CT-2026-035  |  Moneda y tipo de cambio · OC-2026-0151
+|  Garantía por retención · CONTR-2026-035  |  Moneda y tipo de cambio · OC-2026-0151
 |  Modalidad  |  Retenido a la fecha  |  Moneda  |  Monto original
 |  Retención del 10 % de cada  |  S/ 18,400.00  |  USD  |  USD 6,000.00
 |  pago  |  TC al registrar  |  Equivalente
@@ -129,7 +129,7 @@ código.
 |  consentirse habilita la devolución de las garantías.
 |  Liquidación del contrato ·  |  plazo para presentar: 45 días desde la
 |  Borrador  |  Presentar a la entidad
-|  CT-2026-030  |  conformidad · vence 14 nov
+|  CONTR-2026-030  |  conformidad · vence 14 nov
 |  Concepto  |  Monto
 |  Monto contratado  |  890,000.00
 |  Adicionales aprobados  |  +38,600.00

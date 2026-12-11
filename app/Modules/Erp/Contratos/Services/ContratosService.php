@@ -38,7 +38,7 @@ final readonly class ContratosService
         $plazo = max(1, (int) $inicio->diffInDays($fin));
 
         return Contrato::query()->create([
-            'codigo' => app(NumeracionService::class)->siguiente('contrato', new FormatoNumeracion('CT'), Calendario::ahora()),
+            'codigo' => app(NumeracionService::class)->siguiente('contrato', new FormatoNumeracion('CONTR'), Calendario::ahora()),
             'proyecto_id' => $proyectoId, 'oportunidad_id' => $oportunidadId, 'cliente_party_id' => $clientePartyId,
             'objeto' => mb_substr($objeto, 0, 300), 'es_publico' => $esPublico, 'monto' => $montoConIgv,
             'fecha_inicio' => $inicio->toDateString(), 'plazo_dias' => $plazo, 'forma_pago' => $formaPago, 'garantia_meses' => $garantiaMeses,

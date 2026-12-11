@@ -171,9 +171,9 @@ La portada solo lee.
 - Permiso `erp.metas.fijar` («Fijar las metas del año»); ver las metas pide `erp.finanzas.ver`. La meta de días de cobro
   que muestra Cobranzas sale de aquí (si no hay, del parámetro `cobranza.meta_dias`).
 - Parámetro `finanzas.colchon_caja` (decimal, S/ 50,000.00): el colchón de caja (regla del negocio).
-- Demo (MV-141): una valorización aprobada sin facturar de S/ 52,000.00 en CT-2025-0002 y S/ 8,200.00 de trabajo de
-  noviembre en PRY-2025-0002 (sano que antes salía en rojo); PRY-2026-0001 va a perder de verdad; CT-2025-0002 y
-  CT-2025-0003 (firmados en 2025, en ejecución) ya no suman en Vendido 2026.
+- Demo (MV-141): una valorización aprobada sin facturar de S/ 52,000.00 en CONTR-2025-0002 y S/ 8,200.00 de trabajo de
+  noviembre en PRY-2025-0002 (sano que antes salía en rojo); PRY-2026-0001 va a perder de verdad; CONTR-2025-0002 y
+  CONTR-2025-0003 (firmados en 2025, en ejecución) ya no suman en Vendido 2026.
 - Demo (`TechqukCasosSeeder`): metas 2026 de ventas S/ 4,500,000.00 (antes 4,000,000.00), margen 15 % (antes 12 %) y
   cobranza 45 días, con su historial; por tipo de negocio: Software ventas S/ 1,800,000.00 y Videovigilancia margen 18 %.
 

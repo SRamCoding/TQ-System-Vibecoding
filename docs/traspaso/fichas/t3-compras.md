@@ -140,7 +140,7 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - Presupuesto con APU: costo directo **17,750.00**, gastos generales 1,775.00, utilidad 1,420.00, IGV 3,770.10, total
   **24,715.10**. Árbol de 9 partidas: **19,525.00** (PC-01.01 5,830; PC-01.02 600; PC-02.01 1,512; PC-02.02 3,880;
   PC-02.03 1,380; PC-03 4,548; PC-04 1,775).
-- Contrato CT-2026-0003 a 30 días: penalidad diaria **205.96**, tope **2,471.51**. Carta fianza de 2,471.51 con
+- Contrato CONTR-2026-0003 a 30 días: penalidad diaria **205.96**, tope **2,471.51**. Carta fianza de 2,471.51 con
   comisión **180.00** → OS imputada a **PC-04**.
 - REQ «Instalación de postes»: 4 kits de cimentación con 6 en almacén → reservados, **PC-02.02 comprometido +480.00**;
   la grúa (650.00 a PC-04) y los conectores (PC-01.01) van a un cuadro abierto con una oferta de proveedor.

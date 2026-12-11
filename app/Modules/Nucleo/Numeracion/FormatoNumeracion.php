@@ -41,7 +41,7 @@ final readonly class FormatoNumeracion
     }
 
     /**
-     * `REQ-2026-0001`, `AS-2026-10-0001`, `COL-0001`, o con ámbito `VAL-CT0003-2026-0001`: el ámbito va dentro del
+     * `REQ-2026-0001`, `AS-2026-10-0001`, `COL-0001`, o con ámbito `VAL-CONTR0003-2026-0001`: el ámbito va dentro del
      * número para que dos contadores de la misma serie nunca den el mismo (D4).
      */
     public function numero(string $periodo, int $correlativo, string $ambito = ''): string

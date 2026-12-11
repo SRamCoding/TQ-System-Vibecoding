@@ -25,7 +25,7 @@ final readonly class NumeracionService
      * El siguiente número de la serie: `REQ-2026-0001`.
      *
      * @param  string  $documentoType  el alias del morph map del documento
-     * @param  string  $ambito  vacío = toda la empresa; si no, el código del proyecto o contrato (`CT0003`), que va dentro
+     * @param  string  $ambito  vacío = toda la empresa; si no, el código del proyecto o contrato (`CONTR0003`), que va dentro
      *                          del número (D4)
      */
     public function siguiente(string $documentoType, FormatoNumeracion $formato, CarbonImmutable $fecha, string $ambito = ''): string

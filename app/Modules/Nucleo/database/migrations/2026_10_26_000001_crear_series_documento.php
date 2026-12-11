@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  * - Sin `tipo_documento_id`: ese catálogo es el de SUNAT (factura, boleta); REQ, OC, ING… se identifican por su
  *   `documento_type` (alias del morph map), como los estados.
  * - `ambito` de texto en vez de `proyecto_id` y `contrato_id` (D4): vacío = toda la empresa; si no, el código del
- *   proyecto o contrato, que también va dentro del número (`VAL-CT0003-2026-0001`) para que el número siga siendo único.
+ *   proyecto o contrato, que también va dentro del número (`VAL-CONTR0003-2026-0001`) para que el número siga siendo único.
  *   Listo para la etapa 2 sin migración nueva.
  * - `periodo` de texto en vez de `anio` (D3): `2026` reinicia cada año, `2026-10` cada mes (AS-AAAA-MM-NNNN) y vacío
  *   no reinicia. Así la unicidad no depende de nulos.

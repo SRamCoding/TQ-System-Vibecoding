@@ -128,8 +128,8 @@ abstract class DefinicionDocumento
     }
 
     /**
-     * El ámbito del contador (D4): vacío = toda la empresa; si no, el código del proyecto o contrato (`CT0003`), que va
-     * dentro del número: `VAL-CT0003-2026-0001`.
+     * El ámbito del contador (D4): vacío = toda la empresa; si no, el código del proyecto o contrato (`CONTR0003`), que va
+     * dentro del número: `VAL-CONTR0003-2026-0001`.
      */
     public function ambitoDeNumeracion(Model $documento): string
     {

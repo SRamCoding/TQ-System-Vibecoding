@@ -180,7 +180,7 @@ Para que los flujos se puedan comprobar con números, todo el documento sigue el
 el mismo caso usado para explicar el análisis de precios unitarios.
 |  Videovigilancia Plaza de Armas
 |  Cliente  |  Contrato
-|  Municipalidad Provincial de Chiclayo  |  CT-2026-018 · S/ 24,715.10 inc. IGV · 30 días
+|  Municipalidad Provincial de Chiclayo  |  CONTR-2026-018 · S/ 24,715.10 inc. IGV · 30 días
 |  Alcance  |  Fechas
 |  10 cámaras domo IP, 4 postes, 600 m de cable,  |  firma 1 set · conformidad 30 set · hoy es martes
 |  NVR, instalación  |  17 set

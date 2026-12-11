@@ -2294,3 +2294,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 20.4: Cotizaciones y Presupuestos con filtros y tarjetas (MV-177)»
+
+### MV-178 · 2026-12-11 · Los contratos llevan la sigla CONTR
+
+- **Ficha:** `fichas/t2-contratos.md`
+- **Dijo Sebastián:** (observaciones-21, punto 1) «la sigla de los contratos es CONTR: «CONTR-2026-0003», con el mismo
+  año y correlativo de hoy. Los contratos que ya existen … se renumeran a CONTR conservando su año y número, y se
+  actualiza todo lo que muestra o espera «CT-» … Las demás siglas no cambian.»
+- **Decisión:** lo dicho. Una migración renumera los contratos, pasa el contador de la serie de CT a CONTR (sigue en el
+  mismo correlativo) y corrige los conceptos de caja guardados que citaban un contrato; los avisos («Penalidad ·
+  CONTR-2026-0003») toman el código del contrato, así que cambian solos. Se corrigieron sembradores, fichas y los
+  documentos de diseño (`docs/diseno/v4`); no se tocaron los prototipos originales de `docs/diseno/fuentes`, los planes
+  completados ni el registro de decisiones, que son historia. Reemplaza la sigla CT de la numeración de contratos.
+- **Alcance:** cruza módulos (Contratos, Finanzas, Mien, CRM)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.1: los contratos llevan la sigla CONTR (MV-178)»

@@ -26,12 +26,12 @@ final class CajaCurvaSeeder extends Seeder
         }
         $cuenta = FinanzasService::CUENTAS[0];
         $mov = [
-            ['2026-06-12', 'ingreso', '700000.00', 'Adelanto directo CT-2026-0001 · Gobierno Regional (carta fianza de adelanto)'],
-            ['2026-07-20', 'egreso', '700000.00', 'Pago a proveedores · equipos de red y cableado, lote 1 (CT-2026-0001)'],
-            ['2026-08-25', 'ingreso', '200000.00', 'Cobro de valorizaciones atrasadas · Hospital Regional (CT-2025-0003)'],
+            ['2026-06-12', 'ingreso', '700000.00', 'Adelanto directo CONTR-2026-0001 · Gobierno Regional (carta fianza de adelanto)'],
+            ['2026-07-20', 'egreso', '700000.00', 'Pago a proveedores · equipos de red y cableado, lote 1 (CONTR-2026-0001)'],
+            ['2026-08-25', 'ingreso', '200000.00', 'Cobro de valorizaciones atrasadas · Hospital Regional (CONTR-2025-0003)'],
             ['2026-09-10', 'egreso', '200000.00', 'Pago de subcontratos y planilla de agosto'],
-            ['2026-09-26', 'ingreso', '150000.00', 'Cobro de valorización · Hospital Regional (CT-2025-0003)'],
-            ['2026-10-15', 'egreso', '150000.00', 'Pago a proveedores · licencias y servidores (CT-2025-0003)'],
+            ['2026-09-26', 'ingreso', '150000.00', 'Cobro de valorización · Hospital Regional (CONTR-2025-0003)'],
+            ['2026-10-15', 'egreso', '150000.00', 'Pago a proveedores · licencias y servidores (CONTR-2025-0003)'],
         ];
         foreach ($mov as [$fecha, $tipo, $monto, $concepto]) {
             DB::table('movimientos_caja')->insert(['fecha' => $fecha, 'tipo' => $tipo, 'cuenta' => $cuenta, 'monto' => $monto, 'concepto' => $concepto, 'conciliado' => true, 'created_at' => $fecha.' 10:00:00', 'updated_at' => $fecha.' 10:00:00']);

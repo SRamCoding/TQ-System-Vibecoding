@@ -64,7 +64,7 @@ ocurren de verdad y con qué frecuencia.
 |  0311  |  grúa, conectores  |  Rechazar
 |  OS-2026-0057 Servicio · alquiler de local,  |  Gasto directo ›  |  2,800.00 1 día  |  Aprobar
 |  setiembre  |  Administración  |  Rechazar
-|  AD-2026-004  |  Adenda · ampliación de plazo 10  |  CT-2026-011  |  — 2 días  |  Abrir
+|  AD-2026-004  |  Adenda · ampliación de plazo 10  |  CONTR-2026-011  |  — 2 días  |  Abrir
 |  días  |  vence
 Bandeja única de aprobación. El exceso de partida aparece en la fila: el aprobador sabe que autoriza un sobrecosto. Rechazar
 exige comentario.

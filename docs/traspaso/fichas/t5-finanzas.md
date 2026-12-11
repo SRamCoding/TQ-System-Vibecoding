@@ -349,6 +349,6 @@ v3 (2026-11-20, MV-014):
   servicios; el SCTR de P8 vence el 05/12/2026.
 - **Liquidación del contrato** (botón «Liquidar»): monto final (vendido neto + reajustes) − facturado = saldo a favor
   de Techquk o de la entidad; no se liquida con una valorización en borrador; el contrato pasa a «Liquidado». Demo:
-  CT-2024-0002 y CT-2025-0004 liquidados con saldo 0.00.
+  CONTR-2024-0002 y CONTR-2025-0004 liquidados con saldo 0.00.
 - **Consorcios** (botón «Consorcio»): nombre, participación de Techquk y modo (solo su participación, o todo el
   contrato). En «participación», lo vendido es su porcentaje. Demo: P9 en el Consorcio Salud Digital Norte al 40 %.

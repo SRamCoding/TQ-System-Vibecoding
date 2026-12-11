@@ -74,13 +74,13 @@ imputación) y `subcontrato_valorizaciones`. Permisos `erp.valorizaciones.ver` y
 
 - Precio contractual de una partida = su parcial del presupuesto vigente × (monto vigente del contrato ÷ 1.18 ÷ costo
   directo). Reajuste = avance × (K − 1) (ficha `t2-formula-polinomica`).
-- P8 (CT-2026-0001), adelanto directo 100,064.00 al 10 %: val. 1 (jul) avance 94,206.86, K 1.0092, reajuste 866.70,
+- P8 (CONTR-2026-0001), adelanto directo 100,064.00 al 10 %: val. 1 (jul) avance 94,206.86, K 1.0092, reajuste 866.70,
   amortización 9,420.69, neto 85,652.87; val. 2 (ago) neto 182,095.27; val. 3 (set) neto 191,491.49; val. 4 (oct) en
   borrador, neto 178,095.76.
 - Subcontrato SC-2026-0001 (Obras Civiles Norte E.I.R.L., 70,000.00, adelanto 20 %, retención 5 %): val. 1 (ago, 35 %)
   24,500.00 − 4,900.00 − 1,225.00 = **18,375.00**, pagada; val. 2 (set, 40 %) 28,000.00 − 5,600.00 − 1,400.00 =
   **21,000.00**, por aprobar; al aprobarla, **retención acumulada 2,625.00** y ejecutado +28,000.00 en el alcance.
-- El ejemplo de la valorización 3 del v4 (CT-2026-030, neto 108,776.04) no se reproduce tal cual: su K de 1.0148 no
+- El ejemplo de la valorización 3 del v4 (CONTR-2026-030, neto 108,776.04) no se reproduce tal cual: su K de 1.0148 no
   sale de sus propios índices (ver `t2-formula-polinomica`).
 
 ## Supuestos sin confirmar

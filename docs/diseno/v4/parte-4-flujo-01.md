@@ -13,7 +13,7 @@ el árbol quedan mal, todo lo que se mida después se mide contra una referencia
 |  Al ganar, el CRM genera el contrato con cliente, monto y condiciones de la cotización aceptada.
 |  Administración de Contratos completa lo que la cotización no trae: número de contrato de la
 |  entidad, fecha de firma, plazo, hitos, forma de pago y la fórmula de penalidad de las bases.
-|  CT-2026-018 · Videovigilancia
+|  CONTR-2026-018 · Videovigilancia
 |  Vigente  |  Registrar adenda  |  Registrar conformidad  |  Abrir proyecto
 |  Plaza de Armas
 |  Resumen  |  Hitos  |  Garantías  |  Adendas  |  Conformidades  |  Penalidades  |  Documentos  |  Historial
@@ -42,7 +42,7 @@ cada contrato; el sistema permite ajustarlos por contrato.
 |  La entidad exige una garantía de fiel cumplimiento del 10 %. Tesorería la tramita con el banco y
 |  la registra con sus dos caras: el monto garantizado y su vencimiento, y la comisión del banco,
 |  que entra como orden de servicio imputada a gastos generales del proyecto.
-|  Garantías · CT-2026-018  |  + Registrar garantía
+|  Garantías · CONTR-2026-018  |  + Registrar garantía
 |  Garantía  |  Banco  |  Monto garantizado Vence  |  Costo (comisión) Orden de su costo  |  Estado
 |  Fiel cumplimiento  |  Banco Norte  |  2,471.51 30 oct  |  180.00 OS-2026-0049 › PC-04  |  vigente
 |  Cara 1 · la garantía. Monto, vencimiento, renovaciones  |  Cara 2 · el costo. La comisión del banco es un servicio y

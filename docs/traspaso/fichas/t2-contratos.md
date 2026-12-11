@@ -1,7 +1,7 @@
 # Ficha · Contratos, garantías, penalidad y adendas (flujo 1)
 
-- **Estado:** en curso (v3, observaciones-6; la v2 quedó aprobada)
-- **Versión:** v3
+- **Estado:** en curso (v4, observaciones-21; la v2 quedó aprobada)
+- **Versión:** v4
 - **Tramo de la ruta:** T2
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t2-contratos-v2`
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t2-contratos-v1`
@@ -21,6 +21,8 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 
 ## Decisiones de Sebastián
 
+- **MV-178** (cruza módulos) · Los contratos se numeran con la sigla CONTR («CONTR-2026-0003»); los existentes se
+  renumeraron conservando año y correlativo.
 - **MV-071** (ficha; los avisos tocan Mien) · `/contratos` en tarjetas que avisan antes, con calendario de vencimientos.
 - **MV-006** (cruza módulos) · Al ganar nace todo en un paso; el contrato se suma a ese paso.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
@@ -91,13 +93,15 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 
 ## Reglas y números
 
+- **Numeración**: `CONTR-<año>-<correlativo de 4>`, contador por año (MV-178; antes `CT-`). Los documentos numerados
+  dentro de un contrato llevan su código sin guion como ámbito (`CONTR0003`).
 - **Penalidad diaria** = 0.10 × monto vigente ÷ (F × plazo vigente), a dos decimales; F = 0.40 hasta 60 días, 0.25 si
   es mayor. **Tope** = tope % × monto vigente. Ejemplo del v4: 0.10 × 24,715.10 ÷ (0.40 × 30) = **205.96**; tope 10 % =
   **2,471.51**.
 - **Penalidad aplicada** = días × diaria, sin pasar el tope (sumando lo ya aplicado).
 - **Lo vendido** = (monto + adendas) ÷ (1 + IGV) − penalidades aplicadas. Sin contrato, la cotización aceptada (ficha
   `t1-puente-erp`).
-- Demo P1 (CT-2024-0001, 241 días, F 0.25): diaria 4,157.65, tope 250,498.54; 70 días de atraso darían 291,035.50 →
+- Demo P1 (CONTR-2024-0001, 241 días, F 0.25): diaria 4,157.65, tope 250,498.54; 70 días de atraso darían 291,035.50 →
   se aplica el tope, **250,498.54**. Vendido 2,122,868.98 − 250,498.54 = **1,872,370.44**; margen previsto
   **−119,993.56** (pierde dinero).
 - Demo P6: adenda N.° 1 por 49,625.14 con IGV y 30 días (12 computadoras para emergencia) → monto 3,231,218.88, plazo
@@ -138,6 +142,8 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 
 ## Cambios desde la versión anterior
 
+- **v4** (observaciones-21, MV-178): la sigla pasa de CT a CONTR. Una migración renumera los contratos, mueve el
+  contador de la serie y corrige los conceptos de caja que citaban un contrato.
 - **v3** (observaciones-6, MV-071): `/contratos` pasa de tabla a tarjetas con barra doble, hitos, semáforo, cifras,
   chips, orden por urgencia, calendario de vencimientos, panel de resumen con acciones y avisos en Mien. Las acciones de
   adenda, garantía y penalidad se comparten entre la ficha y el panel (`AccionesContrato`). Demo
