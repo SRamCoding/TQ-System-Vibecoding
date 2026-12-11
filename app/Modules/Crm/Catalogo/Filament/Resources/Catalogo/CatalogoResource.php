@@ -8,6 +8,7 @@ use App\Modules\Crm\Catalogo\Filament\Resources\Catalogo\Pages\ListarCatalogo;
 use App\Modules\Crm\Catalogo\Filament\Resources\Catalogo\Pages\VerProducto;
 use App\Modules\Crm\Catalogo\Filament\Resources\Catalogo\RelationManagers\PreciosRelationManager;
 use App\Modules\Crm\Catalogo\Models\Producto;
+use App\Modules\Crm\Catalogo\Services\FamiliasProductoService;
 use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
 use App\Modules\Nucleo\Models\User;
@@ -18,6 +19,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -98,12 +100,16 @@ final class CatalogoResource extends Resource
 
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['familia.padre', 'unidadMedida', 'precioVigente'])
-                ->leftJoin('familias_producto as f', 'f.id', '=', 'productos.familia_producto_id')->select('productos.*'))
+                ->leftJoin('familias_producto as f', 'f.id', '=', 'productos.familia_producto_id')
+                ->leftJoin('familias_producto as fp', 'fp.id', '=', 'f.parent_id')->select('productos.*'))
             ->defaultSort('productos.codigo')
             ->groups([
                 Group::make('familia_producto_id')->label('Familia')->collapsible()
                     ->getTitleFromRecordUsing(fn (Producto $record): string => $record->familia?->ruta() ?? 'Sin familia')
-                    ->orderQueryUsing(fn (Builder $query, string $direction): Builder => $query->orderBy('f.codigo', $direction)),
+                    // Observaciones 19.7: en el orden que se le da en el panel «Familias» (familia, luego sus subfamilias).
+                    ->orderQueryUsing(fn (Builder $query, string $direction): Builder => $query
+                        ->orderByRaw('COALESCE(fp.orden, f.orden) '.$direction)->orderByRaw('COALESCE(fp.id, f.id) '.$direction)
+                        ->orderByRaw('f.parent_id IS NOT NULL '.$direction)->orderBy('f.orden', $direction)->orderBy('f.id', $direction)),
             ])
             ->defaultGroup('familia_producto_id')
             ->columns([
@@ -120,7 +126,16 @@ final class CatalogoResource extends Resource
                     ->state(fn (Producto $record): string => $record->cubso_id === null ? ($record->es_servicio ? '—' : 'falta') : (string) DB::table('cubso')->where('id', $record->cubso_id)->value('codigo'))
                     ->color(fn (Producto $record): ?string => $record->cubso_id === null && ! $record->es_servicio ? 'warning' : null),
             ])
+            // Observaciones 19.7: los filtros a la vista, arriba de la lista: «Ver» y la familia (en árbol).
+            ->filtersLayout(FiltersLayout::AboveContent)->filtersFormColumns(2)->deferFilters(false)
             ->filters([
+                SelectFilter::make('familia')->label('Familia')->searchable()->placeholder('Todas las familias')
+                    ->options(fn (): array => app(FamiliasProductoService::class)->opcionesFiltro() + ['sin' => 'Sin familia'])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        'sin' => $query->whereNull('productos.familia_producto_id'),
+                        default => $query->whereIn('productos.familia_producto_id', app(FamiliasProductoService::class)->conSubfamilias((int) $data['value'])),
+                    }),
                 SelectFilter::make('vista')->label('Ver')->default('activos')
                     ->options([
                         'activos' => "Activos · {$c['activos']}", 'sin_precio' => "Sin precio vigente · {$c['sin_precio']}",

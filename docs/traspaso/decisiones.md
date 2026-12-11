@@ -2175,3 +2175,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Oportunidades, Techquk, Recursos humanos, el asistente)
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.4: Resultados más elegante y el estilo de los tableros (MV-171)»
+
+### MV-172 · 2026-12-11 · Las familias de producto se ven y se administran en el Catálogo de productos
+
+- **Ficha:** `fichas/r1-familias-catalogo.md`
+- **Dijo Sebastián:** (observaciones-19, punto 7) «dentro de la caja Catálogo de productos (no en Listas …): 1. Un
+  filtro por familia arriba de la lista, a la vista: un selector en árbol (familia › subfamilia); elegir una familia
+  incluye sus subfamilias. 2. Un botón “Familias” (solo con el permiso de gestionar el catálogo) que abre en el panel
+  lateral el árbol completo, con cuántos ítems activos tiene cada una, también las que no tienen ninguno. Ahí se crea
+  una familia o una subfamilia, se renombra, se ordena y se desactiva. Una familia con ítems no se borra: se desactiva;
+  desactivada ya no se ofrece en el selector del formulario y sus ítems la siguen mostrando. Cada acción, registrada …
+  3. En el formulario de un ítem, junto al selector “Familia”, “Crear subfamilia” para no salir del alta.»
+- **Decisión:** lo dicho, con seis acciones registradas bajo el permiso existente de gestionar el catálogo; además,
+  Reactivar y Borrar (solo vacías), como supuestos en la ficha.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.7: las familias del catálogo se ven y se administran (MV-172)» (su seeder de demo
+  entró antes, por error, en el de la observación 19.5)

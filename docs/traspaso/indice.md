@@ -32,6 +32,7 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [r1-inicio-procesos](fichas/r1-inicio-procesos.md) | Ronda 1 | en curso | v26 | — |
 | [r1-personas-empresas](fichas/r1-personas-empresas.md) | Ronda 1 | en curso | v2 | — |
 | [r1-oportunidades-vistas](fichas/r1-oportunidades-vistas.md) | Observaciones 5 | en curso | v13 | — |
+| [r1-familias-catalogo](fichas/r1-familias-catalogo.md) | Observaciones 19 | en curso | v1 | — |
 
 ## Registro del repositorio
 

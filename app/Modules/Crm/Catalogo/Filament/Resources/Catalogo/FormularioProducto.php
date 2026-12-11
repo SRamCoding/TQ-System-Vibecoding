@@ -5,10 +5,19 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Catalogo\Filament\Resources\Catalogo;
 
 use App\Modules\Crm\Catalogo\Models\FamiliaProducto;
+use App\Modules\Crm\Catalogo\Services\FamiliasProductoService;
+use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
+use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
+use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\DB;
 
 /** MVP rápido (t1-catalogo): los campos de un ítem, para «Nuevo ítem» y «Editar». */
@@ -21,8 +30,10 @@ final class FormularioProducto
             TextInput::make('codigo')->label('Código')->required()->maxLength(40)->disabled(! $conPrecio)->dehydrated($conPrecio),
             TextInput::make('descripcion')->label('Descripción')->required()->maxLength(500),
             TextInput::make('descripcion_corta')->label('Descripción corta')->maxLength(150),
+            // Observaciones 19.7: solo subfamilias activas (más la que el ítem ya tiene) y «Crear subfamilia» sin salir del alta.
             Select::make('familia_producto_id')->label('Familia')->searchable()
-                ->options(fn (): array => FamiliaProducto::query()->with('padre')->whereNotNull('parent_id')->get()->sortBy(fn (FamiliaProducto $f): string => $f->ruta())->mapWithKeys(fn (FamiliaProducto $f): array => [$f->id => $f->ruta()])->all()),
+                ->options(fn ($state): array => app(FamiliasProductoService::class)->opcionesFormulario(is_numeric($state) ? (int) $state : null))
+                ->hintAction(self::crearSubfamilia()),
             Select::make('unidad_medida_id')->label('Unidad')->required()->searchable()
                 ->options(fn (): array => DB::table('unidades_medida')->orderBy('nombre')->pluck('nombre', 'id')->all()),
             Select::make('linea_solucion_id')->label('Línea de solución')->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all()),
@@ -49,5 +60,32 @@ final class FormularioProducto
     {
         return collect($data)->only(['codigo', 'descripcion', 'descripcion_corta', 'familia_producto_id', 'unidad_medida_id', 'linea_solucion_id', 'marca', 'modelo', 'cubso_id', 'es_servicio', 'requiere_serie'])
             ->map(fn ($v) => $v === '' ? null : $v)->all();
+    }
+
+    /** «Crear subfamilia» junto al selector: la acción registrada `crm.catalogo.crear-familia`, y la deja elegida. */
+    private static function crearSubfamilia(): Action
+    {
+        return Action::make('crearSubfamilia')->label('Crear subfamilia')->icon('heroicon-m-plus')->modalHeading('Crear subfamilia')->modalWidth('md')->modalSubmitActionLabel('Crear')
+            ->visible(fn (): bool => Filament::auth()->user()?->can(PreciosCatalogoService::PERMISO_GESTIONAR) ?? false)
+            ->schema([
+                Select::make('padre_id')->label('Familia')->required()->options(fn (): array => app(FamiliasProductoService::class)->familiasActivas()),
+                TextInput::make('nombre')->label('Nombre de la subfamilia')->required()->maxLength(120),
+            ])
+            ->action(function (array $data, Set $set, Action $action): void {
+                $usuario = Filament::auth()->user();
+
+                try {
+                    /** @var FamiliaProducto $f */
+                    $f = app(EjecutorAcciones::class)->ejecutar('crm.catalogo.crear-familia', ['padre_id' => (int) $data['padre_id'], 'nombre' => $data['nombre']], $usuario instanceof User ? $usuario : abort(403));
+                } catch (ErrorDeNegocio $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                $set('familia_producto_id', $f->id);
+                Notification::make()->success()->title("Creada «{$f->ruta()}».")->send();
+            });
     }
 }

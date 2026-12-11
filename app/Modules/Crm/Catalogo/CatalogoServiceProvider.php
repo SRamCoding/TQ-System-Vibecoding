@@ -13,6 +13,7 @@ use App\Modules\Nucleo\Navegacion\AreaModulo;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
 use App\Modules\Nucleo\Navegacion\RegistroModulos;
 use App\Modules\Nucleo\Navegacion\RegistroPantallas;
+use App\Modules\Nucleo\RegistroAcciones\RegistroAcciones;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -36,11 +37,18 @@ final class CatalogoServiceProvider extends ServiceProvider
         BuscablesCatalogo::declarar($this->app->make(RegistroBuscador::class));
         Relation::morphMap(['producto' => Producto::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        $this->loadViewsFrom(__DIR__.'/resources/views', 'catalogo');
         Relation::morphMap(['familia_producto' => Models\FamiliaProducto::class, 'producto_precio' => Models\PrecioProducto::class]);
 
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(Services\PreciosCatalogoService::PERMISO_VER, 'Ver el catálogo comercial');
         $permisos->declarar(Services\PreciosCatalogoService::PERMISO_GESTIONAR, 'Crear ítems y cambiar precios del catálogo');
+
+        // Observaciones 19.7: las familias se administran en el catálogo, cada operación como acción registrada.
+        $acciones = $this->app->make(RegistroAcciones::class);
+        foreach ([Acciones\CrearFamilia::class, Acciones\RenombrarFamilia::class, Acciones\MoverFamilia::class, Acciones\DesactivarFamilia::class, Acciones\ReactivarFamilia::class, Acciones\BorrarFamilia::class] as $accion) {
+            $acciones->registrar($accion);
+        }
 
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(
             'catalogo', 'Catálogo', '/catalogo', permiso: Services\PreciosCatalogoService::PERMISO_VER, area: AreaModulo::Crm,
