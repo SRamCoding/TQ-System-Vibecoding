@@ -40,9 +40,10 @@ final class Planilla extends Page implements HasTable
     use InteractsWithTable;
     use PanelFichaLaboral;
 
-    protected static ?string $slug = 'planilla';
+    // Observación 19.2 (MV-168): la caja «Remuneraciones» (antes la pestaña Pagos del mes); `/planilla` redirige aquí.
+    protected static ?string $slug = 'remuneraciones';
 
-    protected static ?string $title = 'Pagos del mes';
+    protected static ?string $title = 'Remuneraciones';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
@@ -77,10 +78,9 @@ final class Planilla extends Page implements HasTable
     {
         $p = $this->planilla();
 
-        // MV-124: es la pestaña Pagos del mes (antes Planilla) de Fichas laborales. MV-156: arriba el mes con sus flechas,
+        // MV-168: la caja Remuneraciones (sin pestañas). MV-156: arriba el mes con sus flechas,
         // su estado y sus botones; tres cifras; la tabla y, debajo, el costo real de las horas contra el estándar.
         return $schema->components([
-            View::make('personal::pestanas-fichas')->viewData(['activa' => 'planilla']),
             Flex::make([
                 View::make('personal::pagos-mes')->viewData(fn (): array => ['periodo' => (string) $this->periodo, 'estado' => $this->planilla()?->estado])->grow(),
                 Actions::make($this->botones())->alignEnd()->grow(false),

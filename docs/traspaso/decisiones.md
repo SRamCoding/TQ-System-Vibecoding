@@ -2110,3 +2110,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.1: el proceso Personas pasa a llamarse Recursos humanos (MV-167)»
+
+### MV-168 · 2026-12-11 · «Fichas laborales» se parte en «Personal» y «Remuneraciones»
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-19, punto 2) «cada pestaña pasa a ser una caja propia del proceso, sin pestañas
+  dentro. “Colaboradores” pasa a ser la caja “Personal” … y “Pagos del mes” la caja “Remuneraciones” … Orden de las
+  cajas, el del flujo: Demanda y selección · Personal · Remuneraciones. Remuneraciones se oculta entera a quien no
+  tiene el permiso de planilla. Las rutas de hoy redirigen a las cajas nuevas; permisos, iguales. El panel de cada
+  persona se sigue llamando ficha laboral, con su sección Pagos.»
+- **Decisión:** lo dicho: `/personal` y `/remuneraciones`; `/fichas-laborales` y `/planilla` redirigen con su consulta.
+  Reemplaza la caja de dos pestañas de MV-124 y los nombres de pestaña de MV-156.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.2: Fichas laborales se parte en Personal y Remuneraciones (MV-168)»

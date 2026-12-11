@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-168** (ficha) · «Fichas laborales» se parte en dos cajas sin pestañas: «Personal» (lo que era Colaboradores) y «Remuneraciones» (lo que era Pagos del mes, oculta sin el permiso de planilla). Orden: Demanda y selección · Personal · Remuneraciones. Las rutas de antes redirigen. El panel de cada persona sigue siendo la ficha laboral con su sección Pagos. Reemplaza las pestañas de MV-124 y MV-156.
 - **MV-167** (ficha) · El proceso «Personas» se llama «Recursos humanos» (título grande «RECURSOS HUMANOS»); solo cambia el nombre: cajas, rutas, permisos, franja y lema quedan igual. Reemplaza el nombre del proceso de MV-016.
 - **MV-156** (ficha) · Fichas laborales: pestañas «Colaboradores» y «Pagos del mes» (antes Personas y Planilla; rutas y permisos iguales). Colaboradores en tarjetas de dos columnas con solo foto, nombre, «categoría · vínculo», chip de habilitación y dónde está hoy; filtros en una franja (buscador, Categoría, Vínculo, Proyecto y chips Activos · Habilitación incompleta · Por vencer · Se fueron); «Requisitos por categoría» como enlace discreto. Pagos del mes: el mes con flechas y su estado, los botones, tres cifras, la tabla con foto chica y horas, y el costo real contra el estándar. Reemplaza en lo que toca la tabla de Fichas laborales de MV-124.
 - **MV-124** (cruza módulos) · La Planilla vive dentro de Fichas laborales: una caja con las pestañas Personas y Planilla (esta con permiso de planilla); clic en una persona, su panel con Datos, Habilitación, Experiencia y Pagos (Pagos con permiso de planilla: sueldo con su historia, boletas en PDF sin salir, vacaciones y CTS ilustrativas); la caja Planilla sale del inicio y del mapa. Reemplaza el punto 1 de la tanda 12, que no se construyó.
@@ -38,12 +39,14 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 - **Inicio:** proceso «Recursos humanos» (v7, MV-167; antes «Personas»; franja De Apoyo, MV-016) con «Fichas laborales» y «Demanda y selección» (v5, MV-124:
   la caja «Planilla» salió del inicio y del mapa de procesos; `/planilla` es la pestaña Planilla de Fichas laborales y
   la barra del proceso marca «Fichas laborales»).
-- **Fichas laborales (v5, MV-124; v6, MV-156): una caja, dos pestañas** arriba, como Asignación y Tareo:
-  **Colaboradores** (`/fichas-laborales`) y **Pagos del mes** (`/planilla`, solo con el permiso de planilla; sin él la
-  pestaña no aparece y la dirección da 403). v6: los nombres cambiaron (antes Personas y Planilla; «planilla» ya es un
-  vínculo de la persona y se confundía); rutas y permisos, iguales. Las dos abren el **mismo panel de la persona** al
-  hacer clic; ningún enlace lleva a otra pantalla.
-- **Colaboradores** `/fichas-laborales` (v6, MV-156; reemplaza la tabla de ocho columnas): **tarjetas en dos columnas**
+- **Personal y Remuneraciones (v7, MV-168; antes la caja Fichas laborales con dos pestañas, MV-124 y MV-156):** dos
+  cajas del proceso, sin pestañas dentro, en el orden del flujo: Demanda y selección · **Personal** (`/personal`) ·
+  **Remuneraciones** (`/remuneraciones`, solo con el permiso de planilla: sin él la caja no aparece y la dirección da
+  403). `/fichas-laborales` redirige a `/personal` y `/planilla` a `/remuneraciones`, con lo que traían (`?periodo=`).
+  «Planilla» ya es un vínculo de la persona y «Pagos del mes» se confundiría con los pagos de Tesorería. Las dos abren
+  el **mismo panel de la persona** (la ficha laboral, con su sección Pagos); `/personal?ficha=<id>` lo abre (lo usa
+  el buscador general).
+- **Personal** `/personal` (v6, MV-156, como «Colaboradores»; v7, MV-168, caja propia; reemplaza la tabla de ocho columnas): **tarjetas en dos columnas**
   (una en pantallas angostas), con el ancho de contenido de siempre. Cada tarjeta, solo: la foto redonda grande (64 px)
   a la izquierda; el nombre en negrita; «categoría · vínculo» («Técnico · eventual»); un **chip de habilitación** y
   dónde está hoy («En PRY-2026-0003», varios separados por «·», o «Sin asignar»). Sin sueldo, régimen, jornada,
@@ -122,8 +125,8 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
     **Descartar**, que se abren encima del panel. **Doble clic** en una tarjeta con vacante: la **ficha de la vacante**
     (categoría, proyecto, cantidad, desde, perfil; arriba «Abierta desde … · N candidatos, M contratados»); sin vacante,
     el doble clic abre el panel.
-- **Pagos del mes** `/planilla?periodo=AAAA-MM` (v5: pestaña de Fichas laborales; v6, MV-156: se llama «Pagos del
-  mes» y habla el lenguaje de la app): arriba, el **mes con flechas** ‹ › para cambiarlo («Noviembre 2026») y su estado
+- **Remuneraciones** `/remuneraciones?periodo=AAAA-MM` (v5: pestaña de Fichas laborales; v6, MV-156: «Pagos del mes»
+  con el lenguaje de la app; v7, MV-168: caja propia «Remuneraciones»): arriba, el **mes con flechas** ‹ › para cambiarlo («Noviembre 2026») y su estado
   («Abierta» / «Cerrada» / «Sin calcular»), y a la derecha los botones que correspondan: **Calcular** y **Cerrar
   planilla** (si está abierta; Cerrar solo si ya se calculó), **Exportar a PLAME** y **Asientos** (si existe). Sin el
   botón «Periodo» ni el subtítulo. **Tres cifras**: Neto a pagar (con «N trabajadores»), Costo empresa (remuneraciones
@@ -342,6 +345,7 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 ## Cambios desde la versión anterior
 
 - **v7** (observaciones-19): 1 (MV-167) el proceso se llama «Recursos humanos» (también en los pendientes de Mien).
+  2 (MV-168) Fichas laborales se parte en las cajas Personal y Remuneraciones; las rutas de antes redirigen.
 - **v6** (observaciones-18, punto 2, MV-156): pestañas Colaboradores y Pagos del mes; Colaboradores en tarjetas con
   franja de filtros y chips; Requisitos por categoría como enlace; Pagos del mes con el mes a flechas, tres cifras y la
   foto en la tabla.

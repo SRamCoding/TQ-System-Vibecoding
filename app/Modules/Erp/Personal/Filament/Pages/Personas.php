@@ -25,9 +25,10 @@ final class Personas extends Page
 {
     use PanelFichaLaboral;
 
-    protected static ?string $slug = 'fichas-laborales';
+    // Observación 19.2 (MV-168): la caja «Personal» (antes la pestaña Colaboradores de Fichas laborales).
+    protected static ?string $slug = 'personal';
 
-    protected static ?string $title = 'Fichas laborales';
+    protected static ?string $title = 'Personal';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-identification';
 
@@ -55,6 +56,16 @@ final class Personas extends Page
                     app(PersonasService::class)->certificacionesDeCategoria((int) $id, $data["cat_{$id}"] ?? []);
                 }
             })];
+    }
+
+    /** MV-168: `?ficha=<id>` (desde el buscador general) abre el panel de esa persona. */
+    public function mount(): void
+    {
+        $id = request()->query('ficha');
+        if (is_numeric($id)) {
+            $this->defaultAction = 'ficha';
+            $this->defaultActionArguments = ['id' => (int) $id];
+        }
     }
 
     /** MV-156: el chip elegido (Activos al entrar), el buscador y los tres selectores. */
@@ -95,7 +106,7 @@ final class Personas extends Page
 
     public function content(Schema $schema): Schema
     {
-        // MV-124: arriba, las pestañas; MV-156: la franja de filtros y las tarjetas en dos columnas.
-        return $schema->components([View::make('personal::pestanas-fichas')->viewData(['activa' => 'personas']), View::make('personal::colaboradores')]);
+        // MV-156: la franja de filtros y las tarjetas en dos columnas. MV-168: sin pestañas (Remuneraciones es su caja).
+        return $schema->components([View::make('personal::colaboradores')]);
     }
 }

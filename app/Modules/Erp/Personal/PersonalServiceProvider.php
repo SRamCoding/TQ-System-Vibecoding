@@ -10,6 +10,7 @@ use App\Modules\Erp\Personal\Filament\Pages\TareoSemanal;
 use App\Modules\Erp\Personal\Mien\PendientesPersonal;
 use App\Modules\Erp\Personal\Models\TareoLinea;
 use App\Modules\Erp\Personal\Services\PersonalService;
+use App\Modules\Erp\Personal\Services\PersonasService;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
@@ -43,6 +44,9 @@ final class PersonalServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'personal');
         // MV-067: la foto de perfil de un colaborador, solo con sesión y con permiso de ver personal.
+        // MV-168: las direcciones de antes llevan a las cajas nuevas, con lo que traían (periodo, ficha).
+        Route::middleware(['web', 'auth'])->get('fichas-laborales', fn () => redirect('/personal'.(request()->getQueryString() ? '?'.request()->getQueryString() : '')));
+        Route::middleware(['web', 'auth'])->get('planilla', fn () => redirect('/remuneraciones'.(request()->getQueryString() ? '?'.request()->getQueryString() : '')));
         Route::middleware(['web', 'auth'])->get('personal/fotos/{colaborador}', function (int $colaborador) {
             abort_unless(auth()->user()?->can(PersonalService::PERMISO_VER), 403);
             $ruta = DB::table('colaboradores')->where('id', $colaborador)->value('foto_ruta');
@@ -60,25 +64,25 @@ final class PersonalServiceProvider extends ServiceProvider
         })->whereNumber('colaborador');
         // MV-124: la boleta de un mes en PDF, solo con el permiso de planilla (se abre dentro de la ficha laboral).
         Route::middleware(['web', 'auth'])->get('personal/boleta/{linea}', function (int $linea) {
-            abort_unless(Services\PersonasService::puedeVerPagos(), 403);
+            abort_unless(PersonasService::puedeVerPagos(), 403);
 
-            return response(app(Services\PersonasService::class)->boletaPdf($linea), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="boleta-'.$linea.'.pdf"']);
+            return response(app(PersonasService::class)->boletaPdf($linea), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="boleta-'.$linea.'.pdf"']);
         })->whereNumber('linea');
         Route::middleware(['web', 'auth'])->get('personal/cv/{tabla}/{id}', function (string $tabla, int $id) {
             abort_unless(auth()->user()?->can(PersonalService::PERMISO_VER), 403);
             $ruta = DB::table($tabla)->where('id', $id)->value('cv_ruta');
-            abort_if($ruta === null || ! Storage::disk(Services\PersonasService::DISCO_CV)->exists($ruta), 404);
+            abort_if($ruta === null || ! Storage::disk(PersonasService::DISCO_CV)->exists($ruta), 404);
 
-            return Storage::disk(Services\PersonasService::DISCO_CV)->response($ruta);
+            return Storage::disk(PersonasService::DISCO_CV)->response($ruta);
         })->whereIn('tabla', ['colaboradores', 'candidatos'])->whereNumber('id');
         // MV-116: a RRHH (quien contrata), las habilitaciones incompletas o vencidas de la gente activa.
         $this->app->make(RegistroPendientesMien::class)->registrar('personas', function (User $u): array {
-            if (! $u->can(Services\PersonasService::PERMISO_PLANILLA)) {
+            if (! $u->can(PersonasService::PERMISO_PLANILLA)) {
                 return ['cantidad' => 0, 'texto' => ''];
             }
 
             $items = array_map(fn (array $c): array => ['texto' => "{$c['nombres']}: habilitación incompleta", 'nota' => 'falta '.implode(', ', $c['faltan']),
-                'url' => Filament\Pages\Personas::getUrl(), 'tono' => 'danger'], app(Services\PersonasService::class)->habilitacionesIncompletas());
+                'url' => Filament\Pages\Personas::getUrl(), 'tono' => 'danger'], app(PersonasService::class)->habilitacionesIncompletas());
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'habilitación incompleta' : 'habilitaciones incompletas', 'grupos' => [['titulo' => 'Habilitación incompleta', 'items' => $items]]];
         }, 'Recursos humanos', 'Quien lleva la planilla (erp.personal.planilla)', 'heroicon-o-identification');
@@ -86,14 +90,17 @@ final class PersonalServiceProvider extends ServiceProvider
         $p->declarar(PersonalService::PERMISO_VER, 'Ver personal, asignación y tareo');
         $p->declarar(PersonalService::PERMISO_TAREAR, 'Asignar personas y registrar horas');
         $p->declarar(PersonalService::PERMISO_CERRAR, 'Cerrar la semana de tareo');
-        $p->declarar(Services\PersonasService::PERMISO_AUTORIZAR, 'Autorizar con motivo el tareo de quien tiene la habilitación vencida');
-        $p->declarar(Services\PersonasService::PERMISO_PLANILLA, 'Calcular y cerrar la planilla, contratar y registrar salidas');
+        $p->declarar(PersonasService::PERMISO_AUTORIZAR, 'Autorizar con motivo el tareo de quien tiene la habilitación vencida');
+        $p->declarar(PersonasService::PERMISO_PLANILLA, 'Calcular y cerrar la planilla, contratar y registrar salidas');
         $m = $this->app->make(RegistroModulos::class);
         // Personal asignado y tareo en una sola caja con dos pestañas: el plan (quién va a qué proyecto) y lo real (sus
         // horas). Cada pestaña conserva su pantalla y sus permisos; el cierre del tareo sigue siendo solo de quien cierra.
         $m->registrar(new CajaModulo('asignacion', 'Personal en proyectos', '/asignacion', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-group',
             descripcion: 'Quién está en qué proyecto, con qué dedicación y cuántas horas trabajó de verdad', preguntas: ['¿Quién está sobreasignado?', '¿Quién trabajó más o menos de lo asignado?', '¿Cuántas horas se trabajaron esta semana?']));
-        $m->registrar(new CajaModulo('fichas-laborales', 'Fichas laborales', '/fichas-laborales', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-identification', descripcion: 'Contratos, habilitación, certificaciones, experiencia y salida de cada persona', preguntas: ['¿A quién se le vence el SCTR?', '¿Quién tiene la certificación que pide la convocatoria?']));
+        // Observación 19.2 (MV-168): «Fichas laborales» se parte en dos cajas, Personal y Remuneraciones (esta, solo con el
+        // permiso de planilla). Las direcciones de antes redirigen.
+        $m->registrar(new CajaModulo('personal', 'Personal', '/personal', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-identification', descripcion: 'Cada persona con su habilitación, dónde está hoy y su ficha laboral', preguntas: ['¿A quién se le vence el SCTR?', '¿Quién tiene la certificación que pide la convocatoria?']));
+        $m->registrar(new CajaModulo('remuneraciones', 'Remuneraciones', '/remuneraciones', permiso: PersonasService::PERMISO_PLANILLA, area: AreaModulo::Erp, icono: 'heroicon-o-banknotes', descripcion: 'La planilla del mes: neto, costo empresa, boletas, PLAME y asientos', preguntas: ['¿Cuánto pagamos este mes?', '¿Cuánto cuestan las horas contra el estándar?']));
         $m->registrar(new CajaModulo('vacantes', 'Demanda y selección', '/vacantes', permiso: PersonalService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-user-plus', descripcion: 'A quién vamos a necesitar en los próximos meses, desde los proyectos, y cómo va la selección por vacante', preguntas: ['¿Cuántos técnicos nos faltan?', '¿Qué vacante es la más urgente?']));
         // MV-124: la Planilla ya no tiene caja: es la pestaña Planilla de Fichas laborales (`/planilla`).
     }

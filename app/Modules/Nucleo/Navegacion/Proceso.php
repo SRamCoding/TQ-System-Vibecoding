@@ -88,7 +88,7 @@ enum Proceso: string
             self::Postventa => 'Tickets, series y suscripciones',
             self::PresupuestarCotizar => 'Presupuestos y cotizaciones',
             self::Finanzas => 'Por pagar, caja y bancos, fondos, servicios recurrentes y lo del contador',
-            self::Personas => 'Fichas laborales con su planilla, y demanda y selección',
+            self::Personas => 'Demanda y selección, personal y remuneraciones',
             self::Directorio => 'Personas y empresas, productos, listas y organigrama',
             self::Sistema => 'Usuarios, configuración, solicitudes de permiso y tickets de ayuda',
         };
@@ -154,7 +154,7 @@ enum Proceso: string
             self::Postventa => ['postventa' => 'Tickets y series', 'mantenimiento' => 'Mantenimiento preventivo', 'campo' => 'En campo', 'servicio-postventa' => 'Servicio y costo', 'suscripciones' => 'Suscripciones'],
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],
             self::Finanzas => ['por-pagar' => 'Por pagar', 'caja-bancos' => 'Caja y bancos', 'fondos' => 'Fondos y rendiciones', 'servicios-recurrentes' => 'Servicios recurrentes', 'exportar-contador' => 'Para el contador'],
-            self::Personas => ['fichas-laborales' => 'Fichas laborales', 'vacantes' => 'Demanda y selección'],
+            self::Personas => ['vacantes' => 'Demanda y selección', 'personal' => 'Personal', 'remuneraciones' => 'Remuneraciones'],
             self::Directorio => ['personas' => 'Personas y empresas', 'catalogo' => 'Catálogo de productos', 'listas' => 'Listas', 'organigrama' => 'Organigrama'],
             self::Sistema => ['usuarios' => 'Usuarios', 'configuracion' => 'Configuración', 'solicitudes-permiso' => 'Solicitudes de permiso', 'tickets-ayuda' => 'Tickets de ayuda'],
         };
@@ -170,7 +170,7 @@ enum Proceso: string
     {
         // El tareo es la segunda pestaña de «Personal en proyectos»: dentro de él se ve la barra de Gerencia de proyectos.
         // MV-124: la planilla es la segunda pestaña de «Fichas laborales».
-        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion', '/planilla' => 'fichas-laborales'];
+        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion'];
     }
 
     public function url(): string

@@ -30,7 +30,7 @@ final class PendientesPersonal
         $r->declarar(new TipoPendiente('personal.planilla-borrador', 'Recursos humanos', 'Planilla del mes por cerrar', 'Quien lleva la planilla (erp.personal.planilla)', 'Revisar',
             fn (User $u): array => ! $u->can(PersonasService::PERMISO_PLANILLA) ? [] : DB::table('planillas')->where('estado', 'borrador')->where('periodo', '<', CarbonImmutable::parse(Calendario::hoy())->format('Y-m'))->get()
                 ->map(fn ($p): array => ['id' => "personal.planilla:{$p->id}", 'que' => 'Cerrar la planilla de '.CarbonImmutable::parse($p->periodo.'-01')->locale('es')->isoFormat('MMMM YYYY'), 'detalle' => 'Fichas laborales · Planilla · calculada, falta revisar y cerrar',
-                    'url' => '/planilla?periodo='.$p->periodo, 'urgencia' => 'semana', 'desde' => $p->created_at])->all(),
+                    'url' => '/remuneraciones?periodo='.$p->periodo, 'urgencia' => 'semana', 'desde' => $p->created_at])->all(),
             'heroicon-o-banknotes', 'planillas.estado = borrador de un mes pasado'));
 
         $r->declarar(new TipoPendiente('personal.candidato-por-entrevistar', 'Recursos humanos', 'Candidatos por entrevistar o decidir', 'Quien contrata (erp.personal.planilla)', 'Revisar',

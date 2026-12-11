@@ -226,7 +226,7 @@ final class ProyeccionCaja
                 }
             }
             if (bccomp($planilla, '0', 2) > 0) {
-                $poner($clave, 'sale', ['quien' => 'Planilla', 'que' => 'Costo empresa de la última planilla', 'fecha' => $mes->format('m/Y'), 'monto' => $planilla, 'proyectado' => true, 'tipo' => 'Planilla', 'url' => '/planilla']);
+                $poner($clave, 'sale', ['quien' => 'Planilla', 'que' => 'Costo empresa de la última planilla', 'fecha' => $mes->format('m/Y'), 'monto' => $planilla, 'proyectado' => true, 'tipo' => 'Planilla', 'url' => '/remuneraciones']);
             }
         }
         $r = [];
