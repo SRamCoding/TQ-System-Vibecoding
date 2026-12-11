@@ -14,13 +14,6 @@
             .fi-page-header-main-ctn:has(.tq-vistas) > .fi-header { position: absolute; top: 0.15rem; right: 0; z-index: 2; }
             .tq-vistas-pestanas { padding-inline-end: 22rem; }
         }
-        .tq-vistas-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; }
-        .tq-vistas-cifra-valor { font-size: 1.375rem; font-weight: 600; line-height: 1.875rem; font-variant-numeric: tabular-nums; }
-        .tq-vistas-cifra-alerta { color: var(--warning-700); }
-        .dark .tq-vistas-cifra-alerta { color: var(--warning-400); }
-        .tq-vistas-cifra-detalle { font-size: 0.8125rem; color: var(--gray-500); font-variant-numeric: tabular-nums; }
-        .tq-vistas-cifra-nota { font-size: 0.75rem; color: var(--gray-500); margin-top: 0.25rem; }
-        .dark .tq-vistas-cifra-detalle, .dark .tq-vistas-cifra-nota { color: var(--gray-400); }
         /* En el celular las pestañas se desplazan dentro de su caja, nunca la página; con Tab, el foco se ve (paso 10). */
         .tq-vistas-pestanas { max-width: 100%; overflow-x: auto; }
         .tq-vistas-pestanas .fi-tabs-item:focus-visible { outline: 2px solid var(--primary-600); outline-offset: -2px; }
@@ -35,29 +28,31 @@
         @endforeach
     </x-filament::tabs>
 
-    <section class="tq-vistas-cifras" aria-label="Resumen del embudo">
-        @foreach ($cifras as $clave => $cifra)
-            <x-filament::section compact data-cifra="{{ $clave }}">
-                <x-slot name="heading">{{ $cifra['titulo'] }}</x-slot>
-                {{-- D16: los montos, cortos a la vista y exactos en el `title` y para el lector de pantalla. --}}
-                <div @class(['tq-vistas-cifra-valor', 'tq-vistas-cifra-alerta' => $cifra['alerta']])>
-                    @if ($cifra['valorCompleto'] !== null)
-                        <x-oportunidades::monto :corto="$cifra['valor']" :completo="$cifra['valorCompleto']" />
-                    @else
-                        {{ $cifra['valor'] }}
-                    @endif
+    {{-- Observación 19.4 (MV-171): las cifras con el estilo de los tableros (sin borde ni raya; título chico, número grande). --}}
+    @include('nucleo::filament.tablero.estilos')
+    <section class="tq-tb" aria-label="Resumen del embudo" style="gap: 0">
+        <div class="tq-tb-fila">
+            @foreach ($cifras as $clave => $cifra)
+                <div class="tq-tb-tarjeta tq-tb-cifra" data-cifra="{{ $clave }}" @if ($cifra['alerta']) data-aviso @endif>
+                    <span class="t">{{ $cifra['titulo'] }}</span>
+                    {{-- D16: los montos, cortos a la vista y exactos en el `title` y para el lector de pantalla. --}}
+                    <span class="n">
+                        @if ($cifra['valorCompleto'] !== null)
+                            <x-oportunidades::monto :corto="$cifra['valor']" :completo="$cifra['valorCompleto']" />
+                        @else
+                            {{ $cifra['valor'] }}
+                        @endif
+                    </span>
+                    <span class="d">
+                        @isset($cifra['detalleCompleto'])
+                            <x-oportunidades::monto :corto="$cifra['detalle']" :completo="$cifra['detalleCompleto']" />
+                        @else
+                            {{ $cifra['detalle'] }}
+                        @endisset
+                        @foreach ($cifra['notas'] as $nota)<br>{{ $nota }}@endforeach
+                    </span>
                 </div>
-                <div class="tq-vistas-cifra-detalle">
-                    @isset($cifra['detalleCompleto'])
-                        <x-oportunidades::monto :corto="$cifra['detalle']" :completo="$cifra['detalleCompleto']" />
-                    @else
-                        {{ $cifra['detalle'] }}
-                    @endisset
-                </div>
-                @foreach ($cifra['notas'] as $nota)
-                    <div class="tq-vistas-cifra-nota">{{ $nota }}</div>
-                @endforeach
-            </x-filament::section>
-        @endforeach
+            @endforeach
+        </div>
     </section>
 </div>

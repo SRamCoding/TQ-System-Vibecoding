@@ -1,7 +1,7 @@
 # Ficha · Asistente de ayuda «n_n» (opcional, plan 1.14)
 
-- **Estado:** en curso (v5, observaciones-13; la v1 quedó aprobada)
-- **Versión:** v5
+- **Estado:** en curso (v6, observaciones-19; la v1 quedó aprobada)
+- **Versión:** v6
 - **Tramo de la ruta:** opcionales (MV-014)
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/op-asistente-v1`
 - **Fuentes del diseño:** `docs/planes/activos/2026-10-29-ayuda-asistente.md` (D1 a D9).
@@ -17,6 +17,7 @@ abre si la persona lo confirma. Clic derecho: descansar o callar por un rato. Nu
 
 ## Decisiones de Sebastián
 
+- **MV-171** (cruza módulos) · La carita nunca encima del contenido: un lugar fijo que no tape cifras ni gráficos. Reemplaza el moverse «con intención» (junto a lo que se mira, al lado contrario al escribir, una meta nueva cada 7 a 16 s).
 - **MV-123** (ficha) · La carita se puede lanzar: soltada con impulso sale con la velocidad y dirección del gesto, rebota en los cuatro bordes como bola de billar y frena por roce; en el aire, sorpresa; en cada choque se aplasta; tras rebotes fuertes, mareada un par de segundos. Clic sin arrastrar abre el chat; con el chat abierto o sin animaciones, no vuela; no se queda encima del muelle.
 - **MV-088** (cruza módulos) · Siempre encima de todo, también de paneles, ventanas, la agenda y el velo del cielo; con un panel del costado se corre al otro lado.
 - **MV-064** (ficha) · La carita es la «Gota de miel», con gestos naturales; se vuelve ámbar con 2 h de trabajo seguido.
@@ -29,6 +30,7 @@ abre si la persona lo confirma. Clic derecho: descansar o callar por un rato. Nu
 
 ## Pantallas y navegación
 
+- **v6 (MV-171): su lugar es fijo,** abajo a la izquierda, sobre la franja de la barra lateral angosta (4 px del borde, 96 px sobre el pie de la ventana); sin barra, en el margen. Ya no se pasea ni se aparta; se puede arrastrar y vuelve a su lugar en el siguiente ciclo. El chat y el globo, como antes.
 - **Todas las pantallas:** el personaje (64 × 72 px) flotando; empieza en la esquina inferior derecha.
 - **Globo:** el texto, botones de respuesta (en las frases «de la vida») y siempre «Ahora no» (calla 30 min).
 - **Chat** (un clic): panel abajo a la derecha, «n_n · Ayuda del sistema», mensajes y campo «¿Cómo registro una
@@ -85,6 +87,7 @@ cuerpo en `AppPanelProvider`), `Nucleo/Services/AsistenteService.php`, `Nucleo/F
 
 ## Cambios desde la versión anterior
 
+- **v6** (MV-171): lugar fijo abajo a la izquierda; ya no se mueve sobre el contenido.
 - **v5** (observaciones-13, punto 2, MV-123): lanzar la carita con rebotes de bola de billar, caras de sorpresa y
   mareo, aplastón en los choques.
 - **v2** (MV-038, MV-039, MV-040): ícono propio; sin el texto que explicaba la pantalla; **franja fija de filtros**

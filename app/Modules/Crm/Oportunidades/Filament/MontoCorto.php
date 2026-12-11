@@ -13,7 +13,7 @@ namespace App\Modules\Crm\Oportunidades\Filament;
  * - Menos de mil: entero, redondeado («S/ 850»).
  * - Miles, debajo de 100 mil: «k» con un decimal solo si importa («S/ 27k», «S/ 27.5k»); desde 100 mil, sin decimal
  *   («S/ 150k»).
- * - Millones: «M» con hasta dos decimales, sin ceros de sobra («S/ 1M», «S/ 1.2M», «S/ 1.25M»).
+ * - Millones: «M» con dos decimales y un espacio («S/ 1.00 M», «S/ 6.40 M»; observación 19.4, MV-171).
  * - El punto decimal, como en el resto del sistema. Si al redondear llega al escalón de arriba, sube («S/ 1k»,
  *   «S/ 1M»). Sin monto, «—».
  */
@@ -56,11 +56,12 @@ final class MontoCorto
             return $miles.'k';
         }
 
-        $millones = self::sinCeros(self::redondear(bcdiv($absoluto, '1000000', 6), 2));
-        [$enteros, $decimales] = array_pad(explode('.', $millones, 2), 2, null);
+        // Observación 19.4 (MV-171): los millones siempre con dos decimales y un espacio antes de la M («S/ 6.40 M»).
+        $millones = self::redondear(bcdiv($absoluto, '1000000', 6), 2);
+        [$enteros, $decimales] = explode('.', $millones, 2);
         $conMiles = strrev(implode(',', str_split(strrev($enteros), 3)));
 
-        return $conMiles.($decimales === null ? '' : '.'.$decimales).'M';
+        return $conMiles.'.'.$decimales.' M';
     }
 
     /** Redondeo a la mitad hacia arriba de un número no negativo. */

@@ -2,7 +2,8 @@
     MVP rápido (ficha op-asistente, plan 1.14): el asistente de ayuda, la carita «n_n» dorada. Tres capas (D1): el cuerpo y
     la iniciativa corren aquí, sin IA ni costo; la conversación va al servidor (IA si está configurada). Se mueve con
     intención (D2): al entrar, junto a lo que se mira primero; si la persona escribe, al lado contrario; si no pasa
-    nada, otra meta cada 7 a 16 s; se puede arrastrar. Estados (D3): tranquilo, curioso, hablando, pensando, contento y
+    nada, otra meta cada 7 a 16 s; se puede arrastrar. Observación 19.4 (MV-171): ya no se pasea; su lugar es fijo, abajo
+    a la izquierda, sin tapar el contenido (se puede arrastrar, y vuelve a su lugar). Estados (D3): tranquilo, curioso, hablando, pensando, contento y
     dormido (20 min sin actividad). Habla poco (D4): no si escribiste hace menos de 90 s, máximo 3 por hora, 10 min
     entre una y otra, «Ahora no» calla 30 min. Clic derecho: Descansar o Callar por 1 h, 2 h, 4 h o hasta mañana (D7).
     Un clic: lo devuelve a lo normal o abre el chat. Con movimiento reducido, quieto en la esquina (D8).
@@ -12,7 +13,7 @@
 @endphp
 @if ($u instanceof \App\Modules\Nucleo\Models\User)
 <style>
-    #tq-asis { position: fixed; z-index: 2147482000; width: 64px; height: 72px; left: calc(100vw - 96px); top: calc(100vh - 110px); transition: left 1.6s cubic-bezier(.4,.1,.3,1), top 1.6s cubic-bezier(.4,.1,.3,1); cursor: pointer; touch-action: none; }
+    #tq-asis { position: fixed; z-index: 2147482000; width: 64px; height: 72px; left: 4px; top: calc(100vh - 96px); transition: left 1.6s cubic-bezier(.4,.1,.3,1), top 1.6s cubic-bezier(.4,.1,.3,1); cursor: pointer; touch-action: none; }
     #tq-asis svg { width: 100%; height: 100%; overflow: visible; animation: tq-flota 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .18)); }
     #tq-asis.dormido svg { animation: tq-respira 4s ease-in-out infinite; }
     /* MV-064: la «Gota de miel». Cada gesto es una cara; pasa de una a otra con un fundido corto. */
@@ -122,13 +123,12 @@
         el.style.left = Math.max(8, Math.min(w, x + (Math.random() * 30 - 15))) + 'px'
         el.style.top = Math.max(60, Math.min(h, y + (Math.random() * 20 - 10))) + 'px'
     }
-    const esquina = () => ir(innerWidth - 96, innerHeight - 110)
-    const junto = (n) => { const r = n.getBoundingClientRect(); ir(r.right + 12 < innerWidth - 90 ? r.right + 12 : r.left - 80, r.top - 10) }
+    // Observación 19.4 (MV-171): nunca encima del contenido. Su lugar fijo es abajo a la izquierda, en la franja de la
+    // barra lateral angosta (sin barra, en el margen); ya no se pasea junto a títulos, secciones ni cifras.
+    const esquina = () => { el.style.left = '4px'; el.style.top = (innerHeight - 96) + 'px' }
     const meta = () => {
-        if (arrastrando || reducido() || modo() === 'descansar' || chat.style.display === 'flex') return esquina()
-        const candidatos = [...document.querySelectorAll('main h1, .fi-header-heading, .fi-ta-search-field input, main .fi-section, main .fi-wi')].filter((n) => n.getBoundingClientRect().height > 0)
-        if (candidatos.length && Math.random() < 0.6) return junto(candidatos[Math.floor(Math.random() * candidatos.length)])
-        ir(Math.random() < 0.5 ? 24 : innerWidth - 110, 120 + Math.random() * (innerHeight - 260))
+        if (arrastrando) return
+        return esquina()
     }
 
     const cerrarGlobo = () => { globo?.remove(); globo = null }
@@ -365,7 +365,6 @@
     addEventListener('keydown', (e) => {
         if (chat.contains(e.target)) return
         ultimaActividad = Date.now(); ultimaEscritura = Date.now(); cerrarGlobo()
-        if (! reducido() && e.target.getBoundingClientRect) { const r = e.target.getBoundingClientRect(); if (Math.abs(r.left - el.getBoundingClientRect().left) < 300) ir(r.left > innerWidth / 2 ? 24 : innerWidth - 110, el.getBoundingClientRect().top) }
     })
 
     // MV-063: una frase ahora mismo, sin las reglas de cuándo habla, para probarlo: `tqAsistente.probarFrase()` en la consola.

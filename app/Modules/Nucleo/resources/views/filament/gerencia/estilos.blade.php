@@ -1,4 +1,6 @@
 {{--
+    Observación 19.4 (MV-171): con el estilo de los tableros: tarjetas y cifras sin borde (sombra suave, radio 16 px,
+    más relleno), título de cifra chico (12 px) y número de 26 px semibold; los bordes de color se fueron.
     Observación 16.2 (MV-138): el lenguaje visual de las pantallas de Gerencia (proceso Techquk), compartido por sus
     cinco cajas y su portada: cifras arriba con barra fina y nota, chips con su cantidad, tarjetas, barras y etiquetas.
     El color dice bien o mal: coral malo, ámbar de cuidado, verde bueno, el resto en el color normal del texto. El
@@ -17,20 +19,18 @@
     .tq-g .n { font-variant-numeric: tabular-nums; }
     .tq-g :focus-visible { outline: 2px solid var(--g-azul); outline-offset: 2px; }
     .tq-g-et { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--g-suave); }
-    .tq-g-bloque { background: var(--g-sup); border: 1px solid var(--g-borde); border-radius: 16px; padding: 18px 20px; box-shadow: var(--g-sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .tq-g-bloque { background: var(--g-sup); border: 0; border-radius: 16px; padding: 22px 24px; box-shadow: var(--g-sombra); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .tq-g-bloque h2 { margin: 0; font-size: 16px; font-weight: 700; }
     .tq-g-bloque-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .tq-g-bloque-cab span { color: var(--g-suave); font-size: 12.5px; }
     /* Cifras arriba */
-    .tq-g-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .tq-g-cifra { text-align: left; font: inherit; color: inherit; background: var(--g-sup); border: 1px solid var(--g-borde); border-radius: 14px; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: var(--g-sombra); transition: border-color .15s; min-width: 0; }
-    .tq-g-cifra:hover { border-color: color-mix(in oklab, var(--g-texto) 35%, transparent); }
-    .tq-g-cifra > span { font-size: 12.5px; color: var(--g-suave); }
-    .tq-g-cifra b { font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tq-g-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .tq-g-cifra { text-align: left; font: inherit; color: inherit; background: var(--g-sup); border: 0; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: var(--g-sombra); transition: border-color .15s; min-width: 0; }
+    .tq-g-cifra:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--g-acento) 45%, transparent), var(--g-sombra); }
+    .tq-g-cifra > span { font-size: 12px; color: var(--g-suave); }
+    .tq-g-cifra b { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .tq-g-cifra small { font-size: 12px; color: var(--g-suave); }
-    .tq-g-cifra[data-tono="coral"] { border-color: color-mix(in oklab, var(--g-coral) 55%, transparent); }
-    .tq-g-cifra[data-tono="ambar"] { border-color: color-mix(in oklab, var(--g-ambar) 45%, transparent); }
-    .tq-g-cifra[data-tono="verde"] { border-color: color-mix(in oklab, var(--g-verde) 45%, transparent); }
+    /* MV-171: sin bordes de color: el juicio lo dice el número (y su barra y nota). */
     .tq-g-cifra[data-tono="coral"] :is(b, small) { color: var(--g-coral); }
     .tq-g-cifra[data-tono="ambar"] :is(b, small) { color: var(--g-ambar); } /* observación 18.4: cifra, barra y nota del mismo color */
     .tq-g-cifra[data-tono="verde"] :is(b, small) { color: var(--g-verde); }
@@ -51,13 +51,13 @@
     .tq-g-chip[data-tono="coral"][aria-pressed="true"] { background: var(--g-coral); border-color: var(--g-coral); color: #fff; }
     .tq-g-sep { width: 1px; height: 22px; background: var(--g-borde); margin: 0 4px; }
     /* Tarjetas */
-    .tq-g-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tq-g-tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .tq-g-tarjetas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (max-width: 1100px) { .tq-g-tarjetas.tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 760px) { .tq-g-tarjetas, .tq-g-tarjetas.tres { grid-template-columns: minmax(0, 1fr); } }
-    .tq-g-tarjeta { text-align: left; font: inherit; color: inherit; background: var(--g-sup); border: 1px solid var(--g-borde); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; box-shadow: var(--g-sombra); transition: border-color .15s, transform .15s; min-width: 0; text-decoration: none; }
-    .tq-g-tarjeta:hover { border-color: color-mix(in oklab, var(--g-texto) 35%, transparent); }
-    .tq-g-tarjeta[data-tono="coral"] { border-color: color-mix(in oklab, var(--g-coral) 50%, transparent); }
+    .tq-g-tarjeta { text-align: left; font: inherit; color: inherit; background: var(--g-sup); border: 0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; box-shadow: var(--g-sombra); transition: border-color .15s, transform .15s; min-width: 0; text-decoration: none; }
+    .tq-g-tarjeta:hover { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--g-acento) 45%, transparent), var(--g-sombra); }
+    .tq-g-tarjeta[data-tono="coral"] { box-shadow: inset 3px 0 0 var(--g-coral), var(--g-sombra); } /* MV-171: sin borde; la pérdida, una franja fina a la izquierda */
     .tq-g-tarjeta-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .tq-g-tarjeta-cab > div { min-width: 0; }
     .tq-g-tarjeta-cab b { display: block; font-weight: 600; }

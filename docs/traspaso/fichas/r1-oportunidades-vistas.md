@@ -1,7 +1,7 @@
 # Ficha · Las vistas de Oportunidades
 
 - **Estado:** en curso (ronda de cambios; espera su «así me gusta»)
-- **Versión:** v13
+- **Versión:** v14 (observaciones-19: Resultados más elegante, MV-171)
 - **Tramo de la ruta:** observaciones de Sebastián, quinta tanda
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-5.md` (puntos 3, 4 y 6) y sus lienzos copiados en
   `docs/vibe/pedidos/lienzos/` (`embudo/`, `linea-de-tiempo/`); las vistas del repo original (planes 2.21b a 2.21d).
@@ -15,6 +15,7 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 
 ## Decisiones de Sebastián
 
+- **MV-171** (cruza módulos) · Resultados con el estilo de tablero validado en maqueta (tarjetas sin borde, cifras con título chico y número grande, montos «S/ 6.40 M» / «S/ 685k», periodo segmentado, dona en tonos de la franja con el total al centro, tabla sin rayas con «Precio frente al nuestro», metas con barra de 6 px y marca de meta hasta 120 % y el resumen del equipo, pronóstico con barras angostas y contorno); la mascota en un lugar fijo; el estilo, regla para todos los tableros. Reemplaza la torta en colores de MV-113.
 - **MV-113** (ficha) · «¿Por qué perdemos?» en torta (dona) con leyenda al lado; se mantienen los ocho motivos.
 
 - **MV-099** (cruza módulos) · Margen en la tarjeta (etiqueta, sin barrita) con el mínimo como parámetro (12 %); propuesta sin respuesta (7 días); aprobación de descuentos con motivo y «Por aprobar» en Mien; ¿ya existe? al crear; motivos y ganador al perder; quién decide, competidores y resumen sugerido en la ficha; vista «Resultados» (por qué perdemos, pronóstico, metas).
@@ -45,7 +46,24 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 - **Nueva oportunidad** (v12): bajo el nombre, aviso ámbar «¿Ya existe?» con «Ver esa» y «Es otra, seguir».
 - **Perdida** (v12): motivos Precio, Plazo, Experiencia, Sin presupuesto, Técnica, Otro (más los que ya había); «A qué precio (aprox.)» dice «N % menos que nosotros».
 - **Ficha, pestaña Resumen** (v12): arriba el resumen y el siguiente paso sugeridos («Programar el paso» crea la llamada para mañana 10:00; «Volver a sugerir» llama a la IA si está configurada); debajo, «Quién decide» (+ Persona: contacto del cliente o nombre nuevo, papel, postura, nota) junto a Competidores (precio aproximado).
-- **Resultados** (v12, cuarta vista): Este mes · Trimestre · Año; ¿Por qué perdemos? (v13, MV-113: **torta** de motivos, cada porción con su color —el más frecuente en coral; luego ámbar, azul, verde, morado, turquesa, rosa y gris, del ambiente—, y al lado la leyenda con color, nombre, cantidad, monto corto y porcentaje; al pasar el mouse por una porción, el monto exacto; se mantienen los ocho motivos: Precio, Plazo, Experiencia, Sin presupuesto, Técnica, No respondió, Decisión interna, Proceso desierto; debajo, la tabla contra quién), Metas del periodo (botón «Metas»: persona, trimestre, monto) y Pronóstico de cierres de 6 meses (ponderado sobre «si se ganara todo»).
+- **Resultados v14 (MV-171), con el estilo de los tableros:** la fila de cifras de arriba (las cinco de todas las
+  vistas) en tarjetas sin borde ni raya: título chico gris (12 px), número de 26 px semibold, nota chica gris; las de
+  aviso (Atascadas, Cierre estimado vencido) con solo el número en ámbar. Montos de Oportunidades siempre así: millones
+  con dos decimales y espacio («S/ 6.40 M»), miles con «k» («S/ 685k»). Periodo como control segmentado (Este mes ·
+  Trimestre · Año; la elegida en blanco con el texto en el color de la franja) con «4.º trimestre 2026» al lado y
+  «Metas» como enlace con ícono a la derecha. **¿Por qué perdemos?:** dona de anillo delgado en tonos del color de la
+  franja (del más intenso al más suave según el peso, con un corte fino entre porciones), al centro el total («7») y
+  su monto («S/ 685k»); leyenda con punto, motivo, «cantidad · monto» en gris y el porcentaje a la derecha. **Contra
+  quién perdemos:** una línea bajo el encabezado y sin rayas entre filas; columnas Competidor, Veces, «Precio frente al
+  nuestro»: «10.2 % más barato» (ámbar), «4.5 % más caro» (gris), «sin dato». **Metas del trimestre** (o del mes, del
+  año): «Ganado contra meta · la marca es la meta»; por persona, iniciales en un círculo suave del color de la franja,
+  nombre, «S/ 24.7k de S/ 46k», barra de 6 px con escala hasta el 120 % de la meta y una marca fina en la meta, ámbar
+  si falta y verde si cumplió, y debajo «53 % · faltan S/ 21.3k» o «119 % · meta cumplida»; al pie, «Equipo comercial
+  · S/ 1.82 M de S/ 1.68 M · 109 % de la meta» (el porcentaje en ámbar si no llega); las dos tarjetas del mismo alto.
+  **Pronóstico de cierres:** barras de 34 px redondeadas arriba, «si se ganara todo» como contorno claro del color de la
+  franja y lo ponderado relleno; encima el monto ponderado, debajo el mes y «de <total>» en gris; un mes sin cierres
+  dice «sin cierres»; una sola línea base; leyenda con un cuadrito relleno y otro en contorno.
+- **Resultados** (v12, cuarta vista; v13; lo que sigue lo reemplaza v14 en su aspecto): Este mes · Trimestre · Año; ¿Por qué perdemos? (v13, MV-113: **torta** de motivos, cada porción con su color —el más frecuente en coral; luego ámbar, azul, verde, morado, turquesa, rosa y gris, del ambiente—, y al lado la leyenda con color, nombre, cantidad, monto corto y porcentaje; al pasar el mouse por una porción, el monto exacto; se mantienen los ocho motivos: Precio, Plazo, Experiencia, Sin presupuesto, Técnica, No respondió, Decisión interna, Proceso desierto; debajo, la tabla contra quién), Metas del periodo (botón «Metas»: persona, trimestre, monto) y Pronóstico de cierres de 6 meses (ponderado sobre «si se ganara todo»).
 
 - **«+ Nuevo»** (v11, MV-096): botón principal a la derecha de las pestañas de las vistas; menú con Oportunidad (panel de Nueva oportunidad, entra como Prospecto), Contacto por calificar (el panel de Nuevo lead) y Licitación a mano (el panel de Registrar convocatoria).
 
@@ -202,6 +220,7 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 
 ## Cambios desde la versión anterior
 
+- **v14** (MV-171): Resultados y la fila de cifras con el estilo de tablero; montos en un solo formato; la torta pasa a dona en tonos de la franja.
 - **v13** (MV-113): «¿Por qué perdemos?» pasa de barras a torta con leyenda. Demo: las perdidas del trimestre dan cuatro porciones (Precio 4, Plazo 1, Experiencia 1, Sin presupuesto 1). Revisada en claro y oscuro.
 
 - **v12** (MV-099): las diez mejoras de Oportunidades y la vista Resultados.

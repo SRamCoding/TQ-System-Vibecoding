@@ -2154,3 +2154,24 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Techquk, Finanzas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.6: la barra del margen parte del centro también en Metas del año (MV-170)»
+
+### MV-171 · 2026-12-11 · Oportunidades › Resultados, más elegante; y su estilo como regla de los tableros
+
+- **Ficha:** `fichas/r1-oportunidades-vistas.md` (y la mascota en `fichas/op-asistente.md`; regla en
+  `docs/convenciones/interfaz.md`, «Tableros y pantallas de resultados»)
+- **Dijo Sebastián:** (observaciones-19, punto 4, validado en una maqueta) «Tarjetas sin borde ni raya interna …»
+  «Cifras: el título chico (12 px) y gris; el número grande (26 px, semibold, cifras tabulares) … Todos los montos con
+  el mismo formato: “S/ 6.40 M”, “S/ 2.85 M”, “S/ 685k”. Las de aviso … solo con el número en ámbar.» «Periodo … como
+  un control segmentado …» «“¿Por qué perdemos?”: dona de anillo delgado en tonos de un solo color, el de la franja …
+  “Contra quién perdemos” … “Precio frente al nuestro” …» «“Metas del trimestre” … barra delgada (6 px) con una marca
+  fina donde está la meta (la escala llega a 120 % …) … Al pie, el resumen del equipo …» «“Pronóstico de cierres”:
+  barras angostas …» «La mascota nunca encima del contenido …: un lugar fijo …» «Regla …: este estilo … vale para todas
+  las pantallas de resultados y tableros del sistema; la sesión las barre y lista en la decisión cuáles cambió.»
+- **Decisión:** lo dicho. Pantallas alineadas al estilo: Oportunidades (la fila de cifras de sus cuatro vistas y
+  Resultados), las de Techquk por su estilo compartido (Así va Techquk, Metas del año, Presupuesto de la empresa, Lo
+  aprendido, Reglas del negocio, Margen por proyecto: sin bordes, ni de color), Demanda y selección y Remuneraciones.
+  La mascota queda fija abajo a la izquierda (ya no se pasea). Reemplaza la torta en colores de MV-113 y el movimiento
+  «con intención» del asistente.
+- **Alcance:** cruza módulos (Oportunidades, Techquk, Recursos humanos, el asistente)
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.4: Resultados más elegante y el estilo de los tableros (MV-171)»

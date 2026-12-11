@@ -57,12 +57,14 @@
             @media (prefers-reduced-motion: reduce) { .tq-ds-tarjeta, .tq-ds-barra span { transition: none; } }
         </style>
 
-        <div class="tq-ds-cifras">
-            <div class="tq-ds-cifra-caja"><span>Faltan este mes</span><b @if ($n['cifras']['faltan'] > 0) data-mal @endif>{{ $n['cifras']['faltan'] }}</b></div>
-            <div class="tq-ds-cifra-caja"><span>Faltan en 90 días</span><b>{{ $n['cifras']['faltan_90'] }}</b></div>
-            <div class="tq-ds-cifra-caja"><span>Pedidos abiertos</span><b>{{ $n['cifras']['vacantes'] }}</b></div>
-            <div class="tq-ds-cifra-caja"><span>Libres hoy</span><b>{{ $n['cifras']['libres'] }}</b></div>
-        </div>
+        {{-- MV-171: las cifras con el estilo de los tableros. --}}
+        @include('nucleo::filament.tablero.estilos')
+        <div class="tq-tb" style="gap: 0"><div class="tq-tb-fila">
+            <div class="tq-tb-tarjeta tq-tb-cifra" @if ($n['cifras']['faltan'] > 0) data-mal @endif><span class="t">Faltan este mes</span><span class="n">{{ $n['cifras']['faltan'] }}</span></div>
+            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Faltan en 90 días</span><span class="n">{{ $n['cifras']['faltan_90'] }}</span></div>
+            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Pedidos abiertos</span><span class="n">{{ $n['cifras']['vacantes'] }}</span></div>
+            <div class="tq-tb-tarjeta tq-tb-cifra"><span class="t">Libres hoy</span><span class="n">{{ $n['cifras']['libres'] }}</span></div>
+        </div></div>
 
         <div class="tq-ds-barra-filtros">
             @foreach (\App\Modules\Erp\Personal\Services\NecesidadesService::ESTADOS as $clave => $nombre)

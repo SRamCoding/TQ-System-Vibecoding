@@ -113,6 +113,18 @@ margen (%) usa la pieza `nucleo::filament.gerencia.barra-margen`: el 0 al medio,
 positivo hacia la derecha en verde (ámbar si está bajo la meta), la meta como marca fina, escala simétrica. Nunca una
 barra que arranca a la izquierda.
 
+## Tableros y pantallas de resultados (MVP, observación 19.4)
+
+MV-171, validado en la maqueta de Oportunidades › Resultados. Toda pantalla de resultados o tablero usa el estilo de
+`nucleo::filament.tablero.estilos` (o el de Gerencia, `tq-g`, ya alineado): tarjetas **sin borde ni raya interna**
+(fondo de tarjeta, radio 16 px, sombra muy suave, 14 px entre ellas, 22–24 px de relleno); en una cifra, **título chico
+(12 px) y gris, número grande (26 px, semibold, cifras tabulares), nota chica y gris**; el juicio lo dice el color del
+número, nunca un borde de color; **gráficos en tonos del color de la franja** (`--primary-*`), no en colores sueltos
+(salvo verde, ámbar y coral cuando dicen algo); **tablas con una sola línea bajo el encabezado y sin rayas entre
+filas**; el periodo como control segmentado. Pantallas alineadas: Oportunidades (fila de cifras y Resultados), las de
+Techquk (Así va, Metas del año, Presupuesto de la empresa, Lo aprendido, Margen por proyecto), Demanda y selección y
+Remuneraciones. La mascota tiene un lugar fijo abajo a la izquierda y nunca tapa cifras ni gráficos.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

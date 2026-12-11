@@ -60,7 +60,8 @@ final class VistaResultados extends Page
     {
         $anio = CarbonImmutable::parse(Calendario::hoy())->year;
 
-        return Action::make('metas')->label('Metas')->icon('heroicon-o-flag')->color('gray')
+        // MV-171: «Metas» como enlace con su ícono, no como botón.
+        return Action::make('metas')->label('Metas')->icon('heroicon-o-flag')->link()
             ->modalHeading("Metas comerciales de {$anio}")->modalDescription('Cada ejecutivo con su meta por trimestre, en soles. Lo ganado se compara contra ella.')
             ->fillForm(fn (): array => ['filas' => app(ResultadosOportunidades::class)->metasGuardadas($anio)])
             ->schema([
