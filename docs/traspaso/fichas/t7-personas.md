@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v6, observaciones-18; la v1 quedó aprobada)
-- **Versión:** v6
+- **Estado:** en curso (v7, observaciones-19; la v1 quedó aprobada)
+- **Versión:** v7
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-167** (ficha) · El proceso «Personas» se llama «Recursos humanos» (título grande «RECURSOS HUMANOS»); solo cambia el nombre: cajas, rutas, permisos, franja y lema quedan igual. Reemplaza el nombre del proceso de MV-016.
 - **MV-156** (ficha) · Fichas laborales: pestañas «Colaboradores» y «Pagos del mes» (antes Personas y Planilla; rutas y permisos iguales). Colaboradores en tarjetas de dos columnas con solo foto, nombre, «categoría · vínculo», chip de habilitación y dónde está hoy; filtros en una franja (buscador, Categoría, Vínculo, Proyecto y chips Activos · Habilitación incompleta · Por vencer · Se fueron); «Requisitos por categoría» como enlace discreto. Pagos del mes: el mes con flechas y su estado, los botones, tres cifras, la tabla con foto chica y horas, y el costo real contra el estándar. Reemplaza en lo que toca la tabla de Fichas laborales de MV-124.
 - **MV-124** (cruza módulos) · La Planilla vive dentro de Fichas laborales: una caja con las pestañas Personas y Planilla (esta con permiso de planilla); clic en una persona, su panel con Datos, Habilitación, Experiencia y Pagos (Pagos con permiso de planilla: sueldo con su historia, boletas en PDF sin salir, vacaciones y CTS ilustrativas); la caja Planilla sale del inicio y del mapa. Reemplaza el punto 1 de la tanda 12, que no se construyó.
 - **MV-121** (ficha) · Demanda y selección: «Pedir personal» reemplaza «Nueva vacante» y «Abrir vacante» (en cada tarjeta sin pedido con todo puesto, y arriba vacío); «Agregar candidato» sale de arriba y va en cada tarjeta ámbar y su panel, ya sabiendo su pedido; el título del formulario dice lo que se pide y la vacante se llama «pedido de personal» en pantalla.
@@ -34,7 +35,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Pantallas y navegación
 
-- **Inicio:** proceso «Personas» (franja De Apoyo, MV-016) con «Fichas laborales» y «Demanda y selección» (v5, MV-124:
+- **Inicio:** proceso «Recursos humanos» (v7, MV-167; antes «Personas»; franja De Apoyo, MV-016) con «Fichas laborales» y «Demanda y selección» (v5, MV-124:
   la caja «Planilla» salió del inicio y del mapa de procesos; `/planilla` es la pestaña Planilla de Fichas laborales y
   la barra del proceso marca «Fichas laborales»).
 - **Fichas laborales (v5, MV-124; v6, MV-156): una caja, dos pestañas** arriba, como Asignación y Tareo:
@@ -340,6 +341,7 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 
 ## Cambios desde la versión anterior
 
+- **v7** (observaciones-19): 1 (MV-167) el proceso se llama «Recursos humanos» (también en los pendientes de Mien).
 - **v6** (observaciones-18, punto 2, MV-156): pestañas Colaboradores y Pagos del mes; Colaboradores en tarjetas con
   franja de filtros y chips; Requisitos por categoría como enlace; Pagos del mes con el mes a flechas, tres cifras y la
   foto en la tabla.

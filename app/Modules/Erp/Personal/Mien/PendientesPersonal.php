@@ -27,20 +27,20 @@ final class PendientesPersonal
                     'url' => '/tareo', 'urgencia' => 'urgente', 'desde' => $t->semana, 'grupo' => 'Tareos por cerrar'])->all(),
             'heroicon-o-clock', 'tareos.estado = abierto de una semana pasada'));
 
-        $r->declarar(new TipoPendiente('personal.planilla-borrador', 'Personas', 'Planilla del mes por cerrar', 'Quien lleva la planilla (erp.personal.planilla)', 'Revisar',
+        $r->declarar(new TipoPendiente('personal.planilla-borrador', 'Recursos humanos', 'Planilla del mes por cerrar', 'Quien lleva la planilla (erp.personal.planilla)', 'Revisar',
             fn (User $u): array => ! $u->can(PersonasService::PERMISO_PLANILLA) ? [] : DB::table('planillas')->where('estado', 'borrador')->where('periodo', '<', CarbonImmutable::parse(Calendario::hoy())->format('Y-m'))->get()
                 ->map(fn ($p): array => ['id' => "personal.planilla:{$p->id}", 'que' => 'Cerrar la planilla de '.CarbonImmutable::parse($p->periodo.'-01')->locale('es')->isoFormat('MMMM YYYY'), 'detalle' => 'Fichas laborales · Planilla · calculada, falta revisar y cerrar',
                     'url' => '/planilla?periodo='.$p->periodo, 'urgencia' => 'semana', 'desde' => $p->created_at])->all(),
             'heroicon-o-banknotes', 'planillas.estado = borrador de un mes pasado'));
 
-        $r->declarar(new TipoPendiente('personal.candidato-por-entrevistar', 'Personas', 'Candidatos por entrevistar o decidir', 'Quien contrata (erp.personal.planilla)', 'Revisar',
+        $r->declarar(new TipoPendiente('personal.candidato-por-entrevistar', 'Recursos humanos', 'Candidatos por entrevistar o decidir', 'Quien contrata (erp.personal.planilla)', 'Revisar',
             fn (User $u): array => ! $u->can(PersonasService::PERMISO_PLANILLA) ? [] : DB::table('candidatos as c')->join('vacantes as v', 'v.id', '=', 'c.vacante_id')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')
                 ->where('v.estado', 'abierta')->whereIn('c.estado', ['postulante', 'entrevistado'])->orderBy('c.created_at')->get(['c.*', 'k.nombre as categoria'])
                 ->map(fn ($c): array => ['id' => "personal.candidato:{$c->id}", 'que' => ($c->estado === 'postulante' ? 'Entrevistar a ' : 'Decidir sobre ').$c->nombres, 'detalle' => "Demanda y selección · pedido de {$c->categoria} · postuló ".TipoPendiente::hace($c->created_at),
                     'url' => '/vacantes', 'urgencia' => 'semana', 'desde' => $c->created_at, 'grupo' => 'Candidatos por entrevistar o decidir'])->all(),
             'heroicon-o-user-plus', 'candidatos en postulante o entrevistado de un pedido abierto'));
 
-        $r->declarar(new TipoPendiente('personal.pedido-sin-candidatos', 'Personas', 'Pedidos de personal sin candidatos', 'Quien contrata (erp.personal.planilla)', 'Ver',
+        $r->declarar(new TipoPendiente('personal.pedido-sin-candidatos', 'Recursos humanos', 'Pedidos de personal sin candidatos', 'Quien contrata (erp.personal.planilla)', 'Ver',
             fn (User $u): array => ! $u->can(PersonasService::PERMISO_PLANILLA) ? [] : DB::table('vacantes as v')->join('categorias_personal as k', 'k.id', '=', 'v.categoria_id')->leftJoin('proyectos as p', 'p.id', '=', 'v.proyecto_id')->where('v.estado', 'abierta')
                 ->whereNotExists(fn ($q) => $q->from('candidatos')->whereColumn('candidatos.vacante_id', 'v.id')->whereIn('candidatos.estado', ['postulante', 'entrevistado']))->get(['v.*', 'k.nombre as categoria', 'p.codigo as pry'])
                 ->map(fn ($v): array => ['id' => "personal.pedido:{$v->id}", 'que' => "Buscar candidatos: {$v->cantidad} × {$v->categoria}", 'detalle' => 'Demanda y selección · '.($v->pry ?? 'empresa').' · desde el '.CarbonImmutable::parse($v->desde)->format('d/m'),

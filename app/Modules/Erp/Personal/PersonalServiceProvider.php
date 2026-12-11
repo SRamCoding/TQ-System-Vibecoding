@@ -81,7 +81,7 @@ final class PersonalServiceProvider extends ServiceProvider
                 'url' => Filament\Pages\Personas::getUrl(), 'tono' => 'danger'], app(Services\PersonasService::class)->habilitacionesIncompletas());
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'habilitación incompleta' : 'habilitaciones incompletas', 'grupos' => [['titulo' => 'Habilitación incompleta', 'items' => $items]]];
-        }, 'Personas', 'Quien lleva la planilla (erp.personal.planilla)', 'heroicon-o-identification');
+        }, 'Recursos humanos', 'Quien lleva la planilla (erp.personal.planilla)', 'heroicon-o-identification');
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(PersonalService::PERMISO_VER, 'Ver personal, asignación y tareo');
         $p->declarar(PersonalService::PERMISO_TAREAR, 'Asignar personas y registrar horas');

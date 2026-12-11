@@ -2098,3 +2098,15 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «La franja Plataforma en índigo también en el inicio (MV-166)»
+
+### MV-167 · 2026-12-11 · El proceso «Personas» pasa a llamarse «Recursos humanos»
+
+- **Ficha:** `fichas/t7-personas.md`
+- **Dijo Sebastián:** (observaciones-19, punto 1) «el proceso se llama “Recursos humanos” (`Proceso::Personas` y su
+  título grande, “RECURSOS HUMANOS”). Solo cambia el nombre: sus cajas, rutas, permisos, color de franja y lema (“La
+  gente correcta en cada obra.”) quedan igual. Nombre completo, sin sigla, como los demás procesos.»
+- **Decisión:** lo dicho; también en el nombre del proceso que muestran los pendientes de Mien. Reemplaza el nombre
+  «Personas» del proceso de MV-016.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.1: el proceso Personas pasa a llamarse Recursos humanos (MV-167)»

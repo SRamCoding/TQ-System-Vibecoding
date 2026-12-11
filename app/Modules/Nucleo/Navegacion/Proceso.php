@@ -40,7 +40,8 @@ enum Proceso: string
             self::Postventa => 'Postventa',
             self::PresupuestarCotizar => 'Presupuestar y cotizar',
             self::Finanzas => 'Finanzas',
-            self::Personas => 'Personas',
+            // Observación 19.1 (MV-167): «Personas» se confundía con «Personas y empresas».
+            self::Personas => 'Recursos humanos',
             self::Directorio => 'Directorio y catálogos',
             self::Sistema => 'Sistema',
         };
