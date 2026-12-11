@@ -5,7 +5,8 @@
     ámbar, coral) y dónde está hoy; en «Se fueron», cuándo salió y por qué. Clic: el panel de la persona.
 --}}
 @php
-    $tarjetas = $this->tarjetas();
+    // MV-191: ocho tarjetas por página (cuatro filas de dos), con el pie común.
+    ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($this->tarjetas(), 8, 'personas');
     $op = $this->opciones();
 @endphp
 <div class="tq-co">
@@ -87,5 +88,6 @@
                 </button>
             @endforeach
         </div>
+        @include('nucleo::filament.paginacion-tarjetas', ['pie' => $pie])
     @endif
 </div>

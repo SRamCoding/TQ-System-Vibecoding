@@ -157,6 +157,16 @@ en pastillas ni puntos: pieza única `nucleo::filament.cintas`, con los colores 
 pérdida o vencido; ámbar: atención). Cada aviso declara su texto completo y su frase corta (una o dos palabras) donde se
 registra su regla, y la cinta sale de la misma regla que el filtro de la pantalla.
 
+## Listas de tarjetas: siempre con páginas (MVP, observación 21.14)
+
+MV-191. Toda lista de tarjetas del sistema se pagina igual, nunca crece sin fin: **un solo componente** (en Núcleo, el
+trait `PaginaDeTarjetas` y el pie `nucleo::filament.paginacion-tarjetas`) y **un solo pie**: a la izquierda «Mostrando
+1–8 de 14 lecciones» y a la derecha «‹ Anterior · 1 · 2 · Siguiente ›», la página actual rellena en el azul de la franja
+y Anterior y Siguiente apagados en la primera y la última. La página va en la dirección (`?pagina=`); cambiar un
+filtro, un chip o la búsqueda vuelve a la página 1. El tamaño de página llena la pantalla sin pasar de unas cuatro
+filas (en dos columnas, 8; si las tarjetas son altas, 6; en una columna de frases, 4). Con una sola página, el pie
+solo dice «Mostrando…».
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

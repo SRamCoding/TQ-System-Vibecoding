@@ -35,6 +35,17 @@ final class LeccionesService
         'postventa' => ['chip' => 'Postventa', 'nombre' => 'Postventa'],
     ];
 
+    /**
+     * Observación 21.14 (MV-191): con «Todo el ciclo», las causas se agrupan por tipo, cada fila con su etiqueta:
+     * Obra (proyectos), Comercial (oportunidades y licitaciones), Compras y Postventa.
+     */
+    public const array GRUPOS = [
+        'obra' => ['nombre' => 'Obra', 'origenes' => ['proyecto']],
+        'comercial' => ['nombre' => 'Comercial', 'origenes' => ['oportunidad', 'licitacion']],
+        'compras' => ['nombre' => 'Compras', 'origenes' => ['compras']],
+        'postventa' => ['nombre' => 'Postventa', 'origenes' => ['postventa']],
+    ];
+
     /** Las causas con las que nace el catálogo de cada origen (Listas las cambia). «Otro» pide texto. */
     public const array CAUSAS_INICIALES = [
         'proyecto' => ['metrado' => 'Metrado', 'plazo' => 'Plazo', 'compras' => 'Compras', 'subcontrato' => 'Subcontrato', 'cliente' => 'Cliente', 'cobranza' => 'Cobranza'],
@@ -151,13 +162,16 @@ final class LeccionesService
     }
 
     /**
-     * Las lecciones, buscando sin tildes ni mayúsculas en título, qué hacer, causa, origen y tipo de negocio.
+     * Las lecciones, buscando sin tildes ni mayúsculas en título, qué hacer, causa, origen y tipo de negocio, de la
+     * más usada a la menos usada. El origen puede ser uno o varios (un grupo de «Todo el ciclo»).
      *
+     * @param  string|list<string>|null  $origen
      * @return list<array<string, mixed>>
      */
-    public function lista(string $buscar = '', ?string $causa = null, ?string $origen = null): array
+    public function lista(string $buscar = '', ?string $causa = null, string|array|null $origen = null): array
     {
-        $q = $this->base($buscar)->when($causa !== null && $causa !== '', fn ($q) => $q->where('le.causa', $causa))->when($origen !== null && $origen !== '', fn ($q) => $q->where('le.origen', $origen));
+        $q = $this->base($buscar)->when($causa !== null && $causa !== '', fn ($q) => $q->where('le.causa', $causa))
+            ->when(is_array($origen), fn ($q) => $q->whereIn('le.origen', $origen))->when(is_string($origen) && $origen !== '', fn ($q) => $q->where('le.origen', $origen));
 
         return $q->orderByDesc('le.usada')->orderByDesc('le.id')->get(['le.*', 'l.nombre as linea', 'pa.razon_social as party'])->map(fn ($x): array => $this->fila($x))->all();
     }
@@ -172,6 +186,22 @@ final class LeccionesService
     public function porOrigen(string $buscar = ''): array
     {
         return $this->base($buscar)->selectRaw('le.origen, count(*) as n')->groupBy('le.origen')->pluck('n', 'origen')->map(fn ($n): int => (int) $n)->all();
+    }
+
+    /**
+     * Observación 21.14 (MV-191): cuántas lecciones hay de cada causa dentro de cada origen (con la búsqueda puesta),
+     * para mostrar debajo del origen elegido solo sus causas, y con «Todo el ciclo» agrupadas por tipo.
+     *
+     * @return array<string, array<string, int>> origen => causa => cuántas
+     */
+    public function porOrigenYCausa(string $buscar = ''): array
+    {
+        $r = [];
+        foreach ($this->base($buscar)->selectRaw('le.origen, le.causa, count(*) as n')->groupBy('le.origen', 'le.causa')->get() as $x) {
+            $r[(string) $x->origen][(string) $x->causa] = (int) $x->n;
+        }
+
+        return $r;
     }
 
     private function base(string $buscar)

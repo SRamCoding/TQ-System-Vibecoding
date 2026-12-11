@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Personal\Filament\Pages;
 use App\Modules\Erp\Personal\Filament\Concerns\PanelFichaLaboral;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class Personas extends Page
 {
+    use PaginaDeTarjetas;
     use PanelFichaLaboral;
 
     // Observación 19.2 (MV-168): la caja «Personal» (antes la pestaña Colaboradores de Fichas laborales).
@@ -82,6 +84,7 @@ final class Personas extends Page
     public function elegirChip(string $chip): void
     {
         $this->chip = isset(PersonasService::CHIPS_COLABORADORES[$chip]) ? $chip : 'activos';
+        $this->volverAPagina1();
     }
 
     /** @return list<array<string, mixed>> */

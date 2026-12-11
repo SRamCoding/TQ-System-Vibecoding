@@ -8,6 +8,7 @@ use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\NecesidadesService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -34,6 +35,7 @@ use RuntimeException;
  */
 final class Vacantes extends Page
 {
+    use PaginaDeTarjetas;
     use TieneDeDondeSale;
 
     protected static ?string $slug = 'vacantes';
@@ -77,6 +79,7 @@ final class Vacantes extends Page
     public function filtrar(string $filtro): void
     {
         $this->filtro = $this->filtro === $filtro ? '' : $filtro;
+        $this->volverAPagina1();
     }
 
     /** @return array{tarjetas: list<array<string, mixed>>, cifras: array<string, int>, avisos: list<string>, cuentas: array<string, int>} */

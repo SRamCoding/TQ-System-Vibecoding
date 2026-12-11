@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v7, observaciones-19; la v1 quedó aprobada)
-- **Versión:** v7
+- **Estado:** en curso (v8, observaciones-21; la v1 quedó aprobada)
+- **Versión:** v8
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,9 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-191** (cruza módulos) · Toda lista de tarjetas se pagina con el pie común («Mostrando 1–8 de 10 personas» ·
+  «‹ Anterior · 1 · 2 · Siguiente ›», `?pagina=` en la dirección; un filtro o la búsqueda vuelve a la página 1):
+  Personal, 8 tarjetas por página (cuatro filas de dos); Demanda y selección, 6 (tres filas de dos: son altas).
 - **MV-168** (ficha) · «Fichas laborales» se parte en dos cajas sin pestañas: «Personal» (lo que era Colaboradores) y «Remuneraciones» (lo que era Pagos del mes, oculta sin el permiso de planilla). Orden: Demanda y selección · Personal · Remuneraciones. Las rutas de antes redirigen. El panel de cada persona sigue siendo la ficha laboral con su sección Pagos. Reemplaza las pestañas de MV-124 y MV-156.
 - **MV-167** (ficha) · El proceso «Personas» se llama «Recursos humanos» (título grande «RECURSOS HUMANOS»); solo cambia el nombre: cajas, rutas, permisos, franja y lema quedan igual. Reemplaza el nombre del proceso de MV-016.
 - **MV-156** (ficha) · Fichas laborales: pestañas «Colaboradores» y «Pagos del mes» (antes Personas y Planilla; rutas y permisos iguales). Colaboradores en tarjetas de dos columnas con solo foto, nombre, «categoría · vínculo», chip de habilitación y dónde está hoy; filtros en una franja (buscador, Categoría, Vínculo, Proyecto y chips Activos · Habilitación incompleta · Por vencer · Se fueron); «Requisitos por categoría» como enlace discreto. Pagos del mes: el mes con flechas y su estado, los botones, tres cifras, la tabla con foto chica y horas, y el costo real contra el estándar. Reemplaza en lo que toca la tabla de Fichas laborales de MV-124.
@@ -344,6 +347,8 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 
 ## Cambios desde la versión anterior
 
+- **v8** (observaciones-21, punto 14, MV-191): Personal y Demanda y selección con páginas y el pie común de toda lista
+  de tarjetas.
 - **v7** (observaciones-19): 1 (MV-167) el proceso se llama «Recursos humanos» (también en los pendientes de Mien).
   2 (MV-168) Fichas laborales se parte en las cajas Personal y Remuneraciones; las rutas de antes redirigen.
 - **v6** (observaciones-18, punto 2, MV-156): pestañas Colaboradores y Pagos del mes; Colaboradores en tarjetas con

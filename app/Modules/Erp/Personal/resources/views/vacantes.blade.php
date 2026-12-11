@@ -7,6 +7,8 @@
 --}}
 @php
     $n = $this->necesidades();
+    // MV-191: seis tarjetas por página (tres filas de dos: son altas), con el pie común.
+    ['items' => $n['tarjetas'], 'pie' => $pie] = $this->paginarTarjetas($n['tarjetas'], 6, 'necesidades');
     $puede = auth()->user()?->can(\App\Modules\Erp\Personal\Services\PersonasService::PERMISO_PLANILLA) ?? false;
     $insignia = ['sin_vacante' => 'Sin pedido', 'buscando' => 'Buscando', 'probable' => 'Probable', 'cubierta' => 'Cubierta'];
 @endphp
@@ -144,6 +146,7 @@
                 </article>
             @endforeach
         </div>
+        @include('nucleo::filament.paginacion-tarjetas', ['pie' => $pie])
     </div>
     <x-filament-actions::modals />
 </x-filament-panels::page>

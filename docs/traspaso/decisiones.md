@@ -2343,6 +2343,31 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.4: en Techquk, lo que falta y lo proyectado en azul (MV-181)»
 
+### MV-191 · 2026-12-11 · Lo aprendido: el origen como eje y las causas debajo; toda lista de tarjetas con páginas
+
+- **Ficha:** `fichas/t9-cierre.md` (también `fichas/t7-personas.md`)
+- **Dijo Sebastián:** (observaciones-21, punto 14) «el origen como control segmentado… Es el filtro principal»; «debajo,
+  las causas, más chicas y discretas… y solo las del origen elegido»; «Con páginas, no una lista que crece sin fin: 8
+  tarjetas por página»; «toda lista de tarjetas del sistema se pagina igual (mismo componente, mismo pie)… nunca una
+  lista infinita».
+- **Decisión:** Lo aprendido: arriba, en una línea, el buscador y «Anotar una lección» en el azul de la franja; el
+  origen como control segmentado de todo el ancho con su cantidad, el elegido relleno en azul; debajo, chips de causa
+  con solo borde (el elegido, fondo azul suave), solo las del origen elegido y con su cantidad; con «Todo el ciclo», en
+  filas por tipo (OBRA, COMERCIAL, COMPRAS, POSTVENTA) con su etiqueta chica; cambiar el origen limpia la causa. Una
+  línea gris «14 lecciones · las más usadas primero» (o «· causa: Precio»). Tarjetas en dos columnas, sin borde, de la
+  más usada a la menos usada, con el origen y de dónde salió al pie tras una línea fina; 8 por página. **Regla para todo
+  el sistema** (en `docs/convenciones/interfaz.md`): un solo componente de páginas para las listas de tarjetas (en
+  Núcleo, con la página en la dirección `?pagina=`), un solo pie («Mostrando 1–8 de 14» a la izquierda, «‹ Anterior · 1
+  · 2 · Siguiente ›» a la derecha, la página actual en el azul de la franja); un filtro, un chip o la búsqueda vuelve a
+  la página 1; el tamaño llena la pantalla sin pasar de unas cuatro filas. **Aplicado en:** Lo aprendido (8), Personal
+  (8), Demanda y selección (6, tarjetas altas) y Reglas del negocio (4, MV-192). **Quedan para después:** Proyectos y
+  Oportunidades ya tienen páginas con el pie de Filament (`?page=`) y pasan al pie común en su próxima vuelta; Contratos,
+  Cotizaciones y Presupuestos (portadas) no se tocaron porque otros pedidos de esta tanda los cambian a la vez (filtro
+  de periodo del punto 2); las tarjetas de Presupuesto de la empresa y de Margen por proyecto, pocas, quedan sin páginas.
+- **Alcance:** cruza módulos (Núcleo, Cierre, Personal)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.14: Lo aprendido con el origen como eje y listas de tarjetas con páginas (MV-191)»
+
 ### MV-180 · 2026-12-11 · Así va Techquk: «Año contra año»
 
 - **Ficha:** `fichas/op-techquk.md`

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Cierre\Filament\Pages;
 
 use App\Modules\Erp\Cierre\Services\LeccionesService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -26,9 +27,18 @@ use RuntimeException;
  * (Proyectos · Oportunidades · Licitaciones · Compras · Postventa) y por causa, con su cantidad, y tarjetas en dos
  * columnas («usada N veces»). «Anotar lo aprendido» llega aquí con el origen ya puesto: `?origen=<origen>&id=<registro>`
  * (o `?origen=compras&proveedor=<ficha>`), y desde el panel del margen `?anotar=<proyecto>&causa=…&sobre=…`.
+ *
+ * Observación 21.14 (MV-191): el origen manda (control segmentado con su cantidad); debajo, solo las causas de ese
+ * origen (con «Todo el ciclo», agrupadas por tipo: la causa queda como `<grupo>.<causa>`); tarjetas de la más usada a
+ * la menos usada, ocho por página (`?pagina=`).
  */
 final class LoAprendido extends Page
 {
+    use PaginaDeTarjetas;
+
+    /** MV-191: ocho tarjetas por página (cuatro filas de dos). */
+    private const int POR_PAGINA = 8;
+
     protected static ?string $slug = 'lo-aprendido';
 
     protected static ?string $title = 'Lo aprendido';
@@ -69,6 +79,7 @@ final class LoAprendido extends Page
     public function elegirCausa(string $causa): void
     {
         $this->causa = $this->causa === $causa ? '' : $causa;
+        $this->volverAPagina1();
     }
 
     /** MV-163: el chip de origen; al cambiarlo, la causa elegida se suelta (cada origen tiene las suyas). */
@@ -76,6 +87,7 @@ final class LoAprendido extends Page
     {
         $this->origen = $this->origen === $origen || ! isset(LeccionesService::ORIGENES[$origen]) ? '' : $origen;
         $this->causa = '';
+        $this->volverAPagina1();
     }
 
     /**
@@ -99,15 +111,44 @@ final class LoAprendido extends Page
     protected function getViewData(): array
     {
         $s = app(LeccionesService::class);
+        $cuentas = $s->porOrigenYCausa($this->buscar);
+        $porOrigen = array_map('array_sum', $cuentas);
 
-        $origenes = $this->origen === '' ? array_keys(LeccionesService::ORIGENES) : [$this->origen];
-        $causas = [];
-        foreach ($origenes as $o) {
-            $causas += $s->causas($o);
+        // Las filas de causas: con un origen elegido, una sola fila sin etiqueta; con «Todo el ciclo», una por grupo.
+        $grupos = $this->origen !== ''
+            ? ['' => ['nombre' => '', 'origenes' => [$this->origen]]]
+            : LeccionesService::GRUPOS;
+        $filas = [];
+        foreach ($grupos as $g => $grupo) {
+            $chips = [];
+            foreach ($grupo['origenes'] as $o) {
+                // En el orden del catálogo (Listas), con «Otro» al final; solo las que tienen lecciones.
+                $hay = $cuentas[$o] ?? [];
+                foreach (array_intersect_key($s->causas($o), $hay) + $hay as $codigo => $_) {
+                    $n = $hay[$codigo];
+                    $clave = $g === '' ? $codigo : "{$g}.{$codigo}";
+                    $chips[$clave] ??= ['clave' => $clave, 'nombre' => $s->nombreCausa($o, $codigo), 'n' => 0];
+                    $chips[$clave]['n'] += $n;
+                }
+            }
+            if ($chips !== []) {
+                $filas[] = ['etiqueta' => $grupo['nombre'], 'chips' => array_values($chips)];
+            }
         }
 
-        return ['lecciones' => $s->lista($this->buscar, $this->causa, $this->origen), 'cuentas' => $s->porCausa($this->buscar, $this->origen), 'causas' => $causas,
-            'origenes' => LeccionesService::ORIGENES, 'porOrigen' => $s->porOrigen($this->buscar)];
+        // La causa elegida: `<causa>` con un origen, `<grupo>.<causa>` con «Todo el ciclo».
+        [$grupo, $causa] = str_contains($this->causa, '.') ? explode('.', $this->causa, 2) : ['', $this->causa];
+        $origenes = $this->origen !== '' ? $this->origen : (LeccionesService::GRUPOS[$grupo]['origenes'] ?? null);
+        $causaNombre = '';
+        foreach ($filas as $f) {
+            foreach ($f['chips'] as $c) {
+                $causaNombre = $c['clave'] === $this->causa ? $c['nombre'] : $causaNombre;
+            }
+        }
+        ['items' => $lecciones, 'pie' => $pie] = $this->paginarTarjetas($s->lista($this->buscar, $causa, $origenes), self::POR_PAGINA, 'lecciones');
+
+        return ['lecciones' => $lecciones, 'pie' => $pie, 'filas' => $filas, 'causaNombre' => $causaNombre,
+            'origenes' => LeccionesService::ORIGENES, 'porOrigen' => $porOrigen];
     }
 
     /**

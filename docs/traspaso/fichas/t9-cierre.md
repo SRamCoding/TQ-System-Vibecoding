@@ -1,7 +1,7 @@
 # Ficha · Cierre del proyecto (flujo 6)
 
-- **Estado:** en curso (v3, observaciones-18; la v1 quedó aprobada, MV-009)
-- **Versión:** v3 (lo aprendido cubre todo el ciclo de la empresa, MV-163; v2: lecciones que aparecen cuando hacen falta, MV-144)
+- **Estado:** en curso (v4, observaciones-21; la v1 quedó aprobada, MV-009)
+- **Versión:** v4 (Lo aprendido con el origen como eje y páginas, MV-191; v3: lo aprendido cubre todo el ciclo de la empresa, MV-163; v2: lecciones que aparecen cuando hacen falta, MV-144)
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t9-cierre-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-06.md`; `parte-8-criterios-aceptacion.md` (F6: se intenta
@@ -16,6 +16,10 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 
 ## Decisiones de Sebastián
 
+- **MV-191** (cruza módulos) · Lo aprendido: arriba el buscador y «Anotar una lección» (azul de la franja) en una línea;
+  el origen como control segmentado de todo el ancho con su cantidad (el filtro que manda); debajo, discretas, solo las
+  causas de ese origen (con «Todo el ciclo», en filas por tipo: Obra, Comercial, Compras, Postventa); la cuenta en una
+  línea gris; tarjetas de la más usada a la menos usada, ocho por página con el pie común de toda lista de tarjetas.
 - **MV-163** (cruza módulos) · Lo aprendido cubre todo el ciclo: cada lección tiene un origen (Proyecto, Oportunidad ganada o perdida, Licitación perdida, Compras y proveedores, Postventa); nace en esos momentos con un paso opcional «¿Qué aprendimos?» y desde la ficha de cada uno con «Anotar lo aprendido»; causas por origen en el catálogo (Listas) con «Otro»; el aviso «Lo aprendido en N casos parecidos» sale también en oportunidades, licitaciones, órdenes de compra y tickets (la IA sugiere, la persona decide); chips por origen en la pantalla. Amplía MV-144.
 - **MV-144** (cruza módulos) · Lo aprendido son lecciones con título, causa de un catálogo, qué hacer, proyecto, tipo de
   negocio y entidad; pantalla con buscador, chips por causa y tarjetas; y un aviso «Lo aprendido en N obras parecidas»
@@ -25,6 +29,27 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 
 ## Pantallas y navegación
 
+- **v4 (MV-191): el origen manda, con páginas.**
+  - **Lo aprendido** `/lo-aprendido`: arriba, en una línea, el buscador (ancho) y a su derecha el botón «+ Anotar una
+    lección» relleno en el azul de la franja. Debajo, el origen como **control segmentado** de todo el ancho (fondo de
+    tarjeta, seis opciones pegadas, cada una con su cantidad: «Todo el ciclo 14 · Proyectos 8 · Oportunidades 2 ·
+    Licitaciones 1 · Compras 2 · Postventa 1»; la elegida rellena en azul con texto blanco).
+  - **Las causas**, más chicas (chips con solo borde; la elegida con fondo azul suave), cada una con su cantidad y solo
+    las que tienen lecciones. Con un origen elegido, una sola fila con las causas de ese origen. Con «Todo el ciclo»,
+    una fila por tipo con su etiqueta chica a la izquierda: **OBRA** (causas de proyectos: Metrado, Plazo, Compras,
+    Subcontrato, Cliente, Cobranza, Otro), **COMERCIAL** (de oportunidades y licitaciones juntas: Precio, Relación con
+    el cliente, Requisitos de las bases), **COMPRAS** (Calidad del material, Entrega atrasada) y **POSTVENTA** (Falla
+    del equipo). En cada fila, el orden del catálogo (Listas) con «Otro» al final. Una causa elegida en «Todo el ciclo»
+    filtra solo dentro de su tipo (la causa «Otro» de Obra no trae las «Otro» de Compras). Cambiar el origen limpia
+    la causa.
+  - **Línea gris:** «14 lecciones · las más usadas primero» o, con una causa elegida, «1 lección · causa: Precio».
+  - **Tarjetas** en dos columnas, sin borde: la causa como chip arriba a la izquierda y «usada N veces» a la derecha; el
+    título en negrita; qué hacer la próxima vez; y abajo, tras una línea fina, el origen y de dónde salió en gris
+    («Proyecto · PRY-2024-0001 · Videovigilancia y centro de monitoreo de Valle Norte»), en una línea (lo largo se
+    corta con «…»). Ordenadas de la más usada a la menos usada.
+  - **Páginas:** 8 tarjetas por página (cuatro filas de dos); abajo «Mostrando 1–8 de 14 lecciones» y «‹ Anterior · 1
+    · 2 · Siguiente ›». La página queda en la dirección (`?pagina=2`); cambiar el origen, la causa o la búsqueda vuelve
+    a la página 1. Con «Todo el ciclo» la causa elegida va en la dirección como `causa=obra.plazo`.
 - **v3 (MV-163): todo el ciclo.**
   - **Lo aprendido** `/lo-aprendido`: arriba del todo, chips por origen con su cantidad («Todo el ciclo · 14 ·
     Proyectos · 8 · Oportunidades · 2 · Licitaciones · 1 · Compras · 2 · Postventa · 1»); debajo, los de causa (las de
@@ -140,6 +165,9 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 
 ## Supuestos sin confirmar
 
+- (v4) Con «Todo el ciclo», cada tipo muestra solo las causas que tienen lecciones (la lista del pedido enumera las de la
+  demo), en el orden del catálogo; Oportunidades y Licitaciones suman sus causas en la fila Comercial.
+- (v4) La línea de abajo de cada tarjeta ya no lleva el tipo de negocio ni el tipo de entidad (siguen en el panel).
 - (v3) «¿Qué aprendimos?» no va dentro de los diálogos de ganar, perder ni del resultado de la licitación (viajan por el
   navegador y por la acción registrada): es una franja en la ficha, justo después, con el enlace que abre el formulario
   ya llenado. Lo mismo al cerrar un ticket.
@@ -159,6 +187,8 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 
 ## Atajos tomados
 
+- (v4) La página corta la lista ya traída de la base (son pocas lecciones); en el repo original, la página la pide el
+  endpoint (límite y desde).
 - (v3) Las causas leen el catálogo de motivos directo con consultas; las familias las crea el servicio desde el seeder
   (`asegurarCausas`). El parecido se calcula al abrir la ficha (y se guarda), no con una tarea en segundo plano.
 - (v3) El momento de preguntar se calcula en la vista del aviso, consultando el estado de cada tabla.
@@ -175,3 +205,9 @@ módulo registra sus verificaciones en una lista que Proyectos consulta como con
 `app/Modules/Erp/Cierre/` (`Services/CierreService.php`, `Filament/CierreDelProyecto.php` y su vista `pestana`,
 `Filament/Pages/LoAprendido.php`, migración `proyecto_cierres`); en Proyectos, `Condiciones/VerificacionesCierre.php`
 y `Condiciones/ProyectoSinPendientes.php` en la transición «cerrar»; datos en `DemoSeeder::cierres()`.
+
+## Cambios desde la versión anterior
+
+- **v4** (observaciones-21, punto 14, MV-191): Lo aprendido con el buscador y «Anotar una lección» en una línea, el
+  origen como control segmentado, las causas debajo según el origen (por tipo en «Todo el ciclo»), la línea de cuenta,
+  tarjetas con su pie separado y ocho por página con el pie común.
