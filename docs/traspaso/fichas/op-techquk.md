@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-176** (cruza módulos) · Las tarjetas que pueden dar negativo (margen hoy → al cierre) van sin barra: hoy grande con su color, una flecha de tendencia dibujada y el proyectado chico y gris; la nota de abajo gris con «de dónde sale» como enlace; una sola pieza. Reemplaza en las tarjetas la barra de MV-157 y MV-170.
 - **MV-170** (cruza módulos) · La barra del margen que parte del centro (MV-157) en toda tarjeta o meta de margen, sin excepción, con una sola pieza: ahora también en Metas del año (la general y las de tipo de negocio o sede) y en las barras por grupo de «Margen por proyecto».
 - **MV-162** (cruza módulos) · «¿Cuánto se ganó?» se fusiona con «Así va Techquk»: sale de las cajas y del mapa; la portada queda con las cuatro cifras del año, la caja de los próximos meses, lo que viene y la sección nueva «Margen por proyecto» (chips de vista y filtro, tarjetas, su panel con «Anotar lo aprendido»), que abre con una línea corta «Costo real S/ X · N proyectos van a perder»; tocar el margen baja a la sección; `/resultados` y los enlaces de antes llevan ahí. Reemplaza en lo que toca MV-140 y la caja de MV-138.
 - **MV-161** (cruza módulos) · En todas las cajas de Techquk, las barras sin juicio (antes grises) van en el azul noche de Estratégicos (el acento de la franja, MV-160); solo la barra: números y porcentajes quedan en su color; las barras con juicio siguen verde, ámbar o rojo (MV-158).
@@ -78,6 +79,14 @@ y las reglas del negocio.
     nota en ámbar «S/ 615 k lleva más de 60 días por cobrar» y el borde ámbar.
   - **Margen real** «−8.9 %»: coral si es negativo, ámbar si está bajo la meta, verde si la alcanza; la nota «perdiendo
     S/ 262 k · meta 15.0 %» y el borde del mismo color.
+  - **v3 (MV-176): sin barra, con flecha de tendencia** (lo que sigue sobre la barra quedó solo para las filas por grupo
+    de «Margen por proyecto»). La tarjeta muestra «−3.8 %» grande en coral (hoy), una flecha hacia abajo en coral y
+    «−15.1 %» chico en gris (al cierre); debajo, en gris, «meta 15.0 % · de dónde sale». Hoy en coral si es negativo,
+    ámbar si es positivo bajo la meta, verde si la cumple; la flecha arriba en verde si el cierre mejora, raya gris si
+    queda igual. Pieza `nucleo::filament.gerencia.margen-tendencia`, en: Así va Techquk, Mien («Cómo va lo tuyo»,
+    Gerencia), Metas del año («Margen al cierre» general con hoy → al cierre; las de tipo de negocio o sede, solo el
+    número con su color) y cada tarjeta de proyecto de «Margen por proyecto» (en marcha: hoy → al terminar; terminado:
+    su margen real).
   - **v2 (MV-157): la barra del margen parte del centro.** El punto medio es el 0 %. Negativo: crece desde el centro
     hacia la izquierda, en coral. Positivo: hacia la derecha, en verde (ámbar si está bajo la meta, MV-158). Una raya
     gris fina marca el 0 y otra oscura la meta, en la mitad derecha. Escala simétrica: cada extremo es el mayor entre

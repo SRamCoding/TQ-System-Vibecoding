@@ -108,10 +108,13 @@ su propio ámbar: su variable local apunta a `--tq-ambar`. `php artisan nucleo:c
 quede a 0,12 o más del coral en oklab, con 1,4:1 o más de diferencia de luminosidad, y su texto en AA (claro 6,2:1;
 oscuro 8,5:1).
 
-**La barra de un margen parte del centro** (observaciones 18.3 y 19.6, MV-157 y MV-170): toda barra que muestra un
-margen (%) usa la pieza `nucleo::filament.gerencia.barra-margen`: el 0 al medio, negativo hacia la izquierda en coral,
-positivo hacia la derecha en verde (ámbar si está bajo la meta), la meta como marca fina, escala simétrica. Nunca una
-barra que arranca a la izquierda.
+**Una cifra que puede dar negativo lleva flecha, no barra** (observación 20.3, MV-176; reemplaza en las tarjetas la
+barra del centro de MV-157 y MV-170). Toda tarjeta de margen «hoy → al cierre» usa la pieza
+`nucleo::filament.gerencia.margen-tendencia`: el número de hoy grande y con color (coral si es negativo, ámbar si es
+positivo bajo la meta, verde si la cumple), una flecha dibujada (abajo en coral si el proyectado es peor, arriba en verde
+si es mejor, raya gris si es igual) y el proyectado chico y siempre gris a la derecha; la línea de abajo («meta 15.0 % ·
+de dónde sale»), gris. La barra que parte del centro (`gerencia.barra-margen`) queda solo para filas de una lista por
+grupo (Margen por proyecto, por tipo de negocio, entidad o año).
 
 ## Tableros y pantallas de resultados (MVP, observación 19.4)
 

@@ -13,14 +13,6 @@
 @endphp
 <section class="tq-g-bloque" id="margen-por-proyecto" aria-label="Margen por proyecto" style="scroll-margin-top: 80px">
     <style>
-            .tq-mg { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-            .tq-mg small { color: var(--g-suave); font-size: 12.5px; }
-            .tq-mg i { font-style: normal; font-weight: 700; color: var(--g-suave); }
-            .tq-mg i[data-mejora="si"] { color: var(--g-verde); }
-            .tq-mg i[data-mejora="no"] { color: var(--g-ambar); }
-            .tq-mg b { font-size: 16px; }
-            .tq-mg.grande b { font-size: clamp(20px, 2vw, 26px); }
-            .tq-mg.grande small { font-size: 15px; }
             .tq-cg-enlace { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
             .tq-cg-enlace[data-tono="coral"] { color: var(--g-coral); }
             .sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -67,7 +59,7 @@
                     @php($pct = (float) $p['vendido'] > 0 ? min(130, (float) $p['costo'] / (float) $p['vendido'] * 100) : 0)
                     <button type="button" class="tq-g-tarjeta" data-tono="{{ $p['pierde'] ? 'coral' : '' }}" wire:key="p-{{ $p['id'] }}" wire:click="mountAction('panel', { id: {{ $p['id'] }} })">
                         <span class="tq-g-tarjeta-cab"><span style="min-width: 0"><b>{{ $p['codigo'] }} · {{ \Illuminate\Support\Str::limit($p['nombre'], 46) }}</b><small>{{ $p['tipo'] }} · {{ $p['cliente'] }} · {{ mb_strtolower($p['estado_nombre']) }}</small></span>
-                            @include('finanzas::resultados.margen', ['m' => $p['margen']])</span>
+                            @include('finanzas::resultados.margen', ['m' => $p['margen'], 'meta' => $meta])</span>
                         <span class="tq-g-barra" data-tono="{{ $pct > 100 ? 'coral' : '' }}" title="Costo real sobre lo vendido: {{ number_format($pct, 0) }} %"><span style="width: {{ min(100, $pct) }}%"></span></span>
                         <span class="linea n">Vendido {{ $s($p['vendido']) }} · costo {{ $s($p['costo']) }}</span>
                         @if (($p['pierde'] || $p['bajo']) && $p['se_fue'] !== null)

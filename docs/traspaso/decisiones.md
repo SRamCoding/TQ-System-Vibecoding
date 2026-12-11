@@ -2260,3 +2260,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 20.2: Proyectos filtra por línea de solución y por origen (MV-175)»
+
+### MV-176 · 2026-12-11 · Tarjetas que pueden dar negativo: sin barra, con flecha de tendencia
+
+- **Ficha:** `fichas/op-techquk.md` (regla en `docs/convenciones/interfaz.md`)
+- **Dijo Sebastián:** (observaciones-20, punto 3) «Sin barra. Reemplaza en estas tarjetas la barra de las
+  observaciones 18.3 y 19.6.» «Entre los dos números, una flecha de tendencia (dibujada …): hacia abajo si el proyectado
+  es peor que hoy, hacia arriba si es mejor, y una raya horizontal si es igual. … roja cuando baja y en verde cuando sube
+  (gris la raya).» «Color solo en el número de hoy … El proyectado va siempre en gris …» «el número de hoy es el grande y
+  el proyectado el chico … hoy a la izquierda, la flecha en medio y el proyectado siempre a la derecha.» «La línea de
+  abajo … en gris, con “de dónde sale” como enlace.» «Un solo componente para todas …»
+- **Decisión:** lo dicho, con la pieza `gerencia.margen-tendencia`, en: Así va Techquk (Margen hoy → al cierre), Mien
+  (Margen hoy → al cierre de Gerencia), Metas del año (Margen al cierre general, con hoy → al cierre; las metas de
+  margen por tipo o sede, solo el número con su color, sin barra) y las tarjetas de proyecto de Margen por proyecto. Las
+  filas por grupo de Margen por proyecto conservan la barra del centro (no son tarjetas). Reemplaza en estas tarjetas
+  MV-157 y MV-170.
+- **Alcance:** cruza módulos (Techquk, Mien, Finanzas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 20.3: las cifras que pueden dar negativo, con flecha de tendencia (MV-176)»

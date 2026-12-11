@@ -37,17 +37,14 @@
                     @if ($c['clave'] === 'margen') x-on:click="document.getElementById('margen-por-proyecto')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
                     @else wire:click="mountAction('deDondeSale', { clave: '{{ $c['clave'] }}' })" @endif>
                     <span>{{ $c['titulo'] }}</span>
-                    @if (isset($c['hoy']))
-                        <span style="display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap"><small style="font-size: 15px">{{ $c['hoy'] }}</small><span aria-hidden="true" style="font-weight: 700; color: {{ $c['mejora'] ? 'var(--g-verde)' : 'var(--g-ambar)' }}">{{ $c['mejora'] ? '↗' : '↘' }}</span><b>{{ $c['valor'] }}</b></span>
+                    @if (isset($c['tendencia']))
+                        {{-- MV-176: hoy → al cierre con su flecha, sin barra. --}}
+                        @include('nucleo::filament.gerencia.margen-tendencia', $c['tendencia'])
                     @else
                         <b>{{ $c['valor'] }}</b>
-                    @endif
-                    @if (isset($c['barra_margen']))
-                        @include('nucleo::filament.gerencia.barra-margen', $c['barra_margen'])
-                    @else
                         <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
                     @endif
-                    <small>{{ $c['nota'] }}@if ($c['clave'] === 'margen') · <span role="link" tabindex="0" style="text-decoration: underline dotted; text-underline-offset: 3px" wire:click.stop="mountAction('deDondeSale', { clave: 'margen' })" x-on:keydown.enter.stop.prevent="$wire.mountAction('deDondeSale', { clave: 'margen' })">de dónde sale</span>@endif</small>
+                    <small>{{ $c['nota'] }}@if ($c['clave'] === 'margen') · <span role="link" tabindex="0" style="text-decoration: underline; text-underline-offset: 3px; color: var(--g-suave)" wire:click.stop="mountAction('deDondeSale', { clave: 'margen' })" x-on:keydown.enter.stop.prevent="$wire.mountAction('deDondeSale', { clave: 'margen' })">de dónde sale</span>@endif</small>
                 </button>
             @endforeach
         </div>

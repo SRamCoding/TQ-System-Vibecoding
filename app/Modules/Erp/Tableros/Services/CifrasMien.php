@@ -312,9 +312,10 @@ final readonly class CifrasMien
                 $meta = $rg->metaMargen($anio);
                 $tono = MargenDelProyecto::tono($a['final'], $meta);
 
-                return ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($a['final'] ?? '0'), 'tono' => $tono === 'verde' ? '' : $tono, 'serie' => null,
-                    'barra_margen' => ['valor' => $a['final'] ?? '0', 'meta' => $meta], // MV-157
-                    'nota' => 'hoy '.self::pct($a['hoy'] ?? '0'),
+                // MV-176: hoy grande y con color, la flecha de tendencia y el proyectado chico y gris; sin barra.
+                return ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($a['final'] ?? '0'), 'tono' => '', 'serie' => null,
+                    'tendencia' => ['hoy' => $a['hoy'], 'final' => $a['final'], 'meta' => $meta],
+                    'nota' => $meta === null ? 'al cierre, proyectado' : 'meta '.self::pct($meta),
                     // MV-153: su nube es la misma de «Así va Techquk» (las dos boletas y el porqué).
                     'panel' => ['nube' => fn (): ?array => app(AsiVaTechquk::class)->desglose($anio, 'margen'), 'titulo' => 'Margen hoy → al cierre del año', 'sub' => "Gerencia · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha sobre lo avanzado (valorizado o facturado). Al cierre (proyectado): venta vigente − costo real − costo por gastar − penalidades proyectadas, sobre la venta. Los terminados cuentan con su margen real.',
                         'cuenta' => 'Hoy <em>'.self::s($a['hoy_margen']).'</em> ÷ <em>'.self::s($a['hoy_base']).'</em> = <em>'.self::pct($a['hoy'] ?? '0').'</em>',

@@ -47,14 +47,18 @@
                 <div class="tq-g-tarjeta tq-mt-meta" data-tono="{{ $m['tono'] === 'coral' ? 'coral' : '' }}" wire:key="m-{{ $m['id'] }}" role="button" tabindex="0"
                     wire:click="mountAction('deDondeSale', { clave: 'meta-{{ $m['clave'] }}' })" x-on:keydown.enter="$wire.mountAction('deDondeSale', { clave: 'meta-{{ $m['clave'] }}' })">
                     <span class="tq-g-tarjeta-cab"><span><b>{{ $m['titulo'] }}</b><small>{{ $m['ambito'] }} · meta {{ $fmt($m, $m['meta']) }}</small></span></span>
-                    <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
-                    {{-- Observación 19.6 (MV-170): la meta de margen, con la barra que parte del centro (la misma pieza de todo margen). --}}
                     @if ($m['clave'] === 'margen' && $m['medible'])
-                        @include('nucleo::filament.gerencia.barra-margen', ['valor' => $m['actual'], 'meta' => $m['meta']])
+                        {{-- MV-176: hoy grande con su color, la flecha de tendencia y el proyectado chico y gris; sin barra. --}}
+                        <span class="grande">@include('nucleo::filament.gerencia.margen-tendencia', ['hoy' => $m['hoy'] ?? null, 'final' => $m['actual'], 'meta' => $m['meta']])<span>hoy → al cierre</span></span>
+                    @else
+                    <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
+                    @endif
+                    {{-- MV-176: la meta de margen ya no lleva barra (ni la del centro de MV-170). --}}
+                    @if ($m['clave'] === 'margen' && $m['medible'])
                     @else
                         <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%" title="Lo esperado a hoy"></i>@endif</span>
                     @endif
-                    <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click.stop="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                    <span class="tq-mt-pie"><small data-tono="{{ $m['clave'] === 'margen' ? '' : $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click.stop="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
                 </div>
             @endforeach
             @if ($puede)
@@ -86,11 +90,11 @@
                         <div class="tq-g-tarjeta tq-mt-meta" wire:key="m-{{ $m['id'] }}">
                             <span class="tq-g-tarjeta-cab"><span><b>{{ $m['ambito'] }}</b><small>{{ $m['titulo'] }} · meta {{ $fmt($m, $m['meta']) }}</small></span><span class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</span></span>
                             @if ($m['clave'] === 'margen' && $m['medible'])
-                                @include('nucleo::filament.gerencia.barra-margen', ['valor' => $m['actual'], 'meta' => $m['meta']])
+                                {{-- MV-176: sin barra; el número de arriba lleva su color. --}}
                             @else
                                 <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%"></i>@endif</span>
                             @endif
-                            <span class="tq-mt-pie"><small data-tono="{{ $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                            <span class="tq-mt-pie"><small data-tono="{{ $m['clave'] === 'margen' ? '' : $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
                         </div>
                     @endforeach
                 </div>

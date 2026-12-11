@@ -8,7 +8,6 @@ use App\Modules\Crm\Oportunidades\Enums\EtapaAbierta;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
 use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
-use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -96,7 +95,6 @@ final class AsiVaTechquk
         $faltaCobrar = bcsub($facturado, $cobrado, 2);
         $hoyM = $delAnio['hoy'];
         $finM = $delAnio['final'];
-        $tonoFin = MargenDelProyecto::tono($finM, $metaMargen);
 
         return [
             ['clave' => 'vendido', 'titulo' => 'Vendido', 'valor' => self::corto((float) $vendidoAnio), 'barra' => min(100, $pctDe($vendidoAnio, $metaVentas)), 'tono' => '',
@@ -118,8 +116,8 @@ final class AsiVaTechquk
                     'cuenta2' => 'Con IGV: cobrado '.self::s($sum('cobrado_igv')),
                     'cab' => ['Proyecto', 'Estado', 'Cobrado', 'Facturado'], 'filas' => $filas('cobrado', 'facturado'), 'pie' => ['Total', '', self::s($cobrado), self::s($facturado)]]],
             ['clave' => 'margen', 'titulo' => 'Margen hoy → al cierre', 'valor' => self::pct($finM ?? '0'), 'hoy' => $hoyM === null ? null : self::pct($hoyM), 'mejora' => (float) $finM >= (float) $hoyM,
-                // MV-157: la barra parte del centro (0 %): la dibuja `nucleo::filament.gerencia.barra-margen`.
-                'barra' => null, 'barra_margen' => ['valor' => $finM ?? '0', 'meta' => $metaMargen], 'tono' => $tonoFin,
+                // MV-176: sin barra: hoy grande con su color, la flecha de tendencia y el proyectado chico y gris.
+                'barra' => null, 'tendencia' => ['hoy' => $hoyM, 'final' => $finM, 'meta' => $metaMargen], 'tono' => '',
                 'nota' => $metaMargen === null ? 'al cierre, proyectado' : 'meta '.self::pct($metaMargen),
                 'panel' => ['titulo' => 'Margen hoy → al cierre del año', 'sub' => "Techquk · proyectos del año {$anio}", 'formula' => 'Hoy: lo ganado a la fecha (en marcha: valorizado − costo − penalidades; terminados: facturado − costo − penalidades) entre lo valorizado o facturado. Al cierre: lo que se proyecta al terminar cada uno (venta vigente − costo real − costo por gastar − penalidades proyectadas) entre la venta. Proyectado.',
                     'cuenta' => 'Hoy <em>'.self::s($delAnio['hoy_margen']).'</em> ÷ <em>'.self::s($delAnio['hoy_base']).'</em> = <em>'.self::pct($hoyM ?? '0').'</em>',

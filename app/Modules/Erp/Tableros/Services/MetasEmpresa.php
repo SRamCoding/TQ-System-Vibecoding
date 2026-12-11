@@ -87,7 +87,8 @@ final class MetasEmpresa
                 $tono = MargenDelProyecto::tono($actual, (string) $m->valor);
 
                 // MV-170: la barra la dibuja `gerencia.barra-margen` (el 0 al centro), no esta lista.
-                return [...$base, 'medible' => $actual !== null, 'actual' => $actual, 'barra' => null, 'marca' => null, 'tono' => $tono,
+                // MV-176: la general lleva también el margen de hoy, para la flecha de tendencia.
+                return [...$base, 'medible' => $actual !== null, 'actual' => $actual, 'hoy' => $m->linea === null ? $delAnio['hoy'] : null, 'barra' => null, 'marca' => null, 'tono' => $tono,
                     'nota' => $actual === null ? 'Sin proyectos de este tipo en el año' : ((float) $actual < $meta ? 'faltan '.number_format($meta - (float) $actual, 1).' puntos' : 'meta alcanzada')];
             }
             $tono = $dias === null ? '' : ($dias <= $meta ? 'verde' : 'ambar');
