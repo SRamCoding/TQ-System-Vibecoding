@@ -16,9 +16,9 @@
 @endphp
 <div class="tq-fl">
     <style>
-        .tq-fl { --fl-borde: var(--tq-borde, var(--gray-200)); --fl-suave: var(--tq-texto-suave, var(--gray-500)); --fl-verde: #17785A; --fl-ambar: #B7791F;
+        .tq-fl { --fl-borde: var(--tq-borde, var(--gray-200)); --fl-suave: var(--tq-texto-suave, var(--gray-500)); --fl-verde: #17785A; --fl-ambar: var(--tq-ambar);
             --fl-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); display: flex; flex-direction: column; gap: 1.2rem; font-size: 0.875rem; }
-        .dark .tq-fl { --fl-borde: var(--tq-borde, #45413A); --fl-suave: var(--tq-texto-suave, #A8ADB4); --fl-verde: #7FD6B0; --fl-ambar: #F2C46B;
+        .dark .tq-fl { --fl-borde: var(--tq-borde, #45413A); --fl-suave: var(--tq-texto-suave, #A8ADB4); --fl-verde: #7FD6B0; --fl-ambar: var(--tq-ambar);
             --fl-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); }
         .tq-fl h4 { font-weight: 700; font-size: 0.9rem; margin: 0 0 0.4rem; }
         .tq-fl-sub { font-size: 0.78rem; color: var(--fl-suave); }

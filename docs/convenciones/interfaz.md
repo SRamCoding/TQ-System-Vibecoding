@@ -100,6 +100,14 @@ Rige para toda cifra, barra, insignia o texto cuyo color sale de un dato (no par
 - **Verde (`success`)**: se cumple o se va mejor de lo esperado.
 - **Gris o el color normal del texto**: sin juicio (incluido «sin dato»).
 
+**El ámbar se ve ámbar** (observación 19.5, MV-169): un dorado oscuro, nunca naranja, distinto del coral a simple
+vista y en luminosidad. Vive en un solo lugar, `ColoresMarca` (`AMBAR` #7D5300 para texto en claro, `AMBAR_BARRA`
+#D69A1E para barras, `AMBAR_OSCURO` #F2C25B en oscuro, y sus fondos suaves): las vistas lo leen de `--tq-ambar`,
+`--tq-ambar-barra` y `--tq-ambar-fondo` (`colores-ambiente`), y Filament de su paleta `warning`. Ninguna vista escribe
+su propio ámbar: su variable local apunta a `--tq-ambar`. `php artisan nucleo:contraste-acentos` vigila que el ámbar
+quede a 0,12 o más del coral en oklab, con 1,4:1 o más de diferencia de luminosidad, y su texto en AA (claro 6,2:1;
+oscuro 8,5:1).
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

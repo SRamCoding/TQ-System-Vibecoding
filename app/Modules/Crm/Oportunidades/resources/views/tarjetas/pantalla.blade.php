@@ -43,9 +43,9 @@
         .tq-margen { display: inline-flex; align-items: center; padding: 0.1rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
         .tq-margen-verde { background: color-mix(in oklab, #2F7D4F 13%, var(--tq-superficie, white)); color: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F)); }
         .tq-margen-coral { background: color-mix(in oklab, #D9534A 13%, var(--tq-superficie, white)); color: color-mix(in oklch, #C2453C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2453C)); }
-        .tq-margen-ambar { background: color-mix(in oklab, #C98A12 13%, var(--tq-superficie, white)); color: color-mix(in oklch, #B45309 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B45309)); }
+        .tq-margen-ambar { background: var(--tq-ambar-fondo); color: var(--tq-ambar); }
         .tq-margen-gris { background: var(--gray-100); color: var(--gray-500); }
-        .dark .tq-margen-verde { color: #8FD3A5; } .dark .tq-margen-coral { color: #FF8A75; } .dark .tq-margen-ambar { color: #FDBA74; } .dark .tq-margen-gris { background: var(--gray-800); color: var(--gray-400); }
+        .dark .tq-margen-verde { color: #8FD3A5; } .dark .tq-margen-coral { color: #FF8A75; } .dark .tq-margen-ambar { color: var(--tq-ambar); } .dark .tq-margen-gris { background: var(--gray-800); color: var(--gray-400); }
         .tq-sin-respuesta { display: flex; gap: 0.4rem; align-items: flex-start; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 0.75rem; line-height: 1.35; background: color-mix(in oklab, #D9534A 9%, var(--tq-superficie, white)); color: color-mix(in oklch, #B0423A calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B0423A)); }
         .dark .tq-sin-respuesta { color: #FF8A75; }
         .tq-canal { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.05rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; line-height: 1.4; background: var(--tq-superficie, white); border: 1px solid var(--tq-borde, var(--gray-200)); color: var(--gray-700); white-space: nowrap; }
@@ -76,10 +76,10 @@
         .dark .tq-op-pie { border-top-color: var(--gray-800); }
         /* Observación 7.1: el plazo de la licitación (coral a menos de 5 días) y las tarjetas por calificar. */
         .tq-op-plazo { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
-        .tq-op-plazo.tq-urgente { color: color-mix(in oklch, #B45309 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B45309)); }
+        .tq-op-plazo.tq-urgente { color: var(--tq-ambar); }
         .tq-op-plazo.tq-vencido { color: color-mix(in oklch, #E8604C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #E8604C)); }
         .dark .tq-op-plazo { color: var(--gray-300); }
-        .dark .tq-op-plazo.tq-urgente { color: color-mix(in oklch, #FDBA74 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #FDBA74)); }
+        .dark .tq-op-plazo.tq-urgente { color: var(--tq-ambar); }
         .dark .tq-op-plazo.tq-vencido { color: color-mix(in oklch, #FF8A75 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #FF8A75)); }
         .tq-op-card.tq-pc { cursor: default; background: color-mix(in oklab, var(--tq-superficie, white) 92%, #8C857F); }
         .dark .tq-op-card.tq-pc { background: color-mix(in oklab, var(--gray-900) 90%, #8C857F); }

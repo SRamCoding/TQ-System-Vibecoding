@@ -14,12 +14,12 @@
 @endphp
 @once
     <style>
-        .tq-bm { --bm-pista: #EEEAE2; --bm-cero: #A39C91; --bm-coral: #C2532F; --bm-ambar: #B45309; --bm-verde: #2F7D4F; --bm-meta: #24221E;
+        .tq-bm { --bm-pista: #EEEAE2; --bm-cero: #A39C91; --bm-coral: #C2532F; --bm-ambar: var(--tq-ambar-barra, var(--tq-ambar)); --bm-verde: #2F7D4F; --bm-meta: #24221E;
             position: relative; display: block; width: 100%; align-self: stretch; height: 6px; border-radius: 999px; background: var(--bm-pista); }
-        .dark .tq-bm { --bm-pista: #3E3A33; --bm-cero: #847D72; --bm-coral: #F87171; --bm-ambar: #FDBA74; --bm-verde: #8FD3A5; --bm-meta: #EEEAE2; }
+        .dark .tq-bm { --bm-pista: #3E3A33; --bm-cero: #847D72; --bm-coral: #F87171; --bm-ambar: var(--tq-ambar-barra, var(--tq-ambar)); --bm-verde: #8FD3A5; --bm-meta: #EEEAE2; }
         .tq-bm > i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
         .tq-bm > i[data-tono="coral"] { background: var(--bm-coral); }
-        .tq-bm > i[data-tono="ambar"] { background: var(--bm-ambar); }
+        .tq-bm > i[data-tono="ambar"] { background: var(--tq-ambar-barra, var(--bm-ambar)); }
         .tq-bm > i[data-tono="verde"] { background: var(--bm-verde); }
         .tq-bm > em { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--bm-cero); left: 50%; }
         .tq-bm > em.meta { width: 2px; margin-left: -1px; background: var(--bm-meta); opacity: .75; }

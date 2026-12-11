@@ -31,7 +31,7 @@
                                     'rounded px-1.5 py-0.5 font-mono',
                                     'bg-danger-100 text-danger-700 dark:bg-danger-500/20 dark:text-danger-300' => $fila['umbral'] === 100,
                                     'bg-warning-100 text-warning-700 dark:bg-warning-500/20 dark:text-warning-300' => $fila['umbral'] === 90,
-                                    'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300' => $fila['umbral'] === 75,
+                                    'tq-celda-ambar' => $fila['umbral'] === 75,
                                 ])>{{ $fila['consumo'] }} %</span>
                             @endif
                         </td>

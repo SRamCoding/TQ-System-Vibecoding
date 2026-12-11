@@ -90,6 +90,8 @@ final class AppPanelProvider extends PanelProvider
             ->colors([
                 'primary' => ColoresMarca::paletaPrincipal(),
                 'info' => Color::hex(ColoresMarca::TURQUESA),
+                // Observación 19.5 (MV-169): el ámbar dorado del sistema, no el naranja de Filament.
+                'warning' => ColoresMarca::paletaAmbar(),
                 'morado' => ColoresMarca::paletaMorada(),
                 'dorado' => ColoresMarca::paletaDorada(),
             ])

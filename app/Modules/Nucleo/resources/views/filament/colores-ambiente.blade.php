@@ -39,6 +39,10 @@
         --primary-400: color-mix(in oklch, {{ $C::AZUL_NOCHE_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         /* Los de estado, con un toque leve (6 %): siguen distinguiéndose entre sí. */
         --tq-tinte-leve: calc(var(--tq-tinte-p) * 0.45);
+        /* Observación 19.5 (MV-169): el ámbar de todo el sistema, de ColoresMarca (texto, barra y fondo suave). */
+        --tq-ambar: color-mix(in oklch, {{ $C::AMBAR }} calc(100% - var(--tq-tinte-leve)), var(--tq-tinte));
+        --tq-ambar-barra: color-mix(in oklch, {{ $C::AMBAR_BARRA }} calc(100% - var(--tq-tinte-leve)), var(--tq-tinte));
+        --tq-ambar-fondo: {{ $C::AMBAR_FONDO }};
     }
     html.dark {
         --tq-fondo: var(--tq-luz-fondo, var(--gray-950));
@@ -56,11 +60,17 @@
         --tq-franja-plataforma: color-mix(in oklch, {{ $C::INDIGO_SISTEMA_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --tq-oro: color-mix(in oklch, {{ $C::DORADO_OSCURO }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
         --primary-600: color-mix(in oklch, {{ $C::principalModoOscuro() }} calc(100% - var(--tq-tinte-p)), var(--tq-tinte));
+        --tq-ambar: color-mix(in oklch, {{ $C::AMBAR_OSCURO }} calc(100% - var(--tq-tinte-leve)), var(--tq-tinte));
+        --tq-ambar-barra: var(--tq-ambar);
+        --tq-ambar-fondo: {{ $C::AMBAR_FONDO_OSCURO }};
     }
     @if ($conAmbiente)
         /* Los colores de estado de Filament, con un toque leve del ambiente. */
-        html:root { --success-500: color-mix(in oklch, oklch(0.723 0.219 149.579) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); --warning-500: color-mix(in oklch, oklch(0.769 0.188 70.08) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); --danger-500: color-mix(in oklch, oklch(0.637 0.237 25.331) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); }
+        html:root { --success-500: color-mix(in oklch, oklch(0.723 0.219 149.579) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); --warning-500: var(--tq-ambar-barra); --danger-500: color-mix(in oklch, oklch(0.637 0.237 25.331) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); }
     @endif
+
+    /* MV-169: una celda o etiqueta en ámbar (fondo suave y texto), para las vistas que no tienen su variable. */
+    .tq-celda-ambar { background-color: var(--tq-ambar-fondo); color: var(--tq-ambar); }
 
     /* 1. Las superficies de Filament y las propias nacen del fondo. */
     .fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat, .fi-fo-field-wrp .fi-input-wrp, .fi-tabs:not(.fi-contained), .fi-in-entry-wrp,

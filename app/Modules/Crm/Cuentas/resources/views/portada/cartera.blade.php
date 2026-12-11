@@ -11,7 +11,7 @@
                 .tq-cartera button { display: inline-flex; gap: 0.375rem; align-items: center; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; border: 1px solid var(--gray-300); }
                 .dark .tq-cartera button { border-color: var(--gray-600); }
                 .tq-cartera button[aria-pressed="true"] { border-color: var(--primary-600); color: var(--primary-600); font-weight: 600; }
-                .tq-cartera .tq-inactivo { color: #B45309; }
+                .tq-cartera .tq-inactivo { color: var(--tq-ambar); }
             </style>
             @foreach ($cartera as $ejecutivo)
                 @php $puesto = (int) $filtro === $ejecutivo['id']; @endphp

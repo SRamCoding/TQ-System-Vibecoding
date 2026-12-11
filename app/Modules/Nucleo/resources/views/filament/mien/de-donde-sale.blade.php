@@ -2,9 +2,9 @@
 @php($p = $c['panel'])
 <div class="tq-dds">
     <style>
-        .tq-dds { --d-borde: var(--tq-borde, #E8E3D9); --d-suave: var(--tq-texto-suave, #716B62); --d-oro: #936600; --d-oro-fondo: #FFF6DF; --d-oro-linea: #F0DDA8; --d-coral: #C2532F; --d-ambar: #B45309; --d-verde: #2F7D4F;
+        .tq-dds { --d-borde: var(--tq-borde, #E8E3D9); --d-suave: var(--tq-texto-suave, #716B62); --d-oro: #936600; --d-oro-fondo: #FFF6DF; --d-oro-linea: #F0DDA8; --d-coral: #C2532F; --d-ambar: var(--tq-ambar); --d-verde: #2F7D4F;
             display: flex; flex-direction: column; gap: 18px; font-size: 14px; }
-        .dark .tq-dds { --d-borde: var(--tq-borde, #46413A); --d-suave: var(--tq-texto-suave, #ABA59B); --d-oro: #F2C14E; --d-oro-fondo: #3A3220; --d-oro-linea: #5A4A23; --d-coral: #F87171; --d-ambar: #FDBA74; --d-verde: #8FD3A5; }
+        .dark .tq-dds { --d-borde: var(--tq-borde, #46413A); --d-suave: var(--tq-texto-suave, #ABA59B); --d-oro: #F2C14E; --d-oro-fondo: #3A3220; --d-oro-linea: #5A4A23; --d-coral: #F87171; --d-ambar: var(--tq-ambar); --d-verde: #8FD3A5; }
         .tq-dds-et { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--d-suave); }
         .tq-dds h3 { margin: 2px 0 0; font-size: 19px; font-weight: 700; }
         .tq-dds-formula { background: color-mix(in oklab, var(--d-borde) 35%, transparent); border: 1px solid var(--d-borde); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }

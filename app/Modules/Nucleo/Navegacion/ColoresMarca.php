@@ -53,6 +53,28 @@ final class ColoresMarca
 
     public const string INDIGO_SISTEMA_OSCURO = '#9CAEFF';
 
+    /**
+     * Observación 19.5 (MV-169): el ámbar, en un solo lugar para todo el sistema. Un dorado oscuro, no naranja, que se
+     * distingue del coral a simple vista y en luminosidad: texto en claro, barra en claro, texto (y barra) en oscuro y
+     * sus fondos suaves. Las pantallas lo leen de `--tq-ambar*` (colores-ambiente) o de la paleta `warning` de Filament.
+     * `php artisan nucleo:contraste-acentos` vigila que no se acerque al coral.
+     */
+    // #7D5300 y no #946200: con este, el texto ámbar y el coral tenían casi la misma luminosidad (1,14:1).
+    public const string AMBAR = '#7D5300';
+
+    public const string AMBAR_BARRA = '#D69A1E';
+
+    public const string AMBAR_OSCURO = '#F2C25B';
+
+    public const string AMBAR_FONDO = '#FBF3DC';
+
+    public const string AMBAR_FONDO_OSCURO = '#3F3520';
+
+    /** El coral (lo malo o vencido), en claro y en oscuro: con el que el ámbar no se debe confundir. */
+    public const string CORAL = '#C2532F';
+
+    public const string CORAL_OSCURO = '#F87171';
+
     /** Fondo de la barra superior en modo claro (plan 1.3d, D4): distingue la barra, del logo al avatar, del resto. */
     public const string PERLA = '#EEEAE2';
 
@@ -95,6 +117,17 @@ final class ColoresMarca
     public static function paletaDorada(): array
     {
         return array_replace(Color::hex(self::DORADO), [400 => self::DORADO_OSCURO, 600 => self::DORADO]);
+    }
+
+    /**
+     * MV-169: la paleta `warning` de Filament con el ámbar dorado (no el naranja de Filament): el 600 es el texto en
+     * claro, el 500 la barra y el 400 el texto en oscuro.
+     *
+     * @return array<int, string>
+     */
+    public static function paletaAmbar(): array
+    {
+        return array_replace(Color::hex(self::AMBAR_BARRA), [400 => self::AMBAR_OSCURO, 500 => self::AMBAR_BARRA, 600 => self::AMBAR, 700 => '#6A4600']);
     }
 
     /**

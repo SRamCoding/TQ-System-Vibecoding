@@ -2124,3 +2124,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.2: Fichas laborales se parte en Personal y Remuneraciones (MV-168)»
+
+### MV-169 · 2026-12-11 · El ámbar se distingue del rojo, en todo el sistema
+
+- **Ficha:** `fichas/op-plataforma.md` (regla en `docs/convenciones/interfaz.md`, «Qué color lleva un dato»)
+- **Dijo Sebastián:** (observaciones-19, punto 5) «un ámbar que se vea ámbar (dorado oscuro, no naranja) y que se
+  diferencie del coral a simple vista y también en luminosidad (no solo en tono): texto en modo claro del orden de
+  `#946200` y barra del orden de `#D69A1E`; en oscuro, un dorado claro del orden de `#F2C25B`; contraste AA del texto
+  contra su fondo. Unificar en un solo lugar todas las variables de ámbar del sistema … una prueba que vigile que ámbar
+  y coral no se acerquen.»
+- **Decisión:** lo dicho, con el texto en claro en #7D5300 (con #946200 la luminosidad casi igualaba al coral). Un solo
+  lugar (`ColoresMarca` → `--tq-ambar*` y la paleta `warning`), y la vigilancia en `nucleo:contraste-acentos`. Reemplaza
+  el tono de ámbar de MV-158 (la regla de cuándo es ámbar sigue igual).
+- **Alcance:** cruza módulos (todo el sistema)
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.5: el ámbar se distingue del rojo (MV-169)»

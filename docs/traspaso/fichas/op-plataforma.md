@@ -1,7 +1,7 @@
 # Ficha · Reglas de la plataforma
 
 - **Estado:** en curso
-- **Versión:** v2 (2026-12-10, observaciones-18: la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
+- **Versión:** v3 (2026-12-11, observaciones-19: el ámbar que se ve ámbar, MV-169; v2: 2026-12-10, la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
 - **Tramo de la ruta:** ronda de cambios (observaciones-15)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-15.md` (puntos 1, 3, 6 y 7) y ARCHITECTURE.md, «Interfaz».
 
@@ -13,6 +13,7 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
 
 ## Decisiones de Sebastián
 
+- **MV-169** (cruza módulos) · El ámbar es un dorado oscuro que se distingue del coral en tono y en luminosidad (texto en claro #7D5300, barra #D69A1E, en oscuro #F2C25B), en un solo lugar para todo el sistema, con su vigilancia.
 - **MV-158** (cruza módulos) · Rojo (coral) solo para pérdida clara de dinero (margen o resultado negativo, gastó más de lo que vendió, caja proyectada en negativo) y para lo vencido o bloqueante (entrega atrasada, certificación vencida, habilitación incompleta, factura vencida sin cobrar). Ámbar: falta o va atrasado frente a una meta o lo esperado. Verde: se cumple. Gris o texto normal: sin juicio. Regla en `docs/convenciones/interfaz.md`.
 - **MV-130** (plataforma) · Esc cierra lo último que se abrió, una capa por vez, y el foco vuelve a lo que la abrió;
   si en una ventana hay algo escrito sin guardar, pregunta antes de descartarlo.
@@ -118,6 +119,14 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Reglas y números
 
+- **El ámbar (v3, MV-169):** texto en claro #7D5300 (6,2:1 sobre el fondo), barra en claro #D69A1E, texto y barra en
+  oscuro #F2C25B (8,5:1), fondos suaves #FBF3DC y #3F3520; todos con el leve toque del ambiente. Contra el coral
+  (#C2532F en claro, #F87171 en oscuro): distancia oklab 0,139 y 0,201, luminosidad 1,47:1 y 1,67:1. Se unificaron las
+  variables de ámbar de 18 vistas (gerencia y su barra del margen, Mien y su globo, columna de Mien, las dos nubes,
+  la curva de caja, Finanzas, Personal, Demanda y selección, ficha laboral, tareo, Contratos, subcontratos, la
+  licitación, la agenda, las tarjetas de oportunidades, la cartera y el comparativo del presupuesto de la empresa) y
+  la paleta `warning` de Filament (antes su naranja).
+
 - **Qué color lleva un dato (v2, MV-158).** Coral solo para (1) pérdida clara de dinero y (2) lo vencido o que bloquea;
   ámbar para ir atrasado o bajo una meta o lo esperado (incluye lo que vence pronto pero aún no vence); verde si se
   cumple; gris o el texto normal si no hay juicio. La cifra, su barra y su nota van en el mismo tono. Lo que cambió de
@@ -147,6 +156,10 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Supuestos sin confirmar
 
+- (v3, MV-169) El texto ámbar en claro es #7D5300 y no el #946200 que se pidió «del orden de»: con #946200 el texto
+  ámbar y el coral tenían casi la misma luminosidad (1,14:1) y no se cumplía «diferenciarse también en luminosidad».
+- (v3, MV-169) Los colores de los dibujos (portadas, ambientaciones) y de las categorías de la bandeja del SEACE no
+  son datos: no cambiaron.
 - (v2, MV-158) Las partidas y líneas del presupuesto de la empresa que pasan el 100 % siguen en coral: exceder el
   presupuesto pide una aprobación aparte (bloquea). Si Sebastián lo ve como «se consume más rápido», pasan a ámbar.
 - (v2, MV-158) El semáforo del proyecto (`DineroDelProyecto`, rojo al pasar el parámetro «semáforo rojo») no cambió.

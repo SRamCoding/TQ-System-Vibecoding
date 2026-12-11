@@ -17,9 +17,9 @@
 @endphp
 <div class="tq-nb" x-data="{ todas: false }">
     <style>
-        .tq-nb { --nb-borde: var(--tq-borde, #E8E3D9); --nb-suave: var(--tq-texto-suave, #716B62); --nb-sup2: color-mix(in oklab, var(--nb-borde) 30%, transparent); --nb-azul: var(--primary-600, #2F4FC9); --nb-coral: #C2532F; --nb-ambar: #B45309; --nb-verde: #2F7D4F;
+        .tq-nb { --nb-borde: var(--tq-borde, #E8E3D9); --nb-suave: var(--tq-texto-suave, #716B62); --nb-sup2: color-mix(in oklab, var(--nb-borde) 30%, transparent); --nb-azul: var(--primary-600, #2F4FC9); --nb-coral: #C2532F; --nb-ambar: var(--tq-ambar); --nb-verde: #2F7D4F;
             display: flex; flex-direction: column; gap: 16px; font-size: 14px; }
-        .dark .tq-nb { --nb-borde: var(--tq-borde, #46413A); --nb-suave: var(--tq-texto-suave, #ABA59B); --nb-azul: var(--primary-400, #9DB5FF); --nb-coral: #F87171; --nb-ambar: #FDBA74; --nb-verde: #8FD3A5; }
+        .dark .tq-nb { --nb-borde: var(--tq-borde, #46413A); --nb-suave: var(--tq-texto-suave, #ABA59B); --nb-azul: var(--primary-400, #9DB5FF); --nb-coral: #F87171; --nb-ambar: var(--tq-ambar); --nb-verde: #8FD3A5; }
         .tq-nb-cab span { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--nb-suave); }
         .tq-nb-cab h3 { margin: 2px 0 0; font-size: 20px; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .tq-nb-cab h3 b { font-variant-numeric: tabular-nums; }

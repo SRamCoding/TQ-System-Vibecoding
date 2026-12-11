@@ -74,6 +74,27 @@ final class Oklch
         ];
     }
 
+    /** MV-169: la distancia entre dos colores `#RRGGBB` en oklab (0 iguales; 0,1 ya se distinguen bien a simple vista). */
+    public static function distancia(string $hexA, string $hexB): float
+    {
+        [$l1, $a1, $b1] = self::oklab($hexA);
+        [$l2, $a2, $b2] = self::oklab($hexB);
+
+        return sqrt(($l1 - $l2) ** 2 + ($a1 - $a2) ** 2 + ($b1 - $b2) ** 2);
+    }
+
+    /** Luminancia relativa (WCAG) de un color `#RRGGBB`. */
+    public static function luminanciaHex(string $hex): float
+    {
+        [$r, $g, $b] = array_map(function (string $par): float {
+            $canal = hexdec($par) / 255;
+
+            return $canal <= 0.04045 ? $canal / 12.92 : (($canal + 0.055) / 1.055) ** 2.4;
+        }, str_split(ltrim($hex, '#'), 2));
+
+        return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+    }
+
     /** @return array{float, float, float} */
     private static function oklab(string $hex): array
     {

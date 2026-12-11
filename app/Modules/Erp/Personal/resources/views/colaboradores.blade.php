@@ -11,10 +11,10 @@
 <div class="tq-co">
     <style>
         .tq-co { --co-elev: var(--tq-superficie-elevada, #fff); --co-borde: var(--tq-borde, var(--gray-200)); --co-suave: var(--tq-texto-suave, var(--gray-500));
-            --co-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --co-ambar: color-mix(in oklch, #B7791F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B7791F));
+            --co-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --co-ambar: var(--tq-ambar);
             --co-verde: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F)); display: flex; flex-direction: column; gap: 1rem; font-size: 0.875rem; }
         .dark .tq-co { --co-elev: var(--tq-superficie-elevada, #3A3731); --co-borde: var(--tq-borde, #45413A); --co-suave: var(--tq-texto-suave, #A8ADB4);
-            --co-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --co-ambar: color-mix(in oklch, #F2C46B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C46B));
+            --co-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --co-ambar: var(--tq-ambar);
             --co-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); }
         .tq-co-filtros { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
         @media (max-width: 900px) { .tq-co-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

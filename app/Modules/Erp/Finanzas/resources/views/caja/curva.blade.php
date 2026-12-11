@@ -91,9 +91,9 @@
 @endonce
 <div class="tq-cc" x-data="tqCurvaCaja(@js($curva))" x-init="iniciar()" wire:ignore>
     <style>
-        .tq-cc { --cc-texto: var(--g-texto, #1F1B16); --cc-suave: var(--g-suave, #716B62); --cc-borde: var(--g-borde, #E8E3D9); --cc-azul: var(--primary-600, #2F4FC9); --cc-coral: #C2532F; --cc-ambar: #B45309; --cc-verde: #2F7D4F; --cc-oro: #B8892B;
+        .tq-cc { --cc-texto: var(--g-texto, #1F1B16); --cc-suave: var(--g-suave, #716B62); --cc-borde: var(--g-borde, #E8E3D9); --cc-azul: var(--primary-600, #2F4FC9); --cc-coral: #C2532F; --cc-ambar: var(--tq-ambar); --cc-verde: #2F7D4F; --cc-oro: #B8892B;
             display: flex; flex-direction: column; gap: 10px; color: var(--cc-texto); }
-        .dark .tq-cc { --cc-texto: var(--g-texto, #F3EFE8); --cc-suave: var(--g-suave, #ABA59B); --cc-borde: var(--g-borde, #46413A); --cc-azul: var(--primary-400, #9DB5FF); --cc-coral: #F87171; --cc-ambar: #FDBA74; --cc-verde: #8FD3A5; --cc-oro: #E3B95C; }
+        .dark .tq-cc { --cc-texto: var(--g-texto, #F3EFE8); --cc-suave: var(--g-suave, #ABA59B); --cc-borde: var(--g-borde, #46413A); --cc-azul: var(--primary-400, #9DB5FF); --cc-coral: #F87171; --cc-ambar: var(--tq-ambar); --cc-verde: #8FD3A5; --cc-oro: #E3B95C; }
         .tq-cc-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
         .tq-cc-ley { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--cc-suave); }
         .tq-cc-ley span { display: inline-flex; align-items: center; gap: 6px; }

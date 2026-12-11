@@ -8,11 +8,11 @@
 <style>
     .tq-fz { --fz-elev: var(--tq-superficie-elevada, #fff); --fz-borde: var(--tq-borde, var(--gray-200)); --fz-suave: var(--tq-texto-suave, var(--gray-500));
         --fz-neutro: color-mix(in oklab, var(--fz-suave) 14%, transparent);
-        --fz-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --fz-ambar: color-mix(in oklch, #B7791F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B7791F));
+        --fz-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --fz-ambar: var(--tq-ambar);
         --fz-azul: color-mix(in oklch, #2F5BD3 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F5BD3)); --fz-verde: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F));
         --fz-gris: #8A8F98; display: flex; flex-direction: column; gap: 1.1rem; font-size: 0.875rem; }
     .dark .tq-fz { --fz-elev: var(--tq-superficie-elevada, #3A3731); --fz-borde: var(--tq-borde, #45413A); --fz-suave: var(--tq-texto-suave, #A8ADB4);
-        --fz-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --fz-ambar: color-mix(in oklch, #F2C46B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C46B));
+        --fz-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --fz-ambar: var(--tq-ambar);
         --fz-azul: color-mix(in oklch, #9DB5FF calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #9DB5FF)); --fz-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); --fz-gris: #A8ADB4; }
     .tq-fz .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .tq-fz-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }

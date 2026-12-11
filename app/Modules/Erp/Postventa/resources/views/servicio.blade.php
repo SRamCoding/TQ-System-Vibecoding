@@ -7,7 +7,7 @@
     $soles = fn ($v) => 'S/ '.number_format((float) $v, 2);
     $tono = fn (string $hex) => 'color-mix(in oklch, '.$hex.' calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, '.$hex.'))';
     $coral = $tono('#D9534A');
-    $ambar = $tono('#B45309'); // observación 18.4: bajo la meta o con problemas sin pérdida, ámbar
+    $ambar = 'var(--tq-ambar)'; // observación 18.4: bajo la meta o con problemas sin pérdida, ámbar (MV-169: el ámbar común)
 @endphp
 <x-filament-panels::page>
     <style>

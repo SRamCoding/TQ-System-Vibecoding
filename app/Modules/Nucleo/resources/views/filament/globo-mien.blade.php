@@ -24,9 +24,9 @@
     x-on:livewire:navigate.window="abierto && cerrar()"
 >
     <style>
-        .tq-globo { --g-texto: var(--gray-950); --g-suave: var(--gray-500); --g-borde: var(--gray-200); --g-sup2: color-mix(in oklab, var(--gray-100) 60%, white); --g-oro: #E3A920; --g-gris: #F0EDE7; --g-coral: #C2532F; --g-ambar: #B45309; --g-azul: var(--primary-600);
+        .tq-globo { --g-texto: var(--gray-950); --g-suave: var(--gray-500); --g-borde: var(--gray-200); --g-sup2: color-mix(in oklab, var(--gray-100) 60%, white); --g-oro: #E3A920; --g-gris: #F0EDE7; --g-coral: #C2532F; --g-ambar: var(--tq-ambar); --g-azul: var(--primary-600);
             position: fixed; z-index: 45; width: 21rem; display: flex; flex-direction: column; border-radius: 0.9rem; background: white; color: var(--g-texto); box-shadow: 0 16px 40px rgb(0 0 0 / 0.18), 0 0 0 1px var(--g-borde); }
-        .dark .tq-globo { --g-texto: var(--gray-100); --g-suave: var(--gray-400); --g-borde: var(--gray-700); --g-sup2: var(--gray-800); --g-oro: #F2C14E; --g-gris: #38342E; --g-coral: #F87171; --g-ambar: #FDBA74; --g-azul: var(--primary-400);
+        .dark .tq-globo { --g-texto: var(--gray-100); --g-suave: var(--gray-400); --g-borde: var(--gray-700); --g-sup2: var(--gray-800); --g-oro: #F2C14E; --g-gris: #38342E; --g-coral: #F87171; --g-ambar: var(--tq-ambar); --g-azul: var(--primary-400);
             background: var(--gray-900); box-shadow: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--g-borde); }
         .tq-globo-punta { position: absolute; left: -7px; width: 14px; height: 14px; transform: rotate(45deg); background: inherit; box-shadow: -1px 1px 0 var(--g-borde); }
         .tq-globo a { color: inherit; text-decoration: none; }

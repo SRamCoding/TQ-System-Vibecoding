@@ -25,12 +25,12 @@
         <style>
             .tq-mien { --m-sup: var(--tq-superficie-elevada, #fff); --m-sup2: color-mix(in oklab, var(--m-sup) 70%, var(--tq-fondo, #F7F5F0)); --m-borde: var(--tq-borde, #E8E3D9); --m-texto: var(--tq-texto, #24221E);
                 --m-suave: var(--tq-texto-suave, #716B62); --m-tenue: #A39C91; --m-oro: #936600; --m-oro-vivo: #E3A920; --m-oro-boton: #F2C14E; --m-oro-tinta: #3B2A00; --m-oro-fondo: #FFF6DF; --m-oro-linea: #F0DDA8;
-                --m-coral: #C2532F; --m-coral-fondo: #FBEAE4; --m-ambar: #B45309; --m-ambar-fondo: #FBF1DE; --m-verde: #2F7D4F; --m-verde-fondo: #E5F3EA; --m-azul: #2F5BD3; --m-primario: var(--primary-600, #2F5BD3); --m-azul-fondo: #E8EDFB; --m-gris: #F0EDE7;
+                --m-coral: #C2532F; --m-coral-fondo: #FBEAE4; --m-ambar: var(--tq-ambar); --m-ambar-fondo: var(--tq-ambar-fondo); --m-verde: #2F7D4F; --m-verde-fondo: #E5F3EA; --m-azul: #2F5BD3; --m-primario: var(--primary-600, #2F5BD3); --m-azul-fondo: #E8EDFB; --m-gris: #F0EDE7;
                 --m-sombra: 0 1px 2px rgb(60 40 0 / .04), 0 6px 20px rgb(60 40 0 / .05);
                 display: flex; flex-direction: column; gap: 18px; font-size: 14px; line-height: 1.45; color: var(--m-texto); }
             .dark .tq-mien { --m-sup: var(--tq-superficie-elevada, #2E2B26); --m-sup2: #34312B; --m-borde: var(--tq-borde, #46413A); --m-texto: var(--tq-texto, #EEEAE2); --m-suave: var(--tq-texto-suave, #ABA59B); --m-tenue: #847D72;
                 --m-oro: #F2C14E; --m-oro-vivo: #F2C14E; --m-oro-boton: #F2C14E; --m-oro-tinta: #2B1F00; --m-oro-fondo: #3A3220; --m-oro-linea: #5A4A23;
-                --m-coral: #F87171; --m-coral-fondo: #46302A; --m-ambar: #FDBA74; --m-ambar-fondo: #43381F; --m-verde: #8FD3A5; --m-verde-fondo: #263A2D; --m-azul: #9DB5FF; --m-primario: var(--primary-400, #9DB5FF); --m-azul-fondo: #2B3150; --m-gris: #38342E;
+                --m-coral: #F87171; --m-coral-fondo: #46302A; --m-ambar: var(--tq-ambar); --m-ambar-fondo: var(--tq-ambar-fondo); --m-verde: #8FD3A5; --m-verde-fondo: #263A2D; --m-azul: #9DB5FF; --m-primario: var(--primary-400, #9DB5FF); --m-azul-fondo: #2B3150; --m-gris: #38342E;
                 --m-sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .25); }
             .tq-mien .n { font-variant-numeric: tabular-nums; }
             .tq-mien :focus-visible { outline: 2px solid var(--m-oro-vivo); outline-offset: 2px; }

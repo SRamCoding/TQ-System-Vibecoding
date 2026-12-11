@@ -14,10 +14,10 @@
     <div class="tq-ds">
         <style>
             .tq-ds { --ds-elev: var(--tq-superficie-elevada, #fff); --ds-borde: var(--tq-borde, var(--gray-200)); --ds-suave: var(--tq-texto-suave, var(--gray-500)); --ds-neutro: color-mix(in oklab, var(--ds-suave) 14%, transparent);
-                --ds-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --ds-ambar: color-mix(in oklch, #B7791F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #B7791F));
+                --ds-coral: color-mix(in oklch, #C2532F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C2532F)); --ds-ambar: var(--tq-ambar);
                 --ds-verde: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F)); --ds-gris: #8A8F98; display: flex; flex-direction: column; gap: 1.1rem; font-size: 0.875rem; }
             .dark .tq-ds { --ds-elev: var(--tq-superficie-elevada, #3A3731); --ds-borde: var(--tq-borde, #45413A); --ds-suave: var(--tq-texto-suave, #A8ADB4);
-                --ds-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --ds-ambar: color-mix(in oklch, #F2C46B calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2C46B));
+                --ds-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --ds-ambar: var(--tq-ambar);
                 --ds-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); --ds-gris: #A8ADB4; }
             .tq-ds-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
             @media (max-width: 900px) { .tq-ds-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
