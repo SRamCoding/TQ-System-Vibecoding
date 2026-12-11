@@ -5,16 +5,18 @@
     cinco cajas y su portada: cifras arriba con barra fina y nota, chips con su cantidad, tarjetas, barras y etiquetas.
     El color dice bien o mal: coral malo, ámbar de cuidado, verde bueno, el resto en el color normal del texto. El
     dorado nunca va en cifras. Claro y oscuro. Las vistas lo incluyen con @include('nucleo::filament.gerencia.estilos').
+    Observación 21.4 (MV-181): `--g-ambar` (texto, barra y fondo) lee `--tq-falta-meta*`: ámbar fuera de Techquk y el azul
+    de la franja dentro de las cajas del proceso Techquk (lo que falta para la meta no es una advertencia ahí).
 --}}
 <style>
     .tq-g { --g-sup: var(--tq-superficie-elevada, #fff); --g-sup2: color-mix(in oklab, var(--g-sup) 70%, var(--tq-fondo, #F7F5F0)); --g-borde: var(--tq-borde, #E8E3D9);
         --g-texto: var(--tq-texto, #24221E); --g-suave: var(--tq-texto-suave, #716B62); --g-tenue: #A39C91; --g-gris: #EEEAE2;
-        --g-coral: #C2532F; --g-coral-fondo: #FBEAE4; --g-ambar: var(--tq-ambar); --g-ambar-fondo: var(--tq-ambar-fondo); --g-verde: #2F7D4F; --g-verde-fondo: #E5F3EA;
+        --g-coral: #C2532F; --g-coral-fondo: #FBEAE4; --g-ambar: var(--tq-falta-meta, var(--tq-ambar)); --g-ambar-fondo: var(--tq-falta-meta-fondo, var(--tq-ambar-fondo)); --g-verde: #2F7D4F; --g-verde-fondo: #E5F3EA;
         --g-agua: #2A9D8F; --g-agua-suave: #9ED6CE; --g-coral-suave: #F2B4A0; --g-azul: var(--primary-600, #2F4FC9); --g-acento: var(--primary-600, #01006F);
         --g-sombra: 0 1px 2px rgb(60 40 0 / .04), 0 6px 20px rgb(60 40 0 / .05);
         display: flex; flex-direction: column; gap: 18px; font-size: 14px; line-height: 1.45; color: var(--g-texto); }
     .dark .tq-g { --g-sup: var(--tq-superficie-elevada, #2E2B26); --g-sup2: #34312B; --g-borde: var(--tq-borde, #46413A); --g-texto: var(--tq-texto, #EEEAE2); --g-suave: var(--tq-texto-suave, #ABA59B); --g-tenue: #847D72; --g-gris: #3E3A33;
-        --g-coral: #F87171; --g-coral-fondo: #46302A; --g-ambar: var(--tq-ambar); --g-ambar-fondo: var(--tq-ambar-fondo); --g-verde: #8FD3A5; --g-verde-fondo: #263A2D;
+        --g-coral: #F87171; --g-coral-fondo: #46302A; --g-ambar: var(--tq-falta-meta, var(--tq-ambar)); --g-ambar-fondo: var(--tq-falta-meta-fondo, var(--tq-ambar-fondo)); --g-verde: #8FD3A5; --g-verde-fondo: #263A2D;
         --g-agua: #5CC8B8; --g-agua-suave: #2F6A62; --g-coral-suave: #7A4A3E; --g-azul: var(--primary-400, #9DB5FF); --g-acento: var(--primary-400, #6F9BFF); --g-sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 24px rgb(0 0 0 / .25); }
     .tq-g .n { font-variant-numeric: tabular-nums; }
     .tq-g :focus-visible { outline: 2px solid var(--g-azul); outline-offset: 2px; }
@@ -38,7 +40,7 @@
     /* Observación 18.8 (MV-161): las barras sin juicio van en el acento de la franja (azul noche en Techquk), no en gris. */
     .tq-g-fina > span { display: block; height: 100%; border-radius: inherit; background: var(--g-acento); }
     .tq-g-cifra[data-tono="coral"] .tq-g-fina span { background: var(--g-coral); }
-    .tq-g-cifra[data-tono="ambar"] .tq-g-fina span { background: var(--tq-ambar-barra, var(--g-ambar)); } /* MV-169: la barra, en el ámbar de barra */
+    .tq-g-cifra[data-tono="ambar"] .tq-g-fina span { background: var(--tq-falta-meta-barra, var(--tq-ambar-barra, var(--g-ambar))); } /* MV-169: la barra, en el ámbar de barra */
     .tq-g-cifra[data-tono="verde"] .tq-g-fina span { background: var(--g-verde); }
     .tq-g-toca { margin: -6px 0 0; font-size: 12px; color: var(--g-tenue); }
     /* Chips */
@@ -76,7 +78,7 @@
     .tq-g-barra { display: block; align-self: stretch; position: relative; height: 8px; border-radius: 999px; background: var(--g-gris); overflow: hidden; }
     .tq-g-barra span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--g-acento); }
     .tq-g-barra[data-tono="coral"] span { background: var(--g-coral); }
-    .tq-g-barra[data-tono="ambar"] span { background: var(--tq-ambar-barra, var(--g-ambar)); }
+    .tq-g-barra[data-tono="ambar"] span { background: var(--tq-falta-meta-barra, var(--tq-ambar-barra, var(--g-ambar))); }
     .tq-g-barra[data-tono="verde"] span { background: var(--g-verde); }
     .tq-g-vacio { color: var(--g-suave); text-align: center; padding: 26px 10px; }
     @media (prefers-reduced-motion: reduce) { .tq-g * { transition: none !important; animation: none !important; } }

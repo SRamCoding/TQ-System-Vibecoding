@@ -116,6 +116,19 @@ si es mejor, raya gris si es igual) y el proyectado chico y siempre gris a la de
 de dónde sale»), gris. La barra que parte del centro (`gerencia.barra-margen`) queda solo para filas de una lista por
 grupo (Margen por proyecto, por tipo de negocio, entidad o año).
 
+**En las cajas del proceso Techquk, lo que falta y lo proyectado van en el azul de la franja** (observación 21.4,
+MV-181; ahí reemplaza el ámbar y el gris de arriba). En Metas del año, Así va Techquk, Presupuesto de la empresa, Lo
+aprendido y Reglas del negocio: los números neutros (montos, porcentajes que no son pérdida) en el color normal del
+texto; lo que falta para la meta (la barra de avance y su línea, «faltan N puntos», el monto de una meta que aún no
+llega) y lo proyectado (el «al cierre» de la pieza de tendencia) en el acento de la franja; rojo solo lo negativo,
+verde la meta cumplida. Fuera de Techquk no cambia nada. **Mecanismo, uno solo:** `<html>` lleva
+`data-tq-proceso="<proceso>"` (lo pone `AcentoDeFranja` en cada pantalla) y `colores-ambiente` define
+`--tq-falta-meta`, `--tq-falta-meta-barra`, `--tq-falta-meta-fondo` y `--tq-proyectado`: ámbar y gris por defecto, el
+acento (`--tq-acento-franja`) en `html[data-tq-proceso="techquk"]`. El estilo de Gerencia (`tq-g`) ya apunta su
+`--g-ambar` (texto, barra y fondo de etiqueta) a esas variables, y `gerencia.margen-tendencia` también: una vista de
+Techquk que marca `data-tono="ambar"` sale azul sin hacer nada; una vista con su propio color usa
+`var(--tq-falta-meta)` o `var(--tq-proyectado)`, nunca `--tq-ambar` ni un azul escrito a mano.
+
 ## Tableros y pantallas de resultados (MVP, observación 19.4)
 
 MV-171, validado en la maqueta de Oportunidades › Resultados. Toda pantalla de resultados o tablero usa el estilo de

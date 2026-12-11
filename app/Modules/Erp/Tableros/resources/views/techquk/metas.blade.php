@@ -7,6 +7,9 @@
     $fmt = fn (array $m, ?string $v) => $v === null ? '—' : match ($m['clave']) { 'margen' => number_format((float) $v, 1).' %', 'cobranza' => number_format((float) $v, 0).' días', default => 'S/ '.((float) $v >= 1e6 ? number_format((float) $v / 1e6, 2).' M' : ((float) $v >= 1000 ? number_format((float) $v / 1000, 0).' k' : number_format((float) $v, 0))) };
     $generales = array_values(array_filter($metas, fn ($m) => $m['general']));
     $otras = array_values(array_filter($metas, fn ($m) => ! $m['general']));
+    // Observación 21.4 (MV-181): «faltan N puntos» del margen va en el color de lo que falta (el azul de la franja en
+    // Techquk, por `--tq-falta-meta`); «meta alcanzada», en verde.
+    $tonoNota = fn (array $m): string => $m['clave'] !== 'margen' ? $m['tono'] : (! $m['medible'] || $m['actual'] === null || $m['meta'] === null ? '' : ((float) $m['actual'] < (float) $m['meta'] ? 'ambar' : 'verde'));
 @endphp
 <x-filament-panels::page>
     <div class="tq-g">
@@ -51,14 +54,15 @@
                         {{-- MV-176: hoy grande con su color, la flecha de tendencia y el proyectado chico y gris; sin barra. --}}
                         <span class="grande">@include('nucleo::filament.gerencia.margen-tendencia', ['hoy' => $m['hoy'] ?? null, 'final' => $m['actual'], 'meta' => $m['meta']])<span>hoy → al cierre</span></span>
                     @else
-                    <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
+                    {{-- MV-181: el monto de la meta general, neutro (color del texto) salvo pérdida o meta cumplida. --}}
+                    <span class="grande"><b class="tq-g-num" data-tono="{{ $m['tono'] === 'ambar' ? '' : $m['tono'] }}">{{ $fmt($m, $m['actual']) }}</b><span>{{ $m['clave'] === 'cobranza' ? 'promedio real' : ($m['clave'] === 'margen' ? 'al cierre, proyectado' : 'vendido a hoy') }}</span></span>
                     @endif
                     {{-- MV-176: la meta de margen ya no lleva barra (ni la del centro de MV-170). --}}
                     @if ($m['clave'] === 'margen' && $m['medible'])
                     @else
                         <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%" title="Lo esperado a hoy"></i>@endif</span>
                     @endif
-                    <span class="tq-mt-pie"><small data-tono="{{ $m['clave'] === 'margen' ? '' : $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click.stop="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                    <span class="tq-mt-pie"><small data-tono="{{ $tonoNota($m) }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click.stop="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
                 </div>
             @endforeach
             @if ($puede)
@@ -94,7 +98,7 @@
                             @else
                                 <span class="tq-g-barra tq-mt-barra" data-tono="{{ $m['tono'] }}" style="overflow: visible"><span style="width: {{ max(1, $m['barra']) }}%"></span>@if ($m['marca'] !== null && $m['marca'] < 100)<i style="left: {{ $m['marca'] }}%"></i>@endif</span>
                             @endif
-                            <span class="tq-mt-pie"><small data-tono="{{ $m['clave'] === 'margen' ? '' : $m['tono'] }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
+                            <span class="tq-mt-pie"><small data-tono="{{ $tonoNota($m) }}">{{ $m['nota'] }}</small>@if ($puede)<button type="button" class="tq-mt-btn" wire:click="mountAction('cambiar', { id: {{ $m['id'] }} })">Cambiar</button>@endif</span>
                         </div>
                     @endforeach
                 </div>

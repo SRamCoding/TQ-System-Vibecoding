@@ -1,7 +1,7 @@
 # Ficha · Techquk, el proceso de Gerencia
 
 - **Estado:** en curso
-- **Versión:** v2 (2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
+- **Versión:** v3 (2026-12-11, observaciones-21; v2: 2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
 - **Tramo de la ruta:** ronda de cambios (observaciones-16)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-16.md` (punto 2), validado por Sebastián con una maqueta.
   Cada caja tiene además su ficha: «Margen por proyecto» (lo que era «¿Cuánto se ganó?», MV-162) en `t5-finanzas.md`, «Presupuesto de la empresa» en
@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-181** (cruza módulos) · En las cinco cajas de Techquk, lo que falta para la meta (barra de avance y su línea, «faltan N puntos», el monto de una meta que aún no llega) y lo proyectado («al cierre») van en el azul de la franja, no en ámbar ni gris; los números neutros en el color del texto; rojo solo lo negativo, verde la meta cumplida. Fuera de Techquk, igual que antes. Reemplaza aquí el ámbar de MV-158 y el gris del proyectado de MV-176.
 - **MV-176** (cruza módulos) · Las tarjetas que pueden dar negativo (margen hoy → al cierre) van sin barra: hoy grande con su color, una flecha de tendencia dibujada y el proyectado chico y gris; la nota de abajo gris con «de dónde sale» como enlace; una sola pieza. Reemplaza en las tarjetas la barra de MV-157 y MV-170.
 - **MV-170** (cruza módulos) · La barra del margen que parte del centro (MV-157) en toda tarjeta o meta de margen, sin excepción, con una sola pieza: ahora también en Metas del año (la general y las de tipo de negocio o sede) y en las barras por grupo de «Margen por proyecto».
 - **MV-162** (cruza módulos) · «¿Cuánto se ganó?» se fusiona con «Así va Techquk»: sale de las cajas y del mapa; la portada queda con las cuatro cifras del año, la caja de los próximos meses, lo que viene y la sección nueva «Margen por proyecto» (chips de vista y filtro, tarjetas, su panel con «Anotar lo aprendido»), que abre con una línea corta «Costo real S/ X · N proyectos van a perder»; tocar el margen baja a la sección; `/resultados` y los enlaces de antes llevan ahí. Reemplaza en lo que toca MV-140 y la caja de MV-138.
@@ -179,6 +180,14 @@ La portada solo lee.
 
 ## Reglas y números
 
+- **Colores de Techquk (v3, MV-181):** dentro del proceso Techquk (la pantalla lo marca en la raíz de la página con su
+  proceso), «bajo la meta» y «proyectado» toman el acento de la franja (azul noche en claro, el azul claro de
+  Estratégicos en oscuro). Ejemplos en Metas del año 2026: Ventas del año S/ 2.55 M en el color del texto, su barra y
+  «57 % de la meta · lo esperado a hoy 95 %» en azul; Margen al cierre −3.8 % en rojo con su flecha, «−15.1 %» al cierre
+  y «faltan 30.1 puntos» en azul; Software S/ 0 y su línea en azul; Videovigilancia −8.9 % en rojo y «faltan 26.9
+  puntos» en azul; Días de cobro 38 días, «se cobra a tiempo» en verde. En Mien, la misma pieza del margen sigue con el
+  ámbar y el gris.
+
 - **Barras neutras (v2, MV-161):** en las cinco cajas y la portada (el estilo compartido de Gerencia), la barra fina de
   las cifras, la barra de cada tarjeta (por ejemplo, «Alquiler y mantenimiento de local · Sede principal Valle Norte ·
   92 %», S/ 71,500.00 de S/ 78,000.00) y la barra de lo gastado por mes del panel de un rubro van en el acento de la
@@ -209,6 +218,12 @@ La portada solo lee.
 
 ## Supuestos sin confirmar
 
+- (v3, MV-181) Dentro de Techquk todo lo que el estilo de Gerencia pintaba en ámbar pasa al azul de la franja, también
+  «Cartas fianza por vencer» de «Lo que viene» (una advertencia, no una meta). La curva «La caja mes a mes» es la pieza
+  de Finanzas y conserva su ámbar de «bajo el colchón» (advertencia de caja, no una meta).
+- (v3, MV-181) El proyectado al cierre va en azul aunque sea negativo («−15.1 %»), como dice el pedido; el rojo lo
+  lleva el número de hoy.
+
 - (v2, MV-157) Sin meta de margen, la escala de la barra es ±30 %. El lado positivo bajo la meta va en ámbar (la regla
   de MV-158), aunque el punto 3 dijera verde para todo lo positivo.
 - **MV-154, la proyección:** lo que falta valorizar de cada contrato vigente (monto vigente sin IGV − lo valorizado)
@@ -237,6 +252,10 @@ La portada solo lee.
   (`anual:<cosa>:<año>`) evita repetirlo.
 
 - Las cifras se calculan al abrir la pantalla, proyecto por proyecto (sin tabla de resumen).
+
+## Cambios desde la versión anterior
+
+- **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181).
 
 ## Dónde está en el código
 

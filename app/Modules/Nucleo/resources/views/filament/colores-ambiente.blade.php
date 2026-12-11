@@ -69,6 +69,13 @@
         html:root { --success-500: color-mix(in oklch, oklch(0.723 0.219 149.579) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); --warning-500: var(--tq-ambar-barra); --danger-500: color-mix(in oklch, oklch(0.637 0.237 25.331) calc(100% - var(--tq-tinte-leve)), var(--tq-tinte)); }
     @endif
 
+    /* Observación 21.4 (MV-181): lo que falta para la meta y lo proyectado. Fuera de Techquk, ámbar (18.4) y gris
+       (20.3); en las cajas del proceso Techquk (`<html data-tq-proceso="techquk">`, AcentoDeFranja), el azul de la
+       franja. Las vistas los leen de aquí (la tarjeta gerencial: `--g-ambar` ya apunta a `--tq-falta-meta`). */
+    html:root { --tq-falta-meta: var(--tq-ambar); --tq-falta-meta-barra: var(--tq-ambar-barra); --tq-falta-meta-fondo: var(--tq-ambar-fondo); --tq-proyectado: var(--tq-texto-suave); }
+    html:root[data-tq-proceso="techquk"] { --tq-falta-meta: var(--tq-acento-franja); --tq-falta-meta-barra: var(--tq-acento-franja);
+        --tq-falta-meta-fondo: color-mix(in oklch, var(--tq-acento-franja) 14%, transparent); --tq-proyectado: var(--tq-acento-franja); }
+
     /* MV-169: una celda o etiqueta en ámbar (fondo suave y texto), para las vistas que no tienen su variable. */
     .tq-celda-ambar { background-color: var(--tq-ambar-fondo); color: var(--tq-ambar); }
 

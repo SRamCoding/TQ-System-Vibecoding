@@ -2324,3 +2324,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (todos los paneles y ventanas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.5: el encabezado y el pie de los paneles, opacos (MV-182)»
+
+### MV-181 · 2026-12-11 · En Techquk, lo que falta para la meta y lo proyectado van en el azul de la franja
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-21, punto 4) «solo en las cajas del proceso Techquk … Números neutros … en el color
+  normal del texto … Lo que falta para la meta, en el azul de la franja de Techquk … y no en ámbar … Lo proyectado, en
+  ese mismo azul … El rojo queda solo para lo negativo …; verde para la meta cumplida. Fuera de Techquk no cambia nada.»
+- **Decisión:** lo dicho, con un solo mecanismo para las cinco cajas: la raíz de la página lleva el proceso de la
+  pantalla (`data-tq-proceso`, lo pone `AcentoDeFranja`) y cuatro variables globales (`--tq-falta-meta`,
+  `--tq-falta-meta-barra`, `--tq-falta-meta-fondo`, `--tq-proyectado`) valen ámbar y gris por defecto y el acento de la
+  franja (`--tq-acento-franja`) dentro de Techquk. El estilo de Gerencia y la pieza de tendencia del margen las leen, así
+  que Presupuesto de la empresa, Lo aprendido y Reglas del negocio las heredan al marcar `data-tono="ambar"` o al usar
+  esas variables (regla en `docs/convenciones/interfaz.md`, «Qué color lleva un dato»). En Metas del año, el monto de una
+  meta general bajo la meta queda en el color del texto y «faltan N puntos» del margen va en azul. Reemplaza dentro de
+  Techquk el ámbar de lo que falta (MV-158, observación 18.4) y el gris del proyectado (MV-176).
+- **Alcance:** cruza módulos (Tableros, Finanzas, Presupuestos, Cierre, Núcleo)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.4: en Techquk, lo que falta y lo proyectado en azul (MV-181)»

@@ -6,6 +6,8 @@
     centro (MV-157, MV-170) en estas tarjetas. Una sola pieza para todas.
     Recibe `$hoy` y `$final` (porcentajes; null = sin dato), `$meta` (o null) y `$tamano` ('grande' | 'chico').
     Sin `$hoy`, muestra solo el proyectado como número principal (con el mismo color por la meta).
+    Observación 21.4 (MV-181): el «bajo la meta» lee `--tq-falta-meta` y el proyectado `--tq-proyectado`: fuera de
+    Techquk siguen ámbar y gris; dentro de las cajas del proceso Techquk, los dos en el azul de la franja.
 --}}
 @php
     $tamano ??= 'grande';
@@ -26,9 +28,9 @@
         .tq-mt[data-tamano="grande"] > b { font-size: 26px; }
         .tq-mt[data-tamano="chico"] > b { font-size: 17px; }
         .tq-mt > b[data-tono="coral"] { color: var(--mt-coral); }
-        .tq-mt > b[data-tono="ambar"] { color: var(--tq-ambar); }
+        .tq-mt > b[data-tono="ambar"] { color: var(--tq-falta-meta, var(--tq-ambar)); }
         .tq-mt > b[data-tono="verde"] { color: var(--mt-verde); }
-        .tq-mt > small { font-size: 14px; color: var(--mt-gris); font-weight: 500; }
+        .tq-mt > small { font-size: 14px; color: var(--tq-proyectado, var(--mt-gris)); font-weight: 500; }
         .tq-mt[data-tamano="chico"] > small { font-size: 12.5px; }
         .tq-mt > svg { flex: none; width: var(--mt-flecha, 18px) !important; height: var(--mt-flecha, 18px) !important; display: inline-block !important; }
         .tq-mt[data-tamano="chico"] { --mt-flecha: 14px; }

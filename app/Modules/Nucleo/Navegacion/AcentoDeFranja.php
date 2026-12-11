@@ -150,13 +150,32 @@ final class AcentoDeFranja
         $franja = $usuario === null ? null : self::deRuta($usuario, $ruta);
 
         if ($franja === null) {
-            return '<script>document.documentElement.removeAttribute("data-tq-franja")</script>';
+            return '<script>document.documentElement.removeAttribute("data-tq-franja"); document.documentElement.removeAttribute("data-tq-proceso")</script>';
         }
 
         $estacion = EstacionDeLaApariencia::para($usuario);
+        // Observación 21.4 (MV-181): `<html>` lleva también el proceso de la pantalla (`data-tq-proceso`), para que un
+        // proceso cambie el sentido de un color sin tocar los demás (en Techquk, lo que falta para la meta y lo
+        // proyectado van en el acento: `--tq-falta-meta` y `--tq-proyectado`, en colores-ambiente).
+        $proceso = self::procesoDeRuta($usuario, $ruta);
+        $marcaProceso = $proceso === null
+            ? 'document.documentElement.removeAttribute("data-tq-proceso")'
+            : 'document.documentElement.dataset.tqProceso = '.json_encode($proceso);
 
         return '<style data-tq-acento>'.self::css($franja, $estacion).'</style>'
-            .'<script>document.documentElement.dataset.tqFranja = '.json_encode($franja->value).'</script>';
+            .'<script>document.documentElement.dataset.tqFranja = '.json_encode($franja->value).'; '.$marcaProceso.'</script>';
+    }
+
+    /** MV-181: la clave del proceso de la pantalla (techquk, finanzas…), o null fuera de un proceso. */
+    public static function procesoDeRuta(User $usuario, string $ruta): ?string
+    {
+        $ruta = '/'.trim($ruta, '/');
+        if ($ruta === '/mien' || str_starts_with($ruta, '/mien/')) {
+            return 'mien';
+        }
+        $proceso = app(NavegacionService::class)->procesoDeRuta($usuario, $ruta);
+
+        return $proceso === null ? null : $proceso['proceso']->value;
     }
 
     /**
