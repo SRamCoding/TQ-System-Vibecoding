@@ -25,8 +25,7 @@
         @media (prefers-reduced-motion: reduce) { .tq-pp-card { transition: none; transform: none !important; } }
         .tq-pp-foto { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--gray-100); }
         .tq-pp-foto > img, .tq-pp-foto > svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .tq-pp-foto .tq-pp-estado { position: absolute; left: 0.6rem; top: 0.6rem; }
-        .tq-pp-foto .tq-pp-sem { position: absolute; right: 0.6rem; top: 0.6rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgb(255 255 255 / 0.92); font-size: 0.75rem; font-weight: 600; color: var(--gray-700); }
+        .tq-pp-foto .tq-pp-estado { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 2; }
         .tq-pp-cuerpo { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.85rem 1rem 1rem; }
         .tq-pp-cod { font-family: var(--mono-font-family, ui-monospace, monospace); font-size: 0.75rem; color: var(--gray-500); }
         .tq-pp-nom { font-weight: 600; line-height: 1.3; }
@@ -107,9 +106,8 @@
                                     {!! $t['dibujo'] !!}
                                 @endif
                                 <span class="tq-pp-estado"><x-filament::badge :color="$t['color_estado']">{{ $t['estado'] }}</x-filament::badge></span>
-                                @if ($t['semaforo'] !== null)
-                                    <span class="tq-pp-sem" data-semaforo="{{ $t['semaforo'] }}"><span class="tq-pp-punto" style="background: {{ $tono($t['semaforo']) }}"></span>Costo</span>
-                                @endif
+                                {{-- MV-174: los avisos, en cintas diagonales (las mismas reglas del filtro «Salud»). --}}
+                                @include('nucleo::filament.cintas', ['avisos' => $t['avisos']])
                             </div>
                             <div class="tq-pp-cuerpo">
                                 <span class="tq-pp-cod">{{ $t['codigo'] }}</span>

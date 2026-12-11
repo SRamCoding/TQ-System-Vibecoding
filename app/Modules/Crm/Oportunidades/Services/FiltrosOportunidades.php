@@ -13,6 +13,20 @@ final readonly class FiltrosOportunidades
     /** Atención con dato hoy. «Sin próxima acción» espera a CRM-05 y «Buena pro cerca» a su fecha (D14). */
     public const array ATENCION = ['atascadas' => 'Atascadas (pasaron su plazo)', 'cierre-vencido' => 'Cierre estimado vencido'];
 
+    /**
+     * Observación 20.1 (MV-174): los avisos de una tarjeta, en cintas sobre su portada: [texto completo, frase corta,
+     * tono]. Los dos de «Atención» salen de las mismas reglas del filtro (`PortadaOportunidades::enAtencion`); los otros,
+     * del margen previsto y de la propuesta sin respuesta que ya marca la tarjeta. Orden de gravedad: coral antes que
+     * ámbar. Un aviso nuevo se declara aquí con sus dos textos.
+     */
+    public const array AVISOS = [
+        'cierre-vencido' => ['CIERRE VENCIDO', 'VENCIDA', 'coral'],
+        'margen-negativo' => ['MARGEN NEGATIVO', 'PIERDE', 'coral'],
+        'atascadas' => ['ATASCADA', 'ATASCADA', 'ambar'],
+        'margen-bajo' => ['MARGEN BAJO', 'BAJO MARGEN', 'ambar'],
+        'sin-respuesta' => ['SIN RESPUESTA', 'SIN RESPUESTA', 'ambar'],
+    ];
+
     /** Observación 7.1: privada o licitación (pública o privada por convocatoria). */
     public const array TIPOS = ['privada' => 'Privada', 'licitacion_publica' => 'Licitación pública', 'licitacion_privada' => 'Licitación privada (convocatoria)'];
 

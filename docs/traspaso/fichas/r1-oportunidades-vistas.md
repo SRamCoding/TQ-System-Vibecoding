@@ -1,7 +1,7 @@
 # Ficha · Las vistas de Oportunidades
 
 - **Estado:** en curso (ronda de cambios; espera su «así me gusta»)
-- **Versión:** v14 (observaciones-19: Resultados más elegante, MV-171)
+- **Versión:** v15 (observaciones-20: avisos en cintas sobre la portada, MV-174; v14: Resultados más elegante, MV-171)
 - **Tramo de la ruta:** observaciones de Sebastián, quinta tanda
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-5.md` (puntos 3, 4 y 6) y sus lienzos copiados en
   `docs/vibe/pedidos/lienzos/` (`embudo/`, `linea-de-tiempo/`); las vistas del repo original (planes 2.21b a 2.21d).
@@ -15,6 +15,7 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 
 ## Decisiones de Sebastián
 
+- **MV-174** (cruza módulos) · Los avisos de la tarjeta (cierre vencido, margen negativo, atascada, margen bajo, sin respuesta) en cintas diagonales sobre su portada; detalle y textos en `op-plataforma.md`.
 - **MV-171** (cruza módulos) · Resultados con el estilo de tablero validado en maqueta (tarjetas sin borde, cifras con título chico y número grande, montos «S/ 6.40 M» / «S/ 685k», periodo segmentado, dona en tonos de la franja con el total al centro, tabla sin rayas con «Precio frente al nuestro», metas con barra de 6 px y marca de meta hasta 120 % y el resumen del equipo, pronóstico con barras angostas y contorno); la mascota en un lugar fijo; el estilo, regla para todos los tableros. Reemplaza la torta en colores de MV-113.
 - **MV-113** (ficha) · «¿Por qué perdemos?» en torta (dona) con leyenda al lado; se mantienen los ocho motivos.
 
@@ -220,6 +221,7 @@ misma lista, y un filtro **TIPO** separa lo privado de las licitaciones.
 
 ## Cambios desde la versión anterior
 
+- **v15** (MV-174): cintas diagonales con los avisos sobre la portada de cada tarjeta de Mis oportunidades.
 - **v14** (MV-171): Resultados y la fila de cifras con el estilo de tablero; montos en un solo formato; la torta pasa a dona en tonos de la franja.
 - **v13** (MV-113): «¿Por qué perdemos?» pasa de barras a torta con leyenda. Demo: las perdidas del trimestre dan cuatro porciones (Precio 4, Plazo 1, Experiencia 1, Sin presupuesto 1). Revisada en claro y oscuro.
 

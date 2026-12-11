@@ -19,6 +19,12 @@ interface FiltroSalud
     /** `danger` o `warning`: el punto de color junto a la opción. */
     public function tono(): string;
 
+    /** Observación 20.1 (MV-174): el texto de su cinta sobre la portada, completo y en mayúsculas («COSTO EN RIESGO»). */
+    public function cinta(): string;
+
+    /** Y su frase corta («SOBRECOSTO»), la que usa cuando la tarjeta lleva dos o tres cintas. */
+    public function cintaCorta(): string;
+
     public function exigeCostos(): bool;
 
     /** El permiso del módulo que da el dato, además de ver costos (el mismo que piden sus tarjetas), o null. */

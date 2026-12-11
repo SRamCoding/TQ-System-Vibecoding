@@ -21,6 +21,16 @@ final class FiltroPartidasExcedidas implements FiltroSalud
         return 'Con partidas excedidas';
     }
 
+    public function cinta(): string
+    {
+        return 'PARTIDAS EXCEDIDAS';
+    }
+
+    public function cintaCorta(): string
+    {
+        return 'EXCEDIDO';
+    }
+
     public function tono(): string
     {
         return 'warning';

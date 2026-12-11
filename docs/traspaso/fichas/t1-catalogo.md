@@ -11,6 +11,9 @@
 
 ## Qué hace
 
+> Las familias del catálogo (filtro, panel «Familias», «Crear subfamilia»; observación 19.7, MV-172) tienen su
+> ficha aparte: `r1-familias-catalogo.md`.
+
 Es la lista de lo que vende Techquk, la misma que usan cotizaciones, presupuestos, compras y almacén («casi nadie lo
 abre y todo el mundo lo usa»). Cada ítem tiene familia, unidad, marca, modelo, código del Estado (CUBSO) y un precio
 referencial con su costo y su margen objetivo. Los precios no se sobrescriben: cada cambio crea un registro con su

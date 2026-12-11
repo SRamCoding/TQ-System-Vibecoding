@@ -134,6 +134,13 @@ pantalla tiene una lista debajo con un filtro en la dirección: lleva a la lista
 cierra. El detalle sale del mismo cálculo que la cifra, en el servicio del módulo (`DesgloseCifras*`). **Una cifra nueva
 siempre trae su detalle.** No se abre un panel sobre otro panel.
 
+## Avisos de una tarjeta con portada (MVP, observación 20.1)
+
+MV-174. Los avisos de una tarjeta con portada (dibujo o foto arriba) van en **cinta diagonal** sobre la portada, nunca
+en pastillas ni puntos: pieza única `nucleo::filament.cintas`, con los colores de «Qué color lleva un dato» (coral:
+pérdida o vencido; ámbar: atención). Cada aviso declara su texto completo y su frase corta (una o dos palabras) donde se
+registra su regla, y la cinta sale de la misma regla que el filtro de la pantalla.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

@@ -21,6 +21,16 @@ final class FiltroJefeInactivo implements FiltroSalud
         return 'Jefe inactivo';
     }
 
+    public function cinta(): string
+    {
+        return 'JEFE INACTIVO';
+    }
+
+    public function cintaCorta(): string
+    {
+        return 'SIN JEFE';
+    }
+
     public function tono(): string
     {
         return 'warning';

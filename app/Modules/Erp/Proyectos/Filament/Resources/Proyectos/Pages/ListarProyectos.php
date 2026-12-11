@@ -9,14 +9,12 @@ use App\Modules\Erp\Proyectos\Filament\Portada\DibujoProyecto;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\ProyectoResource;
 use App\Modules\Erp\Proyectos\Filament\SelectoresProyecto;
 use App\Modules\Erp\Proyectos\Models\Proyecto;
-use App\Modules\Erp\Proyectos\Resumen\SemaforoDeCosto;
 use App\Modules\Erp\Proyectos\Services\FiltrosPortada;
 use App\Modules\Erp\Proyectos\Services\FotoProyectoService;
 use App\Modules\Erp\Proyectos\Services\PortadaProyectos;
 use App\Modules\Erp\Proyectos\Services\ResumenProyecto;
 use App\Modules\Erp\Proyectos\Tablero\TarjetaPlazo;
 use App\Modules\Nucleo\Filament\AccionFilament;
-use App\Modules\Nucleo\Seguridad\GrupoSensible;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Notifications\Notification;
@@ -113,12 +111,12 @@ final class ListarProyectos extends Page
         /** @var Paginator<int, Proyecto> $pagina */
         $pagina = $portada->ordenar($portada->filtrar($filtros, $usuario, saludes: $saludes)->with(['estado', 'jefe:id,name']), $filtros->orden)->paginate(self::POR_PAGINA);
         $ids = array_map(fn (Proyecto $p): int => $p->id, $pagina->items());
-        $veCostos = $usuario?->can(GrupoSensible::Costos->permiso()) ?? false;
-        $tonos = $veCostos ? app(SemaforoDeCosto::class)->tonos($ids, $usuario) : [];
+        // MV-174: los avisos de cada tarjeta, en cintas sobre su portada (reemplaza la pastilla «● Costo»).
+        $avisos = $portada->avisosDe($ids, $saludes, $usuario);
 
         return [
             'pagina' => $pagina,
-            'tarjetas' => array_map(fn (Proyecto $p): array => self::tarjeta($p, $tonos[$p->id] ?? null), $pagina->items()),
+            'tarjetas' => array_map(fn (Proyecto $p): array => self::tarjeta($p, $avisos[$p->id] ?? []), $pagina->items()),
             'opciones' => $portada->opciones($filtros, $usuario, $saludes),
             'ordenes' => FiltrosPortada::ORDENES,
             'total' => Proyecto::query()->count(),
@@ -131,7 +129,8 @@ final class ListarProyectos extends Page
     }
 
     /** @return array<string, mixed> lo que dibuja una tarjeta */
-    private static function tarjeta(Proyecto $proyecto, ?string $semaforo): array
+    /** @param  list<array{texto: string, corto: string, tono: string}>  $avisos */
+    private static function tarjeta(Proyecto $proyecto, array $avisos): array
     {
         $abierto = in_array($proyecto->estado->codigo, DefinicionProyecto::ACEPTAN_COSTOS, true);
         $plazo = TarjetaPlazo::plazo($proyecto);
@@ -154,7 +153,7 @@ final class ListarProyectos extends Page
                 default => 'Faltan '.$plazo['dias'].' '.($plazo['dias'] === 1 ? 'día' : 'días'),
             },
             'tono_dias' => $abierto ? $plazo['tono'] : null,
-            'semaforo' => $semaforo,
+            'avisos' => $avisos,
         ];
     }
 

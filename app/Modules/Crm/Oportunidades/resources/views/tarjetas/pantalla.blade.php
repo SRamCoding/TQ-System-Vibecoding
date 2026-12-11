@@ -58,8 +58,8 @@
         html.tq-sin-animaciones .tq-op-card { transition: none; transform: none !important; }
         .tq-op-foto { position: relative; aspect-ratio: 16 / 6; overflow: hidden; background: var(--gray-100); }
         .tq-op-foto > img, .tq-op-foto > svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .tq-op-foto .tq-op-linea { position: absolute; left: 0.6rem; bottom: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 9999px; background: rgb(255 255 255 / 0.9); font-size: 0.75rem; font-weight: 600; color: var(--gray-700); }
-        .tq-op-foto .tq-op-etapa { position: absolute; right: 0.6rem; top: 0.6rem; }
+        .tq-op-foto .tq-op-linea { z-index: 2; position: absolute; left: 0.6rem; bottom: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 9999px; background: rgb(255 255 255 / 0.9); font-size: 0.75rem; font-weight: 600; color: var(--gray-700); }
+        .tq-op-foto .tq-op-etapa { position: absolute; right: 0.6rem; top: 0.6rem; z-index: 2; }
         .tq-op-tope { display: flex; gap: 0.75rem; align-items: center; padding: 0.85rem 1rem 0.25rem; }
         .tq-op-anillo { position: relative; flex: none; width: 3.25rem; height: 3.25rem; }
         .tq-op-anillo svg { width: 100%; height: 100%; }
@@ -200,6 +200,8 @@
                             @else
                                 {!! $t['dibujo'] !!}
                             @endif
+                            {{-- MV-174: los avisos de la tarjeta, en cintas diagonales sobre la portada. --}}
+                            @include('nucleo::filament.cintas', ['avisos' => $t['avisos']])
                             <span class="tq-op-linea">{{ $t['linea'] }}</span>
                             <span class="tq-op-etapa"><x-filament::badge :color="match ($t['codigo_estado']) { 'ganada' => 'success', 'perdida' => 'danger', default => 'morado' }">{{ $t['estado'] }}</x-filament::badge></span>
                         </span>

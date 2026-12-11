@@ -251,6 +251,23 @@ final readonly class PortadaOportunidades
     }
 
     /**
+     * Observación 20.1 (MV-174): qué oportunidades de la lista caen en cada aviso de «Atención» (las mismas reglas del
+     * filtro).
+     *
+     * @param  list<int>  $ids
+     * @return array<string, list<int>> clave de `FiltrosOportunidades::ATENCION` => ids
+     */
+    public function atencionDe(array $ids): array
+    {
+        $de = [];
+        foreach (array_keys(FiltrosOportunidades::ATENCION) as $clave) {
+            $de[$clave] = $this->enAtencion(Oportunidad::query()->whereIn('oportunidades.id', $ids), $clave)->pluck('oportunidades.id')->map(fn ($i): int => (int) $i)->all();
+        }
+
+        return $de;
+    }
+
+    /**
      * @param  Builder<Oportunidad>  $consulta
      * @return Builder<Oportunidad>
      */

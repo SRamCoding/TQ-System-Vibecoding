@@ -178,6 +178,7 @@ final class TarjetasOportunidades extends Page
         $ids = array_map(fn (Oportunidad $o): int => $o->id, $oportunidades);
         $margenes = $portada->margenes($ids);
         $sinRespuesta = $portada->propuestasSinRespuesta($ids);
+        $atencion = $portada->atencionDe($ids);
 
         return [
             'pagina' => $pagina,
@@ -185,7 +186,8 @@ final class TarjetasOportunidades extends Page
             'puedeLeads' => LeadResource::puede(LeadsService::PERMISO_GESTIONAR),
             'puedeLicitaciones' => LicitacionResource::puede(LicitacionesService::PERMISO_GESTIONAR),
             'tarjetas' => array_map(fn (Oportunidad $o): array => [...self::tarjeta($o, $cuentas[$o->cuenta_id] ?? '—', $lineas->get($o->linea_solucion_id)), 'plazo' => in_array($o->estado->codigo, ['ganada', 'perdida'], true) ? null : self::plazo($licitaciones[$o->id]['hito'] ?? null), 'licitacion' => isset($licitaciones[$o->id]),
-                'margen' => $o->estado->codigo === 'perdida' ? null : self::margen($margenes[$o->id] ?? null), 'sinRespuesta' => $sinRespuesta[$o->id] ?? null], $oportunidades),
+                'margen' => $o->estado->codigo === 'perdida' ? null : self::margen($margenes[$o->id] ?? null), 'sinRespuesta' => $sinRespuesta[$o->id] ?? null,
+                'avisos' => self::avisos($o->id, $atencion, $o->estado->codigo === 'perdida' ? null : self::margen($margenes[$o->id] ?? null), $sinRespuesta[$o->id] ?? null)], $oportunidades),
             'opciones' => $portada->opcionesVitrina($filtros),
             'ordenes' => FiltrosOportunidades::ORDENES,
             'conFiltros' => $this->buscar !== '' || $this->atencion !== [] || $this->etapas !== [] || $this->ejecutivos !== [] || $this->lineas !== [] || $this->clientes !== [] || $this->tipos !== [],
@@ -224,6 +226,26 @@ final class TarjetasOportunidades extends Page
      * @param  array{porcentaje: ?string, monto: string, minimo: string, porAprobar: bool, cotizacion: string}|null  $m
      * @return array{texto: string, tono: string, titulo: string}
      */
+    /**
+     * MV-174: los avisos de la tarjeta para sus cintas, de más grave a menos (los textos, en `FiltrosOportunidades::AVISOS`).
+     *
+     * @param  array<string, list<int>>  $atencion
+     * @param  ?array{tono: string}  $margen
+     * @return list<array{texto: string, corto: string, tono: string}>
+     */
+    private static function avisos(int $id, array $atencion, ?array $margen, mixed $sinRespuesta): array
+    {
+        $claves = array_filter([
+            'cierre-vencido' => in_array($id, $atencion['cierre-vencido'] ?? [], true),
+            'margen-negativo' => ($margen['tono'] ?? null) === 'coral',
+            'atascadas' => in_array($id, $atencion['atascadas'] ?? [], true),
+            'margen-bajo' => ($margen['tono'] ?? null) === 'ambar',
+            'sin-respuesta' => $sinRespuesta !== null,
+        ]);
+
+        return array_values(array_map(fn (string $c): array => ['texto' => FiltrosOportunidades::AVISOS[$c][0], 'corto' => FiltrosOportunidades::AVISOS[$c][1], 'tono' => FiltrosOportunidades::AVISOS[$c][2]], array_keys($claves)));
+    }
+
     private static function margen(?array $m): array
     {
         if ($m === null || $m['porcentaje'] === null) {

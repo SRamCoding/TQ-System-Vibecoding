@@ -145,6 +145,29 @@ final readonly class PortadaProyectos
     }
 
     /**
+     * Observación 20.1 (MV-174): los avisos de cada proyecto para sus cintas, de las mismas reglas del filtro «Salud»:
+     * lo que marca la cinta es exactamente lo que filtra. Un aviso nuevo registrado trae su cinta solo. Ordenados de más
+     * grave a menos (los `danger` antes que los `warning`, y en el orden en que se registraron).
+     *
+     * @param  list<int>  $ids
+     * @param  array<string, list<int>>  $saludes  de `saludes()`
+     * @return array<int, list<array{texto: string, corto: string, tono: string}>>
+     */
+    public function avisosDe(array $ids, array $saludes, ?User $usuario): array
+    {
+        $filtros = app(RegistroFiltrosSalud::class)->para($usuario);
+        uasort($filtros, fn (FiltroSalud $a, FiltroSalud $b): int => ($a->tono() === 'danger' ? 0 : 1) <=> ($b->tono() === 'danger' ? 0 : 1));
+        $avisos = array_fill_keys($ids, []);
+        foreach ($filtros as $clave => $filtro) {
+            foreach (array_intersect($ids, $saludes[$clave] ?? []) as $id) {
+                $avisos[$id][] = ['texto' => $filtro->cinta(), 'corto' => $filtro->cintaCorta(), 'tono' => $filtro->tono() === 'danger' ? 'coral' : 'ambar'];
+            }
+        }
+
+        return $avisos;
+    }
+
+    /**
      * @param  Builder<Proyecto>  $consulta
      * @return Builder<Proyecto>
      */

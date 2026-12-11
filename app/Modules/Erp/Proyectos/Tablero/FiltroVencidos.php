@@ -25,6 +25,16 @@ final class FiltroVencidos implements FiltroSalud
         return 'Plazo vencido';
     }
 
+    public function cinta(): string
+    {
+        return 'PLAZO VENCIDO';
+    }
+
+    public function cintaCorta(): string
+    {
+        return 'VENCIDO';
+    }
+
     public function tono(): string
     {
         return 'danger';

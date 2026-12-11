@@ -1,7 +1,7 @@
 # Ficha · Reglas de la plataforma
 
 - **Estado:** en curso
-- **Versión:** v4 (2026-12-11, observaciones-19: toda cifra con su detalle, MV-173; v3: el ámbar que se ve ámbar, MV-169; v2: 2026-12-10, la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
+- **Versión:** v5 (2026-12-11, observaciones-20: avisos en cintas diagonales, MV-174; v4: toda cifra con su detalle, MV-173; v3: el ámbar que se ve ámbar, MV-169; v2: 2026-12-10, la regla del rojo, MV-158; v1: 2026-12-03, observaciones-15)
 - **Tramo de la ruta:** ronda de cambios (observaciones-15)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-15.md` (puntos 1, 3, 6 y 7) y ARCHITECTURE.md, «Interfaz».
 
@@ -13,6 +13,7 @@ buscador de arriba. Cada regla está escrita en ARCHITECTURE.md para que lo nuev
 
 ## Decisiones de Sebastián
 
+- **MV-174** (cruza módulos) · Los avisos de una tarjeta con portada van en cintas diagonales sobre la portada (coral o ámbar, en mayúsculas; varias juntas, la más grave arriba, hasta tres con «+N MÁS»; con dos o tres, la frase corta), de las mismas reglas que su filtro; cada aviso declara texto completo y frase corta; una sola pieza. Se quita la pastilla «● Costo» de Proyectos.
 - **MV-173** (cruza módulos) · Toda tarjeta de cifra se presiona y abre «De dónde sale»: cómo se calcula, lo que la compone (cada fila abre su ficha) y «Ver en la lista» con el filtro equivalente cuando hay lista. Una cifra nueva siempre trae su detalle.
 - **MV-169** (cruza módulos) · El ámbar es un dorado oscuro que se distingue del coral en tono y en luminosidad (texto en claro #7D5300, barra #D69A1E, en oscuro #F2C25B), en un solo lugar para todo el sistema, con su vigilancia.
 - **MV-158** (cruza módulos) · Rojo (coral) solo para pérdida clara de dinero (margen o resultado negativo, gastó más de lo que vendió, caja proyectada en negativo) y para lo vencido o bloqueante (entrega atrasada, certificación vencida, habilitación incompleta, factura vencida sin cobrar). Ámbar: falta o va atrasado frente a una meta o lo esperado. Verde: se cumple. Gris o texto normal: sin juicio. Regla en `docs/convenciones/interfaz.md`.
@@ -120,6 +121,22 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Reglas y números
 
+- **Cintas (v5, MV-174), pieza `nucleo::filament.cintas`.** Cruzan la portada por el medio en diagonal (−14°), dentro
+  de ella (no tapan código, título, cliente ni pie; la etiqueta de estado y la de línea quedan encima, en su esquina).
+  Una: el texto completo. Dos o tres: la frase corta, más delgadas; juntas, como mucho el 44 % del alto de la portada
+  (su grosor sale del alto de la portada). Más de tres: dos y la tercera «+N MÁS». Coral #C2532F con texto blanco;
+  ámbar de barra #D69A1E con texto #2B1D00 (AA). Orden: coral antes que ámbar.
+  - **Proyectos** (portada con dibujo o foto): los avisos del filtro «Salud» (`RegistroFiltrosSalud`; cada
+    `FiltroSalud` declara `cinta()` y `cintaCorta()`), así lo que marca la cinta es lo que filtra: Costo en riesgo
+    «COSTO EN RIESGO» / «SOBRECOSTO» (coral), Plazo vencido «PLAZO VENCIDO» / «VENCIDO» (coral), Con partidas
+    excedidas «PARTIDAS EXCEDIDAS» / «EXCEDIDO» (ámbar), Jefe inactivo «JEFE INACTIVO» / «SIN JEFE» (ámbar). Sin la
+    pastilla «● Costo».
+  - **Oportunidades › Mis oportunidades** (portada con la foto o el dibujo de la línea): Cierre estimado vencido
+    «CIERRE VENCIDO» / «VENCIDA» (coral; incluye el plazo vencido de su licitación) y Atascada «ATASCADA» (ámbar), de las
+    reglas del filtro «Atención»; Margen negativo «MARGEN NEGATIVO» / «PIERDE» (coral), Margen bajo «MARGEN BAJO» /
+    «BAJO MARGEN» (ámbar) y Sin respuesta «SIN RESPUESTA» (ámbar), de lo que ya marca la tarjeta. Los textos, en
+    `FiltrosOportunidades::AVISOS`.
+
 - **Toda cifra con su detalle (v4, MV-173).** Pantallas con sus cifras presionables (la lista completa con lo que
   explica cada una, en la decisión MV-173): Oportunidades (fila de cifras de sus cuatro vistas y los indicadores de la
   ficha), Demanda y selección, Remuneraciones, Tareo, Contratos, Presupuesto de la empresa, Subcontratos, Por pagar,
@@ -169,6 +186,10 @@ Ninguna: son reglas de presentación (el buscador solo lee).
 
 ## Supuestos sin confirmar
 
+- (v5, MV-174) Contratos y Subcontratos no tienen portada (sus tarjetas no llevan dibujo ni foto): siguen con su borde
+  lateral y su línea de aviso con ícono. Si Sebastián quiere cintas ahí, primero les hace falta una portada.
+- (v5, MV-174) En Oportunidades, además de los dos avisos de «Atención», van en cinta el margen negativo o bajo y la
+  propuesta sin respuesta, que ya marcaba la tarjeta (sus etiquetas y líneas siguen debajo, con el dato).
 - (v4, MV-173) Sin detalle a propósito: las cifras dentro de un panel o una ficha que ya es panel (sueldo, vacaciones y
   CTS del panel de la persona; panel del fondo y de la factura), las metas por tipo de negocio o sede (no hay un
   servicio por línea), los gráficos que ya muestran su desglose (¿Por qué perdemos?, Metas del trimestre, Satisfacción),

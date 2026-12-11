@@ -20,6 +20,16 @@ final class FiltroMargenEnRiesgo implements FiltroSalud
         return 'Costo en riesgo';
     }
 
+    public function cinta(): string
+    {
+        return 'COSTO EN RIESGO';
+    }
+
+    public function cintaCorta(): string
+    {
+        return 'SOBRECOSTO';
+    }
+
     public function tono(): string
     {
         return 'danger';

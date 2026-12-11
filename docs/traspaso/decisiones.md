@@ -2227,3 +2227,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (todo el sistema)
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.3: toda tarjeta de cifra abre su detalle (MV-173)»
+
+### MV-174 · 2026-12-11 · Los avisos de una tarjeta van en una cinta diagonal sobre su portada
+
+- **Ficha:** `fichas/op-plataforma.md` (y `fichas/r1-oportunidades-vistas.md`; regla en `docs/convenciones/interfaz.md`)
+- **Dijo Sebastián:** (observaciones-20, punto 1) «Cuando una tarjeta cae en una de esas condiciones, su portada lleva
+  una cinta en diagonal que la cruza por el medio, como un sello, con el nombre de la condición en mayúsculas …» «Si
+  tiene más de una, aparecen todas … la más grave arriba … Hasta tres a la vista; si hay más, la última dice “+N más”.
+  Con dos o tres, cada cinta usa una frase corta …» «La cinta va solo sobre la portada …» «Se quita la pastilla “●
+  Costo”.» «La cinta sale de las mismas reglas del filtro …» «Mismo patrón en el resto del sistema: toda tarjeta con
+  portada … Un solo componente de cinta para todas; la sesión lista en la decisión dónde lo aplicó y qué avisos muestra
+  cada pantalla.» «Regla …: los avisos de una tarjeta con portada van en cinta diagonal, no en pastillas ni puntos.»
+- **Decisión:** lo dicho, con la pieza `nucleo::filament.cintas`. Aplicada en: **Proyectos** (COSTO EN RIESGO /
+  SOBRECOSTO y PLAZO VENCIDO / VENCIDO en coral; PARTIDAS EXCEDIDAS / EXCEDIDO y JEFE INACTIVO / SIN JEFE en ámbar; de
+  `RegistroFiltrosSalud`) y **Oportunidades › Mis oportunidades** (CIERRE VENCIDO / VENCIDA y MARGEN NEGATIVO / PIERDE
+  en coral; ATASCADA, MARGEN BAJO / BAJO MARGEN y SIN RESPUESTA en ámbar). Contratos y Subcontratos no tienen portada:
+  quedan como están (supuesto en la ficha). Reemplaza la pastilla «● Costo» de la portada de Proyectos.
+- **Alcance:** cruza módulos (Proyectos, Presupuestos, Oportunidades)
+- **Estado:** vigente
+- **Commit:** el de «Observación 20.1: los avisos en cintas diagonales sobre la portada (MV-174)»
