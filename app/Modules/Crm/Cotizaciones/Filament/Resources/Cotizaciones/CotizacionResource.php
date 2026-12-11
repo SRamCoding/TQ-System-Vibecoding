@@ -37,7 +37,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Livewire\Component;
 
 /**
  * «Cotizaciones» (D19): la lista con su portada y sus carpetas, y la ficha de cada versión. Solo presentación: todo
@@ -110,10 +109,8 @@ final class CotizacionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            // La carpeta elegida y «Solo mías» los pone la portada (`$livewire`, el nombre que inyecta Filament).
-            ->modifyQueryUsing(fn (Builder $query, Component $livewire): Builder => $livewire instanceof ListarCotizaciones
-                ? $livewire->recortar($query->with('estado'))
-                : $query->with('estado'))
+            // Observación 20.4: la portada ya no usa esta tabla (es de tarjetas); queda para quien la reutilice.
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('estado'))
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('numero')->orderByDesc('numero_version'))
             ->columns([
                 TextColumn::make('numero')->label('Número')->fontFamily('mono')->searchable()

@@ -7,62 +7,169 @@ namespace App\Modules\Crm\Cotizaciones\Filament\Resources\Cotizaciones\Pages;
 use App\Modules\Crm\Cotizaciones\Filament\Resources\Cotizaciones\CotizacionResource;
 use App\Modules\Crm\Cotizaciones\Filament\SelectoresCotizacion;
 use App\Modules\Crm\Cotizaciones\Models\Cotizacion;
+use App\Modules\Crm\Cotizaciones\Services\FiltrosCotizaciones;
 use App\Modules\Crm\Cotizaciones\Services\PortadaCotizaciones;
 use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
+use App\Modules\Erp\Presupuestos\Filament\Resources\Presupuestos\Pages\VerPresupuesto;
+use App\Modules\Erp\Presupuestos\Services\PresupuestosService;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Portada\Facetas;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
-use Filament\Resources\Pages\ListRecords;
-use Filament\Schemas\Components\EmbeddedTable;
-use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\View;
-use Filament\Schemas\Schema;
-use Illuminate\Database\Eloquent\Builder;
+use Filament\Resources\Pages\Page;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
+use Throwable;
 
 /**
- * La portada de Cotizaciones (D19, con la convención de `interfaz.md`; desarrollador, 2026-11-12): pestañas por estado
- * con su cantidad, el aviso «Por vencer» con «Ver cuáles», la barra de carpetas Cuenta › Oportunidad › Cotización ›
- * Versión (la versión más reciente primero; en la oportunidad, también sus presupuestos), «Solo mías», la tabla y los
- * últimos cambios. Elegir una carpeta recorta la tabla sin recargar y la URL lo guarda (`?carpeta=`). «Nueva
- * cotización» se abre en el panel deslizante y elige una oportunidad abierta que ya existe (D4).
+ * La portada de Cotizaciones (observación 20.4), con el patrón de la portada de Proyectos: a la izquierda las casillas
+ * con su cantidad («Solo mías», Revisar, Estado, Cliente o entidad, Ejecutivo); arriba el buscador, «Agrupar» y
+ * «Ordenar»; tarjetas en dos columnas, una por cotización con su versión vigente. Tocar una tarjeta abre el panel de la
+ * derecha (`?ver=`) con sus versiones, el presupuesto del que sale, «Abrir versión vigente» y «Nueva versión». Todo
+ * queda en la URL. Los enlaces de antes siguen sirviendo: `?aviso=por-vencer` marca «Revisar» y `?carpeta=` pasa a su
+ * filtro (cuenta: el cliente; oportunidad o número: el buscador). Lo calcula `PortadaCotizaciones`.
  */
-final class ListarCotizaciones extends ListRecords
+final class ListarCotizaciones extends Page
 {
     protected static string $resource = CotizacionResource::class;
 
     protected static ?string $title = 'Cotizaciones';
 
-    #[Url(as: 'aviso')]
+    protected string $view = 'cotizaciones::portada.index';
+
+    #[Url(as: 'q', except: '')]
+    public string $buscar = '';
+
+    #[Url(as: 'mias', except: false)]
+    public bool $mias = false;
+
+    /** @var list<string> */
+    #[Url(as: 'revisar', except: [])]
+    public array $revisar = [];
+
+    /** @var list<string> */
+    #[Url(as: 'estado', except: [])]
+    public array $estados = [];
+
+    /** @var list<int|string> */
+    #[Url(as: 'cliente', except: [])]
+    public array $clientes = [];
+
+    /** @var list<int|string> */
+    #[Url(as: 'ejecutivo', except: [])]
+    public array $ejecutivos = [];
+
+    #[Url(as: 'agrupar', except: 'sin')]
+    public string $agrupar = 'sin';
+
+    #[Url(as: 'orden', except: 'recientes')]
+    public string $orden = 'recientes';
+
+    /** La cotización (su versión vigente) abierta en el panel; nula, cerrado. */
+    #[Url(as: 'ver', except: null)]
+    public ?int $ver = null;
+
+    /** Enlaces de antes: `?aviso=` y `?carpeta=` se traducen al abrir y se quitan de la URL. */
+    #[Url(as: 'aviso', except: null)]
     public ?string $aviso = null;
 
-    /** «cuenta:12», «oportunidad:34» o «numero:COT-2026-0001»; nulo, todas. */
-    #[Url]
+    #[Url(as: 'carpeta', except: null)]
     public ?string $carpeta = null;
 
-    #[Url(as: 'mias')]
-    public bool $soloMias = false;
-
-    /**
-     * Calculados al abrir y al presionar «Ver cuáles».
-     *
-     * @var array<string, int>
-     */
+    /** La oportunidad que traía la carpeta: «Nueva cotización» la trae elegida. */
     #[Locked]
-    public array $avisos = [];
+    public ?int $oportunidadElegida = null;
 
     public function mount(): void
     {
-        parent::mount();
-
-        if (in_array($this->aviso, PortadaCotizaciones::AVISOS, true)) {
-            $this->tableFilters['revisar']['value'] = $this->aviso;
+        if (in_array($this->aviso, PortadaCotizaciones::AVISOS, true) && ! in_array($this->aviso, $this->revisar, true)) {
+            $this->revisar[] = $this->aviso;
         }
 
-        $this->carpeta = self::carpetaValida($this->carpeta);
-        $this->avisos = app(PortadaCotizaciones::class)->avisos();
+        [$tipo, $valor] = array_pad(explode(':', (string) $this->carpeta, 2), 2, '');
+
+        match (true) {
+            $tipo === 'cuenta' && ctype_digit($valor) => $this->clientes = [(int) $valor],
+            $tipo === 'oportunidad' && ctype_digit($valor) => $this->desdeOportunidad((int) $valor),
+            $tipo === 'numero' && preg_match('/^[A-Z0-9 ·-]{1,40}$/u', $valor) === 1 => $this->buscar = $valor,
+            default => null,
+        };
+
+        $this->aviso = null;
+        $this->carpeta = null;
+    }
+
+    public function abrir(int $cotizacionId): void
+    {
+        $this->ver = $cotizacionId;
+    }
+
+    public function cerrar(): void
+    {
+        $anterior = $this->ver;
+        $this->ver = null;
+
+        if ($anterior !== null) {
+            $this->js('document.querySelector('.json_encode('[data-tarjeta="'.$anterior.'"]').')?.focus()');
+        }
+    }
+
+    public function quitarFiltros(): void
+    {
+        $this->reset('buscar', 'mias', 'revisar', 'estados', 'clientes', 'ejecutivos');
+    }
+
+    public function filtros(): FiltrosCotizaciones
+    {
+        return new FiltrosCotizaciones(
+            texto: $this->buscar,
+            mias: $this->mias,
+            revisar: array_values(array_intersect(array_map(strval(...), $this->revisar), array_keys(PortadaCotizaciones::REVISAR))),
+            estados: array_values(array_intersect(array_map(strval(...), $this->estados), array_keys(PortadaCotizaciones::ESTADOS))),
+            clientes: array_map(intval(...), $this->clientes),
+            ejecutivos: array_map(intval(...), $this->ejecutivos),
+        );
+    }
+
+    /** @return array<string, mixed> */
+    protected function getViewData(): array
+    {
+        $portada = app(PortadaCotizaciones::class);
+        $usuarioId = CotizacionResource::usuario()?->id;
+        $filtros = $this->filtros();
+        $fichas = $portada->fichas();
+        $filtradas = Facetas::filtrar($fichas, $portada->predicados($filtros, $usuarioId));
+        $opciones = $portada->opciones($fichas, $filtros, $usuarioId);
+        $n = count($filtradas);
+
+        return [
+            'portada' => [
+                'solo' => ['propiedad' => 'mias', 'etiqueta' => 'Solo mías', 'cantidad' => $opciones['mias']],
+                'grupos' => [
+                    ['propiedad' => 'revisar', 'titulo' => 'Revisar', 'opciones' => $opciones['revisar']],
+                    ['propiedad' => 'estados', 'titulo' => 'Estado', 'opciones' => $opciones['estados']],
+                    ['propiedad' => 'clientes', 'titulo' => 'Cliente o entidad', 'opciones' => $opciones['clientes'], 'limite' => 4],
+                    ['propiedad' => 'ejecutivos', 'titulo' => 'Ejecutivo', 'opciones' => $opciones['ejecutivos']],
+                ],
+                'buscador' => 'Buscar por código, oportunidad o cliente…',
+                'agrupaciones' => PortadaCotizaciones::AGRUPAR,
+                'ordenes' => PortadaCotizaciones::ORDENES,
+                'resumen' => $n.' '.($n === 1 ? 'cotización' : 'cotizaciones').' · la versión vigente de cada una',
+                'secciones' => array_map(fn (array $s): array => [
+                    'titulo' => $s['titulo'],
+                    'tarjetas' => array_map(PortadaCotizaciones::tarjeta(...), $s['fichas']),
+                ], $portada->secciones($filtradas, $this->orden, $this->agrupar)),
+                'conFiltros' => $this->buscar !== '' || $this->mias || $this->revisar !== [] || $this->estados !== [] || $this->clientes !== [] || $this->ejecutivos !== [],
+                'vacio' => $fichas === [] ? 'Todavía no hay cotizaciones' : 'Ninguna cotización cumple los filtros',
+                'abierta' => $this->ver,
+                'panel' => $this->ver === null ? null : $this->panel($this->ver),
+            ],
+            'cambios' => array_map(fn (array $c): array => [
+                ...$c,
+                'url' => $c['cotizacion_id'] === null ? null : VerCotizacion::getUrl(['record' => $c['cotizacion_id']]),
+            ], $portada->ultimosCambios()),
+        ];
     }
 
     /** @return list<Action> */
@@ -80,116 +187,79 @@ final class ListarCotizaciones extends ListRecords
                 'contacto_id' => fn () => SelectoresCotizacion::contacto(),
             ])
                 ->name('nueva')->label('Nueva cotización')->icon('heroicon-o-plus')->slideOver()
-                ->fillForm(fn (): array => ['oportunidad_id' => $this->oportunidadDeLaCarpeta()]),
+                ->fillForm(fn (): array => ['oportunidad_id' => $this->oportunidadElegida]),
         ];
     }
 
-    /** @return array<string, Tab> */
-    public function getTabs(): array
+    /** «Nueva versión» del panel: sale de la última versión de la cotización abierta (la misma acción que su ficha). */
+    public function nuevaVersionAction(): Action
     {
-        $portada = app(PortadaCotizaciones::class);
-        $pestanas = [];
-
-        foreach (PortadaCotizaciones::PESTANAS as $clave) {
-            $pestanas[$clave] = Tab::make(PortadaCotizaciones::NOMBRES[$clave])
-                ->badge(fn (): int => $portada->enPestana($this->recortar(Cotizacion::query()), $clave)->count())
-                ->modifyQueryUsing(fn (Builder $query): Builder => $portada->enPestana($query, $clave));
-        }
-
-        return $pestanas;
+        return AccionFilament::desde('crm.cotizaciones.nueva-version-cotizacion', fn (): array => ['cotizacion_id' => $this->panel((int) $this->ver)['salidaVersionNueva'] ?? 0], function (mixed $nueva): void {
+            if ($nueva instanceof Cotizacion) {
+                Notification::make()->success()->title("Versión {$nueva->numero_version} creada, en borrador.")->send();
+                $this->redirect(VerCotizacion::getUrl(['record' => $nueva]), navigate: true);
+            }
+        })->name('nuevaVersion')->label('Nueva versión')->icon('heroicon-o-document-duplicate')->color('gray')->slideOver();
     }
 
     /**
-     * Lo que la carpeta y «Solo mías» dejan ver: lo usan la tabla, las cantidades de las pestañas y las carpetas.
+     * El panel de la cotización abierta, listo para la vista; nulo si ya no existe.
      *
-     * @param  Builder<Cotizacion>  $query
-     * @return Builder<Cotizacion>
+     * @return array<string, mixed>|null
      */
-    public function recortar(Builder $query): Builder
+    private function panel(int $cotizacionId): ?array
     {
-        if ($this->soloMias) {
-            $usuario = CotizacionResource::usuario();
-            $query->whereIn('cotizaciones.oportunidad_id', $usuario === null ? [] : app(OportunidadesService::class)->idsDelEjecutivo($usuario->id));
+        $datos = once(fn (): ?array => app(PortadaCotizaciones::class)->panel($cotizacionId));
+
+        if ($datos === null) {
+            return null;
         }
 
-        [$tipo, $valor] = array_pad(explode(':', (string) $this->carpeta, 2), 2, '');
+        $f = $datos['ficha'];
+        $tarjeta = PortadaCotizaciones::tarjeta($f);
+        $vinculo = ['texto' => 'Armada con líneas libres, sin presupuesto enlazado.', 'enlace' => null];
 
-        return match ($tipo) {
-            'cuenta' => $query->where('cotizaciones.cuenta_id', (int) $valor),
-            'oportunidad' => $query->where('cotizaciones.oportunidad_id', (int) $valor),
-            'numero' => $query->where('cotizaciones.numero', $valor),
-            default => $query,
-        };
+        if ($f['presupuestoId'] !== null) {
+            try {
+                $p = app(PresupuestosService::class)->resumen((int) $f['presupuestoId']);
+                $vinculo = ['texto' => 'Sale del presupuesto', 'enlace' => ['texto' => PortadaCotizaciones::corto($p->numero)." v{$p->numeroVersion}", 'url' => VerPresupuesto::getUrl(['record' => $p->id])]];
+            } catch (Throwable) {
+                // El presupuesto ya no está: el recuadro dice lo de las líneas.
+            }
+        }
+
+        return [
+            'id' => $f['id'],
+            'arriba' => $tarjeta['arriba'],
+            'nombre' => $f['oportunidadNombre'],
+            'cliente' => $f['cliente'],
+            'responsable' => 'Ejecutivo: '.$f['ejecutivo'],
+            'monto' => $tarjeta['monto'],
+            'chip' => $tarjeta['chip'],
+            'nota' => $tarjeta['nota'],
+            'desglose' => [],
+            'versiones' => array_map(fn (array $v): array => [
+                'etiqueta' => "v{$v['version']} · {$v['estado']}",
+                'fecha' => $v['fecha']?->format('d/m/Y'),
+                'monto' => $f['moneda'].' '.number_format((float) $v['total'], 2),
+                'motivo' => $v['motivo'],
+                'vigente' => $v['vigente'],
+                'url' => VerCotizacion::getUrl(['record' => $v['id']]),
+            ], $datos['versiones']),
+            'vinculo' => $vinculo,
+            'abrir' => ['texto' => 'Abrir versión vigente', 'url' => VerCotizacion::getUrl(['record' => $f['id']])],
+            'nuevaVersion' => $datos['salidaVersionNueva'] !== null,
+        ];
     }
 
-    /** Elige una carpeta (o la quita con null), sin recargar. */
-    public function verCarpeta(?string $carpeta): void
+    /** `?carpeta=oportunidad:34`: el buscador con su número, y «Nueva cotización» la trae elegida. */
+    private function desdeOportunidad(int $oportunidadId): void
     {
-        $this->carpeta = self::carpetaValida($carpeta);
-        $this->resetPage();
-    }
-
-    public function cambiarSoloMias(): void
-    {
-        $this->soloMias = ! $this->soloMias;
-        $this->resetPage();
-    }
-
-    /** «Ver cuáles» de un aviso: pone el filtro «Revisar» (o lo quita con null), sin recargar. */
-    public function verAviso(?string $aviso): void
-    {
-        $this->tableFilters['revisar']['value'] = in_array($aviso, PortadaCotizaciones::AVISOS, true) ? $aviso : null;
-        $this->resetPage();
-        $this->avisos = app(PortadaCotizaciones::class)->avisos();
-    }
-
-    public function content(Schema $schema): Schema
-    {
-        return $schema->components([
-            Group::make([
-                View::make('cotizaciones::portada.carpetas')->viewData(fn (): array => [
-                    // Las carpetas muestran lo que dejan la pestaña, el buscador, los filtros y «Solo mías» (interfaz.md),
-                    // pero no la carpeta elegida: así se puede cambiar de carpeta sin volver atrás.
-                    'arbol' => app(PortadaCotizaciones::class)->carpetas($this->consultaSinCarpeta()),
-                    'carpeta' => $this->carpeta,
-                    'soloMias' => $this->soloMias,
-                ]),
-                Group::make([
-                    $this->getTabsContentComponent(),
-                    View::make('cotizaciones::portada.avisos')->viewData(fn (): array => ['avisos' => $this->avisos, 'filtro' => $this->tableFilters['revisar']['value'] ?? null]),
-                    EmbeddedTable::make(),
-                    View::make('nucleo::filament.parties.ultimos-cambios')->viewData(fn (): array => [
-                        'cambios' => array_map(fn (array $c): array => [
-                            ...$c,
-                            'url' => $c['cotizacion_id'] === null ? null : VerCotizacion::getUrl(['record' => $c['cotizacion_id']]),
-                        ], app(PortadaCotizaciones::class)->ultimosCambios()),
-                    ]),
-                ])->extraAttributes(['class' => 'tq-cotizaciones-principal']),
-            ])->extraAttributes(['class' => 'tq-cotizaciones-portada']),
-        ]);
-    }
-
-    /** @return Builder<Cotizacion> */
-    private function consultaSinCarpeta(): Builder
-    {
-        $carpeta = $this->carpeta;
-        $this->carpeta = null;
-
         try {
-            return $this->getFilteredTableQuery() ?? Cotizacion::query();
-        } finally {
-            $this->carpeta = $carpeta;
+            $this->buscar = app(OportunidadesService::class)->resumen($oportunidadId)->numero;
+            $this->oportunidadElegida = $oportunidadId;
+        } catch (ModelNotFoundException) {
+            // Una oportunidad que ya no está: la portada abre sin filtro.
         }
-    }
-
-    /** «+ Nueva cotización» desde la carpeta de una oportunidad la trae elegida. */
-    private function oportunidadDeLaCarpeta(): ?int
-    {
-        return str_starts_with((string) $this->carpeta, 'oportunidad:') ? (int) substr((string) $this->carpeta, 12) : null;
-    }
-
-    private static function carpetaValida(?string $carpeta): ?string
-    {
-        return $carpeta !== null && preg_match('/^(cuenta|oportunidad):\d+$|^numero:[A-Z0-9-]{1,40}$/', $carpeta) === 1 ? $carpeta : null;
     }
 }

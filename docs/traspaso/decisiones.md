@@ -2278,3 +2278,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Techquk, Mien, Finanzas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 20.3: las cifras que pueden dar negativo, con flecha de tendencia (MV-176)»
+
+### MV-177 · 2026-12-11 · Cotizaciones y Presupuestos: filtros a la izquierda y tarjetas, como Proyectos
+
+- **Ficha:** `fichas/r1-portada-cotizaciones-presupuestos.md`
+- **Dijo Sebastián:** (observaciones-20, punto 4, validado en una maqueta) «Columna de filtros a la izquierda, con
+  casillas y su cantidad …» «Arriba de las tarjetas, en una línea: el buscador …, “Agrupar” … y “Ordenar” … Debajo, una
+  línea gris …» «Tarjetas en dos columnas, sin borde, una por cotización o presupuesto, con su versión vigente …» «Clic
+  en una tarjeta: el panel lateral derecho … las versiones como línea de tiempo … un recuadro de vínculo … y los botones
+  “Abrir versión vigente” (o “Abrir presupuesto”) y “Nueva versión”. En Presupuestos, antes de las versiones, “Cómo se
+  forma el total” …» «Se quitan el árbol de carpetas de Cotizaciones … y las pestañas por estado de las dos pantallas.
+  Lo que hoy guarda la URL (`?carpeta=`, `?aviso=`, `?panel=insumos`) sigue funcionando …»
+- **Decisión:** lo dicho (reglas de estado, versión vigente y notas, en la ficha). Reemplaza el árbol «Carpetas» y las
+  pestañas por estado de las dos listas.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 20.4: Cotizaciones y Presupuestos con filtros y tarjetas (MV-177)»
