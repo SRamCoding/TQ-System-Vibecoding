@@ -53,7 +53,7 @@
                 @foreach ($grupos as $g)
                     <button type="button" class="tq-cg-grupo" wire:click="elegirGrupo('{{ $vista }}', @js((string) $g['grupo']))" wire:key="g-{{ $vista }}-{{ $g['grupo'] }}">
                         <span><b>{{ $g['grupo'] }}</b><small>{{ $g['n'] }} {{ $g['n'] === 1 ? 'proyecto' : 'proyectos' }} · {{ $corto($g['venta']) }}</small></span>
-                        <span class="tq-g-barra" data-tono="{{ $g['tono'] }}"><span style="width: {{ max(2, min(100, abs((float) $g['margen']) * 3)) }}%"></span></span>
+                        @include('nucleo::filament.gerencia.barra-margen', ['valor' => $g['margen'], 'meta' => $meta]) {{-- MV-170 --}}
                         <b class="tq-g-num n" data-tono="{{ $g['tono'] }}" style="text-align: right">{{ $pc($g['margen']) }}</b>
                     </button>
                 @endforeach

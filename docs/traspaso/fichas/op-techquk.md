@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-170** (cruza módulos) · La barra del margen que parte del centro (MV-157) en toda tarjeta o meta de margen, sin excepción, con una sola pieza: ahora también en Metas del año (la general y las de tipo de negocio o sede) y en las barras por grupo de «Margen por proyecto».
 - **MV-162** (cruza módulos) · «¿Cuánto se ganó?» se fusiona con «Así va Techquk»: sale de las cajas y del mapa; la portada queda con las cuatro cifras del año, la caja de los próximos meses, lo que viene y la sección nueva «Margen por proyecto» (chips de vista y filtro, tarjetas, su panel con «Anotar lo aprendido»), que abre con una línea corta «Costo real S/ X · N proyectos van a perder»; tocar el margen baja a la sección; `/resultados` y los enlaces de antes llevan ahí. Reemplaza en lo que toca MV-140 y la caja de MV-138.
 - **MV-161** (cruza módulos) · En todas las cajas de Techquk, las barras sin juicio (antes grises) van en el azul noche de Estratégicos (el acento de la franja, MV-160); solo la barra: números y porcentajes quedan en su color; las barras con juicio siguen verde, ámbar o rojo (MV-158).
 - **MV-157** (cruza módulos) · La barra de «Margen hoy → al cierre» parte del centro (0 %): negativo hacia la izquierda en rojo, positivo hacia la derecha en verde, la meta como marca fina; escala simétrica (cada extremo, el mayor entre el doble de la meta y el margen). En Mien, Así va Techquk y Resultados.
@@ -82,7 +83,9 @@ y las reglas del negocio.
     gris fina marca el 0 y otra oscura la meta, en la mitad derecha. Escala simétrica: cada extremo es el mayor entre
     el doble de la meta y el margen (meta 15 % → de −30 % a +30 %; −15.1 % llena la mitad de la mitad izquierda); sin
     meta, ±30 %. Nunca se sale. Es la misma pieza en la tarjeta del margen de Mien («Cómo va lo tuyo», Gerencia), de
-    Así va Techquk y de Resultados.
+    Así va Techquk y de Resultados. v2 (MV-170): también en Metas del año («Margen al cierre» y cada meta de margen por
+    tipo de negocio o sede, con su meta como marca) y en las barras por tipo de negocio, entidad o año de «Margen por
+    proyecto» (con la meta del año). Toda barra de margen nueva usa esta pieza (`nucleo::filament.gerencia.barra-margen`).
 - **«La caja mes a mes» (MV-154, reemplaza las seis columnas de MV-150), a todo lo ancho:** arriba «hoy en el banco
   S/ 256 k · colchón S/ 50 k», la leyenda (Real: línea continua; Esperado: azul punteada; Proyectado desde hoy: de
   puntos) y el botón **Hoy**. Si algún mes que viene queda corto, la alerta en coral, sin signos menos: «En febrero te

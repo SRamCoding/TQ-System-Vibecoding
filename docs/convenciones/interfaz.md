@@ -108,6 +108,11 @@ su propio ámbar: su variable local apunta a `--tq-ambar`. `php artisan nucleo:c
 quede a 0,12 o más del coral en oklab, con 1,4:1 o más de diferencia de luminosidad, y su texto en AA (claro 6,2:1;
 oscuro 8,5:1).
 
+**La barra de un margen parte del centro** (observaciones 18.3 y 19.6, MV-157 y MV-170): toda barra que muestra un
+margen (%) usa la pieza `nucleo::filament.gerencia.barra-margen`: el 0 al medio, negativo hacia la izquierda en coral,
+positivo hacia la derecha en verde (ámbar si está bajo la meta), la meta como marca fina, escala simétrica. Nunca una
+barra que arranca a la izquierda.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

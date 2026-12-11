@@ -2139,3 +2139,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (todo el sistema)
 - **Estado:** vigente
 - **Commit:** el de «Observación 19.5: el ámbar se distingue del rojo (MV-169)»
+
+### MV-170 · 2026-12-11 · La barra del margen parte del centro también en Metas del año
+
+- **Ficha:** `fichas/op-techquk.md` (regla en `docs/convenciones/interfaz.md`)
+- **Dijo Sebastián:** (observaciones-19, punto 6) «la misma barra del 18.3 en toda tarjeta o meta de margen del sistema,
+  sin excepción … Un solo componente para todas, para que una pantalla nueva no vuelva a la barra de antes; la sesión
+  lista en la decisión dónde la cambió.»
+- **Decisión:** la pieza `gerencia.barra-margen` (de MV-157) se usa ahora también en: Metas del año, «Margen al cierre»
+  general y cada meta de margen por tipo de negocio o sede; y «Margen por proyecto», las barras por tipo de negocio,
+  entidad y año. Ya estaba en Mien, Así va Techquk y la cifra del margen. Revisadas y sin barra de margen: las
+  tarjetas de proyecto (su barra es costo sobre lo vendido) y «¿Cuánto puedo bajar?» de la licitación (su barra es el
+  precio). Amplía MV-157.
+- **Alcance:** cruza módulos (Techquk, Finanzas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 19.6: la barra del margen parte del centro también en Metas del año (MV-170)»
