@@ -415,6 +415,19 @@ final readonly class OportunidadesService
      *
      * @param  Builder<Oportunidad>  $consulta
      */
+    /**
+     * Observación 20.2 (MV-175): la línea de solución de cada oportunidad, para que otro módulo (Proyectos) filtre por
+     * ella sin leer los modelos de Oportunidades.
+     *
+     * @param  list<int>  $oportunidadIds
+     * @return array<int, int> oportunidad => línea de solución
+     */
+    public function lineasDeSolucion(array $oportunidadIds): array
+    {
+        return $oportunidadIds === [] ? [] : Oportunidad::query()->whereKey($oportunidadIds)->whereNotNull('linea_solucion_id')
+            ->pluck('linea_solucion_id', 'id')->map(fn ($l): int => (int) $l)->all();
+    }
+
     public function embudo(Builder $consulta): EmbudoEnSoles
     {
         $local = app(ParametrosService::class)->monedaLocal();

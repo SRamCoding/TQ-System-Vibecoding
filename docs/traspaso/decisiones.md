@@ -2246,3 +2246,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Proyectos, Presupuestos, Oportunidades)
 - **Estado:** vigente
 - **Commit:** el de «Observación 20.1: los avisos en cintas diagonales sobre la portada (MV-174)»
+
+### MV-175 · 2026-12-11 · Proyectos: filtrar por línea de solución y por origen
+
+- **Ficha:** `fichas/r1-portada-proyectos.md`
+- **Dijo Sebastián:** (observaciones-20, punto 2) «un grupo nuevo de filtro “Línea de solución” en la columna de
+  filtros de Proyectos, con el mismo formato que los demás (casillas, con la cantidad de proyectos de cada línea; en
+  gris las que tienen cero), varias a la vez. La línea de cada proyecto se toma de su oportunidad por el servicio de
+  Oportunidades … Se combina con los otros filtros y con la búsqueda, y queda en la URL …» «otro grupo nuevo, “Origen”,
+  con dos casillas y su cantidad: “De contrato” … e “Interno” … Como los internos no tienen línea, al elegir una línea
+  quedan fuera solos; la línea no lleva una opción “Interno”.»
+- **Decisión:** lo dicho.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 20.2: Proyectos filtra por línea de solución y por origen (MV-175)»

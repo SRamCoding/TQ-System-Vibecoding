@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Proyectos\Services;
 
+use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Proyectos\Estados\DefinicionProyecto;
 use App\Modules\Erp\Proyectos\Models\Proyecto;
 use App\Modules\Erp\Proyectos\Resumen\FiltroSalud;
 use App\Modules\Erp\Proyectos\Resumen\RegistroFiltrosSalud;
 use App\Modules\Nucleo\Models\AuditoriaCambio;
+use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
@@ -121,6 +123,15 @@ final readonly class PortadaProyectos
             $consulta->where('proyectos.jefe_proyecto_user_id', $usuario->id ?? 0);
         }
 
+        if ($salvo !== 'lineas' && $filtros->lineas !== []) {
+            // MV-175: la línea es la de su oportunidad (los internos no tienen: quedan fuera solos).
+            $consulta->whereIn('proyectos.id', array_keys(array_filter($this->lineaPorProyecto(), fn (int $l): bool => in_array($l, array_map('intval', $filtros->lineas), true))));
+        }
+
+        if ($salvo !== 'origenes' && $filtros->origenes !== [] && count(array_intersect($filtros->origenes, ['contrato', 'interno'])) === 1) {
+            $consulta->where('proyectos.es_interno', in_array('interno', $filtros->origenes, true));
+        }
+
         if ($salvo !== 'salud' && $filtros->salud !== []) {
             $saludes ??= $this->saludes($usuario);
 
@@ -213,7 +224,30 @@ final readonly class PortadaProyectos
             $salud[$clave] = ['etiqueta' => $filtro->etiqueta(), 'cantidad' => count(array_intersect($base, $saludes[$clave] ?? [])), 'tono' => $filtro->tono()];
         }
 
-        return ['estados' => $estados, 'jefes' => $jefes, 'salud' => $salud];
+        // MV-175: líneas de solución (todas las activas y las que tenga algún proyecto) y origen, con su cantidad.
+        $lineaDe = $this->lineaPorProyecto();
+        $conLinea = array_count_values(array_values(array_intersect_key($lineaDe, array_flip($this->filtrar($filtros, $usuario, 'lineas', $saludes)->pluck('proyectos.id')->all()))));
+        $lineas = [];
+        foreach (LineaSolucion::query()->where(fn (Builder $q) => $q->where('es_activa', true)->orWhereIn('id', array_unique(array_values($lineaDe))))->orderBy('nombre')->get(['id', 'nombre']) as $l) {
+            $lineas[$l->id] = ['etiqueta' => $l->nombre, 'cantidad' => $conLinea[$l->id] ?? 0];
+        }
+        $porOrigen = $this->filtrar($filtros, $usuario, 'origenes', $saludes)->groupBy('proyectos.es_interno')->selectRaw('proyectos.es_interno as interno, count(*) as n')->pluck('n', 'interno');
+        $origenes = ['contrato' => ['etiqueta' => 'De contrato', 'cantidad' => (int) ($porOrigen[0] ?? $porOrigen[''] ?? 0)], 'interno' => ['etiqueta' => 'Interno', 'cantidad' => (int) ($porOrigen[1] ?? 0)]];
+
+        return ['estados' => $estados, 'jefes' => $jefes, 'salud' => $salud, 'lineas' => $lineas, 'origenes' => $origenes];
+    }
+
+    /**
+     * MV-175: la línea de solución de cada proyecto, la de su oportunidad (por el servicio de Oportunidades).
+     *
+     * @return array<int, int> proyecto => línea
+     */
+    public function lineaPorProyecto(): array
+    {
+        $oportunidades = Proyecto::query()->whereNotNull('oportunidad_id')->pluck('oportunidad_id', 'id')->map(fn ($o): int => (int) $o)->all();
+        $lineas = app(OportunidadesService::class)->lineasDeSolucion(array_values(array_unique($oportunidades)));
+
+        return array_filter(array_map(fn (int $o): ?int => $lineas[$o] ?? null, $oportunidades), fn (?int $l): bool => $l !== null);
     }
 
     /**

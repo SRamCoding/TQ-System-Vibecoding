@@ -22,6 +22,9 @@ final readonly class FiltrosPortada
         public array $estados = [],
         public array $jefes = [],
         public array $salud = [],
+        /** Observación 20.2 (MV-175): las líneas de solución (ids) y el origen («contrato», «interno»). */
+        public array $lineas = [],
+        public array $origenes = [],
         public bool $mios = false,
         public string $orden = 'recientes',
     ) {}

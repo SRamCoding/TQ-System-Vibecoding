@@ -57,6 +57,13 @@ final class ListarProyectos extends Page
     #[Url(as: 'salud', except: [])]
     public array $salud = [];
 
+    /** Observación 20.2 (MV-175): las líneas de solución y el origen, en la URL como los demás. */
+    #[Url(as: 'linea', except: [])]
+    public array $lineas = [];
+
+    #[Url(as: 'origen', except: [])]
+    public array $origenes = [];
+
     #[Url(as: 'mios', except: false)]
     public bool $mios = false;
 
@@ -78,14 +85,14 @@ final class ListarProyectos extends Page
 
     public function updated(string $propiedad): void
     {
-        if (in_array($propiedad, ['buscar', 'orden', 'mios'], true) || str_starts_with($propiedad, 'estados') || str_starts_with($propiedad, 'jefes') || str_starts_with($propiedad, 'salud')) {
+        if (in_array($propiedad, ['buscar', 'orden', 'mios'], true) || str_starts_with($propiedad, 'estados') || str_starts_with($propiedad, 'jefes') || str_starts_with($propiedad, 'salud') || str_starts_with($propiedad, 'lineas') || str_starts_with($propiedad, 'origenes')) {
             $this->resetPage();
         }
     }
 
     public function quitarFiltros(): void
     {
-        $this->reset('buscar', 'estados', 'jefes', 'salud', 'mios');
+        $this->reset('buscar', 'estados', 'jefes', 'salud', 'mios', 'lineas', 'origenes');
         $this->resetPage();
     }
 
@@ -96,6 +103,8 @@ final class ListarProyectos extends Page
             estados: array_map(strval(...), $this->estados),
             jefes: array_map(intval(...), $this->jefes),
             salud: array_map(strval(...), $this->salud),
+            lineas: array_map(intval(...), $this->lineas),
+            origenes: array_map(strval(...), $this->origenes),
             mios: $this->mios,
             orden: array_key_exists($this->orden, FiltrosPortada::ORDENES) ? $this->orden : 'recientes',
         );
@@ -124,7 +133,7 @@ final class ListarProyectos extends Page
                 ...$c,
                 'url' => $c['proyecto_id'] === null ? null : VerProyecto::getUrl(['record' => $c['proyecto_id']]),
             ], $portada->ultimosCambios()),
-            'conFiltros' => $this->buscar !== '' || $this->estados !== [] || $this->jefes !== [] || $this->salud !== [] || $this->mios,
+            'conFiltros' => $this->buscar !== '' || $this->estados !== [] || $this->jefes !== [] || $this->salud !== [] || $this->mios || $this->lineas !== [] || $this->origenes !== [],
         ];
     }
 
