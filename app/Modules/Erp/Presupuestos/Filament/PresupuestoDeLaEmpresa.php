@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Presupuestos\Filament;
 use App\Modules\Erp\Presupuestos\Services\DesgloseCifrasPresupuestoEmpresa;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
+use App\Modules\Nucleo\Cifras\SaldoEnTarjeta;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Iconos\Icono;
 use App\Modules\Nucleo\Iconos\SugerenciaDeIcono;
@@ -17,7 +18,6 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -25,7 +25,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
@@ -159,18 +158,60 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         $this->chip = $this->chip === $chip ? '' : $chip;
     }
 
-    /** Clic en una tarjeta: los meses del rubro (presupuesto contra gasto), sus gastos directos y sus traspasos. */
+    /**
+     * Observación 21.8 (MV-185): clic en una tarjeta, el panel de saldo del núcleo: la frase de qué pasó, las tres cifras,
+     * el mes a mes en columnas, los cinco últimos gastos (con su origen y documento) y los traspasos. Pie: «Ver gastos en
+     * la lista».
+     */
     public function lineaAction(): Action
     {
         return Action::make('linea')->slideOver()->modalWidth('2xl')
-            ->modalHeading(fn (array $arguments): string => (string) (collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0))['rubro'] ?? 'Rubro'))
-            ->modalDescription(fn (array $arguments): string => (string) (collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0))['sede'] ?? ''))
+            ->modalHeading(fn (array $arguments): string => 'Detalle del rubro')
             ->modalContent(function (array $arguments) {
+                $p = $this->panelDeLinea((int) ($arguments['id'] ?? 0));
+
+                return $p === null ? new HtmlString('<p>Ese rubro ya no está.</p>') : view('nucleo::filament.saldo.panel', ['p' => $p]);
+            })
+            ->extraModalFooterActions(fn (array $arguments): array => [
+                Action::make('verGastos')->label('Ver gastos en la lista')->color('gray')->icon('heroicon-o-list-bullet')
+                    ->action(fn () => $this->replaceMountedAction('gastos', ['id' => (int) ($arguments['id'] ?? 0)])),
+            ])
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** Todos los gastos de una línea en el año («Ver los 46» y «Ver gastos en la lista»). */
+    public function gastosAction(): Action
+    {
+        return Action::make('gastos')->slideOver()->modalWidth('2xl')
+            ->modalHeading(function (array $arguments): string {
                 $l = collect($this->servicio()->porLinea($this->anio))->firstWhere('id', (int) ($arguments['id'] ?? 0));
 
-                return $l === null ? new HtmlString('<p>Ese rubro ya no está.</p>') : view('presupuestos::empresa.panel-linea', ['l' => $l, 'gastos' => $this->servicio()->gastosDeLinea($l['id'], $this->anio), 'traspasos' => $this->servicio()->traspasosDeLinea($l['id'])]);
+                return $l === null ? 'Gastos' : "Gastos de {$l['rubro']} · {$l['sede']} · {$this->anio}";
             })
+            ->modalContent(fn (array $arguments) => view('presupuestos::empresa.gastos', ['gastos' => $this->servicio()->gastosDeLinea((int) ($arguments['id'] ?? 0), $this->anio)]))
             ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** @return array<string, mixed>|null los datos del panel de saldo de una línea */
+    private function panelDeLinea(int $id): ?array
+    {
+        $l = collect($this->servicio()->porLinea($this->anio))->firstWhere('id', $id);
+        if ($l === null) {
+            return null;
+        }
+        $ahora = Calendario::ahora();
+        $cerrado = $this->anio < (int) $ahora->format('Y');
+        $hasta = $cerrado ? 12 : ($this->anio > (int) $ahora->format('Y') ? 0 : (int) $ahora->format('n'));
+        $gastos = $this->servicio()->gastosDeLinea($id, $this->anio);
+        $conMonto = array_filter($l['meses'], fn (array $m): bool => (float) $m['presupuestado'] > 0);
+        $mensual = count($conMonto) === 12 && count(array_unique(array_column($conMonto, 'presupuestado'))) <= 3
+            ? SaldoEnTarjeta::n(bcdiv($l['presupuestado'], '12', 2)).' al mes' : 'en '.count($conMonto).(count($conMonto) === 1 ? ' mes' : ' meses');
+
+        return ['icono' => $l['icono'], 'lugar' => $l['sede'], 'titulo' => $l['rubro'], 'presupuestado' => $l['presupuestado'], 'gastado' => $l['gastado'], 'mensual' => $mensual,
+            'ngastos' => count($gastos), 'meses' => $l['meses'], 'hasta' => $hasta, 'en_curso' => $cerrado ? null : ($hasta ?: null), 'anio_cerrado' => $cerrado,
+            'gastos' => array_slice($gastos, 0, 5), 'total_gastos' => count($gastos), 'ver_todos' => "mountAction('gastos', { id: {$id} })",
+            'traspasos' => $this->servicio()->traspasosDeLinea($id),
+            'vacio_traspasos' => 'Sin traspasos este año. Si otra línea tiene saldo, puedes moverlo aquí con «Traspasar».'];
     }
 
     /** Observación 21.9 (MV-186): «Rubros» abre el catálogo en el panel lateral (solo quien formula el presupuesto). */

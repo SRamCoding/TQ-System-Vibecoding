@@ -1,4 +1,5 @@
 {{--
+    Observación 21.8 (MV-185): cada tarjeta es la de saldo del núcleo (ícono, rubro, sede, % usado y lo que queda).
     Observación 16.2.4 (MV-143): el presupuesto de la empresa en tarjetas. Arriba: presupuesto del año, gastado a la
     fecha (contra lo esperado), el mes actual y los rubros pasados. Chips por ciudad y «Pasados». Una tarjeta por rubro
     y sede: etiqueta con el % usado (coral si pasó el 100 %, ámbar desde el 95 %), barra y «S/ gastado de S/
@@ -37,14 +38,12 @@
     @if ($lineas === [])
         <div class="tq-g-vacio">{{ $todas === [] ? 'Sin presupuesto para este año.' : 'Ningún rubro con ese filtro.' }}</div>
     @endif
+    {{-- Observación 21.8 (MV-185): tarjetas centradas, sin barra (la de saldo del núcleo). --}}
+    @include('nucleo::filament.saldo.estilos')
     <div class="tq-g-tarjetas tres">
         @foreach ($lineas as $l)
-            <button type="button" class="tq-g-tarjeta" data-tono="{{ $l['tono'] === 'coral' ? 'coral' : '' }}" wire:key="l-{{ $l['id'] }}" wire:click="mountAction('linea', { id: {{ $l['id'] }} })">
-                <span class="tq-g-tarjeta-cab"><span style="min-width: 0"><b>{{ $l['rubro'] }}</b><small>{{ $l['sede'] }}{{ $l['ciudad'] !== 'Empresa' && ! str_contains($l['sede'], $l['ciudad']) ? ' · '.$l['ciudad'] : '' }}</small></span>
-                    <span class="tq-g-etiqueta" data-tono="{{ $l['tono'] }}">{{ number_format($l['pct'], 0) }} %</span></span>
-                <span class="tq-g-barra" data-tono="{{ $l['tono'] }}"><span style="width: {{ min(100, $l['pct']) }}%"></span></span>
-                <span class="linea n">{{ $s($l['gastado']) }} de {{ $s($l['presupuestado']) }}</span>
-            </button>
+            @include('nucleo::filament.saldo.tarjeta', ['t' => ['icono' => $l['icono'], 'titulo' => $l['rubro'], 'subtitulo' => $l['sede'].($l['ciudad'] !== 'Empresa' && ! str_contains($l['sede'], $l['ciudad']) ? ' · '.$l['ciudad'] : ''),
+                'presupuestado' => $l['presupuestado'], 'gastado' => $l['gastado'], 'clic' => "mountAction('linea', { id: {$l['id']} })", 'clave' => 'l-'.$l['id']]])
         @endforeach
     </div>
     {{-- En una página con tabla, Filament dibuja las ventanas de las acciones junto a la tabla; sin la tabla, aquí. --}}

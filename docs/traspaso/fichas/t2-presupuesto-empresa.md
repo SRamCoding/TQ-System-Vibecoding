@@ -24,9 +24,16 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
   definitiva de gastos de la empresa con su origen y su documento (MV-183). Ejecutado = lo pagado.
 - **v3:** el subtítulo dice el estado claro: chip «Aprobado» (verde) o «Borrador» (gris) y una línea en palabras con
   la fecha escrita; sin presupuesto, «Aún no hay presupuesto para 2027» y el botón **Formular** (MV-184).
+- **v3:** tarjetas centradas sin barra y un panel nuevo (frase de qué pasó, tres cifras, mes a mes en columnas,
+  últimos gastos con su origen, traspasos), los dos del núcleo para que los use también la ficha del proyecto (MV-185).
 
 ## Decisiones de Sebastián
 
+- **MV-185** (cruza módulos) · Tarjetas sin barras y un detalle mejor: la tarjeta centrada (ícono del rubro en su
+  cuadrito azul suave, rubro, sede, % usado grande —rojo si se pasó— con «usado», y «Quedan S/ …» en azul o «Se pasó
+  por S/ …» en rojo o «Llegó al tope», «· de S/ …» en gris; sin borde de color). El panel con la frase, tres cifras, el
+  mes a mes en columnas con su nota, los cinco últimos gastos con su origen y documento («Ver los N») y los traspasos;
+  pie con «Ver gastos en la lista». Tarjeta y panel son del núcleo, reutilizables (21.10).
 - **MV-184** (ficha) · El estado se dice claro: chip «Aprobado» verde · «Presupuesto 2026, aprobado el 5 de enero de
   2026»; chip «Borrador» gris · «Presupuesto 2026, todavía sin aprobar»; sin presupuesto, «Aún no hay presupuesto para
   2026» con **Formular** (antes «Preparar el presupuesto de …»). Sin «(base)».
@@ -90,6 +97,23 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   con el dibujo y su nombre); al salir del nombre, si la persona no eligió ícono, se sugiere y debajo dice «La IA
   sugiere …» o «Sugerido por el nombre: … Confírmalo o elige otro.».
 
+- **Tarjetas y panel (MV-185):** cada línea es una tarjeta centrada: ícono del rubro en un cuadrito azul suave, el
+  rubro en semibold, la sede (y ciudad) chica en gris, una línea fina, el % usado grande («92 % usado», rojo si pasa
+  del 100 %) y «Quedan S/ 6,500.00 · de S/ 78,000.00» (azul la primera parte) o «Se pasó por S/ 2,696.00 · de S/
+  28,200.00» (rojo) o «Llegó al tope». Clic: panel lateral «Detalle del rubro»: ícono, sede chica, rubro grande y la
+  frase (roja si se pasó: «Se pasó por S/ 2,696.00 (110 %). Desde marzo va por encima de lo previsto y no volvió a
+  bajar», o «Se pasó en diciembre.» si fue en el último mes; azul si no: «Va en 92 % con el año casi cerrado: quedan S/
+  6,500.00»); tres recuadros: Presupuestado («S/ 2,350.00 al mes» si es parejo, si no «en N meses»), Gastado («12
+  gastos») y Quedan / Se pasó por (con el % usado; fondo rojo suave si se pasó); **Mes a mes** en doce columnas con
+  leyenda (presupuesto en contorno, gasto relleno azul, rojo con su monto chico encima «2.5k» si pasó su mes, el mes en
+  curso más suave) y la nota «3 de 11 meses gastaron más que su mes. El mayor fue julio: S/ 2,592.00 contra S/
+  2,400.00. Diciembre va en S/ 5,000.00 y el mes sigue.»; **Últimos gastos** (cinco: descripción, chip de origen —Compra,
+  Fondo, Campaña, Postventa, Finanzas, Almacén—, «02/12 · caja chica CCH-2026-0002» con el documento como enlace, y el
+  monto) con «Ver los 12» arriba a la derecha; **Traspasos** (entró desde / salió hacia, mes, fecha, motivo, monto) o
+  «Sin traspasos este año. Si otra línea tiene saldo, puedes moverlo aquí con «Traspasar».». Pie: **Ver gastos en la
+  lista** y Cerrar. «Ver los N» y «Ver gastos en la lista» abren el panel «Gastos de <rubro> · <sede> · <año>» con todos
+  (número, documento, proveedor, lo pagado si falta, el motivo del exceso).
+
 ## Operaciones
 
 | Operación | Campos | Valida | Qué produce |
@@ -140,6 +164,10 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
 
 ## Reglas y números
 
+- MV-185: % usado = gastado (comprometido) ÷ presupuestado × 100. «Desde <mes>»: el primer mes desde el que el gasto
+  acumulado supera al presupuesto acumulado sin volver a bajar hasta el mes actual. Momento del año: hasta marzo
+  «empezando el año», hasta junio «a mitad de año», hasta octubre «con el año avanzado», noviembre y diciembre «con el
+  año casi cerrado», año pasado «con el año cerrado». La nota cuenta los meses cerrados (sin el mes en curso).
 - MV-183: saldo de una sede en un mes = presupuestado (aprobado) − comprometido de sus gastos directos (todos los
   orígenes). Sin presupuesto aprobado ese año no hay control; con presupuesto, si el gasto pasa el saldo exige motivo.
   Finanzas y Campañas además exigen presupuesto en ese mes (D4). Postventa, Almacén y Fondos (sin pantalla de motivo
@@ -164,6 +192,10 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-185:** la «lista filtrada» de «Ver los N» es un panel con todos los gastos de la línea (no hay pantalla de lista de
+  gastos de la empresa). El título del panel dice «Detalle del rubro» (el nombre va grande adentro). «Al mes» solo si
+  los doce meses tienen monto y a lo más tres montos distintos.
 
 - **MV-184:** el presupuesto todavía no se reformula (no hay versiones además de la base); cuando exista, la línea dirá
   «reformulado el …; el original se aprobó el …». Es el único subtítulo de estado con fecha en las cajas de Techquk.
@@ -214,6 +246,7 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
 ## Dónde está en el código
 
 `app/Modules/Erp/Presupuestos/Services/PresupuestoEmpresaService.php`, `Filament/PresupuestoDeLaEmpresa.php`,
-`Services/RubrosEmpresaService.php`, `resources/views/empresa/comparativo.blade.php` y `empresa/rubros.blade.php`,
+`Services/RubrosEmpresaService.php`, `resources/views/empresa/comparativo.blade.php`, `empresa/rubros.blade.php`, `empresa/gastos.blade.php`, la tarjeta y el
+panel de saldo del núcleo (`nucleo::filament.saldo.*`, `Nucleo/Cifras/SaldoEnTarjeta.php`),
 el set de íconos `app/Modules/Nucleo/Iconos/` y `nucleo::iconos.rubro`, migración `2026_12_11_100001_rubros_de_la_empresa.php`, migración `2026_11_19_600001_crear_presupuesto_empresa.php` y los
 cambios a `crear_gastos_demo`; datos en `DemoSeeder::empresaYSedes()` y `presupuestoEmpresa()`.

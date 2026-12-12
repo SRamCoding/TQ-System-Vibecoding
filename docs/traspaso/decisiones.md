@@ -2513,3 +2513,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.7: el estado del presupuesto de la empresa se dice claro (MV-184)»
+
+### MV-185 · 2026-12-12 · Presupuesto de la empresa: tarjetas sin barras y un detalle mejor
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-21, punto 8) «Cada tarjeta, sin barra, con todo centrado»; «La tarjeta que se pasó
+  no lleva borde de color: basta el rojo del número y de la línea»; el panel con «una frase que explica qué pasó»,
+  «Tres cifras en recuadros», «Mes a mes en columnas», «Últimos gastos … su origen como chip» y «Traspasos»; «Pie fijo …
+  «Ver gastos en la lista»».
+- **Decisión:** tarjeta y panel de saldo como piezas del núcleo (las reutiliza la ficha del proyecto, 21.10), con un
+  solo cálculo del % usado, de «Quedan / Se pasó por / Llegó al tope», de la frase (el mes desde el que el acumulado
+  pasa al presupuesto y no vuelve a bajar) y de la nota de los meses. «Ver los N» y «Ver gastos en la lista» abren el
+  panel con todos los gastos de la línea. Lo demás de la pantalla queda igual.
+- **Alcance:** cruza módulos (Núcleo, Presupuestos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.8: Presupuesto de la empresa con tarjetas sin barras y un detalle mejor (MV-185)»
