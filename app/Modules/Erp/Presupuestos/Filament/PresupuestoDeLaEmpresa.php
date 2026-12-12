@@ -6,7 +6,10 @@ namespace App\Modules\Erp\Presupuestos\Filament;
 
 use App\Modules\Erp\Presupuestos\Services\DesgloseCifrasPresupuestoEmpresa;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
+use App\Modules\Nucleo\Iconos\Icono;
+use App\Modules\Nucleo\Iconos\SugerenciaDeIcono;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -14,12 +17,16 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -154,6 +161,87 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
             ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
     }
 
+    /** Observación 21.9 (MV-186): «Rubros» abre el catálogo en el panel lateral (solo quien formula el presupuesto). */
+    public function rubrosAction(): Action
+    {
+        return Action::make('rubros')->label('Rubros')->icon('heroicon-o-squares-2x2')->color('gray')->link()
+            ->visible(fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false)
+            ->slideOver()->modalWidth('2xl')->modalHeading('Rubros del presupuesto de la empresa')
+            ->modalDescription('Cada línea del presupuesto y cada gasto directo elige su rubro de esta lista. Un rubro con líneas o gastos no se borra: se desactiva.')
+            ->registerModalActions([$this->rubroAction()])
+            ->modalContent(fn (Action $action) => view('presupuestos::empresa.rubros', ['action' => $action, 'rubros' => app(RubrosEmpresaService::class)->lista()]))
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** Crear o editar un rubro: nombre, descripción e ícono (la IA lo sugiere por el nombre; la persona confirma). */
+    public function rubroAction(): Action
+    {
+        $iconos = fn (): array => collect(Icono::cases())->mapWithKeys(fn (Icono $i): array => [$i->value => '<span style="display: inline-flex; align-items: center; gap: 8px">'
+            .view('nucleo::iconos.rubro', ['icono' => $i, 'tam' => 18])->render().e($i->etiqueta()).'</span>'])->all();
+
+        return Action::make('rubro')->modalWidth('lg')->modalSubmitActionLabel('Guardar')
+            ->visible(fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false)
+            ->modalHeading(fn (array $arguments): string => isset($arguments['id']) ? 'Editar el rubro' : 'Nuevo rubro')
+            ->fillForm(function (array $arguments): array {
+                $r = isset($arguments['id']) ? DB::table('rubros_empresa')->find((int) $arguments['id']) : null;
+
+                return ['nombre' => $r?->nombre, 'descripcion' => $r?->descripcion, 'icono' => $r?->icono ?? Icono::POR_DEFECTO->value, 'elegido' => $r !== null];
+            })
+            ->schema([
+                TextInput::make('nombre')->label('Nombre')->required()->maxLength(120)->live(onBlur: true)
+                    ->afterStateUpdated(function (?string $state, Set $set, Get $get): void {
+                        if ($get('elegido')) {
+                            return;
+                        }
+                        $s = app(SugerenciaDeIcono::class)->para((string) $state);
+                        $set('icono', $s['icono']->value);
+                        $set('sugerencia', ($s['por_ia'] ? 'La IA sugiere ' : 'Sugerido por el nombre: ').mb_strtolower($s['icono']->etiqueta()).'. Confírmalo o elige otro.');
+                    }),
+                Textarea::make('descripcion')->label('Descripción')->rows(2)->maxLength(200),
+                Select::make('icono')->label('Ícono')->options($iconos)->allowHtml()->searchable()->required()->live()
+                    ->afterStateUpdated(fn (Set $set) => $set('elegido', true))
+                    ->helperText(fn (Get $get): ?string => $get('sugerencia')),
+                Hidden::make('elegido'),
+                Hidden::make('sugerencia'),
+            ])
+            ->action(function (array $data, array $arguments, Action $action): void {
+                try {
+                    app(RubrosEmpresaService::class)->guardar(isset($arguments['id']) ? (int) $arguments['id'] : null, (string) $data['nombre'], $data['descripcion'] ?? null, $data['icono'] ?? null);
+                } catch (RuntimeException $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                    $action->halt();
+                }
+                Notification::make()->success()->title('Rubro guardado.')->send();
+            });
+    }
+
+    public function moverRubro(int $id, int $sentido): void
+    {
+        abort_unless(auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR), 403);
+        app(RubrosEmpresaService::class)->mover($id, $sentido);
+    }
+
+    public function activarRubro(int $id, bool $activo): void
+    {
+        abort_unless(auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR), 403);
+        try {
+            app(RubrosEmpresaService::class)->activar($id, $activo);
+        } catch (RuntimeException $e) {
+            Notification::make()->danger()->title($e->getMessage())->send();
+        }
+    }
+
+    public function borrarRubro(int $id): void
+    {
+        abort_unless(auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR), 403);
+        try {
+            app(RubrosEmpresaService::class)->borrar($id);
+            Notification::make()->success()->title('Rubro borrado.')->send();
+        } catch (RuntimeException $e) {
+            Notification::make()->danger()->title($e->getMessage())->send();
+        }
+    }
+
     public function table(Table $table): Table
     {
         $sedes = $this->servicio()->sedes();
@@ -172,7 +260,8 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
             ->state(fn (array $record): string => number_format(array_sum(array_map(fn (int $m): float => (float) $record[sprintf('m%02d', $m)], range(1, 12))), 2));
 
         return $table
-            ->records(fn (): array => DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)->orderByRaw('sede_id NULLS LAST')->orderBy('rubro')->get()
+            ->records(fn (): array => DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)
+                ->orderByRaw('l.sede_id NULLS LAST')->orderBy('r.orden')->select('l.*', 'r.nombre as rubro')->get()
                 ->map(fn (object $l): array => ['__key' => (string) $l->id, ...(array) $l])->all())
             ->paginated(false)
             ->heading("Presupuesto {$this->anio} por sede y rubro (S/)")
@@ -184,13 +273,14 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     {
         $gestiona = fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false;
         $sedes = fn (): array => $this->servicio()->sedes();
-        $lineas = fn (): array => DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)->get()
+        $lineas = fn (): array => DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)->select('l.*', 'r.nombre as rubro')->get()
             ->mapWithKeys(fn (object $l): array => [$l->id => ($sedes()[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->rubro])->all();
         $meses = array_combine(range(1, 12), ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']);
 
         $hoy = (int) Calendario::ahora()->format('Y');
 
         return [
+            $this->rubrosAction(),
             // MV-152: el del año siguiente se prepara copiando el de este año con un ajuste; luego se aprueba.
             Action::make('otroAnio')->label(fn (): string => $this->anio === $hoy ? 'Presupuesto '.($hoy + 1) : 'Volver a '.$hoy)->color('gray')->icon('heroicon-o-calendar-days')
                 ->url(fn (): string => '/presupuesto-empresa'.($this->anio === $hoy ? '?anio='.($hoy + 1) : '')),
@@ -210,7 +300,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                 ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
                 ->schema([
                     Select::make('sede')->label('Sede')->options($sedes)->required(),
-                    Select::make('rubro')->label('Rubro')->options(array_combine(PresupuestoEmpresaService::RUBROS, PresupuestoEmpresaService::RUBROS))->required(),
+                    Select::make('rubro')->label('Rubro')->options(fn (): array => app(RubrosEmpresaService::class)->opciones())->searchable()->required(),
                     Select::make('centro_costo_id')->label('Centro de costo')->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all())->required(),
                     TextInput::make('descripcion')->label('Descripción')->required()->maxLength(200),
                     TextInput::make('proveedor')->label('Proveedor')->required()->maxLength(150),
@@ -223,7 +313,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                 ])
                 ->action(function (array $data, Action $action): void {
                     try {
-                        $this->servicio()->gastoDirecto($data['sede'] === 'empresa' ? null : (int) $data['sede'], $data['rubro'], (int) $data['centro_costo_id'], CarbonImmutable::parse($data['fecha']),
+                        $this->servicio()->gastoDirecto($data['sede'] === 'empresa' ? null : (int) $data['sede'], (int) $data['rubro'], (int) $data['centro_costo_id'], CarbonImmutable::parse($data['fecha']),
                             (string) $data['monto'], (string) ($data['ejecutado'] ?? '0'), $data['descripcion'], $data['proveedor'], $data['motivo'] ?? null);
                     } catch (RuntimeException $e) {
                         Notification::make()->danger()->title($e->getMessage())->send();

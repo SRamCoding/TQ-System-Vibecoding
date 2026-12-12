@@ -1,7 +1,7 @@
 # Ficha · Presupuesto de la empresa por sede y mes (2.13)
 
-- **Estado:** en curso (v2, observaciones-16; la v1 quedó aprobada, MV-009)
-- **Versión:** v2 (las tarjetas por rubro y sede, MV-143)
+- **Estado:** en curso (v3, observaciones-21; la v1 quedó aprobada, MV-009)
+- **Versión:** v3 (catálogo de rubros con ícono, MV-186)
 - **Tramo de la ruta:** T2
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t2-presupuesto-empresa-v1`
 - **Fuentes del diseño:** `docs/planes/activos/2026-11-16-presupuesto-empresa.md` (objetivo, alcance y sus D1 a D6,
@@ -15,7 +15,18 @@ proyecto: cada gasto directo lleva su sede (o «Empresa», para lo que es de tod
 en el mes, el exceso exige motivo y el comparativo avisa al 75, 90 y 100 % de consumo. El saldo se puede mover entre
 sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto se quedan en su árbol.
 
+## Cambios desde la versión anterior
+
+- **v3 (observaciones-21):** los rubros dejan de ser texto: catálogo con nombre único, descripción, grupo, ícono, orden y
+  activo (MV-186), administrado desde el enlace **Rubros** de la pantalla.
+
 ## Decisiones de Sebastián
+
+- **MV-186** (cruza módulos) · Los rubros del presupuesto de la empresa son un catálogo, cada uno con su ícono de un set
+  único del sistema (40 dibujos en trazo); la IA sugiere el ícono por el nombre y la persona confirma; sin ícono, la
+  billetera. Se administra en el panel **Rubros** (crear, renombrar, cambiar ícono, ordenar, desactivar; con líneas o
+  gastos no se borra). Catálogo amplio de entrada, sembrado en todo ambiente; «Otros gastos de la empresa» es el de por
+  defecto y lo que cae ahí está por clasificar. Los textos de antes pasan a su equivalente.
 
 - **MV-152** (cruza módulos) · El presupuesto de la empresa del año siguiente es de lo que Gerencia fija cada año: desde
   el 15/11, pendiente en Mien «Aprueba el presupuesto de la empresa de 2027» (acción «Preparar presupuesto») para quien
@@ -59,7 +70,23 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   presupuesto» en rojo).
 - **Botones:** Registrar gasto directo (panel deslizante), Traspasar, Aprobar (solo en borrador).
 
+- **Rubros (MV-186):** enlace **Rubros** junto a los botones de arriba (solo con el permiso de formular). Abre el panel
+  lateral con los rubros por grupo (Local y sedes, Servicios, Personal administrativo, Movilidad, Oficina, Gestión,
+  Comercial, Por defecto; los creados después, en «Creados por la empresa»): ícono en un cuadrito azul suave, nombre,
+  descripción y «N usos»; a la derecha ↑ ↓, **Editar**, **Desactivar/Activar** y **Borrar** (solo sin usos). Arriba
+  «36 rubros · 36 activos» y **Nuevo rubro**. Nuevo o Editar abre una ventana con Nombre, Descripción e Ícono (lista
+  con el dibujo y su nombre); al salir del nombre, si la persona no eligió ícono, se sugiere y debajo dice «La IA
+  sugiere …» o «Sugerido por el nombre: … Confírmalo o elige otro.».
+
 ## Operaciones
+
+| Operación | Campos | Valida | Qué produce |
+|---|---|---|---|
+| Crear / editar rubro (MV-186) | nombre (≤ 120), descripción (≤ 200), ícono (del set) | nombre no vacío y único sin importar tildes ni mayúsculas | rubro activo al final de la lista |
+| Subir / bajar rubro | — | — | intercambia su orden con el vecino |
+| Desactivar / activar rubro | — | «Otros gastos de la empresa» no se desactiva | deja de ofrecerse en las listas (los registros que lo tienen lo conservan) |
+| Borrar rubro | — | sin líneas ni gastos, y no es el de por defecto | se borra |
+| (servicio) Sugerir ícono | nombre | — | ícono de la IA si hay clave configurada; si no, por palabras clave; si nada calza, billetera |
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
@@ -76,7 +103,22 @@ Tablas nuevas `presupuestos_empresa` (año único, estado borrador o aprobado, a
 (y su proyecto y partida pasan a opcionales). La ficha de Techquk queda en el parámetro `empresa.ficha`, con tres sedes.
 Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
 
+Desde MV-186: tabla `rubros_empresa` (nombre único, grupo, descripción, ícono —clave del set—, orden, activo, por
+defecto). `presupuesto_empresa_lineas.rubro` y `gastos_demo.rubro` (texto) pasan a `rubro_id` con llave foránea e
+índice; la línea es única por presupuesto, sede y rubro. El set de íconos es del núcleo (40 claves: edificio,
+herramienta, escoba, escudo con candado, documento con sello, rayo, antena, nube, código, personas, persona, birrete,
+medalla, casco, corazón, maleta, surtidor, auto con herramienta, señal, camión, lápiz, gota, laptop, silla, impresora,
+paquete, caja, maletín, sello, documento, contrato, escudo, banco, porcentaje, megáfono, pantalla con flecha, taza,
+carpeta, teléfono, billetera).
+
 ## Reglas y números
+
+- Catálogo inicial (MV-186), 36 rubros en 8 grupos con su ícono: los 35 del pedido más «Mermas y ajustes de
+  inventario» (caja). Equivalencias de los textos de antes: «Alquiler y mantenimiento de local» → Alquiler de local;
+  «Servicios (luz, agua, internet, telefonía)» → Luz y agua (entero: no se sabe la parte de internet); «Seguros» →
+  Seguros generales; «Ajustes de inventario» → Mermas y ajustes de inventario; lo que no calza → Otros gastos de la
+  empresa. En la demo nueva, la luz y el internet ya van separados (sede principal 1,150.00 y 700.00 al mes; Lima 600.00
+  y 380.00; La Pampa 540.00 de luz).
 
 - Saldo de una sede en un mes = presupuestado (del presupuesto aprobado) − comprometido de sus gastos directos.
 - Consumo = comprometido ÷ presupuestado × 100, a un decimal; alerta al pasar 75, 90 y 100 %.
@@ -89,6 +131,11 @@ Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-186:** se sumó «Mermas y ajustes de inventario» (ícono caja) para el gasto que manda Almacén al cerrar un conteo
+  con pérdida; los rubros se agrupan como en el pedido y los nuevos van a «Creados por la empresa». La sugerencia sin
+  IA es por palabras del nombre (cada ícono tiene las suyas). Un rubro desactivado sigue en los registros que ya lo
+  tienen. La sugerencia corre al salir del nombre y solo mientras la persona no haya elegido un ícono a mano.
 
 - **MV-152:** el presupuesto del año siguiente se prepara copiando el anterior con un % de ajuste igual para todo (no
   hay edición línea por línea del borrador en esta pantalla todavía).
@@ -108,6 +155,9 @@ Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
 
 ## Atajos tomados
 
+- MV-186: la sugerencia por IA llama al cliente del modelo directo (como la lectura de notas de Fondos), sin el proceso
+  registrado ni la cola del núcleo; los íconos que existen en Heroicons salen de ahí y los demás se dibujan a mano en
+  la misma vista. El conteo de usos consulta las tablas directo.
 - Los doce meses como columnas de la línea.
 - Gasto directo por el gasto de demostración (MV-003), no por órdenes ni rendiciones.
 - Estado como texto y sin acciones registradas; consultas directas a la base.
@@ -116,5 +166,6 @@ Permisos `erp.presupuesto-empresa.ver` y `erp.presupuesto-empresa.gestionar`.
 ## Dónde está en el código
 
 `app/Modules/Erp/Presupuestos/Services/PresupuestoEmpresaService.php`, `Filament/PresupuestoDeLaEmpresa.php`,
-`resources/views/empresa/comparativo.blade.php`, migración `2026_11_19_600001_crear_presupuesto_empresa.php` y los
+`Services/RubrosEmpresaService.php`, `resources/views/empresa/comparativo.blade.php` y `empresa/rubros.blade.php`,
+el set de íconos `app/Modules/Nucleo/Iconos/` y `nucleo::iconos.rubro`, migración `2026_12_11_100001_rubros_de_la_empresa.php`, migración `2026_11_19_600001_crear_presupuesto_empresa.php` y los
 cambios a `crear_gastos_demo`; datos en `DemoSeeder::empresaYSedes()` y `presupuestoEmpresa()`.

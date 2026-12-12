@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Presupuestos\Services;
 
 use App\Modules\Erp\Presupuestos\Models\GastoDemo;
+use App\Modules\Nucleo\Iconos\Icono;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Services\EmpresaService;
@@ -23,8 +24,6 @@ final readonly class PresupuestoEmpresaService
     public const string PERMISO_VER = 'erp.presupuesto-empresa.ver';
 
     public const string PERMISO_GESTIONAR = 'erp.presupuesto-empresa.gestionar';
-
-    public const array RUBROS = ['Alquiler y mantenimiento de local', 'Servicios (luz, agua, internet, telefonía)', 'Movilidad y viáticos', 'Útiles y suministros de oficina', 'Seguros', 'Software y licencias', 'Capacitación', 'Publicidad y ferias'];
 
     public const array UMBRALES = [75, 90, 100];
 
@@ -46,7 +45,7 @@ final readonly class PresupuestoEmpresaService
                 $factor = bcadd('1', bcdiv($ajustePct, '100', 6), 6);
 
                 foreach (DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $copiarDe)->get() as $l) {
-                    $fila = ['presupuesto_empresa_id' => $id, 'sede_id' => $l->sede_id, 'rubro' => $l->rubro, 'nota' => $ajustePct === '0' ? $l->nota : "Copia del año anterior con {$ajustePct} % de ajuste", 'created_at' => now()];
+                    $fila = ['presupuesto_empresa_id' => $id, 'sede_id' => $l->sede_id, 'rubro_id' => $l->rubro_id, 'nota' => $ajustePct === '0' ? $l->nota : "Copia del año anterior con {$ajustePct} % de ajuste", 'created_at' => now()];
 
                     foreach (range(1, 12) as $m) {
                         $fila[sprintf('m%02d', $m)] = bcadd(bcmul((string) $l->{sprintf('m%02d', $m)}, $factor, 6), '0.005', 2);
@@ -60,9 +59,13 @@ final readonly class PresupuestoEmpresaService
         });
     }
 
-    /** @param  array<int, string>  $meses  mes (1..12) => monto */
-    public function guardarLinea(int $presupuestoId, ?int $sedeId, string $rubro, array $meses, ?string $nota): void
+    /**
+     * @param  int|string  $rubro  el id del rubro (MV-186) o su nombre en el catálogo
+     * @param  array<int, string>  $meses  mes (1..12) => monto
+     */
+    public function guardarLinea(int $presupuestoId, ?int $sedeId, int|string $rubro, array $meses, ?string $nota): void
     {
+        $rubroId = is_int($rubro) ? $rubro : app(RubrosEmpresaService::class)->idDe($rubro);
         $this->exigirBorrador($presupuestoId);
         $fila = ['nota' => $nota, 'updated_at' => now()];
 
@@ -76,7 +79,7 @@ final readonly class PresupuestoEmpresaService
             $fila[sprintf('m%02d', $m)] = $monto;
         }
 
-        DB::table('presupuesto_empresa_lineas')->updateOrInsert(['presupuesto_empresa_id' => $presupuestoId, 'sede_id' => $sedeId, 'rubro' => $rubro], $fila + ['created_at' => now()]);
+        DB::table('presupuesto_empresa_lineas')->updateOrInsert(['presupuesto_empresa_id' => $presupuestoId, 'sede_id' => $sedeId, 'rubro_id' => $rubroId], $fila + ['created_at' => now()]);
     }
 
     public function aprobar(int $presupuestoId): void
@@ -128,9 +131,10 @@ final readonly class PresupuestoEmpresaService
      * El gasto directo (de la empresa, no de un proyecto): con su sede, rubro y centro de costo. Si pasa el saldo de la
      * sede en el mes, exige motivo; sin presupuesto aprobado en ese mes, no se carga (plan 2.13, D4).
      */
-    public function gastoDirecto(?int $sedeId, string $rubro, int $centroCostoId, CarbonImmutable $fecha, string $monto, string $ejecutado, string $descripcion, string $proveedor, ?string $motivoExceso): GastoDemo
+    public function gastoDirecto(?int $sedeId, int|string $rubro, int $centroCostoId, CarbonImmutable $fecha, string $monto, string $ejecutado, string $descripcion, string $proveedor, ?string $motivoExceso): GastoDemo
     {
         $s = $this->saldo((int) $fecha->format('Y'), $sedeId, (int) $fecha->format('n'));
+        $rubroId = is_int($rubro) ? $rubro : app(RubrosEmpresaService::class)->idDe($rubro);
 
         if (bccomp($s['presupuestado'], '0', 2) <= 0) {
             throw new RuntimeException('Esa sede no tiene presupuesto aprobado en '.$fecha->translatedFormat('F Y').': primero hay que presupuestarlo.');
@@ -142,10 +146,10 @@ final readonly class PresupuestoEmpresaService
             throw new RuntimeException('El gasto pasa el saldo de la sede en el mes (S/ '.number_format((float) $s['saldo'], 2).'): escribe el motivo del exceso.');
         }
 
-        return DB::transaction(function () use ($sedeId, $rubro, $centroCostoId, $fecha, $monto, $ejecutado, $descripcion, $proveedor, $excede, $motivoExceso): GastoDemo {
+        return DB::transaction(function () use ($sedeId, $rubroId, $centroCostoId, $fecha, $monto, $ejecutado, $descripcion, $proveedor, $excede, $motivoExceso): GastoDemo {
             $gasto = GastoDemo::query()->create([
                 'numero' => sprintf('GD-%s-%04d', $fecha->format('Y'), (int) GastoDemo::query()->max('id') + 1), 'descripcion' => $descripcion, 'proveedor' => $proveedor,
-                'fecha' => $fecha->toDateString(), 'monto' => $monto, 'created_by' => auth()->id(), 'sede_id' => $sedeId, 'rubro' => $rubro,
+                'fecha' => $fecha->toDateString(), 'monto' => $monto, 'created_by' => auth()->id(), 'sede_id' => $sedeId, 'rubro_id' => $rubroId,
                 'centro_costo_id' => $centroCostoId, 'es_gasto_directo' => true, 'motivo_exceso' => $excede ? $motivoExceso : null,
             ]);
             $imputaciones = app(ImputacionService::class);
@@ -193,7 +197,7 @@ final readonly class PresupuestoEmpresaService
      * Observación 16.2.4 (MV-143): cada línea (rubro y sede) del año con lo presupuestado y lo gastado (comprometido) en
      * el año y mes a mes, el % usado y su tono: coral si pasó el 100 %, ámbar desde el 95 %, gris si no.
      *
-     * @return list<array{id: int, rubro: string, sede_id: ?int, sede: string, ciudad: string, presupuestado: string, gastado: string, pct: float, tono: string, meses: list<array{mes: int, presupuestado: string, gastado: string}>}>
+     * @return list<array{id: int, rubro: string, rubro_id: int, icono: string, sede_id: ?int, sede: string, ciudad: string, presupuestado: string, gastado: string, pct: float, tono: string, meses: list<array{mes: int, presupuestado: string, gastado: string}>}>
      */
     public function porLinea(int $anio): array
     {
@@ -205,24 +209,25 @@ final readonly class PresupuestoEmpresaService
         $ciudades = DB::table('party_sedes')->pluck('ciudad', 'id')->all();
         $gastos = DB::table('gastos_demo as g')->join('imputaciones as i', fn ($j) => $j->on('i.origen_id', '=', 'g.id')->where('i.origen_type', 'gasto_demo'))
             ->where('g.es_gasto_directo', true)->whereYear('g.fecha', $anio)
-            ->selectRaw('g.sede_id, g.rubro, EXTRACT(MONTH FROM g.fecha)::int AS mes, COALESCE(SUM(i.monto_comprometido), 0) AS gastado')
-            ->groupBy('g.sede_id', 'g.rubro', 'mes')->get();
+            ->selectRaw('g.sede_id, g.rubro_id, EXTRACT(MONTH FROM g.fecha)::int AS mes, COALESCE(SUM(i.monto_comprometido), 0) AS gastado')
+            ->groupBy('g.sede_id', 'g.rubro_id', 'mes')->get();
 
-        return DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $pres->id)->orderByRaw('sede_id NULLS LAST')->orderBy('rubro')->get()
+        return DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $pres->id)
+            ->orderByRaw('l.sede_id NULLS LAST')->orderBy('r.orden')->select('l.*', 'r.nombre as rubro', 'r.icono')->get()
             ->map(function (object $l) use ($sedes, $ciudades, $gastos): array {
                 $meses = [];
                 $tp = '0';
                 $tg = '0';
                 for ($m = 1; $m <= 12; $m++) {
                     $p = bcadd((string) $l->{sprintf('m%02d', $m)}, '0', 2);
-                    $g = bcadd((string) $gastos->first(fn ($x): bool => $x->rubro === $l->rubro && (int) $x->mes === $m && (int) $x->sede_id === (int) $l->sede_id && ($x->sede_id === null) === ($l->sede_id === null))?->gastado ?? '0', '0', 2);
+                    $g = bcadd((string) $gastos->first(fn ($x): bool => (int) $x->rubro_id === (int) $l->rubro_id && (int) $x->mes === $m && (int) $x->sede_id === (int) $l->sede_id && ($x->sede_id === null) === ($l->sede_id === null))?->gastado ?? '0', '0', 2);
                     $meses[] = ['mes' => $m, 'presupuestado' => $p, 'gastado' => $g];
                     $tp = bcadd($tp, $p, 2);
                     $tg = bcadd($tg, $g, 2);
                 }
                 $pct = bccomp($tp, '0', 2) > 0 ? round((float) $tg / (float) $tp * 100, 1) : 0.0;
 
-                return ['id' => (int) $l->id, 'rubro' => (string) $l->rubro, 'sede_id' => $l->sede_id === null ? null : (int) $l->sede_id, 'sede' => $sedes[$l->sede_id ?? 'empresa'] ?? '—',
+                return ['id' => (int) $l->id, 'rubro' => (string) $l->rubro, 'rubro_id' => (int) $l->rubro_id, 'icono' => Icono::de($l->icono)->value, 'sede_id' => $l->sede_id === null ? null : (int) $l->sede_id, 'sede' => $sedes[$l->sede_id ?? 'empresa'] ?? '—',
                     'ciudad' => $l->sede_id === null ? 'Empresa' : (string) ($ciudades[$l->sede_id] ?? $sedes[$l->sede_id] ?? '—'), 'presupuestado' => $tp, 'gastado' => $tg, 'pct' => $pct,
                     'tono' => $pct > 100 ? 'coral' : ($pct >= 95 ? 'ambar' : ''), 'meses' => $meses];
             })->all();
@@ -233,7 +238,7 @@ final readonly class PresupuestoEmpresaService
     {
         $l = DB::table('presupuesto_empresa_lineas')->find($lineaId);
 
-        return $l === null ? [] : DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro', $l->rubro)->whereYear('fecha', $anio)
+        return $l === null ? [] : DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro_id', $l->rubro_id)->whereYear('fecha', $anio)
             ->where(fn ($q) => $l->sede_id === null ? $q->whereNull('sede_id') : $q->where('sede_id', $l->sede_id))->orderByDesc('fecha')->get()
             ->map(fn ($g): array => ['fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'numero' => (string) $g->numero, 'descripcion' => (string) $g->descripcion, 'proveedor' => (string) $g->proveedor,
                 'monto' => (string) $g->monto, 'exceso' => $g->motivo_exceso])->all();
@@ -243,7 +248,8 @@ final readonly class PresupuestoEmpresaService
     public function traspasosDeLinea(int $lineaId): array
     {
         $sedes = $this->sedes();
-        $nombre = fn (int $id): string => ($l = DB::table('presupuesto_empresa_lineas')->find($id)) === null ? '—' : ($sedes[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->rubro;
+        $nombre = fn (int $id): string => ($l = DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.id', $id)->first(['l.sede_id', 'r.nombre'])) === null
+            ? '—' : ($sedes[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->nombre;
 
         return DB::table('presupuesto_empresa_traspasos')->where('desde_linea_id', $lineaId)->orWhere('hacia_linea_id', $lineaId)->orderByDesc('created_at')->get()
             ->map(fn ($t): array => ['fecha' => CarbonImmutable::parse($t->created_at)->format('d/m/Y'), 'sentido' => (int) $t->desde_linea_id === $lineaId ? 'sale' : 'entra',

@@ -52,6 +52,7 @@ use App\Modules\Erp\Presupuestos\Services\FormulaPolinomicaService;
 use App\Modules\Erp\Presupuestos\Services\GastosDemoService;
 use App\Modules\Erp\Presupuestos\Services\InsumosService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Erp\Proyectos\Models\Proyecto;
 use App\Modules\Erp\Proyectos\Services\ProyectosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
@@ -834,11 +835,12 @@ final class DemoSeeder extends Seeder
         $p = $this->en('2025-12-15', fn (): int => $s->crear(2026));
         // [sede (índice), rubro, monto mensual, meses con monto distinto]
         $lineas = [
-            [0, 'Alquiler y mantenimiento de local', '6500.00', []], [0, 'Servicios (luz, agua, internet, telefonía)', '1850.00', [1 => '2100.00', 2 => '2100.00', 12 => '2000.00']],
+            // MV-186: los rubros salen del catálogo (RubrosEmpresaService::CATALOGO).
+            [0, 'Alquiler de local', '6500.00', []], [0, 'Luz y agua', '1150.00', [1 => '1400.00', 2 => '1400.00', 12 => '1300.00']], [0, 'Internet y telefonía', '700.00', []],
             [0, 'Movilidad y viáticos', '2400.00', []], [0, 'Útiles y suministros de oficina', '650.00', []],
-            [1, 'Alquiler y mantenimiento de local', '4800.00', []], [1, 'Servicios (luz, agua, internet, telefonía)', '980.00', []], [1, 'Movilidad y viáticos', '1600.00', []],
-            [2, 'Alquiler y mantenimiento de local', '3200.00', []], [2, 'Servicios (luz, agua, internet, telefonía)', '540.00', []],
-            [3, 'Seguros', '0.00', [3 => '18600.00']], [3, 'Software y licencias', '2350.00', []], [3, 'Capacitación', '0.00', [5 => '6000.00', 10 => '6000.00']], [3, 'Publicidad y ferias', '0.00', [9 => '8500.00']],
+            [1, 'Alquiler de local', '4800.00', []], [1, 'Luz y agua', '600.00', []], [1, 'Internet y telefonía', '380.00', []], [1, 'Movilidad y viáticos', '1600.00', []],
+            [2, 'Alquiler de local', '3200.00', []], [2, 'Luz y agua', '540.00', []],
+            [3, 'Seguros generales', '0.00', [3 => '18600.00']], [3, 'Software y licencias', '2350.00', []], [3, 'Capacitación', '0.00', [5 => '6000.00', 10 => '6000.00']], [3, 'Publicidad y ferias', '0.00', [9 => '8500.00']],
         ];
 
         foreach ($lineas as [$sede, $rubro, $mensual, $distintos]) {
@@ -858,7 +860,7 @@ final class DemoSeeder extends Seeder
                     continue;
                 }
 
-                $factor = str_starts_with($rubro, 'Alquiler') || $rubro === 'Seguros' ? '1' : $variaciones[($mes + $n) % count($variaciones)];
+                $factor = str_starts_with($rubro, 'Alquiler') || str_starts_with($rubro, 'Seguros') || str_starts_with($rubro, 'Internet') ? '1' : $variaciones[($mes + $n) % count($variaciones)];
 
                 // Oficina Lima se pasa en octubre con la movilidad (una visita larga al GORE), con su motivo.
                 if ($sede === 1 && $rubro === 'Movilidad y viáticos' && $mes === 10) {
@@ -878,8 +880,8 @@ final class DemoSeeder extends Seeder
         }
 
         // Un traspaso: en noviembre, la sede principal cede movilidad a la Oficina Lima.
-        $desde = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[0])->where('rubro', 'Movilidad y viáticos')->value('id');
-        $hacia = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[1])->where('rubro', 'Movilidad y viáticos')->value('id');
+        $desde = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[0])->where('rubro_id', app(RubrosEmpresaService::class)->idDe('Movilidad y viáticos'))->value('id');
+        $hacia = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[1])->where('rubro_id', app(RubrosEmpresaService::class)->idDe('Movilidad y viáticos'))->value('id');
         $this->en('2026-11-12', fn () => $s->traspasar($desde, 12, $hacia, 11, '600.00', 'La Oficina Lima tiene más visitas por la cartera del GORE.'));
     }
 

@@ -223,9 +223,9 @@ final readonly class CampaniasService
     public function gastosLista(int $campaniaId): array
     {
         $c = Campania::query()->findOrFail($campaniaId);
-        $gastos = DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->leftJoin('centros_costo as cc', 'cc.id', '=', 'g.centro_costo_id')
+        $gastos = DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->leftJoin('centros_costo as cc', 'cc.id', '=', 'g.centro_costo_id')->leftJoin('rubros_empresa as r', 'r.id', '=', 'g.rubro_id')
             ->where('cg.campania_id', $campaniaId)->orderByDesc('g.fecha')->orderByDesc('g.id')
-            ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.monto', 'g.rubro', 'cc.codigo as centro', 'cc.nombre as centro_nombre', 'cg.comprobante_ruta'])
+            ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.monto', 'r.nombre as rubro', 'cc.codigo as centro', 'cc.nombre as centro_nombre', 'cg.comprobante_ruta'])
             ->map(fn (object $g): array => ['numero' => $g->numero, 'fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'concepto' => $g->descripcion, 'proveedor' => $g->proveedor,
                 'monto' => (string) $g->monto, 'imputacion' => 'Gasto directo · '.($g->centro_nombre ?? $g->centro).' · '.$g->rubro,
                 'comprobante' => $g->comprobante_ruta === null ? null : Storage::disk('public')->url($g->comprobante_ruta)])->values()->all();

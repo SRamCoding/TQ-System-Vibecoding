@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Modules\Erp\Cierre\Services\LeccionesService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\database\seeders\NucleoSeeder;
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Models\User;
@@ -25,6 +26,8 @@ final class DatabaseSeeder extends Seeder
         $this->call(NucleoSeeder::class);
         // MV-163: las causas de lo aprendido, una familia por origen en Listas (también fuera de local).
         app(LeccionesService::class)->asegurarCausas();
+        // MV-186: el catálogo de rubros del presupuesto de la empresa, amplio de entrada (también fuera de local).
+        app(RubrosEmpresaService::class)->asegurarCatalogo();
 
         if (! app()->environment('local')) {
             return;

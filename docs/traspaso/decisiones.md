@@ -2461,3 +2461,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Tableros, Presupuestos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.11: Así va Techquk con «Cobertura de la empresa» (MV-188)»
+
+### MV-186 · 2026-12-12 · Los rubros del presupuesto de la empresa son un catálogo con su ícono
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-21, punto 9) «Un catálogo de rubros: nombre (único), descripción, ícono y activo»;
+  «La IA sugiere el ícono por su nombre y la persona lo confirma o elige otro»; «Sin ícono elegido, uno genérico de
+  gasto (billetera): nunca vacío»; «El set de íconos es uno solo para todo el sistema»; «un sembrador que corre en todo
+  ambiente, también en producción».
+- **Decisión:** tabla de rubros con nombre único, grupo, descripción, ícono, orden, activo y por defecto; las líneas
+  del presupuesto y los gastos directos guardan la llave del rubro. Set único de 40 íconos en trazo en el núcleo
+  (Heroicons donde existen, el resto dibujado igual). Al crear o renombrar, la IA (si hay clave) o las palabras del
+  nombre sugieren el ícono, con la nota «Confírmalo o elige otro». Enlace «Rubros» en Presupuesto de la empresa que abre
+  la lista en el panel lateral (crear, editar, subir y bajar, desactivar; borrar solo sin usos), con el permiso de
+  formular. Catálogo inicial de 36 (los 35 pedidos más «Mermas y ajustes de inventario»), sembrado por DatabaseSeeder en
+  todo ambiente. Los textos de antes pasan a su equivalente; «Servicios (luz, agua, internet, telefonía)» va entero a
+  «Luz y agua» porque no se puede separar. Sin prueba automática (no hay `tests/`): se revisó la sugerencia en pantalla.
+- **Alcance:** cruza módulos (Núcleo, Presupuestos, Campañas, Almacén)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.9: los rubros del presupuesto de la empresa son un catálogo con su ícono (MV-186)»

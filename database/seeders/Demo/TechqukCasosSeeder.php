@@ -39,7 +39,7 @@ final class TechqukCasosSeeder extends Seeder
             if (DB::table('gastos_demo')->where('descripcion', $desc)->exists()) {
                 continue;
             }
-            $cc = DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro', $rubro)->where(fn ($q) => $sede === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sede))->value('centro_costo_id');
+            $cc = DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro_id', app(\App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService::class)->idDe($rubro))->where(fn ($q) => $sede === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sede))->value('centro_costo_id');
             if ($cc !== null) {
                 $presupuesto->gastoDirecto($sede, $rubro, (int) $cc, CarbonImmutable::parse('2026-12-02'), $monto, $monto, $desc, $prov, 'Se pasó del presupuesto del mes (demo)');
             }
