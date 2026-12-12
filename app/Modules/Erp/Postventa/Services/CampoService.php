@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Postventa\Services;
 use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Postventa\Models\VisitaTecnica;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Nucleo\Excepciones\ImputacionRechazada;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
@@ -284,6 +285,15 @@ final class CampoService
 
         $imp->mover($v, MomentoImputacion::Comprometido, (string) $v->costo);
         $imp->mover($v, MomentoImputacion::Ejecutado, (string) $v->costo);
+
+        // Observación 21.6 (MV-183): fuera de garantía, la visita es gasto directo de Operaciones en el presupuesto de la
+        // empresa (rubro Movilidad y viáticos; ya hecha y pagada). Si pasa el saldo, el motivo dice de dónde salió.
+        if (! $v->en_garantia || $partida === null) {
+            $ticket = $v->ticket_id === null ? null : DB::table('tickets_postventa')->where('id', $v->ticket_id)->value('codigo');
+            app(PresupuestoEmpresaService::class)->registrarGasto('postventa', ['tipo' => 'visita_tecnica', 'id' => (int) $v->id, 'codigo' => $ticket ?? 'Visita '.$v->id,
+                'url' => $v->ticket_id === null ? null : '/postventa/ticket/'.$v->ticket_id], null, 'Movilidad y viáticos', (int) DB::table('centros_costo')->where('codigo', 'OPE')->value('id'),
+                Calendario::ahora(), (string) $v->costo, (string) $v->costo, 'Visita fuera de garantía: '.$v->titulo, 'Postventa (Operaciones)', 'Visita de postventa fuera de garantía');
+        }
     }
 
     /** La partida donde cae la postventa de un proyecto: la de garantía si existe; si no, gastos generales. */

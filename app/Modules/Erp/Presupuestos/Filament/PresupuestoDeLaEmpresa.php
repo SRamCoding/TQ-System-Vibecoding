@@ -298,35 +298,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                     $this->servicio()->crear($this->anio, $antes === null ? null : (int) $antes, bcadd((string) $data['ajuste'], '0', 2));
                     Notification::make()->success()->title("Presupuesto de {$this->anio} en borrador. Revísalo y apruébalo.")->send();
                 }),
-            Action::make('gasto')->label('Registrar gasto directo')->icon('heroicon-o-banknotes')->visible($gestiona)->slideOver()
-                ->modalDescription('Un gasto de la empresa, no de un proyecto: con su sede (obligatoria), su rubro y su centro de costo. Se compara con el saldo de la sede en el mes.')
-                ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
-                ->schema([
-                    Select::make('sede')->label('Sede')->options($sedes)->required(),
-                    Select::make('rubro')->label('Rubro')->options(fn (): array => app(RubrosEmpresaService::class)->opciones())->searchable()->required(),
-                    Select::make('centro_costo_id')->label('Centro de costo')->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all())->required(),
-                    TextInput::make('descripcion')->label('Descripción')->required()->maxLength(200),
-                    TextInput::make('proveedor')->label('Proveedor')->required()->maxLength(150),
-                    DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
-                    Grid::make(2)->schema([
-                        TextInput::make('monto')->label('Comprometido (S/)')->numeric()->required()->minValue(0.01),
-                        TextInput::make('ejecutado')->label('Ejecutado (S/)')->numeric()->default(0),
-                    ]),
-                    TextInput::make('motivo')->label('Motivo del exceso (si pasa el saldo)')->maxLength(300),
-                ])
-                ->action(function (array $data, Action $action): void {
-                    try {
-                        $this->servicio()->gastoDirecto($data['sede'] === 'empresa' ? null : (int) $data['sede'], (int) $data['rubro'], (int) $data['centro_costo_id'], CarbonImmutable::parse($data['fecha']),
-                            (string) $data['monto'], (string) ($data['ejecutado'] ?? '0'), $data['descripcion'], $data['proveedor'], $data['motivo'] ?? null);
-                    } catch (RuntimeException $e) {
-                        Notification::make()->danger()->title($e->getMessage())->send();
-                        $action->halt();
-
-                        return;
-                    }
-
-                    Notification::make()->success()->title('Gasto registrado.')->send();
-                }),
+            // Observación 21.6 (MV-183): sin «Registrar gasto directo»: el gasto entra por donde se mueve la plata.
             Action::make('traspasar')->label('Traspasar')->icon('heroicon-o-arrows-right-left')->color('gray')->visible($formula)
                 ->schema([
                     Select::make('desde')->label('Desde')->options($lineas)->required(),

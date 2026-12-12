@@ -74,6 +74,7 @@ final class FinanzasServiceProvider extends ServiceProvider
         $p->declarar(FinanzasService::PERMISO_VER, 'Ver comprobantes, pagos, caja y resultados');
         $p->declarar(FinanzasService::PERMISO_FACTURAR, 'Facturar y cobrar');
         $p->declarar(FinanzasService::PERMISO_PAGAR, 'Registrar facturas de proveedor, programar y pagar');
+        $p->declarar(FinanzasService::PERMISO_REGISTRAR_GASTO, 'Registrar gastos sueltos de la empresa (alquiler, servicios, honorarios)');
         // Observación 10.3 (MV-110): los números de la cobranza.
         $par = $this->app->make(RegistroParametros::class);
         $par->declarar(new DefinicionParametro('cobranza', 'meta_dias', TipoParametro::Entero, 45, 'Meta de días promedio de cobro (de la emisión al cobro) que muestra Cobranzas.'));

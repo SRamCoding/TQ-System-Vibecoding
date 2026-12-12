@@ -10,6 +10,8 @@ use App\Modules\Erp\Finanzas\Services\DesgloseCifrasFondos;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\LectorDeNotas;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -20,6 +22,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Url;
@@ -108,12 +111,13 @@ final class Fondos extends Base
                 TextInput::make('descripcion')->label('Gasto')->required()->maxLength(200),
                 TextInput::make('comprobante')->label('Comprobante')->placeholder('B001-000123')->maxLength(60),
                 TextInput::make('monto')->label('Monto (S/)')->numeric()->minValue(0.01)->required(),
-                Select::make('partida')->label('Partida')->required()->options(fn (): array => Compras::partidasDe(self::fondoDe($arguments)?->proyecto_id)),
+                ...self::destinoDelGasto($arguments),
                 FileUpload::make('foto')->label('Foto de la nota o comprobante')->image()->disk('adjuntos')->directory('finanzas/gastos')->maxSize(8192),
             ])
             ->action(function (array $arguments, array $data): void {
                 $this->hacer(function () use ($arguments, $data): void {
-                    $g = app(FinanzasService::class)->registrarGasto((int) $arguments['fondo'], CarbonImmutable::parse($data['fecha']), $data['descripcion'], $data['comprobante'] ?? null, (string) $data['monto'], (int) $data['partida']);
+                    $g = app(FinanzasService::class)->registrarGasto((int) $arguments['fondo'], CarbonImmutable::parse($data['fecha']), $data['descripcion'], $data['comprobante'] ?? null, (string) $data['monto'],
+                        isset($data['partida']) ? (int) $data['partida'] : null, false, isset($data['rubro']) ? (int) $data['rubro'] : null, isset($data['centro']) ? (int) $data['centro'] : null);
                     if (filled($data['foto'] ?? null)) {
                         $g->update(['foto_ruta' => $data['foto']]);
                     }
@@ -121,12 +125,23 @@ final class Fondos extends Base
             });
     }
 
+    /** La partida (fondo de un proyecto) o el rubro y el centro de costo (fondo de la empresa). */
+    private static function destinoDelGasto(array $arguments): array
+    {
+        $f = self::fondoDe($arguments);
+
+        return $f !== null && $f->proyecto_id === null ? [
+            Select::make('rubro')->label('Rubro')->required()->searchable()->options(fn (): array => app(RubrosEmpresaService::class)->opciones()),
+            Select::make('centro')->label('Centro de costo')->required()->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all()),
+        ] : [Select::make('partida')->label('Partida')->required()->options(fn (): array => Compras::partidasDe($f?->proyecto_id))];
+    }
+
     private function fotoAction(): Action
     {
         return Action::make('foto')->label('Leer nota por foto')->icon('heroicon-o-sparkles')->color('gray')->modalHeading('Leer nota por foto')
             ->modalDescription('La IA lee la fecha, el comprobante, el gasto y el monto; queda por aprobar para que lo revises.')
             ->schema(fn (array $arguments): array => [
-                Select::make('partida')->label('Partida')->required()->options(fn (): array => Compras::partidasDe(self::fondoDe($arguments)?->proyecto_id)),
+                ...self::destinoDelGasto($arguments),
                 FileUpload::make('foto')->label('Foto de la nota')->image()->required()->disk('adjuntos')->directory('finanzas/gastos')->maxSize(8192),
             ])
             ->action(function (array $arguments, array $data): void {
@@ -139,7 +154,8 @@ final class Fondos extends Base
                 }
                 $this->hacer(function () use ($arguments, $data, $leido): void {
                     $g = app(FinanzasService::class)->registrarGasto((int) $arguments['fondo'], CarbonImmutable::parse($leido['fecha'] ?? Calendario::hoy()), $leido['descripcion'] ?? 'Gasto leído de la foto',
-                        $leido['comprobante'], (string) (float) str_replace(',', '.', $leido['monto']), (int) $data['partida'], true);
+                        $leido['comprobante'], (string) (float) str_replace(',', '.', $leido['monto']),
+                        isset($data['partida']) ? (int) $data['partida'] : null, true, isset($data['rubro']) ? (int) $data['rubro'] : null, isset($data['centro']) ? (int) $data['centro'] : null);
                     $g->update(['foto_ruta' => $data['foto']]);
                 }, 'Leído por IA: revísalo y apruébalo.');
             });
@@ -147,8 +163,11 @@ final class Fondos extends Base
 
     private function aprobarAction(): Action
     {
+        // Observación 21.6 (MV-183): en un fondo de la empresa, si el gasto pasa el saldo de la sede en el mes, pide el motivo.
         return Action::make('aprobar')->label('Aprobar')->color('success')
-            ->action(fn (array $arguments) => $this->hacer(fn () => app(FinanzasService::class)->aprobarGasto((int) $arguments['gasto']), 'Aprobado: es costo de su partida.'));
+            ->schema(fn (array $arguments): array => self::fondoDe($arguments)?->proyecto_id === null
+                ? [TextInput::make('motivo')->label('Motivo del exceso (si pasa el saldo de la sede en el mes)')->maxLength(300)] : [])
+            ->action(fn (array $arguments, array $data) => $this->hacer(fn () => app(FinanzasService::class)->aprobarGasto((int) $arguments['gasto'], $data['motivo'] ?? null), 'Aprobado: ya es gasto.'));
     }
 
     private function observarAction(): Action
@@ -172,13 +191,17 @@ final class Fondos extends Base
             Action::make('fondo')->label('Entregar fondo')->icon('heroicon-o-plus')->visible(fn (): bool => self::puede(FinanzasService::PERMISO_PAGAR))
                 ->fillForm(fn (): array => ['tipo' => 'rendicion', 'fecha' => Calendario::hoy()])
                 ->schema([
-                    Select::make('proyecto')->label('Proyecto')->required()->options($proyectos),
+                    // Observación 21.6 (MV-183): «Empresa» es la caja chica de la oficina: su gasto va al presupuesto de la empresa.
+                    Select::make('proyecto')->label('Para')->required()->options(fn (): array => ['empresa' => 'La empresa (caja chica de la oficina)'] + $proyectos())->live(),
+                    Select::make('sede')->label('Sede')->options(fn (): array => app(PresupuestoEmpresaService::class)->sedes())->required()
+                        ->visible(fn (Get $get): bool => $get('proyecto') === 'empresa'),
                     Select::make('tipo')->label('Tipo')->options(['rendicion' => 'Rendición (viáticos, compras menores)', 'caja_chica' => 'Caja chica de obra'])->required(),
                     TextInput::make('responsable')->label('A quién')->required()->maxLength(150),
                     TextInput::make('monto')->label('Monto (S/)')->numeric()->minValue(0.01)->required(),
                     DatePicker::make('fecha')->label('Entregado el')->required()->format('Y-m-d'),
                 ])
-                ->action(fn (array $data) => $this->hacer(fn () => app(FinanzasService::class)->crearFondo((int) $data['proyecto'], $data['tipo'], $data['responsable'], (string) $data['monto'], CarbonImmutable::parse($data['fecha'])), 'Fondo entregado.')),
+                ->action(fn (array $data) => $this->hacer(fn () => app(FinanzasService::class)->crearFondo($data['proyecto'] === 'empresa' ? null : (int) $data['proyecto'], $data['tipo'], $data['responsable'], (string) $data['monto'],
+                    CarbonImmutable::parse($data['fecha']), ($data['sede'] ?? 'empresa') === 'empresa' ? null : (int) $data['sede']), 'Fondo entregado.')),
         ];
     }
 }

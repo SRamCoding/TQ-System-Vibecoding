@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Presupuestos\Services;
 
-use App\Modules\Erp\Presupuestos\Models\GastoDemo;
+use App\Modules\Erp\Presupuestos\Models\GastoEmpresa;
 use App\Modules\Nucleo\Iconos\Icono;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
@@ -27,6 +27,9 @@ final readonly class PresupuestoEmpresaService
     public const string PERMISO_GESTIONAR = 'erp.presupuesto-empresa.gestionar';
 
     public const array UMBRALES = [75, 90, 100];
+
+    /** Observación 21.6 (MV-183): por dónde entra el gasto directo. */
+    public const array ORIGENES = ['compra' => 'Compra', 'fondo' => 'Fondo', 'campania' => 'Campaña', 'postventa' => 'Postventa', 'finanzas' => 'Finanzas', 'almacen' => 'Almacén'];
 
     /** @return array<int|string, string> id de sede (o 'empresa') => nombre */
     public function sedes(): array
@@ -114,16 +117,15 @@ final readonly class PresupuestoEmpresaService
         });
     }
 
-    /** Lo presupuestado, comprometido y ejecutado de una sede en un mes, y su saldo. */
+    /** Lo presupuestado, comprometido y ejecutado (= pagado) de una sede en un mes, y su saldo. */
     public function saldo(int $anio, ?int $sedeId, int $mes): array
     {
         $presupuestado = (string) (DB::table('presupuesto_empresa_lineas as l')->join('presupuestos_empresa as p', 'p.id', '=', 'l.presupuesto_empresa_id')
             ->where('p.anio', $anio)->where('p.estado', 'aprobado')->where(fn ($q) => $sedeId === null ? $q->whereNull('l.sede_id') : $q->where('l.sede_id', $sedeId))
             ->sum(sprintf('l.m%02d', $mes)) ?: '0');
-        $gastos = DB::table('gastos_demo as g')->join('imputaciones as i', fn ($j) => $j->on('i.origen_id', '=', 'g.id')->where('i.origen_type', 'gasto_demo'))
-            ->where('g.es_gasto_directo', true)->whereYear('g.fecha', $anio)->whereMonth('g.fecha', $mes)
-            ->where(fn ($q) => $sedeId === null ? $q->whereNull('g.sede_id') : $q->where('g.sede_id', $sedeId))
-            ->selectRaw('COALESCE(SUM(i.monto_comprometido), 0) AS comprometido, COALESCE(SUM(i.monto_ejecutado), 0) AS ejecutado')->first();
+        $gastos = DB::table('gastos_empresa')->whereYear('fecha', $anio)->whereMonth('fecha', $mes)
+            ->where(fn ($q) => $sedeId === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sedeId))
+            ->selectRaw('COALESCE(SUM(comprometido), 0) AS comprometido, COALESCE(SUM(ejecutado), 0) AS ejecutado')->first();
 
         return [
             'presupuestado' => bcadd($presupuestado, '0', 2), 'comprometido' => bcadd((string) $gastos->comprometido, '0', 2), 'ejecutado' => bcadd((string) $gastos->ejecutado, '0', 2),
@@ -132,40 +134,133 @@ final readonly class PresupuestoEmpresaService
     }
 
     /**
-     * El gasto directo (de la empresa, no de un proyecto): con su sede, rubro y centro de costo. Si pasa el saldo de la
-     * sede en el mes, exige motivo; sin presupuesto aprobado en ese mes, no se carga (plan 2.13, D4).
+     * Observación 21.6 (MV-183): el control de la sede en el mes, el mismo para los seis caminos. Sin presupuesto
+     * aprobado ese año, no hay control. Con presupuesto, un gasto que pasa el saldo de la sede en el mes exige motivo.
+     *
+     * @return array{controla: bool, saldo: string, excede: bool, exceso: string}
      */
-    public function gastoDirecto(?int $sedeId, int|string $rubro, int $centroCostoId, CarbonImmutable $fecha, string $monto, string $ejecutado, string $descripcion, string $proveedor, ?string $motivoExceso): GastoDemo
+    public function control(?int $sedeId, CarbonImmutable $fecha, string $monto): array
     {
-        $s = $this->saldo((int) $fecha->format('Y'), $sedeId, (int) $fecha->format('n'));
-        $rubroId = is_int($rubro) ? $rubro : app(RubrosEmpresaService::class)->idDe($rubro);
+        $anio = (int) $fecha->format('Y');
 
-        if (bccomp($s['presupuestado'], '0', 2) <= 0) {
+        if (! DB::table('presupuestos_empresa')->where('anio', $anio)->where('estado', 'aprobado')->exists()) {
+            return ['controla' => false, 'saldo' => '0.00', 'excede' => false, 'exceso' => '0.00'];
+        }
+
+        $s = $this->saldo($anio, $sedeId, (int) $fecha->format('n'));
+        $excede = bccomp($monto, $s['saldo'], 2) > 0;
+
+        return ['controla' => true, 'saldo' => $s['saldo'], 'excede' => $excede, 'exceso' => $excede ? bcsub($monto, bccomp($s['saldo'], '0', 2) > 0 ? $s['saldo'] : '0', 2) : '0.00'];
+    }
+
+    /**
+     * Observación 21.6 (MV-183): la única entrada del gasto directo. La llaman los caminos por donde se mueve la plata:
+     * Compras (al aprobar la orden), Fondos (al aprobar el gasto de un fondo de la empresa), Campañas, Postventa (la visita
+     * fuera de garantía), Almacén (la merma de un conteo) y el registro de un pago suelto en Finanzas. Si pasa el saldo
+     * de la sede en el mes, exige motivo. `$exigirPresupuesto` (Finanzas y Campañas, que crean el gasto aquí): sin
+     * presupuesto aprobado en ese mes no se carga (D4). `$imputar`: el gasto lleva su propia imputación al centro de
+     * costo cuando el origen no tiene otro documento que la lleve (Finanzas, Campañas, Almacén).
+     *
+     * @param  array{tipo?: ?string, id?: ?int, codigo?: ?string, url?: ?string}  $documento
+     */
+    public function registrarGasto(string $origen, array $documento, ?int $sedeId, int|string $rubro, ?int $centroCostoId, CarbonImmutable $fecha, string $comprometido, string $ejecutado,
+        string $descripcion, string $proveedor, ?string $motivoExceso = null, bool $imputar = false, bool $exigirPresupuesto = false, ?string $comprobante = null, bool $leidoPorIa = false): GastoEmpresa
+    {
+        if (! array_key_exists($origen, self::ORIGENES)) {
+            throw new RuntimeException("Origen de gasto desconocido: {$origen}.");
+        }
+
+        $rubroId = is_int($rubro) ? $rubro : app(RubrosEmpresaService::class)->idDe($rubro);
+        $c = $this->control($sedeId, $fecha, $comprometido);
+
+        if ($exigirPresupuesto && bccomp($this->saldo((int) $fecha->format('Y'), $sedeId, (int) $fecha->format('n'))['presupuestado'], '0', 2) <= 0) {
             throw new RuntimeException('Esa sede no tiene presupuesto aprobado en '.$fecha->translatedFormat('F Y').': primero hay que presupuestarlo.');
         }
 
-        $excede = bccomp($monto, $s['saldo'], 2) > 0;
-
-        if ($excede && ($motivoExceso === null || trim($motivoExceso) === '')) {
-            throw new RuntimeException('El gasto pasa el saldo de la sede en el mes (S/ '.number_format((float) $s['saldo'], 2).'): escribe el motivo del exceso.');
+        if ($c['excede'] && ($motivoExceso === null || trim($motivoExceso) === '')) {
+            throw new RuntimeException('El gasto pasa el saldo de la sede en el mes (S/ '.number_format((float) $c['saldo'], 2).'): escribe el motivo del exceso.');
         }
 
-        return DB::transaction(function () use ($sedeId, $rubroId, $centroCostoId, $fecha, $monto, $ejecutado, $descripcion, $proveedor, $excede, $motivoExceso): GastoDemo {
-            $gasto = GastoDemo::query()->create([
-                'numero' => sprintf('GD-%s-%04d', $fecha->format('Y'), (int) GastoDemo::query()->max('id') + 1), 'descripcion' => $descripcion, 'proveedor' => $proveedor,
-                'fecha' => $fecha->toDateString(), 'monto' => $monto, 'created_by' => auth()->id(), 'sede_id' => $sedeId, 'rubro_id' => $rubroId,
-                'centro_costo_id' => $centroCostoId, 'es_gasto_directo' => true, 'motivo_exceso' => $excede ? $motivoExceso : null,
-            ]);
-            $imputaciones = app(ImputacionService::class);
-            $imputaciones->destinar($gasto, new CentroDeCosto($centroCostoId), $fecha, 'PEN');
-            $imputaciones->mover($gasto, MomentoImputacion::Comprometido, $monto);
+        if ($imputar && $centroCostoId === null) {
+            throw new RuntimeException('El gasto directo necesita su centro de costo.');
+        }
 
-            if (bccomp($ejecutado, '0', 2) > 0) {
-                $imputaciones->mover($gasto, MomentoImputacion::Ejecutado, $ejecutado);
+        $ejecutado = bccomp($ejecutado, $comprometido, 2) > 0 ? $comprometido : $ejecutado;
+
+        return DB::transaction(function () use ($origen, $documento, $sedeId, $rubroId, $centroCostoId, $fecha, $comprometido, $ejecutado, $descripcion, $proveedor, $c, $motivoExceso, $imputar, $comprobante, $leidoPorIa): GastoEmpresa {
+            $n = (int) DB::table('gastos_empresa')->whereYear('fecha', (int) $fecha->format('Y'))->count() + 1;
+            while (DB::table('gastos_empresa')->where('numero', $numero = sprintf('GE-%s-%04d', $fecha->format('Y'), $n))->exists()) {
+                $n++;
+            }
+            $gasto = GastoEmpresa::query()->create([
+                'numero' => $numero, 'origen' => $origen, 'documento_tipo' => $documento['tipo'] ?? null, 'documento_id' => $documento['id'] ?? null,
+                'documento_codigo' => $documento['codigo'] ?? null, 'documento_url' => $documento['url'] ?? null, 'sede_id' => $sedeId, 'rubro_id' => $rubroId,
+                'centro_costo_id' => $centroCostoId, 'descripcion' => mb_substr($descripcion, 0, 200), 'proveedor' => mb_substr($proveedor, 0, 150), 'fecha' => $fecha->toDateString(),
+                'comprometido' => $comprometido, 'ejecutado' => $ejecutado, 'motivo_exceso' => $c['excede'] ? mb_substr(trim((string) $motivoExceso), 0, 300) : null,
+                'comprobante_ruta' => $comprobante, 'leido_por_ia' => $leidoPorIa, 'created_by' => auth()->id(),
+            ]);
+
+            if ($imputar) {
+                $imputaciones = app(ImputacionService::class);
+                $imputaciones->destinar($gasto, new CentroDeCosto((int) $centroCostoId), $fecha, 'PEN');
+                $imputaciones->mover($gasto, MomentoImputacion::Comprometido, $comprometido);
+
+                if (bccomp($ejecutado, '0', 2) > 0) {
+                    $imputaciones->mover($gasto, MomentoImputacion::Ejecutado, $ejecutado);
+                    $imputaciones->mover($gasto, MomentoImputacion::Pagado, $ejecutado);
+                }
             }
 
             return $gasto;
         });
+    }
+
+    /**
+     * Ejecutado = lo pagado: cuando Tesorería paga el documento de origen, el gasto suma lo pagado (sin pasar lo
+     * comprometido). Sin monto, se paga todo lo que falta. Si el gasto lleva su propia imputación, la mueve también.
+     */
+    public function pagado(string $documentoTipo, int $documentoId, ?string $monto = null): void
+    {
+        DB::transaction(function () use ($documentoTipo, $documentoId, $monto): void {
+            $restante = $monto;
+
+            foreach (GastoEmpresa::query()->where('documento_tipo', $documentoTipo)->where('documento_id', $documentoId)->lockForUpdate()->orderBy('id')->get() as $g) {
+                $falta = bcsub((string) $g->comprometido, (string) $g->ejecutado, 2);
+                $paga = $restante === null || bccomp($restante, $falta, 2) > 0 ? $falta : $restante;
+
+                if (bccomp($paga, '0', 2) <= 0) {
+                    continue;
+                }
+
+                $g->update(['ejecutado' => bcadd((string) $g->ejecutado, $paga, 2)]);
+                $restante = $restante === null ? null : bcsub($restante, $paga, 2);
+                $imputaciones = app(ImputacionService::class);
+
+                if ($imputaciones->de($g) !== null) {
+                    $imputaciones->mover($g, MomentoImputacion::Ejecutado, $paga);
+                    $imputaciones->mover($g, MomentoImputacion::Pagado, $paga);
+                }
+            }
+        });
+    }
+
+    /** Observación 21.11 (MV-188): lo gastado (comprometido) por la empresa en el año, de todos los caminos. */
+    public function gastadoDelAnio(int $anio): string
+    {
+        return bcadd((string) (DB::table('gastos_empresa')->whereYear('fecha', $anio)->sum('comprometido') ?: '0'), '0', 2);
+    }
+
+    /**
+     * Lo gastado por la empresa en el año por rubro (de todos los caminos, tenga o no línea presupuestada).
+     *
+     * @return list<array{rubro_id: int, rubro: string, icono: string, gastado: string, gastos: int}>
+     */
+    public function gastadoPorRubro(int $anio): array
+    {
+        return DB::table('gastos_empresa as g')->join('rubros_empresa as r', 'r.id', '=', 'g.rubro_id')->whereYear('g.fecha', $anio)
+            ->groupBy('r.id', 'r.nombre', 'r.icono')->selectRaw('r.id, r.nombre, r.icono, SUM(g.comprometido) AS gastado, COUNT(*) AS n')->orderByDesc('gastado')->get()
+            ->map(fn (object $r): array => ['rubro_id' => (int) $r->id, 'rubro' => (string) $r->nombre, 'icono' => Icono::de($r->icono)->value,
+                'gastado' => bcadd((string) $r->gastado, '0', 2), 'gastos' => (int) $r->n])->all();
     }
 
     /**
@@ -211,9 +306,8 @@ final readonly class PresupuestoEmpresaService
         }
         $sedes = $this->sedes();
         $ciudades = DB::table('party_sedes')->pluck('ciudad', 'id')->all();
-        $gastos = DB::table('gastos_demo as g')->join('imputaciones as i', fn ($j) => $j->on('i.origen_id', '=', 'g.id')->where('i.origen_type', 'gasto_demo'))
-            ->where('g.es_gasto_directo', true)->whereYear('g.fecha', $anio)
-            ->selectRaw('g.sede_id, g.rubro_id, EXTRACT(MONTH FROM g.fecha)::int AS mes, COALESCE(SUM(i.monto_comprometido), 0) AS gastado')
+        $gastos = DB::table('gastos_empresa as g')->whereYear('g.fecha', $anio)
+            ->selectRaw('g.sede_id, g.rubro_id, EXTRACT(MONTH FROM g.fecha)::int AS mes, SUM(g.comprometido) AS gastado, SUM(g.ejecutado) AS ejecutado, COUNT(*) AS n')
             ->groupBy('g.sede_id', 'g.rubro_id', 'mes')->get();
 
         return DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $pres->id)
@@ -222,30 +316,58 @@ final readonly class PresupuestoEmpresaService
                 $meses = [];
                 $tp = '0';
                 $tg = '0';
+                $te = '0';
+                $n = 0;
                 for ($m = 1; $m <= 12; $m++) {
                     $p = bcadd((string) $l->{sprintf('m%02d', $m)}, '0', 2);
-                    $g = bcadd((string) $gastos->first(fn ($x): bool => (int) $x->rubro_id === (int) $l->rubro_id && (int) $x->mes === $m && (int) $x->sede_id === (int) $l->sede_id && ($x->sede_id === null) === ($l->sede_id === null))?->gastado ?? '0', '0', 2);
-                    $meses[] = ['mes' => $m, 'presupuestado' => $p, 'gastado' => $g];
+                    $x = $gastos->first(fn ($x): bool => (int) $x->rubro_id === (int) $l->rubro_id && (int) $x->mes === $m && (int) $x->sede_id === (int) $l->sede_id && ($x->sede_id === null) === ($l->sede_id === null));
+                    $g = bcadd((string) ($x->gastado ?? '0'), '0', 2);
+                    $meses[] = ['mes' => $m, 'presupuestado' => $p, 'gastado' => $g, 'ejecutado' => bcadd((string) ($x->ejecutado ?? '0'), '0', 2)];
                     $tp = bcadd($tp, $p, 2);
                     $tg = bcadd($tg, $g, 2);
+                    $te = bcadd($te, (string) ($x->ejecutado ?? '0'), 2);
+                    $n += (int) ($x->n ?? 0);
                 }
                 $pct = bccomp($tp, '0', 2) > 0 ? round((float) $tg / (float) $tp * 100, 1) : 0.0;
 
                 return ['id' => (int) $l->id, 'rubro' => (string) $l->rubro, 'rubro_id' => (int) $l->rubro_id, 'icono' => Icono::de($l->icono)->value, 'sede_id' => $l->sede_id === null ? null : (int) $l->sede_id, 'sede' => $sedes[$l->sede_id ?? 'empresa'] ?? '—',
-                    'ciudad' => $l->sede_id === null ? 'Empresa' : (string) ($ciudades[$l->sede_id] ?? $sedes[$l->sede_id] ?? '—'), 'presupuestado' => $tp, 'gastado' => $tg, 'pct' => $pct,
+                    'ciudad' => $l->sede_id === null ? 'Empresa' : (string) ($ciudades[$l->sede_id] ?? $sedes[$l->sede_id] ?? '—'), 'presupuestado' => $tp, 'gastado' => $tg, 'ejecutado' => $te, 'gastos' => $n, 'pct' => $pct,
                     'tono' => $pct > 100 ? 'coral' : ($pct >= 95 ? 'ambar' : ''), 'meses' => $meses];
             })->all();
     }
 
-    /** @return list<array{fecha: string, numero: string, descripcion: string, proveedor: string, monto: string, exceso: ?string}> los gastos directos de una línea en el año */
+    /**
+     * Los gastos directos de una línea (rubro y sede) en el año, del más reciente al más antiguo, con su origen y su
+     * documento (Observación 21.8: los cinco últimos van al panel; «Ver los N» abre todos).
+     *
+     * @return list<array{id: int, fecha: string, dia: string, numero: string, descripcion: string, proveedor: string, monto: string, ejecutado: string, exceso: ?string, origen: string, origen_nombre: string, documento: ?string, url: ?string}>
+     */
     public function gastosDeLinea(int $lineaId, int $anio): array
     {
         $l = DB::table('presupuesto_empresa_lineas')->find($lineaId);
 
-        return $l === null ? [] : DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro_id', $l->rubro_id)->whereYear('fecha', $anio)
-            ->where(fn ($q) => $l->sede_id === null ? $q->whereNull('sede_id') : $q->where('sede_id', $l->sede_id))->orderByDesc('fecha')->get()
-            ->map(fn ($g): array => ['fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'numero' => (string) $g->numero, 'descripcion' => (string) $g->descripcion, 'proveedor' => (string) $g->proveedor,
-                'monto' => (string) $g->monto, 'exceso' => $g->motivo_exceso])->all();
+        return $l === null ? [] : $this->gastos($anio, ['rubro' => (int) $l->rubro_id, 'sede' => $l->sede_id === null ? 'empresa' : (int) $l->sede_id]);
+    }
+
+    /**
+     * Los gastos directos del año, filtrados por rubro, sede ('empresa' = sin sede), origen y mes.
+     *
+     * @param  array{rubro?: ?int, sede?: int|string|null, origen?: ?string, mes?: ?int}  $filtro
+     * @return list<array<string, mixed>>
+     */
+    public function gastos(int $anio, array $filtro = []): array
+    {
+        return DB::table('gastos_empresa as g')->join('rubros_empresa as r', 'r.id', '=', 'g.rubro_id')->whereYear('g.fecha', $anio)
+            ->when(($filtro['rubro'] ?? null) !== null, fn ($q) => $q->where('g.rubro_id', $filtro['rubro']))
+            ->when(($filtro['sede'] ?? null) !== null, fn ($q) => $filtro['sede'] === 'empresa' ? $q->whereNull('g.sede_id') : $q->where('g.sede_id', (int) $filtro['sede']))
+            ->when(($filtro['origen'] ?? null) !== null, fn ($q) => $q->where('g.origen', $filtro['origen']))
+            ->when(($filtro['mes'] ?? null) !== null, fn ($q) => $q->whereMonth('g.fecha', (int) $filtro['mes']))
+            ->orderByDesc('g.fecha')->orderByDesc('g.id')->get(['g.*', 'r.nombre as rubro', 'r.icono'])
+            ->map(fn ($g): array => ['id' => (int) $g->id, 'fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'dia' => CarbonImmutable::parse($g->fecha)->format('d/m'),
+                'numero' => (string) $g->numero, 'descripcion' => (string) $g->descripcion, 'proveedor' => (string) $g->proveedor, 'rubro' => (string) $g->rubro,
+                'monto' => (string) $g->comprometido, 'ejecutado' => (string) $g->ejecutado, 'exceso' => $g->motivo_exceso, 'origen' => (string) $g->origen,
+                'origen_nombre' => self::ORIGENES[$g->origen] ?? $g->origen, 'documento' => $g->documento_codigo, 'url' => $g->documento_url,
+                'comprobante' => $g->comprobante_ruta])->all();
     }
 
     /** @return list<array{fecha: string, sentido: string, otra: string, mes: int, monto: string, motivo: string}> los traspasos que salieron o entraron a una línea */

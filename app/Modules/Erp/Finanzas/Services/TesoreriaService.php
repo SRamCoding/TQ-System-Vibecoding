@@ -274,7 +274,9 @@ final readonly class TesoreriaService
             $pry = DB::table('proyectos')->where('id', $f->proyecto_id)->first(['codigo', 'nombre']);
 
             return ['id' => (int) $f->id, 'codigo' => $f->codigo, 'responsable' => $f->responsable, 'tipo' => $f->tipo,
-                'proyecto' => $pry ? $pry->codigo.' · '.mb_strimwidth((string) $pry->nombre, 0, 34, '…') : '—', 'proyecto_id' => (int) $f->proyecto_id,
+                // Observación 21.6 (MV-183): un fondo sin proyecto es de la empresa (su sede, o «Empresa»).
+                'proyecto' => $pry ? $pry->codigo.' · '.mb_strimwidth((string) $pry->nombre, 0, 34, '…') : 'Empresa · '.(DB::table('party_sedes')->where('id', $f->sede_id)->value('nombre') ?? 'todas las sedes'),
+                'proyecto_id' => $f->proyecto_id === null ? null : (int) $f->proyecto_id,
                 'monto' => (string) $f->monto, 'gastado' => $gastado, 'saldo' => bcsub((string) $f->monto, $gastado, 2), 'por_aprobar' => $porAprobar,
                 'pct' => (float) $f->monto > 0 ? min(100, (int) round((float) $gastado / (float) $f->monto * 100)) : 0, 'dias' => $dias,
                 'entregado' => CarbonImmutable::parse($f->entregado)->format('d/m/Y'), 'estado' => $estado,

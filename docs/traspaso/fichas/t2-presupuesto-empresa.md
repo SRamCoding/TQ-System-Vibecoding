@@ -1,7 +1,7 @@
 # Ficha · Presupuesto de la empresa por sede y mes (2.13)
 
 - **Estado:** en curso (v3, observaciones-21; la v1 quedó aprobada, MV-009)
-- **Versión:** v3 (catálogo de rubros con ícono, MV-186)
+- **Versión:** v3 (catálogo de rubros con ícono, MV-186; el gasto entra por donde se mueve la plata, MV-183)
 - **Tramo de la ruta:** T2
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t2-presupuesto-empresa-v1`
 - **Fuentes del diseño:** `docs/planes/activos/2026-11-16-presupuesto-empresa.md` (objetivo, alcance y sus D1 a D6,
@@ -19,9 +19,16 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
 
 - **v3 (observaciones-21):** los rubros dejan de ser texto: catálogo con nombre único, descripción, grupo, ícono, orden y
   activo (MV-186), administrado desde el enlace **Rubros** de la pantalla.
+- **v3:** sin **Registrar gasto directo**: la pantalla solo muestra y compara. El gasto directo entra por Compras,
+  Fondos, Campañas, Postventa, Almacén y la acción nueva **Registrar gasto** de Finanzas › Por pagar, y queda en la tabla
+  definitiva de gastos de la empresa con su origen y su documento (MV-183). Ejecutado = lo pagado.
 
 ## Decisiones de Sebastián
 
+- **MV-183** (cruza módulos) · El gasto directo entra solo por donde se mueve la plata; Presupuesto de la empresa solo
+  muestra y compara (presupuestado, comprometido y ejecutado). El control del saldo de la sede en el mes (motivo del
+  exceso) vive en el servicio del presupuesto de la empresa, al que llaman todos los caminos. «Registrar gasto» en
+  Finanzas con su propio permiso. Ejecutado = lo pagado, nunca tipeado. `gastos_demo` deja de llevar gasto directo.
 - **MV-186** (cruza módulos) · Los rubros del presupuesto de la empresa son un catálogo, cada uno con su ícono de un set
   único del sistema (40 dibujos en trazo); la IA sugiere el ícono por el nombre y la persona confirma; sin ícono, la
   billetera. Se administra en el panel **Rubros** (crear, renombrar, cambiar ícono, ordenar, desactivar; con líneas o
@@ -48,7 +55,7 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 ## Pantallas y navegación
 
 - **Vista de tarjetas (MV-143, la de siempre al entrar):** en la barra del proceso Techquk, «Presupuesto de la
-  empresa». Debajo del subtítulo («Aprobado (base) el 05/01/2026») y los botones **Registrar gasto directo** y
+  empresa». Debajo del subtítulo («Aprobado (base) el 05/01/2026») y los botones
   **Traspasar** (y **Aprobar** si está en borrador), cuatro cifras: **Presupuesto del año** «S/ 338.2 k · aprobado ·
   13 rubros»; **Gastado a la fecha** con barra fina y «94 % · lo esperado 94 %» (ámbar si va por encima de lo
   esperado; lo esperado = los meses que pasaron más la parte del mes que va); **el mes actual** «Diciembre S/ 7.5 k
@@ -68,7 +75,7 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   Debajo, la sección plegable **«Comparativo por sede y mes»**: sede, mes, presupuestado, comprometido, ejecutado,
   variación (en rojo si es negativa) y consumo con su color (75 % ámbar claro, 90 % ámbar, 100 % rojo; «sin
   presupuesto» en rojo).
-- **Botones:** Registrar gasto directo (panel deslizante), Traspasar, Aprobar (solo en borrador).
+- **Botones:** Rubros (enlace), Traspasar, Aprobar (solo en borrador). Sin «Registrar gasto directo» (MV-183).
 
 - **Rubros (MV-186):** enlace **Rubros** junto a los botones de arriba (solo con el permiso de formular). Abre el panel
   lateral con los rubros por grupo (Local y sedes, Servicios, Personal administrativo, Movilidad, Oficina, Gestión,
@@ -82,6 +89,14 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
+| Registrar gasto (Finanzas › Por pagar, MV-183; permiso `erp.finanzas.registrar-gasto`) | comprobante (PDF o foto; la IA lo lee si está configurada y llena fecha, serie, descripción y monto), sede (o Empresa), rubro, centro de costo, proveedor, tipo (factura, boleta, recibo por honorarios), serie y número, RUC (opcional), fecha, monto (> 0), días para pagar, descripción, motivo del exceso | sede con presupuesto aprobado ese mes (D4); si pasa el saldo de la sede en el mes, motivo | comprobante por pagar en Tesorería (sin IGV aparte) y gasto `GE-AAAA-NNNN` de origen Finanzas, comprometido, con su imputación al centro de costo; al pagarse en Tesorería, ejecutado y pagado |
+| (Compras) Aprobar orden con líneas a centro de costo sin producto | — | si lo directo pasa el saldo de la Empresa en el mes, es un exceso más de la orden y exige el motivo de la aprobación | un gasto por centro de costo y rubro (el rubro, por las palabras de la línea), comprometido; ejecutado cuando se paga la factura (o el pago rápido de Compras) |
+| (Fondos) Entregar fondo «La empresa (caja chica de la oficina)» | sede, tipo, a quién, monto, fecha | — | fondo sin proyecto, de su sede |
+| (Fondos) Registrar / leer gasto de un fondo de la empresa | rubro y centro de costo en vez de partida | — | gasto por aprobar |
+| (Fondos) Aprobar gasto de un fondo de la empresa | motivo del exceso (si pasa el saldo) | rubro y centro presentes; motivo si excede | gasto de origen Fondo, comprometido y ejecutado (ya salió del fondo), imputado al centro |
+| (Campañas) Registrar gasto | como antes | D4 y motivo | gasto de origen Campaña con su imputación |
+| (Postventa) Cerrar visita fuera de garantía | como antes | — | gasto de origen Postventa a Operaciones, rubro Movilidad y viáticos, ejecutado |
+| (Almacén) Cerrar conteo con pérdida | como antes | — | gasto de origen Almacén, rubro Mermas y ajustes de inventario |
 | Crear / editar rubro (MV-186) | nombre (≤ 120), descripción (≤ 200), ícono (del set) | nombre no vacío y único sin importar tildes ni mayúsculas | rubro activo al final de la lista |
 | Subir / bajar rubro | — | — | intercambia su orden con el vecino |
 | Desactivar / activar rubro | — | «Otros gastos de la empresa» no se desactiva | deja de ofrecerse en las listas (los registros que lo tienen lo conservan) |
@@ -90,7 +105,6 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| Registrar gasto directo | sede (o Empresa, obligatoria), rubro (lista), centro de costo, descripción, proveedor, fecha, comprometido (> 0), ejecutado, motivo del exceso | la sede tiene presupuesto aprobado en ese mes; si el comprometido pasa el saldo, exige motivo | gasto `GD-AAAA-NNNN` con su imputación al centro de costo (comprometido y ejecutado) y su sede |
 | Traspasar | línea y mes de origen, línea y mes de destino, monto (> 0), motivo | el origen tiene ese saldo presupuestado | baja el origen, sube el destino y queda el traspaso registrado |
 | Aprobar | — | borrador | aprobado: es la base; ya no se edita |
 | (servicio) Crear el año / copiar el anterior con % de ajuste / guardar una línea | año; presupuesto de origen y %; sede, rubro, 12 montos (≥ 0), nota | borrador | — (sin pantalla en el MVP) |
@@ -111,8 +125,22 @@ medalla, casco, corazón, maleta, surtidor, auto con herramienta, señal, camió
 paquete, caja, maletín, sello, documento, contrato, escudo, banco, porcentaje, megáfono, pantalla con flecha, taza,
 carpeta, teléfono, billetera).
 
+Desde MV-183: tabla `gastos_empresa` (número `GE-AAAA-NNNN`, origen —compra, fondo, campaña, postventa, finanzas,
+almacén—, tipo, id, código y dirección del documento que lo originó, sede o nula = Empresa, rubro, centro de costo,
+descripción, proveedor, fecha, comprometido, ejecutado ≤ comprometido, motivo del exceso, comprobante y si lo leyó la
+IA). Lo de `gastos_demo` que era gasto directo pasó aquí con su imputación (campañas como Campaña, el ajuste de
+inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gastos_demo` pierde sede, rubro, centro,
+«es gasto directo» y motivo. `campania_gastos` apunta a la tabla nueva. `fondos` admite proyecto nulo con `sede_id`;
+`fondo_gastos` admite partida nula con rubro y centro de costo. Permiso nuevo `erp.finanzas.registrar-gasto`.
+
 ## Reglas y números
 
+- MV-183: saldo de una sede en un mes = presupuestado (aprobado) − comprometido de sus gastos directos (todos los
+  orígenes). Sin presupuesto aprobado ese año no hay control; con presupuesto, si el gasto pasa el saldo exige motivo.
+  Finanzas y Campañas además exigen presupuesto en ese mes (D4). Postventa, Almacén y Fondos (sin pantalla de motivo
+  propia en su cierre) dejan su motivo por omisión. Ejecutado = lo pagado: Tesorería al pagar el comprobante (sin orden:
+  todo; con orden: el subtotal en soles), el pago rápido de Compras, el fondo al aprobarse el gasto y Postventa,
+  Campañas y Almacén en el acto.
 - Catálogo inicial (MV-186), 36 rubros en 8 grupos con su ícono: los 35 del pedido más «Mermas y ajustes de
   inventario» (caja). Equivalencias de los textos de antes: «Alquiler y mantenimiento de local» → Alquiler de local;
   «Servicios (luz, agua, internet, telefonía)» → Luz y agua (entero: no se sabe la parte de internet); «Seguros» →
@@ -131,6 +159,15 @@ carpeta, teléfono, billetera).
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-183:** una orden de Compras no dice su sede: su gasto va a «Empresa». Las líneas con producto del catálogo que
+  van a centro de costo entran al almacén (stock, no gasto) y no cuentan. El rubro de una línea de compra sale de sus
+  palabras (si no calza, «Otros gastos de la empresa»). La visita de Postventa fuera de garantía va a Movilidad y
+  viáticos. «Registrar gasto» vive en Por pagar y su monto es el total del comprobante (sin separar IGV). Lo migrado de
+  la demo quedó como origen Finanzas sin documento. Demo nueva: alquiler, luz, internet, seguros, movilidad y
+  capacitación registrados en Finanzas (marcados pagados sin mover el banco, como antes); útiles por la caja chica de la
+  sede principal; licencias por órdenes de Compras; y en diciembre (`GastosEmpresaCasosSeeder`) la caja chica de la
+  Oficina Lima, una orden de licencias, un internet por pagar y la visita del TK-0002.
 
 - **MV-186:** se sumó «Mermas y ajustes de inventario» (ícono caja) para el gasto que manda Almacén al cerrar un conteo
   con pérdida; los rubros se agrupan como en el pedido y los nuevos van a «Creados por la empresa». La sugerencia sin
@@ -155,11 +192,14 @@ carpeta, teléfono, billetera).
 
 ## Atajos tomados
 
+- MV-183: el documento de origen se guarda como tipo, id, código y dirección en el gasto (no hay relación polimórfica);
+  los pagos de la demo se marcan pagados directo en la base. Compras, Finanzas, Postventa y Almacén llaman al servicio
+  del presupuesto de la empresa dentro de sus transacciones. Campañas sigue leyendo la tabla de gastos con consultas
+  directas.
 - MV-186: la sugerencia por IA llama al cliente del modelo directo (como la lectura de notas de Fondos), sin el proceso
   registrado ni la cola del núcleo; los íconos que existen en Heroicons salen de ahí y los demás se dibujan a mano en
   la misma vista. El conteo de usos consulta las tablas directo.
 - Los doce meses como columnas de la línea.
-- Gasto directo por el gasto de demostración (MV-003), no por órdenes ni rendiciones.
 - Estado como texto y sin acciones registradas; consultas directas a la base.
 - El comparativo consulta una vez por sede y mes.
 

@@ -874,8 +874,8 @@ final class DemoSeeder extends Seeder
                 };
                 $saldo = $s->saldo(2026, $sedes[$sede] === 'empresa' ? null : (int) $sedes[$sede], $mes)['saldo'];
                 $motivo = bccomp($gasto, $saldo, 2) > 0 ? 'Viaje de una semana al GORE para la entrega de la red de datos.' : null;
-                $this->en($fecha, fn () => $s->gastoDirecto($sedes[$sede] === 'empresa' ? null : (int) $sedes[$sede], $rubro, $cc($codigoCc), $fecha, $gasto, $mes < 11 ? $gasto : '0',
-                    "{$rubro} · ".$fecha->translatedFormat('F'), $proveedores[$n % count($proveedores)], $motivo ?? (bccomp($gasto, $saldo, 2) > 0 ? 'Ajuste de tarifa del proveedor.' : null)));
+                $this->en($fecha, fn () => $this->gastoEmpresaDemo($sedes[$sede] === 'empresa' ? null : (int) $sedes[$sede], $rubro, $cc($codigoCc), $fecha, $gasto, $mes < 11,
+                    "{$rubro} · ".$fecha->translatedFormat('F'), $proveedores[$n % count($proveedores)], $motivo ?? (bccomp($gasto, $saldo, 2) > 0 ? 'Ajuste de tarifa del proveedor.' : null), $mes * 100 + $n));
             }
         }
 
@@ -883,6 +883,47 @@ final class DemoSeeder extends Seeder
         $desde = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[0])->where('rubro_id', app(RubrosEmpresaService::class)->idDe('Movilidad y viáticos'))->value('id');
         $hacia = (int) DB::table('presupuesto_empresa_lineas')->where('presupuesto_empresa_id', $p)->where('sede_id', $sedes[1])->where('rubro_id', app(RubrosEmpresaService::class)->idDe('Movilidad y viáticos'))->value('id');
         $this->en('2026-11-12', fn () => $s->traspasar($desde, 12, $hacia, 11, '600.00', 'La Oficina Lima tiene más visitas por la cartera del GORE.'));
+    }
+
+    /**
+     * Observación 21.6 (MV-183): el gasto directo de la demo entra por donde se mueve la plata: los útiles por la caja
+     * chica de la sede principal (Fondos), las licencias por una orden de Compras imputada al centro de costo (pagada si ya
+     * pasó el mes) y lo demás (alquiler, luz, internet, seguros, movilidad, capacitación) como pago suelto registrado en
+     * Finanzas. Los pagos de la demo se marcan pagados
+     * sin mover el banco (como antes: la caja de la demo no los traía).
+     */
+    private function gastoEmpresaDemo(?int $sedeId, string $rubro, int $centro, CarbonImmutable $fecha, string $monto, bool $pagado, string $descripcion, string $proveedor, ?string $motivo, int $n): void
+    {
+        if (str_starts_with($rubro, 'Útiles')) {
+            $finanzas = app(FinanzasService::class);
+            $fondo = DB::table('fondos')->whereNull('proyecto_id')->where('sede_id', $sedeId)->where('tipo', 'caja_chica')->value('id')
+                ?? $finanzas->crearFondo(null, 'caja_chica', 'Rosa Quispe Llontop (asistente de oficina)', '8500.00', $fecha->startOfMonth(), $sedeId)->id;
+            $g = $finanzas->registrarGasto((int) $fondo, $fecha, $descripcion, sprintf('B001-%06d', 300 + $n), $monto, null, false, app(RubrosEmpresaService::class)->idDe($rubro), $centro);
+            $finanzas->aprobarGasto((int) $g->id, $motivo);
+
+            return;
+        }
+
+        if (str_starts_with($rubro, 'Software')) {
+            $compras = app(ComprasService::class);
+            $orden = $compras->ordenDirecta('servicio_puntual', null, $proveedor, null, 'Contado', [[
+                'descripcion' => 'Licencias de software · '.$fecha->translatedFormat('F'), 'unidad_medida_id' => $this->unidad('GLB'), 'cantidad' => '1', 'precio_unitario' => $monto,
+                'centro_costo_id' => $centro,
+            ]], $fecha);
+            $compras->aprobarOrden($orden->id, $motivo ?? 'Licencias del mes.', $this->dev);
+            if ($pagado) {
+                $compras->pagar($orden->id);
+            }
+
+            return;
+        }
+
+        $c = app(FinanzasService::class)->registrarGastoEmpresa($sedeId, app(RubrosEmpresaService::class)->idDe($rubro), $centro, $proveedor, null,
+            str_starts_with($rubro, 'Capacitación') ? 'recibo_honorarios' : 'factura', sprintf('F%03d-%06d', 1 + $n % 7, 1000 + $n), $descripcion, $fecha, $monto, $motivo);
+        if ($pagado) {
+            DB::table('comprobantes')->where('id', $c->id)->update(['estado' => 'pagado', 'saldo' => 0, 'operacion' => 'OP-'.(70000 + $n), 'updated_at' => $fecha->addDays(3)]);
+            app(PresupuestoEmpresaService::class)->pagado('comprobante', (int) $c->id);
+        }
     }
 
     /**

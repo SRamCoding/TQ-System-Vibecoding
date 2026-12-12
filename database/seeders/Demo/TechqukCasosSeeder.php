@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Modules\Erp\Cierre\Services\LeccionesService;
+use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Presupuestos\Services\GastosDemoService;
-use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -32,17 +33,20 @@ final class TechqukCasosSeeder extends Seeder
             }
         }
         // MV-143: el presupuesto de la empresa con dos rubros pasados y uno por llegar (gastos directos de diciembre).
-        $presupuesto = app(PresupuestoEmpresaService::class);
-        foreach ([[1, 'Movilidad y viáticos', '5000.00', 'Viáticos de la visita de obra a Valle Norte', 'Transportes Norte Express S.A.C.'],
-            [null, 'Publicidad y ferias', '2000.00', 'Stand en la feria de seguridad electrónica', 'Ferias del Norte E.I.R.L.'],
-            [1, 'Útiles y suministros de oficina', '450.00', 'Útiles de fin de año', 'Librería Central S.R.L.']] as [$sede, $rubro, $monto, $desc, $prov]) {
-            if (DB::table('gastos_demo')->where('descripcion', $desc)->exists()) {
-                continue;
+        // MV-183: entran por su camino: los viáticos y la feria registrados en Finanzas; los útiles, por la caja chica.
+        $finanzas = app(FinanzasService::class);
+        $rubros = app(RubrosEmpresaService::class);
+        $adm = (int) DB::table('centros_costo')->where('codigo', 'ADM')->value('id');
+        foreach ([[1, 'Movilidad y viáticos', '5000.00', 'Viáticos de la visita de obra a Valle Norte', 'Transportes Norte Express S.A.C.', $adm],
+            [null, 'Publicidad y ferias', '2000.00', 'Stand en la feria de seguridad electrónica', 'Ferias del Norte E.I.R.L.', (int) DB::table('centros_costo')->where('codigo', 'COM')->value('id')]] as [$sede, $rubro, $monto, $desc, $prov, $cc]) {
+            if (! DB::table('gastos_empresa')->where('descripcion', $desc)->exists()) {
+                $finanzas->registrarGastoEmpresa($sede, $rubros->idDe($rubro), $cc, $prov, null, 'factura', 'F002-'.substr(md5($desc), 0, 6), $desc, CarbonImmutable::parse('2026-12-02'), $monto, 'Se pasó del presupuesto del mes (demo)');
             }
-            $cc = DB::table('gastos_demo')->where('es_gasto_directo', true)->where('rubro_id', app(\App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService::class)->idDe($rubro))->where(fn ($q) => $sede === null ? $q->whereNull('sede_id') : $q->where('sede_id', $sede))->value('centro_costo_id');
-            if ($cc !== null) {
-                $presupuesto->gastoDirecto($sede, $rubro, (int) $cc, CarbonImmutable::parse('2026-12-02'), $monto, $monto, $desc, $prov, 'Se pasó del presupuesto del mes (demo)');
-            }
+        }
+        $fondo = DB::table('fondos')->whereNull('proyecto_id')->where('sede_id', 1)->value('id');
+        if ($fondo !== null && ! DB::table('fondo_gastos')->where('descripcion', 'Útiles de fin de año')->exists()) {
+            $g = $finanzas->registrarGasto((int) $fondo, CarbonImmutable::parse('2026-12-02'), 'Útiles de fin de año', 'B001-000912', '450.00', null, false, $rubros->idDe('Útiles y suministros de oficina'), $adm);
+            $finanzas->aprobarGasto((int) $g->id, 'Se pasó del presupuesto del mes (demo)');
         }
 
         // MV-144: lo aprendido como lecciones (siete, en cinco causas), y las que la IA sugirió para la cotización de las

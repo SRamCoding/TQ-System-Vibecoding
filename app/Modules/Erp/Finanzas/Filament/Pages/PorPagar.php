@@ -8,18 +8,27 @@ use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Finanzas\Filament\Concerns\AccionesFacturaProveedor;
 use App\Modules\Erp\Finanzas\Services\DesgloseCifrasPorPagar;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Erp\Finanzas\Services\LectorDeNotas;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use RuntimeException;
 
 /**
  * Observación 13.7 (MV-125): Por pagar (une Facturas de proveedor y Tablero de pagos). Cuatro cifras, chips, y un tablero
@@ -156,7 +165,70 @@ final class PorPagar extends Base
 
     protected function getHeaderActions(): array
     {
-        return [...$this->accionesDeProveedor(), $this->notasCreditoAction()];
+        return [$this->registrarGastoAction(), ...$this->accionesDeProveedor(), $this->notasCreditoAction()];
+    }
+
+    /**
+     * Observación 21.6 (MV-183): «Registrar gasto», el pago suelto de la empresa sin orden (alquiler, luz, agua, internet,
+     * servicios, recibos por honorarios), con su comprobante (PDF o foto: la IA lo lee si está configurada). Queda por
+     * pagar aquí y como gasto directo en el presupuesto de la empresa; se ejecuta cuando se paga.
+     */
+    private function registrarGastoAction(): Action
+    {
+        return Action::make('registrarGasto')->label('Registrar gasto')->icon('heroicon-o-banknotes')->slideOver()->modalSubmitActionLabel('Registrar')
+            ->visible(fn (): bool => self::puede(FinanzasService::PERMISO_REGISTRAR_GASTO))
+            ->modalHeading('Registrar gasto de la empresa')
+            ->modalDescription('Un pago suelto sin orden: alquiler, luz, agua, internet, servicios o un recibo por honorarios. Queda por pagar aquí y cuenta en el presupuesto de la empresa de su sede; si pasa el saldo de la sede en el mes, escribe el motivo.')
+            ->fillForm(fn (): array => ['fecha' => Calendario::hoy(), 'tipo' => 'factura', 'sede' => 'empresa', 'dias' => 0])
+            ->schema([
+                FileUpload::make('comprobante')->label('Comprobante (PDF o foto)')->disk('adjuntos')->directory('finanzas/gastos-empresa')->acceptedFileTypes(['application/pdf', 'image/*'])->maxSize(8192)
+                    ->helperText('Si la IA está configurada, lee el comprobante y llena los datos para que los revises.')->live()
+                    ->afterStateUpdated(function ($state, Set $set): void {
+                        $archivo = is_array($state) ? reset($state) : $state;
+                        if (! $archivo instanceof TemporaryUploadedFile) {
+                            return;
+                        }
+                        $leido = app(LectorDeNotas::class)->leer((string) $archivo->getMimeType(), (string) file_get_contents($archivo->getRealPath()));
+                        if ($leido === null) {
+                            return;
+                        }
+                        foreach (['fecha' => 'fecha', 'comprobante' => 'serie', 'descripcion' => 'descripcion'] as $de => $a) {
+                            if ($leido[$de] !== null) {
+                                $set($a, $leido[$de]);
+                            }
+                        }
+                        if ($leido['monto'] !== null) {
+                            $set('monto', (string) (float) str_replace(',', '.', $leido['monto']));
+                        }
+                        $set('ia', true);
+                    }),
+                Grid::make(2)->schema([
+                    Select::make('sede')->label('Sede')->options(fn (): array => app(PresupuestoEmpresaService::class)->sedes())->required(),
+                    Select::make('rubro')->label('Rubro')->options(fn (): array => app(RubrosEmpresaService::class)->opciones())->searchable()->required(),
+                    Select::make('centro')->label('Centro de costo')->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all())->required(),
+                    TextInput::make('proveedor')->label('Proveedor')->required()->maxLength(150),
+                    Select::make('tipo')->label('Comprobante')->options(['factura' => 'Factura', 'boleta' => 'Boleta', 'recibo_honorarios' => 'Recibo por honorarios'])->required(),
+                    TextInput::make('serie')->label('Serie y número')->required()->maxLength(30)->placeholder('F001-000123'),
+                    TextInput::make('ruc')->label('RUC')->maxLength(11),
+                    DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
+                    TextInput::make('monto')->label('Monto (S/)')->numeric()->minValue(0.01)->required(),
+                    TextInput::make('dias')->label('Días para pagar')->numeric()->minValue(0)->maxValue(90),
+                ]),
+                TextInput::make('descripcion')->label('Descripción')->required()->maxLength(200),
+                TextInput::make('motivo')->label('Motivo del exceso (si pasa el saldo de la sede en el mes)')->maxLength(300),
+                Hidden::make('ia'),
+            ])
+            ->action(function (array $data, Action $action): void {
+                try {
+                    app(FinanzasService::class)->registrarGastoEmpresa($data['sede'] === 'empresa' ? null : (int) $data['sede'], (int) $data['rubro'], (int) $data['centro'], $data['proveedor'],
+                        $data['ruc'] ?? null, $data['tipo'], $data['serie'], $data['descripcion'], CarbonImmutable::parse($data['fecha']), bcadd((string) $data['monto'], '0', 2), $data['motivo'] ?? null,
+                        is_string($data['comprobante'] ?? null) ? $data['comprobante'] : null, (bool) ($data['ia'] ?? false), (int) ($data['dias'] ?? 0));
+                } catch (RuntimeException $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                    $action->halt();
+                }
+                Notification::make()->success()->title('Gasto registrado: queda por pagar y ya cuenta en el presupuesto de la empresa.')->send();
+            });
     }
 
     /** Observación 10.1: lo devuelto al proveedor deja una nota de crédito pendiente hasta que llega y se registra. */

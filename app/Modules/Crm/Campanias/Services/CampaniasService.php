@@ -97,7 +97,7 @@ final readonly class CampaniasService
             $previsto = $previsto || $m['previsto'];
         }
 
-        $gastado = (string) (DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->sum('g.monto') ?: '0');
+        $gastado = (string) (DB::table('campania_gastos as cg')->join('gastos_empresa as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->sum('g.comprometido') ?: '0');
         $gastado = bcadd($gastado, '0', 2);
         $presupuesto = $c->presupuesto === null ? '0.00' : (string) $c->presupuesto;
         $sinAtender = $leads->where('estado', 'nuevo')->filter(fn ($l): bool => $l->created_at->lt(Calendario::ahora()->subDays(LeadsService::DIAS_SIN_ATENDER)))->count();
@@ -152,7 +152,10 @@ final readonly class CampaniasService
         DB::transaction(function () use ($campaniaId, $sedeId, $fecha, $monto, $descripcion, $proveedor, $motivo, $centroCostoId, $comprobante): void {
             // Observación 9.10: el centro de costo que eligió el selector de imputación (por omisión, Comercial).
             $centro = $centroCostoId ?? (int) DB::table('centros_costo')->where('codigo', self::CENTRO_COSTO)->value('id');
-            $gasto = app(PresupuestoEmpresaService::class)->gastoDirecto($sedeId, self::RUBRO, $centro, $fecha, $monto, $monto, $descripcion, $proveedor, $motivo);
+            // Observación 21.6 (MV-183): entra por el servicio del presupuesto de la empresa, que controla el saldo de la sede.
+            $codigo = DB::table('campanias')->where('id', $campaniaId)->value('nombre');
+            $gasto = app(PresupuestoEmpresaService::class)->registrarGasto('campania', ['tipo' => 'campania', 'id' => $campaniaId, 'codigo' => mb_substr((string) $codigo, 0, 60), 'url' => '/campanias/'.$campaniaId],
+                $sedeId, self::RUBRO, $centro, $fecha, $monto, $monto, $descripcion, $proveedor, $motivo, imputar: true, exigirPresupuesto: true, comprobante: $comprobante);
             DB::table('campania_gastos')->insert(['campania_id' => $campaniaId, 'gasto_id' => $gasto->id, 'comprobante_ruta' => $comprobante, 'registrado_por' => auth()->id(), 'created_at' => now(), 'updated_at' => now()]);
         });
     }
@@ -223,9 +226,9 @@ final readonly class CampaniasService
     public function gastosLista(int $campaniaId): array
     {
         $c = Campania::query()->findOrFail($campaniaId);
-        $gastos = DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->leftJoin('centros_costo as cc', 'cc.id', '=', 'g.centro_costo_id')->leftJoin('rubros_empresa as r', 'r.id', '=', 'g.rubro_id')
+        $gastos = DB::table('campania_gastos as cg')->join('gastos_empresa as g', 'g.id', '=', 'cg.gasto_id')->leftJoin('centros_costo as cc', 'cc.id', '=', 'g.centro_costo_id')->leftJoin('rubros_empresa as r', 'r.id', '=', 'g.rubro_id')
             ->where('cg.campania_id', $campaniaId)->orderByDesc('g.fecha')->orderByDesc('g.id')
-            ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.monto', 'r.nombre as rubro', 'cc.codigo as centro', 'cc.nombre as centro_nombre', 'cg.comprobante_ruta'])
+            ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.comprometido as monto', 'r.nombre as rubro', 'cc.codigo as centro', 'cc.nombre as centro_nombre', 'cg.comprobante_ruta'])
             ->map(fn (object $g): array => ['numero' => $g->numero, 'fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'concepto' => $g->descripcion, 'proveedor' => $g->proveedor,
                 'monto' => (string) $g->monto, 'imputacion' => 'Gasto directo · '.($g->centro_nombre ?? $g->centro).' · '.$g->rubro,
                 'comprobante' => $g->comprobante_ruta === null ? null : Storage::disk('public')->url($g->comprobante_ruta)])->values()->all();
@@ -249,7 +252,7 @@ final readonly class CampaniasService
             $items[] = ['t' => $c->updated_at, 'texto' => $nombre($c->updated_by).' la editó'];
         }
 
-        foreach (DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->get(['cg.created_at', 'cg.registrado_por', 'g.created_by', 'g.descripcion', 'g.monto']) as $g) {
+        foreach (DB::table('campania_gastos as cg')->join('gastos_empresa as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->get(['cg.created_at', 'cg.registrado_por', 'g.created_by', 'g.descripcion', 'g.comprometido as monto']) as $g) {
             $items[] = ['t' => CarbonImmutable::parse($g->created_at), 'texto' => $nombre($g->registrado_por ?? $g->created_by).' registró el gasto «'.$g->descripcion.'» por S/ '.number_format((float) $g->monto, 2)];
         }
 
@@ -420,8 +423,8 @@ final readonly class CampaniasService
 
         return [
             'tarjeta' => $this->tarjeta($c), 'destinatarios' => $destinatarios, 'pasos' => $pasos,
-            'gastos' => DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->orderBy('g.fecha')
-                ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.monto'])->map(fn (object $g): array => (array) $g)->all(),
+            'gastos' => DB::table('campania_gastos as cg')->join('gastos_empresa as g', 'g.id', '=', 'cg.gasto_id')->where('cg.campania_id', $c->id)->orderBy('g.fecha')
+                ->get(['g.numero', 'g.fecha', 'g.descripcion', 'g.proveedor', 'g.comprometido as monto'])->map(fn (object $g): array => (array) $g)->all(),
         ];
     }
 
@@ -458,7 +461,7 @@ final readonly class CampaniasService
             ->whereIn('o.id', $leads->pluck('oportunidad_id')->filter()->all() ?: [0])->pluck('o.monto_estimado', 'o.id');
         // Lo gastado de un canal en el periodo: cada lead del periodo carga el costo por contacto de su campaña (todo lo
         // gastado en la campaña ÷ todos sus contactos), así el retorno del canal cuadra con el de sus campañas.
-        $gastoCampania = DB::table('campania_gastos as cg')->join('gastos_demo as g', 'g.id', '=', 'cg.gasto_id')->groupBy('cg.campania_id')->selectRaw('cg.campania_id, sum(g.monto) as total')->pluck('total', 'campania_id');
+        $gastoCampania = DB::table('campania_gastos as cg')->join('gastos_empresa as g', 'g.id', '=', 'cg.gasto_id')->groupBy('cg.campania_id')->selectRaw('cg.campania_id, sum(g.comprometido) as total')->pluck('total', 'campania_id');
         $contactosCampania = Lead::query()->whereNotNull('campania_id')->groupBy('campania_id')->selectRaw('campania_id, count(*) as n')->pluck('n', 'campania_id');
         $costoLead = fn (?int $campania): string => $campania === null || ! isset($gastoCampania[$campania]) ? '0' : bcdiv((string) $gastoCampania[$campania], (string) max(1, (int) ($contactosCampania[$campania] ?? 1)), 6);
         $tarjetas = [];

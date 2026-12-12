@@ -30,7 +30,7 @@
     <section>
         <span class="tq-g-et">Gastos directos · {{ count($gastos) }}</span>
         @forelse ($gastos as $g)
-            <div class="tq-pl-fila"><span>{{ $g['descripcion'] }}<small>{{ $g['fecha'] }} · {{ $g['numero'] }} · {{ $g['proveedor'] }}@if ($g['exceso']) · <span style="color: var(--g-coral)">pasó el saldo: «{{ $g['exceso'] }}»</span>@endif</small></span><b class="n">{{ $s($g['monto']) }}</b></div>
+            <div class="tq-pl-fila"><span>{{ $g['descripcion'] }} <span class="tq-g-etiqueta">{{ $g['origen_nombre'] }}</span><small>{{ $g['fecha'] }} · @if ($g['url'])<a href="{{ $g['url'] }}" style="text-decoration: underline">{{ $g['documento'] ?? $g['numero'] }}</a>@else{{ $g['documento'] ?? $g['numero'] }}@endif · {{ $g['proveedor'] }}@if ($g['exceso']) · <span style="color: var(--g-coral)">pasó el saldo: «{{ $g['exceso'] }}»</span>@endif</small></span><b class="n">{{ $s($g['monto']) }}</b></div>
         @empty
             <p class="tq-g-vacio">Sin gastos este año.</p>
         @endforelse

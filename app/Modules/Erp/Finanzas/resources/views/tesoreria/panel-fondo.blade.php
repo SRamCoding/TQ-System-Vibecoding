@@ -17,7 +17,7 @@
     @else
         <div class="tq-fz-tarjeta" data-tono="{{ $f['tono'] }}" style="cursor: default">
             <div class="tq-fz-fila"><span class="tq-fz-titulo">{{ $f['codigo'] }} · {{ $f['proyecto'] }}</span><span class="tq-fz-insignia">{{ $estados[$f['estado']] }}</span></div>
-            <div class="tq-fz-sub">Entregado el {{ $f['entregado'] }}{{ $f['tipo'] === 'caja_chica' ? ' · caja chica de obra' : ' · rendición' }}</div>
+            <div class="tq-fz-sub">Entregado el {{ $f['entregado'] }}{{ $f['tipo'] === 'caja_chica' ? ($f['proyecto_id'] === null ? ' · caja chica de la oficina' : ' · caja chica de obra') : ' · rendición' }}</div>
         </div>
         <div class="tq-fz-cifras" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
             <div class="tq-fz-cifra"><span>Entregado</span><b style="font-size: 1.05rem">{{ $s($f['monto']) }}</b></div>

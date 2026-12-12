@@ -198,10 +198,6 @@ final readonly class RubrosEmpresaService
     /** @return array<int, int> rubro => cantidad de gastos directos */
     private function conteoDeGastos(): array
     {
-        $tabla = DB::getSchemaBuilder()->hasTable('gastos_empresa') ? 'gastos_empresa' : 'gastos_demo';
-
-        return DB::getSchemaBuilder()->hasColumn($tabla, 'rubro_id')
-            ? DB::table($tabla)->whereNotNull('rubro_id')->groupBy('rubro_id')->selectRaw('rubro_id, count(*) AS n')->pluck('n', 'rubro_id')->all()
-            : [];
+        return DB::table('gastos_empresa')->groupBy('rubro_id')->selectRaw('rubro_id, count(*) AS n')->pluck('n', 'rubro_id')->all();
     }
 }

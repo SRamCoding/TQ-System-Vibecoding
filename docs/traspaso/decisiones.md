@@ -2480,3 +2480,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Núcleo, Presupuestos, Campañas, Almacén)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.9: los rubros del presupuesto de la empresa son un catálogo con su ícono (MV-186)»
+
+### MV-183 · 2026-12-12 · El gasto directo entra solo por donde se mueve la plata
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-21, punto 6) «Se quita «Registrar gasto directo» de Presupuesto de la empresa. Esa
+  caja (Techquk) solo muestra y compara»; «El gasto directo entra solo por donde se mueve la plata»; «Ejecutado = lo
+  pagado; nunca un número tipeado»; «ese control vive en el servicio del presupuesto de la empresa, que los cinco caminos
+  llaman»; «`gastos_demo` deja de ser provisional»; «registrar un gasto en Finanzas lleva su propio permiso».
+- **Decisión:** tabla definitiva `gastos_empresa` con origen (compra, fondo, campaña, postventa, Finanzas y, además,
+  almacén para la merma de un conteo) y el documento que lo originó (código y enlace). Una sola entrada
+  (`registrarGasto`) y un solo control (`control`: motivo si pasa el saldo de la sede en el mes) en el servicio del
+  presupuesto de la empresa; Compras lo suma a los excesos de la orden, Fondos lo pide al aprobar el gasto de un fondo
+  de la empresa (fondos sin proyecto, con sede; sus gastos con rubro y centro de costo), Campañas y Finanzas exigen
+  además presupuesto en el mes (D4). Acción «Registrar gasto» en Finanzas › Por pagar con permiso
+  `erp.finanzas.registrar-gasto`, comprobante con lectura de IA, y su pago en Tesorería. Ejecutado = lo pagado. Lo de
+  `gastos_demo` pasó a la tabla nueva. Servicio con `gastadoDelAnio()` y `gastadoPorRubro()` para Así va Techquk.
+- **Alcance:** cruza módulos (Presupuestos, Compras, Finanzas, Campañas, Postventa, Almacén, Tableros)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.6: el gasto directo entra solo por donde se mueve la plata (MV-183)»

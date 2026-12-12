@@ -161,6 +161,7 @@ final class PresupuestosServiceProvider extends ServiceProvider
             'insumo' => Insumo::class,
             'linea_apu' => LineaApu::class,
             'gasto_demo' => Models\GastoDemo::class,
+            'gasto_empresa' => Models\GastoEmpresa::class,
         ]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'presupuestos');
@@ -216,7 +217,7 @@ final class PresupuestosServiceProvider extends ServiceProvider
         // MVP rápido (t2-presupuesto-empresa): el presupuesto de lo que gasta la empresa fuera de los proyectos.
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(Services\PresupuestoEmpresaService::PERMISO_VER, 'Ver el presupuesto de la empresa');
-        $permisos->declarar(Services\PresupuestoEmpresaService::PERMISO_GESTIONAR, 'Formular el presupuesto de la empresa y registrar gasto directo');
+        $permisos->declarar(Services\PresupuestoEmpresaService::PERMISO_GESTIONAR, 'Formular el presupuesto de la empresa (rubros, líneas, traspasos y aprobación)');
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(
             'presupuesto-empresa', 'Presupuesto de la empresa', '/presupuesto-empresa', permiso: Services\PresupuestoEmpresaService::PERMISO_VER, area: AreaModulo::Erp,
             icono: 'heroicon-o-building-office-2',

@@ -12,6 +12,8 @@ use App\Modules\Erp\Finanzas\Models\FondoGasto;
 use App\Modules\Erp\Finanzas\Models\MovimientoCaja;
 use App\Modules\Erp\Presupuestos\Services\DineroDelProyecto;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Numeracion\FormatoNumeracion;
@@ -37,6 +39,9 @@ final readonly class FinanzasService
     public const string PERMISO_FACTURAR = 'erp.finanzas.facturar';
 
     public const string PERMISO_PAGAR = 'erp.finanzas.pagar';
+
+    /** Observación 21.6 (MV-183): registrar un pago suelto de la empresa (sin orden), separado de formular el presupuesto. */
+    public const string PERMISO_REGISTRAR_GASTO = 'erp.finanzas.registrar-gasto';
 
     public const string IGV = '0.18';
 
@@ -206,22 +211,55 @@ final readonly class FinanzasService
                 }
             }
 
+            // Observación 21.6 (MV-183): ejecutado = lo pagado en el gasto directo de la empresa (de la orden o del registro en Finanzas).
+            $c->orden_id !== null
+                ? app(PresupuestoEmpresaService::class)->pagado('orden', (int) $c->orden_id, bcadd(bcmul((string) $c->subtotal, (string) $c->tipo_cambio, 6), '0.005', 2))
+                : app(PresupuestoEmpresaService::class)->pagado('comprobante', (int) $c->id);
+
             $c->update(['estado' => 'pagado', 'saldo' => 0, 'tipo_cambio_pago' => $tcPago, 'diferencia_cambio' => $c->moneda === 'PEN' ? 0 : $diferencia]);
         });
     }
 
-    public function crearFondo(int $proyectoId, string $tipo, string $responsable, string $monto, CarbonImmutable $fecha): Fondo
+    /**
+     * Observación 21.6 (MV-183): un pago suelto de la empresa sin orden (alquiler, luz, agua, internet, servicios, recibos
+     * por honorarios). Queda su comprobante por pagar en Tesorería y su gasto directo en el presupuesto de la empresa
+     * (comprometido ya; ejecutado cuando Tesorería lo paga). El control de la sede en el mes lo hace ese servicio.
+     */
+    public function registrarGastoEmpresa(?int $sedeId, int $rubroId, int $centroCostoId, string $proveedor, ?string $ruc, string $tipo, string $serieNumero, string $descripcion,
+        CarbonImmutable $fecha, string $monto, ?string $motivoExceso = null, ?string $comprobanteRuta = null, bool $leidoPorIa = false, int $diasParaPagar = 0): Comprobante
     {
-        return DB::transaction(function () use ($proyectoId, $tipo, $responsable, $monto, $fecha): Fondo {
+        if (bccomp($monto, '0', 2) <= 0) {
+            throw new RuntimeException('El monto tiene que ser mayor que cero.');
+        }
+
+        return DB::transaction(function () use ($sedeId, $rubroId, $centroCostoId, $proveedor, $ruc, $tipo, $serieNumero, $descripcion, $fecha, $monto, $motivoExceso, $comprobanteRuta, $leidoPorIa, $diasParaPagar): Comprobante {
+            $c = Comprobante::query()->create([
+                'clase' => 'compra', 'tipo' => in_array($tipo, ['factura', 'boleta', 'recibo_honorarios'], true) ? $tipo : 'factura', 'serie_numero' => mb_substr(trim($serieNumero), 0, 30),
+                'ruc' => $ruc === null || trim($ruc) === '' ? null : trim($ruc), 'razon_social' => mb_substr($proveedor, 0, 200), 'emision' => $fecha->toDateString(),
+                'vencimiento' => $fecha->addDays($diasParaPagar)->toDateString(), 'subtotal' => $monto, 'igv' => 0, 'total' => $monto, 'origen' => 'manual', 'sunat' => 'valido',
+                'estado' => 'por_programar', 'saldo' => $monto,
+            ]);
+            app(PresupuestoEmpresaService::class)->registrarGasto('finanzas', ['tipo' => 'comprobante', 'id' => (int) $c->id, 'codigo' => $c->serie_numero, 'url' => '/por-pagar?factura='.$c->id],
+                $sedeId, $rubroId, $centroCostoId, $fecha, $monto, '0', $descripcion, $proveedor, $motivoExceso, imputar: true, exigirPresupuesto: true, comprobante: $comprobanteRuta, leidoPorIa: $leidoPorIa);
+
+            return $c;
+        });
+    }
+
+    /** Observación 21.6 (MV-183): sin proyecto, es un fondo de la empresa (caja chica de la oficina) de su sede (nula = Empresa). */
+    public function crearFondo(?int $proyectoId, string $tipo, string $responsable, string $monto, CarbonImmutable $fecha, ?int $sedeId = null): Fondo
+    {
+        return DB::transaction(function () use ($proyectoId, $tipo, $responsable, $monto, $fecha, $sedeId): Fondo {
             $f = Fondo::query()->create(['codigo' => app(NumeracionService::class)->siguiente('fondo', new FormatoNumeracion($tipo === 'caja_chica' ? 'CCH' : 'REN'), Calendario::ahora()),
-                'tipo' => $tipo, 'proyecto_id' => $proyectoId, 'responsable' => $responsable, 'monto' => $monto, 'entregado' => $fecha->toDateString()]);
+                'tipo' => $tipo, 'proyecto_id' => $proyectoId, 'sede_id' => $proyectoId === null ? $sedeId : null, 'responsable' => $responsable, 'monto' => $monto, 'entregado' => $fecha->toDateString()]);
             $this->movimiento($fecha, 'egreso', self::CUENTAS[3], $monto, "Entrega de fondos {$f->codigo} a {$responsable}", null, $proyectoId, $f->id);
 
             return $f;
         });
     }
 
-    public function registrarGasto(int $fondoId, CarbonImmutable $fecha, string $descripcion, ?string $comprobante, string $monto, int $partidaId, bool $leidoPorIa = false): FondoGasto
+    /** En un fondo de la empresa, el gasto lleva rubro y centro de costo en vez de partida. */
+    public function registrarGasto(int $fondoId, CarbonImmutable $fecha, string $descripcion, ?string $comprobante, string $monto, ?int $partidaId, bool $leidoPorIa = false, ?int $rubroId = null, ?int $centroCostoId = null): FondoGasto
     {
         $f = Fondo::query()->findOrFail($fondoId);
 
@@ -230,13 +268,14 @@ final readonly class FinanzasService
         }
 
         return FondoGasto::query()->create(['fondo_id' => $f->id, 'fecha' => $fecha->toDateString(), 'descripcion' => $descripcion, 'comprobante' => $comprobante,
-            'monto' => $monto, 'partida_control_id' => $partidaId, 'leido_por_ia' => $leidoPorIa]);
+            'monto' => $monto, 'partida_control_id' => $f->proyecto_id === null ? null : $partidaId, 'leido_por_ia' => $leidoPorIa,
+            'rubro_id' => $f->proyecto_id === null ? $rubroId : null, 'centro_costo_id' => $f->proyecto_id === null ? $centroCostoId : null]);
     }
 
     /** Aprobado, el gasto de la rendición es costo comprometido, ejecutado y pagado de su partida. */
-    public function aprobarGasto(int $gastoId): void
+    public function aprobarGasto(int $gastoId, ?string $motivoExceso = null): void
     {
-        DB::transaction(function () use ($gastoId): void {
+        DB::transaction(function () use ($gastoId, $motivoExceso): void {
             $g = FondoGasto::query()->lockForUpdate()->findOrFail($gastoId);
 
             if ($g->estado !== 'por_aprobar') {
@@ -244,7 +283,20 @@ final readonly class FinanzasService
             }
 
             $imp = app(ImputacionService::class);
-            $imp->destinar($g, app(PartidasService::class)->destino($g->partida_control_id), $g->fecha, 'PEN');
+
+            // Observación 21.6 (MV-183): en un fondo de la empresa, el gasto aprobado es gasto directo (ya pagado del fondo).
+            if ($g->partida_control_id === null) {
+                $f = Fondo::query()->findOrFail($g->fondo_id);
+                if ($g->rubro_id === null || $g->centro_costo_id === null) {
+                    throw new RuntimeException('El gasto de un fondo de la empresa necesita su rubro y su centro de costo.');
+                }
+                app(PresupuestoEmpresaService::class)->registrarGasto('fondo', ['tipo' => 'fondo_gasto', 'id' => $g->id, 'codigo' => ($f->tipo === 'caja_chica' ? 'caja chica ' : 'fondo ').$f->codigo, 'url' => '/fondos?fondo='.$f->id],
+                    $f->sede_id, (int) $g->rubro_id, (int) $g->centro_costo_id, CarbonImmutable::parse($g->fecha), (string) $g->monto, (string) $g->monto, $g->descripcion,
+                    $g->comprobante ?? $f->responsable, $motivoExceso, comprobante: $g->foto_ruta, leidoPorIa: (bool) $g->leido_por_ia);
+                $imp->destinar($g, new CentroDeCosto((int) $g->centro_costo_id), CarbonImmutable::parse($g->fecha), 'PEN');
+            } else {
+                $imp->destinar($g, app(PartidasService::class)->destino($g->partida_control_id), $g->fecha, 'PEN');
+            }
 
             foreach ([MomentoImputacion::Comprometido, MomentoImputacion::Ejecutado, MomentoImputacion::Pagado] as $m) {
                 $imp->mover($g, $m, (string) $g->monto);

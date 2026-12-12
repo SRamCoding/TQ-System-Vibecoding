@@ -17,6 +17,8 @@ use App\Modules\Erp\Compras\Models\RequerimientoLinea;
 use App\Modules\Erp\Compras\Models\TipoCompra;
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
+use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Models\User;
@@ -324,6 +326,12 @@ final readonly class ComprasService
             }
         }
 
+        // Observación 21.6 (MV-183): lo que va a gasto directo (centro de costo) se controla con el saldo de la empresa.
+        $directo = array_reduce($orden->lineas->all(), fn (string $t, $l): string => $l->partida_control_id === null && $l->centro_costo_id !== null && $l->producto_id === null ? bcadd($t, (string) $l->subtotal, 2) : $t, '0');
+        if (bccomp($directo, '0', 2) > 0 && ($c = app(PresupuestoEmpresaService::class)->control(null, Calendario::ahora(), $directo))['excede']) {
+            $excesos['el presupuesto de la empresa del mes'] = $c['exceso'];
+        }
+
         return $excesos;
     }
 
@@ -362,6 +370,23 @@ final readonly class ComprasService
 
             $orden->update(['estado' => 'aprobada', 'motivo_exceso' => $excesos === [] ? null : $motivoExceso, 'aprobado_por' => $quien->id, 'aprobado_at' => Calendario::ahora()]);
 
+            // Observación 21.6 (MV-183): lo imputado a un centro de costo es gasto directo de la empresa (comprometido: la
+            // orden; ejecutado: su pago). Un gasto por centro de costo y rubro (el rubro, por las palabras de la línea).
+            $rubros = app(RubrosEmpresaService::class);
+            $grupos = [];
+            foreach ($orden->lineas as $l) {
+                // Lo que tiene producto del catálogo entra al almacén (es stock, no gasto: se imputa al despacharse).
+                if ($l->partida_control_id === null && $l->centro_costo_id !== null && $l->producto_id === null) {
+                    $k = $l->centro_costo_id.'-'.$rubros->sugerirPara((string) $l->descripcion);
+                    $grupos[$k] = ['cc' => (int) $l->centro_costo_id, 'rubro' => (int) explode('-', $k)[1], 'monto' => bcadd($grupos[$k]['monto'] ?? '0', (string) $l->subtotal, 2),
+                        'desc' => $grupos[$k]['desc'] ?? (string) $l->descripcion];
+                }
+            }
+            foreach ($grupos as $g) {
+                app(PresupuestoEmpresaService::class)->registrarGasto('compra', ['tipo' => 'orden', 'id' => $orden->id, 'codigo' => $orden->codigo, 'url' => '/ordenes/'.$orden->id],
+                    null, $g['rubro'], $g['cc'], Calendario::ahora(), $g['monto'], '0', $g['desc'], (string) $orden->proveedor_nombre, $motivoExceso ?? 'Aprobada en Compras');
+            }
+
             return $orden->refresh();
         });
     }
@@ -374,7 +399,7 @@ final readonly class ComprasService
      */
     public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = [], ?string $problema = null): Recepcion
     {
-        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series): Recepcion {
+        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series, $problema): Recepcion {
             $orden = Orden::query()->with('lineas')->lockForUpdate()->findOrFail($ordenId);
 
             if (! in_array($orden->estado, ['aprobada', 'recibida_parcial'], true)) {
@@ -432,6 +457,7 @@ final readonly class ComprasService
     /** MVP rápido: el pago de lo ejecutado (hasta que Tesorería pague de verdad, tramo 5). */
     public function pagar(int $ordenId): void
     {
+        app(PresupuestoEmpresaService::class)->pagado('orden', $ordenId);
         foreach (Orden::query()->findOrFail($ordenId)->lineas as $l) {
             $imp = app(ImputacionService::class)->de($l);
             $falta = $imp === null ? '0' : bcsub((string) $imp->monto_ejecutado, (string) $imp->monto_pagado, 2);

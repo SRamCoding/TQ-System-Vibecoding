@@ -698,7 +698,8 @@ final class AlmacenService
                 $centro = (int) DB::table('centros_costo')->where('codigo', 'SUM')->value('id');
 
                 try {
-                    app(PresupuestoEmpresaService::class)->gastoDirecto(null, 'Mermas y ajustes de inventario', $centro, $fecha, $perdida, $perdida, "Ajuste del conteo {$c['codigo']} ({$c['almacen']})", 'Inventario', 'Ajuste de inventario por conteo físico');
+                    app(PresupuestoEmpresaService::class)->registrarGasto('almacen', ['tipo' => 'conteo', 'id' => $conteoId, 'codigo' => $c['codigo']], null, 'Mermas y ajustes de inventario', $centro, $fecha,
+                        $perdida, $perdida, "Ajuste del conteo {$c['codigo']} ({$c['almacen']})", 'Inventario', 'Ajuste de inventario por conteo físico', imputar: true);
                 } catch (RuntimeException) {
                     // Sin presupuesto de empresa aprobado, el ajuste del stock igual queda en el kardex.
                 }

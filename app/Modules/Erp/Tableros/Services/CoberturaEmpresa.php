@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  * Observación 21.11 (MV-188): «Cobertura de la empresa»: ¿los gastos generales que cobran los proyectos del año alcanzan
  * para lo que cuesta mantener la empresa? Suma la partida de gastos generales (presupuestada y ejecutada) de los
  * proyectos del año (los mismos de las cifras de arriba, `ResultadosGerencia::delAnio()`) contra lo gastado en el
- * presupuesto de la empresa ese año (`PresupuestoEmpresaService::porLinea()`, el mismo que muestra su pantalla).
+ * presupuesto de la empresa ese año (`PresupuestoEmpresaService::gastadoPorRubro()`, todos los gastos directos del año).
  * Cobertura = gastos generales presupuestados ÷ gasto de la empresa.
  */
 final class CoberturaEmpresa
@@ -41,8 +41,9 @@ final class CoberturaEmpresa
         usort($proyectos, fn (array $x, array $y): int => (float) $y['presupuestado'] <=> (float) $x['presupuestado']);
 
         $rubros = [];
-        foreach (app(PresupuestoEmpresaService::class)->porLinea($anio) as $l) {
-            $rubros[$l['rubro']] = bcadd($rubros[$l['rubro']] ?? '0', (string) $l['gastado'], 2);
+        // MV-183: lo gastado por la empresa sale de la tabla definitiva de gastos directos, de todos sus caminos.
+        foreach (app(PresupuestoEmpresaService::class)->gastadoPorRubro($anio) as $r) {
+            $rubros[$r['rubro']] = $r['gastado'];
         }
         arsort($rubros);
         $gasto = array_reduce($rubros, fn (string $x, string $g): string => bcadd($x, $g, 2), '0');
