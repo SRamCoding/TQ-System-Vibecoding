@@ -24,11 +24,12 @@
     .fi-modal-window .fi-modal-header, .fi-modal-window .fi-modal-footer { background-color: var(--tq-superficie-elevada, #fff) !important; }
     .dark .fi-modal-window .fi-modal-header, .dark .fi-modal-window .fi-modal-footer { background-color: var(--tq-superficie-elevada, var(--gray-900)) !important; }
     .fi-modal.fi-modal-has-sticky-header > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-header {
-        border-bottom: 1px solid var(--tq-borde, rgb(0 0 0 / .08)) !important;
+        /* El color, sin !important: una declaración !important le gana a la animación y la línea quedaba siempre. */
+        border-bottom-width: 1px !important; border-bottom-style: solid !important; border-bottom-color: var(--tq-borde, rgb(0 0 0 / .08));
         animation: tq-panel-linea-arriba linear both; animation-timeline: scroll(nearest block); animation-range: 0 24px;
     }
     .fi-modal.fi-modal-has-sticky-footer > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-footer {
-        border-top: 1px solid var(--tq-borde, rgb(0 0 0 / .08)) !important;
+        border-top-width: 1px !important; border-top-style: solid !important; border-top-color: var(--tq-borde, rgb(0 0 0 / .08));
         animation: tq-panel-linea-abajo linear both; animation-timeline: scroll(nearest block); animation-range: calc(100% - 24px) 100%;
     }
     @keyframes tq-panel-linea-arriba { from { border-bottom-color: transparent; } to { border-bottom-color: var(--tq-borde, rgb(0 0 0 / .08)); } }

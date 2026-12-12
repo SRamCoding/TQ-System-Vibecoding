@@ -479,7 +479,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
   «Lo que Gerencia fija cada año» pasa a un aviso chico que solo sale si falta algo; buscador; «Ver como tabla» para
   quien administra; frase de 18 px; pie con el último cambio; cuatro reglas por página.
 
-- **v40** (MV-182): el encabezado y el pie de los paneles y ventanas dejan de ser transparentes (el contenido se veía a través al bajar): toman el fondo del panel, con una línea fina que aparece al desplazarse. El chequeo `nucleo:paneles-opacos` revisa que ninguna regla de los módulos los vuelva transparentes (atajo: en el repo original, una prueba de navegador).
+- **v40** (MV-182): el encabezado y el pie de los paneles y ventanas dejan de ser transparentes (el contenido se veía a través al bajar): toman el fondo del panel, con una línea fina que aparece al desplazarse. El chequeo `nucleo:paneles-opacos` revisa que ninguna regla de los módulos los vuelva transparentes (atajo: en el repo original, una prueba de navegador). Auditoría: la línea del encabezado salía siempre (el color llevaba `!important` y le ganaba a la animación); ahora aparece solo al bajar y la del pie se apaga al llegar al final, en claro y en oscuro.
 
 - **v39** (MV-166): la franja Plataforma entera pasa de gris a índigo (caja del inicio con su degradado de estación, título de la franja, barra lateral, cajas del proceso).
 
