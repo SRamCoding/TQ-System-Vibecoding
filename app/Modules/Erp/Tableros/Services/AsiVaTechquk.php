@@ -101,6 +101,8 @@ final class AsiVaTechquk
         return [
             ['clave' => 'vendido', 'titulo' => 'Vendido', 'valor' => self::corto((float) $vendidoAnio), 'barra' => min(100, $pctDe($vendidoAnio, $metaVentas)), 'tono' => '',
                 'nota' => $metaVentas === null ? $delAnio['contratos']->count().' contratos del año' : number_format($pctDe($vendidoAnio, $metaVentas), 0).' % de la meta',
+                // MV-181: la línea de la barra de avance, en el color de lo que falta mientras no llega a la meta.
+                'nota_falta' => $metaVentas !== null && $pctDe($vendidoAnio, $metaVentas) < 100,
                 'panel' => ['titulo' => 'Vendido', 'sub' => "Techquk · contratos de {$anio}", 'formula' => 'El monto vigente sin IGV de los contratos firmados en el año (o, si todavía no se firman, con buena pro en el año). Un contrato del año pasado no suma aunque siga en ejecución. Meta: «Metas del año»; lo esperado a hoy, '.$esperado.' %.',
                     'cuenta' => 'Σ contratos <em>'.self::s($vendidoAnio).'</em>'.($metaVentas === null ? '' : ' ÷ meta <em>'.self::s($metaVentas).'</em> = <em>'.number_format($pctDe($vendidoAnio, $metaVentas), 1).' %</em> · lo esperado a hoy <em>'.$esperado.' %</em>'),
                     'cab' => ['Contrato', 'Firma o buena pro', 'Sin IGV'],

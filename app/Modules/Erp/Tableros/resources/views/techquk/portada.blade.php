@@ -46,7 +46,7 @@
                         <b>{{ $c['valor'] }}</b>
                         <span class="tq-g-fina" aria-hidden="true"><span style="width: {{ max(1, $c['barra']) }}%"></span></span>
                     @endif
-                    <small>{{ $c['nota'] }}@if ($c['clave'] === 'margen') · <span role="link" tabindex="0" style="text-decoration: underline; text-underline-offset: 3px; color: var(--g-suave)" wire:click.stop="mountAction('deDondeSale', { clave: 'margen' })" x-on:keydown.enter.stop.prevent="$wire.mountAction('deDondeSale', { clave: 'margen' })">de dónde sale</span>@endif</small>
+                    <small @style(['color: var(--tq-falta-meta)' => $c['nota_falta'] ?? false])>{{ $c['nota'] }}@if ($c['clave'] === 'margen') · <span role="link" tabindex="0" style="text-decoration: underline; text-underline-offset: 3px; color: var(--g-suave)" wire:click.stop="mountAction('deDondeSale', { clave: 'margen' })" x-on:keydown.enter.stop.prevent="$wire.mountAction('deDondeSale', { clave: 'margen' })">de dónde sale</span>@endif</small>
                 </button>
             @endforeach
         </div>

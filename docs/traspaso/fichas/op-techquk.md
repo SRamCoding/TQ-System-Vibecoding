@@ -312,6 +312,8 @@ La portada solo lee.
   la empresa» (MV-188). Auditoría: en un año ya cerrado, el «De dónde sale» de Vendido compara contra el 100 % de la
   meta («El año cerró en el 93 % de la meta: faltaron S/ 180 k»), no contra lo esperado a la fecha de hoy; el % de la
   meta de margen negativo lleva el signo menos tipográfico («−26 %»).
+  En la cifra Vendido de Así va Techquk, la línea de su barra («57 % de la meta») también va en el azul de lo que
+  falta mientras no llega a la meta (MV-181), como en Metas del año.
 
 ## Dónde está en el código
 
