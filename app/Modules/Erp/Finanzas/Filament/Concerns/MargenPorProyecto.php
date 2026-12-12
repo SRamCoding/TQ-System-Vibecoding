@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Finanzas\Filament\Concerns;
 
+use App\Modules\Erp\Cierre\Services\LeccionesService;
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Nucleo\Cifras\Desglose;
 use Filament\Actions\Action;
@@ -82,21 +83,64 @@ trait MargenPorProyecto
         ];
     }
 
-    /** Clic en una tarjeta: «Del margen presupuestado al real». */
+    /**
+     * Clic en una tarjeta: el detalle del proyecto (MV-190): margen, frase, tres cifras, «Del margen presupuestado al
+     * real» en puntos y lo aprendido de casos parecidos; el pie fijo con «Abrir proyecto» y «Anotar lo aprendido».
+     */
     public function panelAction(): Action
     {
+        $proyecto = fn (array $arguments): ?array => collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0));
+
         return Action::make('panel')->slideOver()->modalWidth('xl')
-            ->modalHeading(fn (array $arguments): string => (string) (collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0))['codigo'] ?? 'Proyecto'))
-            ->modalDescription(fn (array $arguments): string => Str::limit((string) (collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0))['nombre'] ?? ''), 90))
-            ->modalContent(function (array $arguments) {
-                $p = collect($this->proyectos())->firstWhere('id', (int) ($arguments['id'] ?? 0));
+            ->modalHeading(fn (array $arguments): string => (string) ($proyecto($arguments)['codigo'] ?? 'Proyecto'))
+            ->modalDescription(fn (array $arguments): string => Str::limit((string) ($proyecto($arguments)['nombre'] ?? ''), 120))
+            ->modalContent(function (array $arguments) use ($proyecto) {
+                $p = $proyecto($arguments);
                 if ($p === null) {
                     return new HtmlString('<p>Ese proyecto ya no está.</p>');
                 }
+                $rg = app(ResultadosGerencia::class);
 
-                return view('finanzas::resultados.panel', ['p' => $p, 'c' => app(ResultadosGerencia::class)->causas($p['id'], $p['margen']), 'meta' => app(ResultadosGerencia::class)->metaMargen(ResultadosGerencia::anio())]);
+                return view('finanzas::resultados.panel', ['p' => $p, 'd' => $rg->detalle($p), 'meta' => $rg->metaMargen(ResultadosGerencia::anio()), 'lecciones' => $this->leccionesParecidas((int) $p['id'])]);
             })
-            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+            ->modalSubmitAction(false)->modalCancelAction(false)
+            ->extraModalFooterActions(fn (array $arguments): array => [
+                Action::make('abrirProyecto')->label('Abrir proyecto')->url('/proyectos/'.(int) ($arguments['id'] ?? 0), shouldOpenInNewTab: true),
+                Action::make('anotarAprendido')->label('Anotar lo aprendido')->color('gray')->url($this->urlAnotar($proyecto($arguments)), shouldOpenInNewTab: true),
+            ]);
+    }
+
+    /** «Anotar lo aprendido» con el proyecto y la causa más grande ya puestos. */
+    private function urlAnotar(?array $p): string
+    {
+        if ($p === null) {
+            return '/lo-aprendido';
+        }
+        $tipo = $p['se_fue']['tipo'] ?? null;
+
+        return '/lo-aprendido?anotar='.$p['id'].'&causa='.match ($tipo) {
+            'penalidad' => 'plazo', 'partida' => 'metrado', default => 'otro'
+        }.'&sobre='.urlencode((string) ($p['se_fue']['nombre'] ?? ''));
+    }
+
+    /**
+     * MV-190: las lecciones de casos parecidos que aplican al proyecto (observación 18.7), del servicio de lecciones:
+     * por su oportunidad (mismo cliente, tipo de negocio o entidad; sin las del propio proyecto) o, si no sale ninguna,
+     * por su presupuesto. Las cuatro primeras.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function leccionesParecidas(int $proyectoId): array
+    {
+        $presupuesto = DB::table('presupuestos')->where('proyecto_id', $proyectoId)->orderByDesc('id')->value('id');
+        $oportunidad = DB::table('proyectos')->where('id', $proyectoId)->value('oportunidad_id');
+        $s = app(LeccionesService::class);
+        $lista = $oportunidad !== null ? $s->parecidas('oportunidad', (int) $oportunidad) : [];
+        if ($lista === [] && $presupuesto !== null) {
+            $lista = $s->parecidas('presupuesto', (int) $presupuesto);
+        }
+
+        return array_slice($lista, 0, 4);
     }
 
     /** MV-146: de dónde sale el costo real del año, por origen (Compras, Tareo, Subcontratos…) y por proyecto. */

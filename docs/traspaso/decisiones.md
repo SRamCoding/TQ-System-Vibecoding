@@ -2405,3 +2405,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.15: Reglas del negocio en una sola vista, con buscador y páginas (MV-192)»
+
+### MV-190 · 2026-12-12 · Margen por proyecto: tarjetas livianas y un detalle que explica dónde se fue el margen
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-21, punto 13; validado en una maqueta fuera del repositorio) «Tarjetas en tres
+  columnas, sin barra, sin borde de color y sin la línea vendido/costo … el margen de hoy grande: rojo si es negativo,
+  azul si es positivo pero bajo la meta, verde si cumple la meta … Al presionar, el panel lateral derecho … una frase
+  que explica … Tres cifras en recuadros … «Del margen presupuestado al real», en puntos de margen … lo que resta, en
+  rojo, se llena de derecha a izquierda; lo que suma y los dos totales, en azul … «Lo aprendido» … Pie fijo (opaco):
+  «Abrir proyecto» y «Anotar lo aprendido».»
+- **Decisión:** lo dicho. La cabecera y los chips de la sección no cambian. Los puntos de cada causa son su monto sobre
+  la venta presupuestada y lo que no cuadra por el cambio de base va a la fila de la venta, así las filas suman exacto
+  del presupuestado al cierre. La frase se arma con cómo va hoy, cuántos puntos se aleja de lo presupuestado y la causa
+  que más resta. Las lecciones salen del servicio de lecciones (casos parecidos de la oportunidad del proyecto, o de
+  su presupuesto). Reemplaza las tarjetas y el panel de MV-140 (y su «Se fue en» en ámbar o rojo de MV-162).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.13: Margen por proyecto con tarjetas livianas y su detalle (MV-190)»

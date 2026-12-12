@@ -2,6 +2,8 @@
     Observación 18.6 (MV-162): «Margen por proyecto», la sección de «Así va Techquk» con todo lo que era «¿Cuánto se
     ganó?» (MV-140, MV-141): una línea corta con el costo real y cuántos van a perder (el margen ya está arriba), los
     chips de vista y de filtro y las tarjetas de proyecto (o las barras por grupo). Clic en una tarjeta: su panel.
+    Observación 21.13 (MV-190): tarjetas livianas en tres columnas (código y estado, nombre, línea y cliente, el margen
+    con su tendencia y «Se fue en…»); el detalle, en `finanzas::resultados.panel`.
     Recibe lo de `MargenPorProyecto::datosMargen()`.
 --}}
 @php
@@ -21,6 +23,17 @@
             .tq-cg-grupo b { font-weight: 600; }
             .tq-cg-grupo small { display: block; color: var(--g-suave); font-size: 12px; }
             .tq-cg-filtro { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--g-suave); }
+            .tq-mpt { gap: 6px; }
+            .tq-mpt > * { align-self: stretch; width: 100%; min-width: 0; box-sizing: border-box; }
+            .tq-mpt-arriba { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+            .tq-mpt-arriba small { font-size: 12px; color: var(--g-suave); font-variant-numeric: tabular-nums; }
+            .tq-mpt-chip { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--g-gris); color: var(--g-suave); white-space: nowrap; }
+            .tq-mpt-chip[data-estado="en_marcha"] { background: color-mix(in oklab, var(--g-acento) 13%, transparent); color: var(--g-acento); }
+            .tq-mpt-nombre { font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .tq-mpt-gris { font-size: 12.5px; color: var(--g-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .tq-mpt-margen { display: flex; align-items: baseline; gap: 6px; border-top: 1px solid var(--g-borde); padding-top: 10px; margin-top: 4px; }
+            .tq-mpt-margen .al { font-size: 12.5px; color: var(--tq-proyectado, var(--g-suave)); }
+            .tq-mpt-fue { margin-top: auto; }
             .tq-cg-filtro button { border: 0; background: none; color: var(--g-azul); font-weight: 600; cursor: pointer; font-size: 13px; }
         </style>
     <div class="tq-g-bloque-cab"><h2>Margen por proyecto</h2>
@@ -54,17 +67,28 @@
             @if ($proyectos === [])
                 <div class="tq-g-vacio">Ningún proyecto con ese filtro.</div>
             @endif
-            <div class="tq-g-tarjetas">
+            {{-- Observación 21.13 (MV-190): tarjetas livianas en tres columnas: sin barra, sin borde de color y sin la línea
+                 vendido/costo (pasa al detalle). --}}
+            <div class="tq-g-tarjetas tres">
                 @foreach ($proyectos as $p)
-                    @php($pct = (float) $p['vendido'] > 0 ? min(130, (float) $p['costo'] / (float) $p['vendido'] * 100) : 0)
-                    <button type="button" class="tq-g-tarjeta" data-tono="{{ $p['pierde'] ? 'coral' : '' }}" wire:key="p-{{ $p['id'] }}" wire:click="mountAction('panel', { id: {{ $p['id'] }} })">
-                        <span class="tq-g-tarjeta-cab"><span style="min-width: 0"><b>{{ $p['codigo'] }} · {{ \Illuminate\Support\Str::limit($p['nombre'], 46) }}</b><small>{{ $p['tipo'] }} · {{ $p['cliente'] }} · {{ mb_strtolower($p['estado_nombre']) }}</small></span>
-                            @include('finanzas::resultados.margen', ['m' => $p['margen'], 'meta' => $meta])</span>
-                        <span class="tq-g-barra" data-tono="{{ $pct > 100 ? 'coral' : '' }}" title="Costo real sobre lo vendido: {{ number_format($pct, 0) }} %"><span style="width: {{ min(100, $pct) }}%"></span></span>
-                        <span class="linea n">Vendido {{ $s($p['vendido']) }} · costo {{ $s($p['costo']) }}</span>
-                        @if (($p['pierde'] || $p['bajo']) && $p['se_fue'] !== null)
-                            <span class="linea {{ $p['pierde'] ? 'coral' : 'ambar' }}">Se fue en: {{ $p['se_fue']['nombre'] }} ({{ $corto($p['se_fue']['monto']) }})</span>
-                        @endif
+                    @php($enMarcha = $p['margen']['estado'] === 'en_marcha')
+                    <button type="button" class="tq-g-tarjeta tq-mpt" wire:key="p-{{ $p['id'] }}" wire:click="mountAction('panel', { id: {{ $p['id'] }} })">
+                        <span class="tq-mpt-arriba"><small>{{ $p['codigo'] }}</small><span class="tq-mpt-chip" data-estado="{{ $p['margen']['estado'] }}">{{ $enMarcha ? 'En ejecución' : 'Cerrado' }}</span></span>
+                        <b class="tq-mpt-nombre">{{ $p['nombre'] }}</b>
+                        <span class="tq-mpt-gris">{{ $p['tipo'] }} · {{ $p['cliente'] }}</span>
+                        <span class="tq-mpt-margen">
+                            @include('nucleo::filament.gerencia.margen-tendencia', ['hoy' => $enMarcha ? $p['margen']['hoy'] : null, 'final' => $p['margen']['final'], 'meta' => $meta, 'tamano' => 'grande'])
+                            @if ($enMarcha && $p['margen']['hoy'] !== null && $p['margen']['final'] !== null)<span class="al">al cierre</span>@endif
+                        </span>
+                        <span class="tq-mpt-gris tq-mpt-fue">
+                            @if ($p['se_fue'] !== null && ! $p['sobre'])
+                                Se fue en {{ $p['se_fue']['nombre'] }} · {{ $corto($p['se_fue']['monto']) }}
+                            @elseif ($p['sobre'])
+                                {{ $enMarcha ? 'Va sobre la meta' : 'Cerró sobre la meta' }}
+                            @else
+                                {{ $enMarcha ? 'Va como se presupuestó' : 'Cerró como se presupuestó' }}
+                            @endif
+                        </span>
                     </button>
                 @endforeach
             </div>

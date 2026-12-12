@@ -119,6 +119,79 @@ final class ResultadosGerencia
     }
 
     /**
+     * Observación 21.13 (MV-190): el detalle de un proyecto en «Margen por proyecto»: las tres cifras (vendido sin IGV,
+     * costo a hoy con su avance, costo al cierre), la frase que explica y «Del margen presupuestado al real» en puntos
+     * de margen: la primera fila es el margen presupuestado, la última el margen al cierre y en medio cada causa que lo
+     * movió, de la que más resta a la que más suma. Los puntos de cada causa son su monto sobre la venta presupuestada;
+     * lo que cambia por vender distinto de lo presupuestado (otra base) va en la fila de la venta, así las filas suman
+     * exactamente del presupuestado al cierre.
+     *
+     * @param  array<string, mixed>  $p  una fila de proyectos()
+     * @return array<string, mixed>
+     */
+    public function detalle(array $p): array
+    {
+        $m = $p['margen'];
+        $c = $this->causas((int) $p['id'], $m);
+        $terminado = $m['estado'] === 'terminado';
+        $t = $m['terminos'];
+        $costoHoy = (string) $t['costo'];
+        $costoCierre = $terminado ? $costoHoy : bcadd($costoHoy, (string) $t['por_gastar'], 2);
+        $base = (string) $c['venta_pres'];
+        $pres = $c['presupuestado_pct'] === null ? null : (float) $c['presupuestado_pct'];
+        $fin = $c['final_pct'] === null ? null : (float) $c['final_pct'];
+        $filas = [];
+        foreach ($c['filas'] as $f) {
+            $puntos = bccomp($base, '0', 2) > 0 ? -1 * round((float) $f['monto'] / (float) $base * 100, 1) : 0.0;
+            $filas[] = ['nombre' => $f['nombre'], 'tipo' => $f['tipo'], 'monto' => $f['monto'], 'puntos' => $puntos,
+                'motivo' => match ($f['tipo']) {
+                    'partida' => 'gastó de más', 'gastos' => 'gastos generales de más', 'ahorro' => 'gastó de menos', 'penalidad' => 'penalidad', 'adenda' => (float) $f['monto'] < 0 ? 'se vende más que lo presupuestado' : 'se vende menos que lo presupuestado', default => ''
+                }];
+        }
+        // Lo que no cuadra en puntos (la venta cambió de base): a la fila de la venta, o una fila propia.
+        if ($pres !== null && $fin !== null) {
+            $resto = round($fin - $pres - array_sum(array_column($filas, 'puntos')), 1);
+            if (abs($resto) >= 0.1) {
+                $i = array_search('adenda', array_column($filas, 'tipo'), true);
+                if ($i !== false) {
+                    $filas[$i]['puntos'] = round($filas[$i]['puntos'] + $resto, 1);
+                } else {
+                    $filas[] = ['nombre' => 'Venta distinta de la presupuestada', 'tipo' => 'adenda', 'monto' => '0', 'puntos' => $resto, 'motivo' => 'otra base para el margen'];
+                }
+            }
+        }
+        $filas = array_values(array_filter($filas, fn (array $f): bool => abs($f['puntos']) >= 0.05 || bccomp((string) $f['monto'], '0', 2) !== 0));
+        usort($filas, fn (array $a, array $b): int => $a['puntos'] <=> $b['puntos']);
+
+        // La frase: cómo va hoy, cómo va a cerrar contra lo presupuestado y en qué se va.
+        $hoy = $m['hoy'] === null ? null : (float) $m['hoy'];
+        $meta = $this->metaMargen(self::anio());
+        $comoVa = $terminado ? 'Cerró' : ($hoy === null ? 'Todavía no hay avance valorizado' : ($hoy < 0 ? 'Hoy pierde' : ($meta !== null && $hoy < (float) $meta ? 'Hoy va bajo la meta' : 'Hoy va bien')));
+        $frase = $comoVa;
+        if ($pres !== null && $fin !== null) {
+            $dif = round($fin - $pres, 1);
+            $pt = fn (float $x): string => number_format(abs($x), abs($x) >= 10 ? 0 : 1).' '.(abs($x) === 1.0 ? 'punto' : 'puntos');
+            $verbo = $terminado ? '' : ($comoVa === 'Hoy va bien' && $dif < 0 ? ', pero va a cerrar ' : ', y va a cerrar ');
+            $frase .= $terminado
+                ? ($dif < 0 ? ' '.$pt($dif).' por debajo de lo presupuestado' : ($dif > 0 ? ' '.$pt($dif).' por encima de lo presupuestado' : ' como se presupuestó')).' ('.number_format($pres, 1).' %).'
+                : $verbo.($dif < 0 ? $pt($dif).' por debajo de lo presupuestado' : ($dif > 0 ? $pt($dif).' por encima de lo presupuestado' : 'como se presupuestó')).' ('.number_format($pres, 1).' %).';
+            $restas = array_filter($filas, fn (array $f): bool => $f['puntos'] < 0);
+            if ($restas !== []) {
+                $mayor = reset($restas);
+                $total = abs(array_sum(array_column($restas, 'puntos')));
+                $frase .= ($total > 0 && abs($mayor['puntos']) / $total > 0.6 ? ' Casi todo se va en ' : ' Lo que más se lleva: ').mb_lcfirst(preg_replace('/^[A-Z]{1,4}-?[\d.]+\s+/u', '', $mayor['nombre']) ?? $mayor['nombre']).'.';
+            }
+        } else {
+            $frase .= '.';
+        }
+
+        return ['vendido' => (string) $p['vendido'], 'costo_hoy' => $costoHoy, 'costo_cierre' => $costoCierre,
+            'avance' => bccomp($costoCierre, '0', 2) > 0 ? round((float) $costoHoy / (float) $costoCierre * 100, 0) : null,
+            'presupuestado' => $pres, 'final' => $fin, 'filas' => $filas, 'frase' => $frase, 'frase_tono' => $fin !== null && $fin < 0 ? 'coral' : 'azul',
+            'terminado' => $terminado];
+    }
+
+    /**
      * Las cifras del año: vendido (contratos firmados en el año, sin IGV), costo real, margen «hoy → al cierre» y
      * cuántos van a perder. El margen del año junta los terminados del año (real) y los que están en marcha.
      *

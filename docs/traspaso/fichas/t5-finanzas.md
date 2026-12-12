@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v8 (observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v9 (observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,7 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-190** (ficha) · «Margen por proyecto» con tarjetas livianas en tres columnas (sin barra, sin borde de color, sin la línea vendido/costo) y un detalle que explica dónde se fue el margen: frase, tres cifras y «Del margen presupuestado al real» en puntos de margen, con lo aprendido de casos parecidos y el pie «Abrir proyecto» · «Anotar lo aprendido». Reemplaza las tarjetas y el panel de MV-140.
 - **MV-154** (cruza módulos) · Caja y bancos reemplaza el gráfico del flujo con zoom por la curva de caja de la portada
   Techquk (real, esperado, proyectado; mes actual al centro; clic en un mes, su nube). Una sola proyección para toda la
   app (`ProyeccionCaja`): la portada, Caja y bancos, la regla del colchón y las cifras de Mien. Al empezar cada mes se
@@ -102,19 +103,33 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   - **Chips de vista:** Por proyecto (por omisión), Por tipo de negocio, Por entidad, Por año. **Chips de filtro** con
     su cantidad: Van a perder (coral: al terminar negativo, o real final negativo si está cerrado), Bajo la meta, Sobre
     la meta, En ejecución, Cerrados (un clic lo pone, otro lo quita). La vista, el filtro y el grupo quedan en la URL.
-  - **Por proyecto:** tarjetas en dos columnas, los que van peor primero. Cada una: código y nombre, tipo de negocio ·
-    cliente · estado; a la derecha el margen: en marcha «hoy ↗ al terminar» (flecha verde si mejora, coral si empeora;
-    el número grande es el de al terminar, en su color), cerrado un solo número. Una barra de costo real sobre lo
-    vendido (coral si pasa el 100 %), «Vendido S/ … · costo S/ …» y, si pierde o está bajo la meta, «Se fue en: <la
-    causa más grande> (S/ …)» en coral o ámbar. Borde coral si pierde.
+  - **Por proyecto (v9, MV-190):** tarjetas en tres columnas, los que van peor primero, sin barra, sin borde de color
+    y sin la línea vendido/costo. Cada una: arriba el código chico en gris y, a la derecha, el estado como chip («En
+    ejecución», azul suave; «Cerrado», gris); el nombre en semibold, dos líneas como máximo; «línea de solución ·
+    cliente» en gris; separado por una línea fina, el margen de hoy grande (rojo si es negativo, azul de la franja si es
+    positivo bajo la meta, verde si la cumple; en los cerrados, el real final) y, en los que están en ejecución, la
+    flecha (verde si el cierre mejora, roja si empeora), el proyectado chico en azul y «al cierre»; abajo, en gris, «Se
+    fue en <la causa más grande> · S/ 721 k», o «Cerró / Va sobre la meta», o «Cerró / Va como se presupuestó».
   - **Por tipo de negocio / entidad / año:** una fila por grupo con su barra y su margen al terminar ponderado por la
     venta, en su color, y «N proyectos · S/ …». Clic: vuelve a «Por proyecto» con solo ese grupo («Solo tipo de
     negocio: Software · Quitar»).
-  - **Clic en una tarjeta:** panel «Del margen presupuestado al real»: Presupuestado (% y S/), Real final o Al
-    terminar (proyectado, con «hoy …»), Diferencia en S/. «Dónde se fue el margen»: cada causa con su monto y su barra
-    proporcional, de mayor a menor (partidas que se pasaron y gastos generales en coral, ahorros y adendas en verde,
-    la penalidad con la etiqueta «proyectado» si es en marcha); al pie la cuenta completa en una línea. Botones «Abrir
-    el proyecto ↗» y «Anotar lo aprendido ↗» (otra pestaña; la lección llega con el proyecto y su causa).
+  - **Clic en una tarjeta (v9, MV-190):** panel lateral derecho. Encabezado: el código y, debajo, el nombre. Arriba:
+    el estado como chip con «línea · cliente»; el margen de hoy grande con su color, la flecha y el proyectado al cierre
+    en azul («hoy → al cierre»; cerrado: «margen real final»); una frase que explica, en azul si cierra positivo y en
+    rojo si cierra negativo: cómo va hoy («Hoy va bien», «Hoy va bajo la meta», «Hoy pierde» o «Cerró»), cuántos puntos
+    por debajo o por encima de lo presupuestado va a cerrar (con el % presupuestado) y en qué se va («Casi todo se va
+    en …» si la mayor resta es más del 60 % de lo que resta; si no, «Lo que más se lleva: …»). Ejemplo PRY-2025-0003:
+    «Hoy va bien, pero va a cerrar 2.0 puntos por debajo de lo presupuestado (6.0 %). Casi todo se va en no
+    presupuestados.» Tres recuadros: Vendido (sin IGV), Costo a hoy (con «N % de avance» = costo a hoy ÷ costo al
+    cierre) y Costo al cierre (proyectado, en azul). «Del margen presupuestado al cierre · en puntos de margen»: una fila
+    por paso con su nombre, debajo en gris su motivo y monto («gastó de más · −S/ 720,594»), una barra y su valor a la
+    derecha; primero el margen presupuestado, luego cada causa de la que más resta a la que más suma, al final el margen
+    al cierre (real si está cerrado). Todas las barras del mismo alto y la misma escala (largo proporcional a los
+    puntos); lo que resta en rojo, llenándose de derecha a izquierda; lo que suma y los dos totales en azul, de izquierda
+    a derecha; el valor en el color de su barra. Debajo, «Ver todas las partidas de control ↗» (el proyecto en esa
+    pestaña). «Lo aprendido · de casos parecidos»: hasta cuatro lecciones (título, causa y por qué se parece) con «Ver»
+    (Lo aprendido buscando esa lección, otra pestaña). Pie fijo y opaco: «Abrir proyecto» y «Anotar lo aprendido» (otra
+    pestaña; la lección llega con el proyecto y su causa más grande).
 - **Proyecto → Resumen:** tarjeta **«Resultado real»** (facturado, por cobrar, costo real, por pagar a proveedores,
   margen real con su % y caja neta).
 - **Facturas emitidas** `/facturas-emitidas` (MV-021): las ventas. Comprobante (XML, a mano o emitido), cliente y RUC,
@@ -193,6 +208,13 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Reglas y números
 
+- **Del margen presupuestado al real en puntos (v9, MV-190):** cada causa (de `causas()`: partidas que se pasaron o
+  ahorraron, gastos generales, penalidad, adendas, costo fuera de partidas) vale −monto ÷ venta presupuestada × 100
+  puntos. Como el margen al cierre se mide sobre la venta vigente (o lo facturado), lo que no cuadra por el cambio de
+  base se suma a la fila de la venta (o a una fila «Venta distinta de la presupuestada»): así presupuestado + causas =
+  al cierre exacto, al décimo. Ejemplo PRY-2026-0001: 8.2 % − 72.1 (PC-01.01 Punto de red Cat 6A, −S/ 720,594) − 4.6
+  − 0.2 (penalidad proyectada) + 0.4 (adendas) = −68.3 %. Costo al cierre = costo real + lo que falta gastar.
+
 - **Flujo (v6):** lo vencido sin cobrar ni pagar cae en el mes actual; en los meses siguientes al actual se suman a
   los egresos los servicios recurrentes vigentes (los mensuales cada mes; los anuales en el mes en que empezaron) y el
   costo empresa de la última planilla calculada. El saldo acumulado parte de todos los movimientos anteriores al primer
@@ -241,6 +263,12 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   proyecto. Al pagar la entidad entra base − adelanto y la detracción; la factura queda cobrada.
 
 ## Supuestos sin confirmar
+
+- (v9, MV-190) Las lecciones del detalle salen de los casos parecidos a la oportunidad del proyecto (mismo cliente,
+  tipo de negocio o entidad, sin las del propio proyecto); si no hay, de su presupuesto. «Ver» abre Lo aprendido
+  buscando el título de la lección (no hay página propia de una lección). El margen al cierre negativo lleva su valor en
+  rojo (la regla de 21.4), aunque su barra, como total, vaya en azul. El chip de estado dice «Cerrado» para los
+  terminados.
 
 - **MV-154:** cómo se proyectan los cobros sin factura y las órdenes sin factura: ver «Supuestos» de `op-techquk.md`.
 
@@ -313,6 +341,8 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v9** (observaciones-21, punto 13, MV-190): tarjetas de «Margen por proyecto» en tres columnas y livianas; el panel
+  pasa a ser el detalle con frase, tres cifras, la cascada en puntos de margen, lo aprendido y el pie fijo.
 - **v6** (observaciones-13, punto 7, MV-125): Finanzas de seis cajas a cinco con el estilo de la app; tablero
   arrastrable; Caja y bancos con gráfico con zoom; fondos en tarjetas con panel; servicios recurrentes; Para el contador
   por mes con su estado; la proyección del flujo suma lo vencido, servicios y planilla.
