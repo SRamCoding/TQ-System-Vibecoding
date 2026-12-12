@@ -17,7 +17,9 @@ final class ReglasCompras
             ->whereRaw('(select coalesce(sum(l.subtotal), 0) from orden_lineas l where l.orden_id = o.id) > ?', [$desde])->count();
         $r->declarar(new ReglaNegocio('orden-quien-aprueba', 'Aprobaciones', 'Una orden de compra mayor a {jefe} la aprueba el jefe de proyecto; mayor a {gerencia}, Gerencia.',
             ['jefe' => ['compras.orden_aprueba_jefe_desde', 'soles'], 'gerencia' => ['compras.orden_aprueba_gerencia_desde', 'soles']],
-            afecta: fn (array $v): string => 'Hoy hay '.$abiertas($v['jefe']).' órdenes por aprobar mayores a S/ '.number_format((float) $v['jefe'], 0).' y '.$abiertas($v['gerencia']).' mayores a S/ '.number_format((float) $v['gerencia'], 0).'.',
+            // MV-192: si no toca a ninguna, lo dice así (la pantalla lo pone en gris).
+            afecta: fn (array $v): string => ($j = $abiertas($v['jefe'])) === 0 ? 'Hoy ninguna orden por aprobar pasa de S/ '.number_format((float) $v['jefe'], 0).'.'
+                : 'Hoy hay '.$j.' '.($j === 1 ? 'orden' : 'órdenes').' por aprobar mayores a S/ '.number_format((float) $v['jefe'], 0).' y '.$abiertas($v['gerencia']).' mayores a S/ '.number_format((float) $v['gerencia'], 0).'.',
             impacto: fn (array $a, array $d): string => 'Órdenes por aprobar que pasarían a Gerencia: '.max(0, $abiertas($d['gerencia']) - $abiertas($a['gerencia'])).'; al jefe de proyecto: '.max(0, $abiertas($d['jefe']) - $abiertas($a['jefe'])).'.',
             orden: 20));
     }

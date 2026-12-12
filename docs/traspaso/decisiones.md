@@ -2384,3 +2384,24 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.3: Así va Techquk con «Año contra año» (MV-180)»
+
+### MV-192 · 2026-12-11 · Reglas del negocio: una sola vista, en frases, con buscador y páginas
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-21, punto 15) «Se quita el menú de la izquierda: una sola vista, centrada, con las
+  reglas en frases»; «“Lo que Gerencia fija cada año” deja de ser un bloque de reglas: arriba, un aviso chico… solo
+  cuando falta algo»; «Un buscador»; «“Ver como tabla”… solo para quien administra el sistema»; «4 reglas por página».
+- **Decisión:** Reglas del negocio es una sola vista centrada, sin el menú de la izquierda. Arriba, un aviso chico
+  (fondo azul suave, calendario) solo si falta fijar algo del año actual o el siguiente: «Falta fijar para 2027: el
+  presupuesto de la empresa y las metas del año», cada uno enlace a su caja, y a la derecha «2026: todo fijado».
+  Buscador en el tema, la frase y lo que afecta hoy. Chips por tema con su cantidad y, a la derecha, gris, «Ver como
+  tabla», que abre las tablas técnicas (Aprobaciones y Parámetros del negocio) y solo aparece con el permiso que ya
+  protege esas tablas (`catalogos.ver`). Cada regla en su tarjeta: tema chico en mayúsculas, la frase de 18 px con sus
+  valores en el azul de la franja y negrita, a cuántas cosas afecta hoy (gris si a ninguna), y al pie, tras una línea
+  fina, quién la cambió, cuándo, el valor anterior y el motivo, con «Historial · N» y «Cambiar» a la derecha («Cambiar»
+  sigue mostrando qué va a cambiar). Cuatro reglas por página con el pie común (MV-191); buscar o cambiar de tema
+  vuelve a la página 1. Reemplaza en esta pantalla las pestañas «En frases · Aprobaciones · Parámetros del negocio» de
+  MV-145 y el bloque «Lo que Gerencia fija cada año» de MV-152 (el pendiente de fin de año en Mien sigue igual).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.15: Reglas del negocio en una sola vista, con buscador y páginas (MV-192)»

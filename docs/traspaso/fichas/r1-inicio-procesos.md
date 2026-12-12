@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v40 (encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v41 (Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,11 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-192** (ficha) · Reglas del negocio en una sola vista centrada, sin el menú de la izquierda: aviso chico solo si
+  falta fijar algo del año (presupuesto de la empresa, metas) con enlace a su caja; buscador; chips por tema y, solo
+  para quien administra el sistema, «Ver como tabla»; cada regla en su tarjeta con la frase grande, lo que afecta hoy y
+  el último cambio al pie; cuatro por página. Reemplaza en esta pantalla las pestañas de MV-145 y el bloque «Lo que
+  Gerencia fija cada año» de MV-152.
 - **MV-166** (ficha) · La franja Plataforma deja de ser gris en todas partes: su caja del inicio, su título de franja, la barra lateral y el proceso Sistema van en el índigo de MV-165. Reemplaza el gris de Plataforma de MV-033.
 - **MV-165** (ficha) · Sistema con más vida: acento índigo (entre el azul y el morado de la marca) en botones, pestañas, título, cajas del proceso e ícono activo; la franja de 4 px con los tres colores de la marca (turquesa → azul → morado). Reemplaza MV-164.
 - **MV-164** (ficha) · En el módulo Sistema (franja Plataforma) el acento interno es una combinación de azul y gris: azul pizarra; el título y las cajas siguen en gris. Reemplaza para Plataforma el gris del acento de MV-160.
@@ -125,7 +130,26 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 - **Mien** `/mien`: sus tarjetas de siempre y, debajo, «El tablero de tu rol» con las pestañas de los roles que la
   persona puede ver (`/mien?rol=jefatura|almacen|tesoreria|comercial|gerencia`). `/mi-tablero` lleva a Mien.
 - **Lo que salió de Configuración:**
-  - **Reglas del negocio** `/reglas-negocio` (MV-145): abre la pestaña **En frases** (`/reglas-negocio/reglas`), antes de
+  - **Reglas del negocio, v41 (MV-192): una sola vista.** `/reglas-negocio` abre `/reglas-negocio/reglas`, centrada
+    (unos 880 px), **sin menú a la izquierda** (ni «En frases»). De arriba abajo:
+    - **Aviso del año**, solo si falta algo: fondo azul suave, ícono de calendario, «Falta fijar para 2027: el
+      presupuesto de la empresa y las metas del año» (cada uno, enlace a su caja con el año puesto) y a la derecha, en
+      gris, «2026: todo fijado». Mira el año actual y el siguiente (lo mismo que pide Mien desde el 15/11); si falta
+      algo de los dos, dice los dos años. Si no falta nada, no aparece.
+    - **Buscador** «Buscar una regla: margen, orden de compra, saldo, SCTR…»: sin tildes ni mayúsculas, todas las
+      palabras, en el tema, la frase (con sus valores) y lo que afecta hoy.
+    - **Chips por tema** con su cantidad (con la búsqueda puesta) y a la derecha, discreto y gris, **«Ver como tabla»**:
+      un menú chico con «Aprobaciones» y «Parámetros del negocio», las tablas técnicas de siempre (allí sigue su menú de
+      la izquierda para moverse entre ellas y volver a «Reglas del negocio»). Solo con el permiso que ya protege esas
+      tablas (`catalogos.ver`, el de quien administra el sistema).
+    - **Cada regla, su tarjeta** sin borde: el tema chico en mayúsculas; la frase grande (18 px) con sus valores en el
+      azul de la franja y negrita; debajo, a cuántas cosas afecta hoy («Hoy 2 cotizaciones abiertas necesitan
+      aprobación.»), en gris si hoy no toca a nada («Hoy ninguna orden por aprobar pasa de S/ 20,000.»); al pie, tras
+      una línea fina, «Cambió <quién> el <fecha> · antes <valor> · «<motivo>»» (o «Sin cambios desde que se creó») y a
+      la derecha **Historial · N** y **Cambiar** (sigue mostrando antes de guardar qué va a cambiar).
+    - **Páginas** (MV-191): 4 reglas por página, «Mostrando 1–4 de 6 reglas» y «‹ Anterior · 1 · 2 · Siguiente ›»;
+      buscar o cambiar de tema vuelve a la página 1 (`?pagina=`, `?buscar=`, `?tema=` en la dirección).
+  - **Reglas del negocio (v34, MV-145, reemplazado en su navegación por MV-192)** `/reglas-negocio`: abre la pestaña **En frases** (`/reglas-negocio/reglas`), antes de
     «Aprobaciones» y «Parámetros del negocio». Chips por tema con su cantidad (Todas · 6, Aprobaciones · 2, Márgenes,
     Caja, Alertas, Personal). Cada regla es una tarjeta: el tema, la frase con sus valores resaltados en azul («Una
     cotización con margen menor a **12 %** necesita la aprobación de Gerencia.», «Una orden de compra mayor a **S/
@@ -351,6 +375,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **(v41, MV-192)** «Hoy no afecta a nada» se reconoce porque la frase de la regla dice «ningún/ninguna»; la regla de
+  órdenes de compra pasó a decirlo así cuando no hay ninguna por aprobar sobre el monto del jefe. Las reglas que no
+  cuentan cosas abiertas (margen objetivo, alerta de partida, jornada) no muestran esa línea. «Ver como tabla» es un
+  menú con las dos tablas (el pedido no dice a cuál de las dos lleva).
 - (v36, MV-160) Las pantallas que no son de ningún proceso (Mis datos, Mis preferencias, Mis avisos) quedan con el
   azul de siempre, como el inicio. Mien cuenta como la franja Personal (dorado).
 - (v36, MV-160) Los colores escritos a mano en algunas vistas (chips negros de «¿Cuánto se ganó?», el verde de
@@ -408,6 +436,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **(v41, MV-192)** El buscador y las páginas de Reglas del negocio filtran en la pantalla la lista ya armada (son
+  pocas reglas); en el repo original, el endpoint recibe la búsqueda, el tema y la página.
 - MV-182: lo que vigila que el encabezado y el pie de los paneles sean opacos es un comando (`nucleo:paneles-opacos`) que revisa el CSS de los módulos; en el repo original es una prueba de navegador que mide su color de fondo.
 
 - **El símbolo de Techquk de la barra lateral** es un SVG copiado de `LogoTechquk::PIEZAS` (`tq-logo-techquk`): si
@@ -444,6 +474,10 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v41** (observaciones-21, punto 15, MV-192): Reglas del negocio en una sola vista centrada sin menú a la izquierda;
+  «Lo que Gerencia fija cada año» pasa a un aviso chico que solo sale si falta algo; buscador; «Ver como tabla» para
+  quien administra; frase de 18 px; pie con el último cambio; cuatro reglas por página.
 
 - **v40** (MV-182): el encabezado y el pie de los paneles y ventanas dejan de ser transparentes (el contenido se veía a través al bajar): toman el fondo del panel, con una línea fina que aparece al desplazarse. El chequeo `nucleo:paneles-opacos` revisa que ninguna regla de los módulos los vuelva transparentes (atajo: en el repo original, una prueba de navegador).
 
