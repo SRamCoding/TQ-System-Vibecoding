@@ -57,9 +57,12 @@ final class AsiVaTechquk extends Page
 
         // MV-162: debajo, la sección «Margen por proyecto» (lo que era «¿Cuánto se ganó?»).
         // MV-188: «Cobertura de la empresa», una cifra más en la fila de arriba.
+        // MV-179: «Años anteriores» ofrece los mismos años que «Año contra año» (los que tienen venta, facturación, cobro
+        // o margen); un año sin nada de eso mostraría la pantalla en cero.
+        $anioContraAnio = app(AnioContraAnio::class)->filas(); // MV-180
+
         return ['cifras' => [...$d->cifras($this->anioMargen()), app(CoberturaEmpresa::class)->cifra($this->anioMargen())], 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen(),
-            'anioContraAnio' => app(AnioContraAnio::class)->filas(), // MV-180
-            'conDatos' => app(AnioContraAnio::class)->anios(), 'anioElegido' => $this->anioMargen()]; // MV-179
+            'anioContraAnio' => $anioContraAnio, 'conDatos' => array_column($anioContraAnio, 'anio'), 'anioElegido' => $this->anioMargen()];
     }
 
     /**

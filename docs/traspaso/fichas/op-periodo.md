@@ -32,7 +32,8 @@ almacén) y se consulta en la misma pantalla donde vive el dato:
     sin metas no se ofrece, porque la pantalla saldría vacía. En un año cerrado se esconden «+ Meta por tipo de negocio o sede», «Cambiar» y aceptar
     sugerencias; «Historial de cambios» sigue.
   - **Así va Techquk** (con su sección «Margen por proyecto»): el selector va arriba de las cifras; años con datos =
-    los de «Año contra año» (contratos firmados, facturas de venta o proyectos que empezaron). El año elegido mueve el
+    las columnas de «Año contra año»: los años con venta, facturación, cobro o margen (demo: 2024 a 2026; los años en
+    que solo empezó un proyecto sin venta no se ofrecen, porque la pantalla saldría en cero). El año elegido mueve el
     título («Así va Techquk · 2025»), las cifras de arriba con su «De dónde sale», la meta de margen y, en «Margen por
     proyecto», las cifras del año y las tarjetas (con otro año, solo los proyectos de ese año). «La caja mes a mes» y
     «Lo que viene» siguen siendo de hoy. Sin edición: no muestra el candado.
@@ -105,6 +106,7 @@ cada lista en su módulo; `Presupuestos/Buscador/BuscablesPresupuestos`.
 
 ## Cambios desde la versión anterior
 
-- v2 (auditoría): Metas del año ya no ofrece en «Años anteriores» los años sin metas (2021 a 2023 salían con la
+- v2 (auditoría): Así va Techquk ofrece los mismos años que las columnas de «Año contra año» (2021 a 2023 salían en
+  cero). Metas del año ya no ofrece en «Años anteriores» los años sin metas (2021 a 2023 salían con la
   pantalla vacía: «Todavía no hay metas para 2023»).
 - v1: ficha nueva.
