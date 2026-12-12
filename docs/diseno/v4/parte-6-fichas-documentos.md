@@ -13,7 +13,7 @@ las partidas. Y las validaciones que bloquean una acción. Anular, en todos los 
 motivo y revierte los efectos de la última transición; no se repite en cada tabla.
 |  Contrato
 |  La cara hacia el cliente de lo que se ganó.
-|  Numeración: CT-AAAA-NNNN
+|  Numeración: CONTR-AAAA-NNNN
 |  CAMPOS CLAVE
 |  Campo  |  Nota
 |  Origen  |  Oportunidad ganada o convocatoria adjudicada del CRM; manual solo con

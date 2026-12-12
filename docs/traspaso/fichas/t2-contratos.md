@@ -49,8 +49,8 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
     penalidad, Registrar adenda, Registrar garantía y Abrir ficha. **Doble clic:** la ficha completa.
   - Calendario de vencimientos: columnas Vencidos, Esta semana, las siguientes semanas y luego por mes, con chips de fin
     de plazo (bandera) y de vencimiento de carta fianza (escudo) con su monto; clic abre el mismo panel.
-- **Mien (v3):** «La carta fianza de CT-… vence en N días», «El contrato CT-… vence en N días / venció hace N días» (con
-  la penalidad en riesgo) y «CT-… va atrasado N puntos contra su plazo».
+- **Mien (v3):** «La carta fianza de CONTR-… vence en N días», «El contrato CONTR-… vence en N días / venció hace N días» (con
+  la penalidad en riesgo) y «CONTR-… va atrasado N puntos contra su plazo».
 - **Ficha** `/contratos/{id}`: pestañas Resumen, Hitos, Garantías, Adendas y Penalidades.
   - Resumen: sección «Lo que hay que mirar todos los días» (plazo, penalidad diaria con su fórmula y tope debajo,
     penalidad aplicada en rojo, garantía vigente) y «El contrato» (cliente, número de la entidad, origen, objeto, monto
@@ -60,7 +60,7 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
     gasto que generó («GD-2026-0123 › gastos generales») y estado. Botones «Registrar garantía» y «Cambiar estado».
   - Adendas: número, fecha, motivo, monto adicional y días. Botón «Registrar adenda».
 - **Botones de la ficha:** Completar y activar (borrador), Aplicar penalidad, Culminar, Abrir proyecto.
-- **Proyecto → Resumen:** tarjeta «Contrato CT-…» en la sección de plazo, con plazo, penalidad diaria (tope debajo),
+- **Proyecto → Resumen:** tarjeta «Contrato CONTR-…» en la sección de plazo, con plazo, penalidad diaria (tope debajo),
   penalidad aplicada y garantía; avisos «está en borrador» y «la carta fianza vence el …: renovarla» (a 30 días).
 - **Proyecto → Resumen → «Costo del proyecto»:** el margen previsto o proyectado negativo sale en rojo.
 - **Oportunidades → faja → ganadas:** aparece la columna «Contrato» con su código.
@@ -69,7 +69,7 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| (al ganar) Crear contrato | — | — | contrato `CT-AAAA-NNNN` en borrador: cliente, objeto (nombre de la oportunidad), monto con IGV de la cotización aceptada, inicio y plazo (días entre inicio y fin del proyecto), forma de pago y garantía de la cotización, factor F según plazo; enlazado al proyecto |
+| (al ganar) Crear contrato | — | — | contrato `CONTR-AAAA-NNNN` en borrador: cliente, objeto (nombre de la oportunidad), monto con IGV de la cotización aceptada, inicio y plazo (días entre inicio y fin del proyecto), forma de pago y garantía de la cotización, factor F según plazo; enlazado al proyecto |
 | Completar y activar | n.° de contrato de la entidad (obligatorio), firma, forma de pago, garantía técnica (meses), factor F (0.40 o 0.25), tope (%) | contrato en borrador | vigente; hitos: firma (cumplida), entrega de equipos (45 % del plazo), instalación (85 %) y conformidad (fin) |
 | Registrar garantía | tipo (fiel cumplimiento, adelanto, seriedad, monto diferencial), banco, n.° de carta fianza, monto (propone el tope), emisión, vencimiento (propone fin + 30 días), comisión, estado | vencimiento ≥ emisión | garantía; la comisión entra como costo (comprometido, ejecutado y pagado) en la partida de gastos generales del proyecto, si su árbol está aprobado |
 | Cambiar estado de garantía | estado (solicitada, vigente, renovada, liberada, devuelta), nuevo vencimiento | — | — |
@@ -143,7 +143,7 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 ## Cambios desde la versión anterior
 
 - **v4** (observaciones-21, MV-178): la sigla pasa de CT a CONTR. Una migración renumera los contratos, mueve el
-  contador de la serie y corrige los conceptos de caja que citaban un contrato.
+  contador de la serie y corrige los conceptos de caja que citaban un contrato. Auditoría: los textos de Mien, la tarjeta del proyecto y la operación «Crear contrato» de esta ficha, y la ficha del contrato en `parte-6`, también dicen CONTR.
 - **v3** (observaciones-6, MV-071): `/contratos` pasa de tabla a tarjetas con barra doble, hitos, semáforo, cifras,
   chips, orden por urgencia, calendario de vencimientos, panel de resumen con acciones y avisos en Mien. Las acciones de
   adenda, garantía y penalidad se comparten entre la ficha y el panel (`AccionesContrato`). Demo
