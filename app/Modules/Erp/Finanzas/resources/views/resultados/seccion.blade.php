@@ -34,6 +34,10 @@
             .tq-mpt-margen { display: flex; align-items: baseline; gap: 6px; border-top: 1px solid var(--g-borde); padding-top: 10px; margin-top: 4px; }
             .tq-mpt-margen .al { font-size: 12.5px; color: var(--tq-proyectado, var(--g-suave)); }
             .tq-mpt-fue { margin-top: auto; }
+            /* El monto de «Se fue en…» no se corta: se acorta el nombre de la partida. */
+            .tq-mpt-fue.con-monto { display: flex; gap: 4px; }
+            .tq-mpt-fue .que { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+            .tq-mpt-fue .cuanto { flex: none; }
             .tq-cg-filtro button { border: 0; background: none; color: var(--g-azul); font-weight: 600; cursor: pointer; font-size: 13px; }
         </style>
     <div class="tq-g-bloque-cab"><h2>Margen por proyecto</h2>
@@ -80,9 +84,9 @@
                             @include('nucleo::filament.gerencia.margen-tendencia', ['hoy' => $enMarcha ? $p['margen']['hoy'] : null, 'final' => $p['margen']['final'], 'meta' => $meta, 'tamano' => 'grande'])
                             @if ($enMarcha && $p['margen']['hoy'] !== null && $p['margen']['final'] !== null)<span class="al">al cierre</span>@endif
                         </span>
-                        <span class="tq-mpt-gris tq-mpt-fue">
+                        <span @class(['tq-mpt-gris tq-mpt-fue', 'con-monto' => $p['se_fue'] !== null && ! $p['sobre']]) @if ($p['se_fue'] !== null && ! $p['sobre']) title="Se fue en {{ $p['se_fue']['nombre'] }} · {{ $corto($p['se_fue']['monto']) }}" @endif>
                             @if ($p['se_fue'] !== null && ! $p['sobre'])
-                                Se fue en {{ $p['se_fue']['nombre'] }} · {{ $corto($p['se_fue']['monto']) }}
+                                <span class="que">Se fue en {{ $p['se_fue']['nombre'] }}</span><span class="cuanto">· {{ $corto($p['se_fue']['monto']) }}</span>
                             @elseif ($p['sobre'])
                                 {{ $enMarcha ? 'Va sobre la meta' : 'Cerró sobre la meta' }}
                             @else

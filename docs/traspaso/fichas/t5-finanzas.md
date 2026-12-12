@@ -110,6 +110,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
     positivo bajo la meta, verde si la cumple; en los cerrados, el real final) y, en los que están en ejecución, la
     flecha (verde si el cierre mejora, roja si empeora), el proyectado chico en azul y «al cierre»; abajo, en gris, «Se
     fue en <la causa más grande> · S/ 721 k», o «Cerró / Va sobre la meta», o «Cerró / Va como se presupuestó».
+    Si no cabe, se acorta el nombre de la partida y el monto queda siempre a la vista (la línea completa, al pasar el
+    ratón).
   - **Por tipo de negocio / entidad / año:** una fila por grupo con su barra y su margen al terminar ponderado por la
     venta, en su color, y «N proyectos · S/ …». Clic: vuelve a «Por proyecto» con solo ese grupo («Solo tipo de
     negocio: Software · Quitar»).
@@ -342,7 +344,8 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 ## Cambios desde la versión anterior
 
 - **v9** (observaciones-21, punto 13, MV-190): tarjetas de «Margen por proyecto» en tres columnas y livianas; el panel
-  pasa a ser el detalle con frase, tres cifras, la cascada en puntos de margen, lo aprendido y el pie fijo.
+  pasa a ser el detalle con frase, tres cifras, la cascada en puntos de margen, lo aprendido y el pie fijo. Auditoría: en
+  «Se fue en…» el monto ya no se corta con el nombre largo de la partida.
 - **v6** (observaciones-13, punto 7, MV-125): Finanzas de seis cajas a cinco con el estilo de la app; tablero
   arrastrable; Caja y bancos con gráfico con zoom; fondos en tarjetas con panel; servicios recurrentes; Para el contador
   por mes con su estado; la proyección del flujo suma lo vencido, servicios y planilla.
