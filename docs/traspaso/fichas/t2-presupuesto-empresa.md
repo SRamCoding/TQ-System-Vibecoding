@@ -26,9 +26,14 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
   la fecha escrita; sin presupuesto, «Aún no hay presupuesto para 2027» y el botón **Formular** (MV-184).
 - **v3:** tarjetas centradas sin barra y un panel nuevo (frase de qué pasó, tres cifras, mes a mes en columnas,
   últimos gastos con su origen, traspasos), los dos del núcleo para que los use también la ficha del proyecto (MV-185).
+- **v3:** «Traspasar» sale de los botones de arriba y vive en el pie del panel de cada línea (MV-189).
 
 ## Decisiones de Sebastián
 
+- **MV-189** (ficha) · «Traspasar» sale de la botonera de arriba. En el panel de una línea que se pasó o va justa (95 % o
+  más), **Traspasar a esta línea**: esta línea y el mes en curso como destino, y de dónde sacar (las líneas con más
+  saldo libre ese mes, con cuánto tiene cada una; un clic la pone como origen). En una línea con saldo de sobra, **Mover
+  saldo a otra línea**, con ella como origen. Por dentro, igual que antes.
 - **MV-185** (cruza módulos) · Tarjetas sin barras y un detalle mejor: la tarjeta centrada (ícono del rubro en su
   cuadrito azul suave, rubro, sede, % usado grande —rojo si se pasó— con «usado», y «Quedan S/ …» en azul o «Se pasó
   por S/ …» en rojo o «Llegó al tope», «· de S/ …» en gris; sin borde de color). El panel con la frase, tres cifras, el
@@ -87,7 +92,7 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   Debajo, la sección plegable **«Comparativo por sede y mes»**: sede, mes, presupuestado, comprometido, ejecutado,
   variación (en rojo si es negativa) y consumo con su color (75 % ámbar claro, 90 % ámbar, 100 % rojo; «sin
   presupuesto» en rojo).
-- **Botones:** Rubros (enlace), Traspasar, Aprobar (solo en borrador). Sin «Registrar gasto directo» (MV-183).
+- **Botones:** Rubros (enlace), Formular (sin presupuesto), Aprobar (solo en borrador); Traspasar vive en el panel (MV-189). Sin «Registrar gasto directo» (MV-183).
 
 - **Rubros (MV-186):** enlace **Rubros** junto a los botones de arriba (solo con el permiso de formular). Abre el panel
   lateral con los rubros por grupo (Local y sedes, Servicios, Personal administrativo, Movilidad, Oficina, Gestión,
@@ -118,6 +123,8 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
+| Traspasar a esta línea (pie del panel, línea al 95 % o más; MV-189) | mes de destino (el actual por omisión), sacar de (las 6 líneas con más saldo libre ese mes: presupuestado − gastado del mes, con su monto), monto (por omisión, lo que se pasó), motivo | permiso de formular, año abierto, presupuesto aprobado; el origen tiene ese monto presupuestado en el mes; motivo | baja el origen y sube esta línea en el mismo mes; queda en los traspasos de las dos |
+| Mover saldo a otra línea (pie del panel, línea bajo el 95 %; MV-189) | mes de origen (con «Libre ese mes en esta línea: S/ …»), hacia, mes de destino, monto, motivo | lo mismo | lo mismo, con esta línea como origen |
 | Registrar gasto (Finanzas › Por pagar, MV-183; permiso `erp.finanzas.registrar-gasto`) | comprobante (PDF o foto; la IA lo lee si está configurada y llena fecha, serie, descripción y monto), sede (o Empresa), rubro, centro de costo, proveedor, tipo (factura, boleta, recibo por honorarios), serie y número, RUC (opcional), fecha, monto (> 0), días para pagar, descripción, motivo del exceso | sede con presupuesto aprobado ese mes (D4); si pasa el saldo de la sede en el mes, motivo | comprobante por pagar en Tesorería (sin IGV aparte) y gasto `GE-AAAA-NNNN` de origen Finanzas, comprometido, con su imputación al centro de costo; al pagarse en Tesorería, ejecutado y pagado |
 | (Compras) Aprobar orden con líneas a centro de costo sin producto | — | si lo directo pasa el saldo de la Empresa en el mes, es un exceso más de la orden y exige el motivo de la aprobación | un gasto por centro de costo y rubro (el rubro, por las palabras de la línea), comprometido; ejecutado cuando se paga la factura (o el pago rápido de Compras) |
 | (Fondos) Entregar fondo «La empresa (caja chica de la oficina)» | sede, tipo, a quién, monto, fecha | — | fondo sin proyecto, de su sede |
@@ -134,7 +141,6 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| Traspasar | línea y mes de origen, línea y mes de destino, monto (> 0), motivo | el origen tiene ese saldo presupuestado | baja el origen, sube el destino y queda el traspaso registrado |
 | Aprobar | — | borrador | aprobado: es la base; ya no se edita |
 | (servicio) Crear el año / copiar el anterior con % de ajuste / guardar una línea | año; presupuesto de origen y %; sede, rubro, 12 montos (≥ 0), nota | borrador | — (sin pantalla en el MVP) |
 
@@ -192,6 +198,9 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-189:** el traspaso desde el panel solo se ofrece con el presupuesto aprobado; al traspasar a una línea, el origen
+  sale del mismo mes que se elige como destino; las sugerencias son las seis con más saldo libre.
 
 - **MV-185:** la «lista filtrada» de «Ver los N» es un panel con todos los gastos de la línea (no hay pantalla de lista de
   gastos de la empresa). El título del panel dice «Detalle del rubro» (el nombre va grande adentro). «Al mes» solo si

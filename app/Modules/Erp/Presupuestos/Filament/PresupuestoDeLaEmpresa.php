@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -173,10 +174,81 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                 return $p === null ? new HtmlString('<p>Ese rubro ya no está.</p>') : view('nucleo::filament.saldo.panel', ['p' => $p]);
             })
             ->extraModalFooterActions(fn (array $arguments): array => [
+                // Observación 21.12 (MV-189): la que se pasó o va justa (95 % o más) recibe; la que tiene saldo de sobra, da.
+                ...$this->accionesDeTraspaso((int) ($arguments['id'] ?? 0)),
                 Action::make('verGastos')->label('Ver gastos en la lista')->color('gray')->icon('heroicon-o-list-bullet')
                     ->action(fn () => $this->replaceMountedAction('gastos', ['id' => (int) ($arguments['id'] ?? 0)])),
             ])
             ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /**
+     * Observación 21.12 (MV-189): el traspaso desde el panel. «Traspasar a esta línea» (95 % o más): esta línea y el mes
+     * en curso como destino, y de dónde sacar: las líneas con más saldo libre ese mes, con cuánto tiene cada una (un clic
+     * la pone como origen). «Mover saldo a otra línea»: esta línea como origen. Por dentro, el traspaso de siempre (monto,
+     * motivo obligatorio, no saca más de lo que hay; el total del año no cambia). No en un año cerrado ni sin el permiso.
+     *
+     * @return list<Action>
+     */
+    private function accionesDeTraspaso(int $id): array
+    {
+        $l = collect($this->servicio()->porLinea($this->anio))->firstWhere('id', $id);
+        $puede = (auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false) && ! Periodo::cerrado($this->anio) && $this->presupuesto()?->estado === 'aprobado';
+        if ($l === null || ! $puede) {
+            return [];
+        }
+        $meses = array_combine(range(1, 12), array_map('ucfirst', SaldoEnTarjeta::MESES));
+        $mesHoy = $this->anio === (int) Calendario::ahora()->format('Y') ? (int) Calendario::ahora()->format('n') : 1;
+        $n = fn ($v): string => SaldoEnTarjeta::n($v);
+        $hecho = function (array $data, int $desde, int $hacia, Action $action): void {
+            try {
+                $this->servicio()->traspasar($desde, (int) $data['desde_mes'], $hacia, (int) $data['hacia_mes'], bcadd((string) $data['monto'], '0', 2), (string) $data['motivo']);
+            } catch (RuntimeException $e) {
+                Notification::make()->danger()->title($e->getMessage())->send();
+                $action->halt();
+            }
+            Notification::make()->success()->title('Traspaso hecho: queda en el historial de las dos líneas.')->send();
+        };
+
+        if ($l['pct'] >= 95) {
+            return [Action::make('traspasarAqui')->label('Traspasar a esta línea')->icon('heroicon-o-arrow-down-on-square')->color('primary')
+                ->modalHeading('Traspasar a '.$l['rubro'].' · '.$l['sede'])->modalWidth('lg')->modalSubmitActionLabel('Traspasar')
+                ->modalDescription('Elige de qué línea sacar: arriba, las que tienen más saldo libre ese mes (lo presupuestado menos lo gastado).')
+                ->fillForm(['hacia_mes' => $mesHoy, 'desde_mes' => $mesHoy, 'monto' => $l['pct'] > 100 ? bcsub($l['gastado'], $l['presupuestado'], 2) : null])
+                ->schema([
+                    Select::make('hacia_mes')->label('Mes de destino')->options($meses)->required()->live()->afterStateUpdated(fn ($state, Set $set) => $set('desde_mes', $state)),
+                    Hidden::make('desde_mes'),
+                    Radio::make('desde')->label('Sacar de')->required()
+                        ->options(fn (Get $get): array => collect($this->saldosLibres((int) ($get('hacia_mes') ?: $mesHoy), $id))->take(6)
+                            ->mapWithKeys(fn (array $x): array => [$x['id'] => $x['nombre'].' — libre '.$n($x['libre'])])->all())
+                        ->helperText('Un clic la pone como origen.'),
+                    TextInput::make('monto')->label('Monto (S/)')->numeric()->required()->minValue(0.01),
+                    TextInput::make('motivo')->label('Motivo')->required()->maxLength(300),
+                ])
+                ->action(fn (array $data, Action $action) => $hecho($data, (int) $data['desde'], $id, $action))];
+        }
+
+        return [Action::make('moverSaldo')->label('Mover saldo a otra línea')->icon('heroicon-o-arrow-up-on-square')->color('primary')
+            ->modalHeading('Mover saldo de '.$l['rubro'].' · '.$l['sede'])->modalWidth('lg')->modalSubmitActionLabel('Traspasar')
+            ->fillForm(['desde_mes' => $mesHoy, 'hacia_mes' => $mesHoy])
+            ->schema([
+                Select::make('desde_mes')->label('Mes de origen')->options($meses)->required()->live()
+                    ->helperText(fn (Get $get): string => 'Libre ese mes en esta línea: '.$n(collect($this->saldosLibres((int) ($get('desde_mes') ?: $mesHoy), null))->firstWhere('id', $id)['libre'] ?? '0')),
+                Select::make('hacia')->label('Hacia')->required()->searchable()
+                    ->options(fn (): array => collect($this->servicio()->porLinea($this->anio))->reject(fn (array $x): bool => $x['id'] === $id)->mapWithKeys(fn (array $x): array => [$x['id'] => $x['rubro'].' · '.$x['sede']])->all()),
+                Select::make('hacia_mes')->label('Mes de destino')->options($meses)->required(),
+                TextInput::make('monto')->label('Monto (S/)')->numeric()->required()->minValue(0.01),
+                TextInput::make('motivo')->label('Motivo')->required()->maxLength(300),
+            ])
+            ->action(fn (array $data, Action $action) => $hecho($data, $id, (int) $data['hacia'], $action))];
+    }
+
+    /** @return list<array{id: int, nombre: string, libre: string}> las líneas con saldo libre en un mes, de más a menos */
+    private function saldosLibres(int $mes, ?int $sin): array
+    {
+        return collect($this->servicio()->porLinea($this->anio))->reject(fn (array $x): bool => $x['id'] === $sin)
+            ->map(fn (array $x): array => ['id' => $x['id'], 'nombre' => $x['rubro'].' · '.$x['sede'], 'libre' => bcsub($x['meses'][$mes - 1]['presupuestado'], $x['meses'][$mes - 1]['gastado'], 2)])
+            ->filter(fn (array $x): bool => bccomp($x['libre'], '0', 2) > 0)->sortByDesc(fn (array $x): float => (float) $x['libre'])->values()->all();
     }
 
     /** Todos los gastos de una línea en el año («Ver los 46» y «Ver gastos en la lista»). */
@@ -327,10 +399,6 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         $gestiona = fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false;
         // MV-179: en un año cerrado no se prepara, ni se aprueba, ni se traspasa.
         $formula = fn (): bool => $gestiona() && ! Periodo::cerrado($this->anio);
-        $sedes = fn (): array => $this->servicio()->sedes();
-        $lineas = fn (): array => DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)->select('l.*', 'r.nombre as rubro')->get()
-            ->mapWithKeys(fn (object $l): array => [$l->id => ($sedes()[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->rubro])->all();
-        $meses = array_combine(range(1, 12), ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']);
 
         return [
             $this->rubrosAction(),
@@ -348,26 +416,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                     Notification::make()->success()->title("Presupuesto de {$this->anio} en borrador. Revísalo y apruébalo.")->send();
                 }),
             // Observación 21.6 (MV-183): sin «Registrar gasto directo»: el gasto entra por donde se mueve la plata.
-            Action::make('traspasar')->label('Traspasar')->icon('heroicon-o-arrows-right-left')->color('gray')->visible($formula)
-                ->schema([
-                    Select::make('desde')->label('Desde')->options($lineas)->required(),
-                    Select::make('desde_mes')->label('Mes de origen')->options($meses)->required(),
-                    Select::make('hacia')->label('Hacia')->options($lineas)->required(),
-                    Select::make('hacia_mes')->label('Mes de destino')->options($meses)->required(),
-                    TextInput::make('monto')->label('Monto (S/)')->numeric()->required()->minValue(0.01),
-                    TextInput::make('motivo')->label('Motivo')->required()->maxLength(300),
-                ])
-                ->action(function (array $data): void {
-                    try {
-                        $this->servicio()->traspasar((int) $data['desde'], (int) $data['desde_mes'], (int) $data['hacia'], (int) $data['hacia_mes'], (string) $data['monto'], $data['motivo']);
-                    } catch (RuntimeException $e) {
-                        Notification::make()->danger()->title($e->getMessage())->send();
-
-                        return;
-                    }
-
-                    Notification::make()->success()->title('Traspaso hecho.')->send();
-                }),
+            // Observación 21.12 (MV-189): «Traspasar» sale de aquí y vive en el panel de cada línea.
             Action::make('aprobar')->label('Aprobar')->icon('heroicon-o-check-badge')->color('success')->requiresConfirmation()
                 ->visible(fn (): bool => $formula() && $this->presupuesto()?->estado === 'borrador')
                 ->modalDescription('La versión aprobada es la base: desde ahí controla el gasto y los cambios van por traspasos.')

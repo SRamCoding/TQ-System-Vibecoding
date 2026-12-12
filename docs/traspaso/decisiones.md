@@ -2528,3 +2528,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Núcleo, Presupuestos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.8: Presupuesto de la empresa con tarjetas sin barras y un detalle mejor (MV-185)»
+
+### MV-189 · 2026-12-12 · «Traspasar» sale de arriba y queda dentro del panel de cada línea
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-21, punto 12) «Se quita «Traspasar» de la botonera de arriba»; «En el panel de una
+  línea que se pasó o va justa (95 % o más): «Traspasar a esta línea» … sugiere de dónde sacar: las líneas con más saldo
+  libre ese mes, con cuánto tiene cada una; un clic en una la pone como origen»; «En el panel de una línea con saldo de
+  sobra: «Mover saldo a otra línea», con esta línea como origen»; «Por dentro, igual que hoy».
+- **Decisión:** dos acciones en el pie del panel de la línea según su % usado (95 % o más recibe; menos, da). Saldo
+  libre de una línea en un mes = presupuestado − gastado ese mes; se sugieren las seis con más saldo libre como opciones
+  de un clic. Monto por omisión: lo que se pasó. Solo con el permiso de formular, en un año abierto y con el presupuesto
+  aprobado. El traspaso es el de siempre (motivo obligatorio, no saca más de lo que hay, el total del año no cambia, queda
+  en los traspasos de las dos líneas).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.12: «Traspasar» sale de arriba y queda en el panel de cada línea (MV-189)»
