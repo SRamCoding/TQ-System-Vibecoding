@@ -393,7 +393,7 @@ final readonly class PresupuestoEmpresaService
                 'numero' => (string) $g->numero, 'descripcion' => (string) $g->descripcion, 'proveedor' => (string) $g->proveedor, 'rubro' => (string) $g->rubro,
                 'monto' => (string) $g->comprometido, 'ejecutado' => (string) $g->ejecutado, 'exceso' => $g->motivo_exceso, 'origen' => (string) $g->origen,
                 'origen_nombre' => self::ORIGENES[$g->origen] ?? $g->origen, 'documento' => $g->documento_codigo, 'url' => $g->documento_url,
-                'comprobante' => $g->comprobante_ruta])->all();
+                'comprobante' => $g->comprobante_ruta, 'rubro_id' => (int) $g->rubro_id, 'sede_id' => $g->sede_id === null ? null : (int) $g->sede_id])->all();
     }
 
     /** @return list<array{fecha: string, sentido: string, otra: string, mes: int, monto: string, motivo: string}> los traspasos que salieron o entraron a una línea */

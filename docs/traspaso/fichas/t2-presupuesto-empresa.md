@@ -119,6 +119,11 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   lista** y Cerrar. «Ver los N» y «Ver gastos en la lista» abren el panel «Gastos de <rubro> · <sede> · <año>» con todos
   (número, documento, proveedor, lo pagado si falta, el motivo del exceso).
 
+- **De dónde sale (MV-183):** «Gastado a la fecha» y la cifra del mes listan los gastos que las forman (fecha,
+  descripción, rubro y ciudad, origen, comprometido y pagado; en rojo los que pasaron el saldo), cada uno con «Ver
+  documento» (su orden, fondo, comprobante…) o «Ver rubro» si no tiene documento; la cuenta separa Comprometido y
+  Ejecutado (pagado) y avisa cuántos gastos quedan fuera por no tener línea en el presupuesto. «Presupuesto del año»
+  sigue por rubro (cada uno abre su panel, que lista sus gastos) y «Rubros pasados», por rubro.
 - **Por clasificar (MV-186):** cada gasto en «Otros gastos de la empresa» aparece en **A vigilar** de Mien («Por
   clasificar · <descripción>», «Finanzas · 10/12/2026 · S/ 360.00 en «Otros gastos de la empresa»: pásalo a su rubro.»,
   etiqueta ámbar «por clasificar»); su enlace abre Presupuesto de la empresa con la ventana **Pasar a su rubro**

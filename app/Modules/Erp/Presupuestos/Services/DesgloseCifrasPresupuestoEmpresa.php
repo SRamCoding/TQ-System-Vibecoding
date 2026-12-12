@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Presupuestos\Services;
 use App\Modules\Erp\Presupuestos\Filament\PresupuestoDeLaEmpresa;
 use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use Illuminate\Support\Str;
 
 /**
  * Las cuatro cifras de arriba del presupuesto de la empresa (presupuesto del año, gastado a la fecha contra lo
@@ -50,26 +51,51 @@ final readonly class DesgloseCifrasPresupuestoEmpresa
             'tono' => (float) $pres > 0 && (float) $gasto > (float) $pres ? 'coral' : '',
             'celdas' => [$l['rubro'].' · '.$l['sede'], Desglose::n($pres), Desglose::n($gasto), $pct($gasto, $pres)]];
 
+        // Observación 21.6.1 (MV-183): lo gastado y el mes listan los gastos (con su origen y su documento), no solo los
+        // rubros; cada fila lleva a su documento (o, si no tiene, al panel de su rubro).
+        $gastosDe = function (?int $mes) use ($lineas, $anio): array {
+            $deLinea = collect($lineas)->mapWithKeys(fn (array $l): array => [$l['rubro_id'].'-'.($l['sede_id'] ?? 'e') => $l]);
+            $todos = $this->servicio->gastos($anio, ['mes' => $mes]);
+            $dentro = array_values(array_filter($todos, fn (array $g): bool => isset($deLinea[$g['rubro_id'].'-'.($g['sede_id'] ?? 'e')])));
+            $fuera = array_values(array_filter($todos, fn (array $g): bool => ! isset($deLinea[$g['rubro_id'].'-'.($g['sede_id'] ?? 'e')])));
+            $filas = array_map(function (array $g) use ($deLinea, $anio): array {
+                $l = $deLinea[$g['rubro_id'].'-'.($g['sede_id'] ?? 'e')];
+
+                return ['monto' => (float) $g['monto'], 'url' => $g['url'] ?? PresupuestoDeLaEmpresa::getUrl(['anio' => $anio, 'linea' => $l['id']]), 'accion' => $g['url'] ? 'Ver documento' : 'Ver rubro',
+                    'tono' => $g['exceso'] ? 'coral' : '', 'celdas' => [$g['dia'].' · '.Str::limit($g['descripcion'], 44).' — '.$l['rubro'].' · '.$l['ciudad'], $g['origen_nombre'], Desglose::n($g['monto']), Desglose::n($g['ejecutado'])]];
+            }, $dentro);
+            $suma = fn (array $gs, string $k): string => array_reduce($gs, fn (string $t, array $g): string => bcadd($t, $g[$k], 2), '0');
+
+            return ['filas' => $filas, 'comprometido' => $suma($dentro, 'monto'), 'ejecutado' => $suma($dentro, 'ejecutado'), 'fuera' => count($fuera), 'fueraMonto' => $suma($fuera, 'monto')];
+        };
+        $cabGastos = ['Gasto (rubro y sede)', 'Origen', 'Comprometido', 'Pagado'];
+
         switch ($clave) {
             case 'anual':
-            case 'gastado':
-                $filas = array_map(fn (array $l): array => [...$fila($l, $l['presupuestado'], $l['gastado']), 'monto' => (float) ($clave === 'anual' ? $l['presupuestado'] : $l['gastado'])], $lineas);
-                $d = $clave === 'anual'
-                    ? Desglose::de('Presupuesto del año '.$anio, 'S/ '.Desglose::n($c['anual']))->cuenta(count($lineas).' rubros · Σ presupuestado de los 12 meses = S/ '.Desglose::n($c['anual']))
-                        ->porque('Suma de lo presupuestado para el año en cada rubro y sede (con los traspasos ya hechos).')
-                    : Desglose::de('Gastado a la fecha', 'S/ '.Desglose::n($c['gastado']))
-                        ->cuenta('Σ gastado = S/ '.Desglose::n($c['gastado']).' · '.$pct($c['gastado'], $c['anual']).' del año · lo esperado a hoy S/ '.Desglose::n($c['esperado']).' ('.$pct($c['esperado'], $c['anual']).')')
-                        ->porque('Suma de los gastos directos imputados a cada rubro en el año. Lo esperado es lo presupuestado de los meses que ya pasaron más la parte que va del mes actual; si el gasto va por encima, la cifra se pinta en ámbar.');
+                $filas = array_map(fn (array $l): array => [...$fila($l, $l['presupuestado'], $l['gastado']), 'monto' => (float) $l['presupuestado']], $lineas);
+                $d = Desglose::de('Presupuesto del año '.$anio, 'S/ '.Desglose::n($c['anual']))->cuenta(count($lineas).' rubros · Σ presupuestado de los 12 meses = S/ '.Desglose::n($c['anual']))
+                    ->porque('Suma de lo presupuestado para el año en cada rubro y sede (con los traspasos ya hechos). Cada rubro abre su panel con sus gastos.');
                 $pie = ['Total', Desglose::n($c['anual']), Desglose::n($c['gastado']), $pct($c['gastado'], $c['anual'])];
                 break;
+            case 'gastado':
             case 'mes':
-                $filas = array_map(fn (array $l): array => $fila($l, $l['meses'][$c['mes'] - 1]['presupuestado'], $l['meses'][$c['mes'] - 1]['gastado']), $lineas);
-                $filas = array_values(array_filter($filas, fn (array $f): bool => $f['celdas'][1] !== '0.00' || $f['celdas'][2] !== '0.00'));
-                $d = Desglose::de(ucfirst($mesNombre), 'S/ '.Desglose::n($c['mesGasto']))
-                    ->cuenta('Σ gastado en '.$mesNombre.' = S/ '.Desglose::n($c['mesGasto']).' de S/ '.Desglose::n($c['mesPres']).' presupuestado ('.$pct($c['mesGasto'], $c['mesPres']).')')
-                    ->porque('Lo gastado en '.$mesNombre.' en cada rubro contra lo presupuestado para ese mes. Pasa a ámbar desde el 95 % y a coral sobre el 100 %.');
-                $pie = ['Total', Desglose::n($c['mesPres']), Desglose::n($c['mesGasto']), $pct($c['mesGasto'], $c['mesPres'])];
-                break;
+                $g = $gastosDe($clave === 'mes' ? $c['mes'] : null);
+                $filas = $g['filas'];
+                $total = $clave === 'mes' ? $c['mesGasto'] : $c['gastado'];
+                $d = ($clave === 'mes' ? Desglose::de(ucfirst($mesNombre), 'S/ '.Desglose::n($c['mesGasto'])) : Desglose::de('Gastado a la fecha', 'S/ '.Desglose::n($c['gastado'])))
+                    ->cuenta(count($filas).' gastos · Σ comprometido = S/ '.Desglose::n($g['comprometido']).' · pagado (ejecutado) S/ '.Desglose::n($g['ejecutado'])
+                        .($clave === 'mes' ? ' · de S/ '.Desglose::n($c['mesPres']).' presupuestado ('.$pct($c['mesGasto'], $c['mesPres']).')'
+                            : ' · '.$pct($c['gastado'], $c['anual']).' del año · lo esperado a hoy S/ '.Desglose::n($c['esperado']).' ('.$pct($c['esperado'], $c['anual']).')'))
+                    ->termino('Comprometido', 'S/ '.Desglose::n($g['comprometido']), 'la orden aprobada, el gasto registrado o aprobado')
+                    ->termino('Ejecutado', 'S/ '.Desglose::n($g['ejecutado']), 'lo pagado por Tesorería, el fondo o en el acto')
+                    ->porque('Cada gasto directo del '.($clave === 'mes' ? 'mes' : 'año').' que cae en un rubro y sede presupuestados, con su origen (Compra, Fondo, Campaña, Postventa, Finanzas, Almacén); presiónalo para ir a su documento.'
+                        .($g['fuera'] > 0 ? ' Quedan fuera '.$g['fuera'].' gastos (S/ '.Desglose::n($g['fueraMonto']).') de rubros o sedes sin línea en el presupuesto.' : '')
+                        .($clave === 'gastado' ? ' Lo esperado es lo presupuestado de los meses que ya pasaron más la parte que va del mes actual; si el gasto va por encima, la cifra se pinta en ámbar.' : ''));
+                $pie = ['Total', '', Desglose::n($total), Desglose::n($g['ejecutado'])];
+                usort($filas, fn (array $a, array $b): int => $b['monto'] <=> $a['monto']);
+
+                return $d->filas($cabGastos, array_map(fn (array $f): array => array_diff_key($f, ['monto' => 0]), $filas), $pie)
+                    ->alcance('año '.$anio, $clave === 'mes' ? $mesNombre : 'enero a hoy', 'gastos directos de la empresa', 'montos en soles')->arreglo();
             case 'pasados':
                 $pasados = array_values(array_filter($lineas, fn (array $l): bool => $l['pct'] > 100));
                 $filas = array_map(fn (array $l): array => [...$fila($l, $l['presupuestado'], $l['gastado']), 'monto' => (float) bcsub($l['gastado'], $l['presupuestado'], 2)], $pasados);
