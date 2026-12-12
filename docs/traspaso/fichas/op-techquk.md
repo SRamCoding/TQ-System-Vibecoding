@@ -309,7 +309,9 @@ La portada solo lee.
 
 - **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181). «Año contra
   año» en Así va Techquk (MV-180); un año ya pasado ya no suma los proyectos que hoy siguen en ejecución. «Cobertura de
-  la empresa» (MV-188).
+  la empresa» (MV-188). Auditoría: en un año ya cerrado, el «De dónde sale» de Vendido compara contra el 100 % de la
+  meta («El año cerró en el 93 % de la meta: faltaron S/ 180 k»), no contra lo esperado a la fecha de hoy; el % de la
+  meta de margen negativo lleva el signo menos tipográfico («−26 %»).
 
 ## Dónde está en el código
 

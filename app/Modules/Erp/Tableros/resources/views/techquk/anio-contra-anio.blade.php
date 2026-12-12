@@ -103,7 +103,7 @@
                     @foreach ($vistas as $f)<td class="{{ $f['a_la_fecha'] ? 'hoy' : '' }}">@if ($f['pct_ventas'] === null)<small>sin meta</small>@else<button type="button" data-tono="{{ $tonoPct($f['pct_ventas']) }}" wire:click="{{ $celda($f['anio'], 'meta_ventas') }}">{{ number_format((float) $f['pct_ventas'], 0) }} %</button><small>de {{ $corto($f['meta_ventas']) }}</small>@endif</td>@endforeach
                 </tr>
                 <tr><th scope="row">Meta de margen</th>
-                    @foreach ($vistas as $f)<td class="{{ $f['a_la_fecha'] ? 'hoy' : '' }}">@if ($f['pct_margen'] === null)<small>sin meta</small>@else<button type="button" data-tono="{{ $tonoPct($f['pct_margen'], (float) $f['margen'] < 0) }}" wire:click="{{ $celda($f['anio'], 'meta_margen') }}">{{ number_format((float) $f['pct_margen'], 0) }} %</button><small>de {{ $pc($f['meta_margen']) }}</small>@endif</td>@endforeach
+                    @foreach ($vistas as $f)<td class="{{ $f['a_la_fecha'] ? 'hoy' : '' }}">@if ($f['pct_margen'] === null)<small>sin meta</small>@else<button type="button" data-tono="{{ $tonoPct($f['pct_margen'], (float) $f['margen'] < 0) }}" wire:click="{{ $celda($f['anio'], 'meta_margen') }}">{{ ((float) $f['pct_margen'] < 0 ? '−' : '').number_format(abs((float) $f['pct_margen']), 0) }} %</button><small>de {{ $pc($f['meta_margen']) }}</small>@endif</td>@endforeach
                 </tr>
                 {{-- MV-188: los gastos generales de los proyectos contra lo que cuesta la empresa. --}}
                 <tr class="sep"><th scope="row">Cobertura de la empresa</th>

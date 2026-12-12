@@ -82,7 +82,8 @@ final class AsiVaTechquk
         $sumViejas = (string) $viejas->sum('saldo');
         $margenPct = bccomp($facturado, '0', 2) > 0 ? bcmul(bcdiv($margen, $facturado, 6), '100', 1) : '0';
         $pctDe = fn (string $a, ?string $b): float => $b === null || bccomp($b, '0', 2) <= 0 ? 0.0 : round((float) $a / (float) $b * 100, 1);
-        $esperado = round($hoy->dayOfYear / ($hoy->isLeapYear() ? 366 : 365) * 100, 0);
+        // MV-179: un año cerrado ya debía llegar al 100 % de la meta; uno que no empieza, al 0 %.
+        $esperado = $anio < $hoy->year ? 100.0 : ($anio > $hoy->year ? 0.0 : round($hoy->dayOfYear / ($hoy->isLeapYear() ? 366 : 365) * 100, 0));
         $filas = fn (string $k, ?string $k2 = null): array => array_map(fn (array $p): array => ['celdas' => array_values(array_filter(["{$p['codigo']} · ".Str::limit($p['nombre'], 34), mb_strtolower($p['estado']), self::s($p['r'][$k]), $k2 === null ? null : self::s($p['r'][$k2])], fn ($x) => $x !== null)),
             'url' => "/proyectos/{$p['id']}", 'tono' => $k === 'margen_real' && (float) $p['r']['margen_real'] < 0 ? 'coral' : ''], $ps);
         $n = count($ps);
@@ -146,7 +147,8 @@ final class AsiVaTechquk
         $n = fn ($v): string => Desglose::n($v, 0);
         $metas = app(MetasEmpresa::class);
         $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $esperado = round($hoy->dayOfYear / ($hoy->isLeapYear() ? 366 : 365) * 100, 0);
+        // MV-179: un año cerrado ya debía llegar al 100 % de la meta; uno que no empieza, al 0 %.
+        $esperado = $anio < $hoy->year ? 100.0 : ($anio > $hoy->year ? 0.0 : round($hoy->dayOfYear / ($hoy->isLeapYear() ? 366 : 365) * 100, 0));
         $facturas = DB::table('comprobantes')->where('clase', 'venta')->where('estado', '!=', 'anulado')->whereIn('proyecto_id', array_column($ps, 'id'));
         $D = fn (string $t, string $v) => Desglose::de($t, $v);
         $meta = $metas->valor($anio, 'ventas');
@@ -156,11 +158,13 @@ final class AsiVaTechquk
                 ->cuenta('Σ '.$a['contratos']->count().' contratos = '.$n($a['vendido']).($meta === null ? '' : ' ÷ meta '.$n($meta).' = '.number_format((float) $a['vendido'] / (float) $meta * 100, 1).' %'))
                 ->termino('Contratos de '.$anio, 'S/ '.$n($a['vendido']), 'Contratos · '.$a['contratos']->count().' firmados o con buena pro en '.$anio, '/contratos')
                 ->termino('Meta de ventas', $meta === null ? '—' : 'S/ '.$n($meta), 'Metas del año · fijada por Gerencia', '/metas', signo: '÷')
-                ->porque($meta === null ? 'Sin meta de ventas fijada: no hay contra qué comparar.' : 'Llevas el '.number_format((float) $a['vendido'] / (float) $meta * 100, 0).' % de la meta y a hoy se esperaba el '.$esperado.' %: '.((float) $a['vendido'] / (float) $meta * 100 >= $esperado ? 'vas adelante.' : 'te faltan '.Desglose::corto((float) $meta * $esperado / 100 - (float) $a['vendido']).' para ir al día.'),
+                ->porque($meta === null ? 'Sin meta de ventas fijada: no hay contra qué comparar.' : ($anio < $hoy->year
+                    ? 'El año cerró en el '.number_format((float) $a['vendido'] / (float) $meta * 100, 0).' % de la meta: '.((float) $a['vendido'] >= (float) $meta ? 'la cumplió.' : 'faltaron '.Desglose::corto((float) $meta - (float) $a['vendido']).'.')
+                    : 'Llevas el '.number_format((float) $a['vendido'] / (float) $meta * 100, 0).' % de la meta y a hoy se esperaba el '.$esperado.' %: '.((float) $a['vendido'] / (float) $meta * 100 >= $esperado ? 'vas adelante.' : 'te faltan '.Desglose::corto((float) $meta * $esperado / 100 - (float) $a['vendido']).' para ir al día.')),
                     Desglose::quePesaMas($a['contratos']->mapWithKeys(fn ($c) => [$c->codigo => (float) $ct->montoVigente($c)])->all(), 'de lo vendido'))
                 ->filas(['Contrato', 'Firma', 'Sin IGV'], $a['contratos']->sortByDesc(fn ($c) => (float) $ct->montoVigente($c))->map(fn ($c): array => ['celdas' => [$c->codigo.' · '.Str::limit((string) $c->objeto, 34),
                     $c->fecha_firma ? CarbonImmutable::parse($c->fecha_firma)->format('d/m/Y') : 'buena pro', $n(bcdiv((string) $ct->montoVigente($c), bcadd('1', bcdiv((string) $c->igv_pct, '100', 6), 6), 2))], 'url' => "/contratos/{$c->id}"])->values()->all(), ['Total', '', $n($a['vendido'])])
-                ->alcance('Sin IGV', 'monto vigente con adendas', "contratos firmados (o con buena pro) en {$anio}; los de años anteriores no suman", "lo esperado a hoy {$esperado} %")->arreglo(),
+                ->alcance('Sin IGV', 'monto vigente con adendas', "contratos firmados (o con buena pro) en {$anio}; los de años anteriores no suman", $anio < $hoy->year ? 'año cerrado: contra la meta entera' : "lo esperado a hoy {$esperado} %")->arreglo(),
             'facturado' => $D('Facturado', self::corto((float) $sum('facturado')))
                 ->cuenta($n($sum('facturado')).' ÷ '.$n($sum('vendido')).' = '.number_format((float) $sum('facturado') / max(1, (float) $sum('vendido')) * 100, 1).' %')
                 ->termino('Facturado', 'S/ '.$n($sum('facturado')), 'Facturación · '.(clone $facturas)->count().' facturas de '.count($ps).' proyectos', '/facturas-emitidas')
