@@ -1,7 +1,7 @@
 # Ficha · El periodo en todo el sistema (el pasado se consulta donde vive el dato)
 
 - **Estado:** en curso
-- **Versión:** v1 (2026-12-12, observaciones-21, punto 2)
+- **Versión:** v2 (2026-12-12, observaciones-21, punto 2)
 - **Tramo de la ruta:** ronda de cambios (observaciones-21)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-21.md` (punto 2); regla en `docs/convenciones/interfaz.md`
   («Periodo: el pasado se consulta donde vive el dato»).
@@ -28,8 +28,8 @@ almacén) y se consulta en la misma pantalla donde vive el dato:
   tienen datos en esa pantalla, del más reciente al más viejo (no aparece si no hay). Elegir un chip o un año recarga
   los números de la misma pantalla y deja el año en la URL (`?anio=2023`). Si el año ya pasó y la pantalla edita,
   al lado aparece un candado con «Año cerrado: se ve, no se edita».
-  - **Metas del año** (Techquk › Metas del año): años con datos = los que tienen metas o proyectos que empezaron ese
-    año (demo: 2021 a 2027). En un año cerrado se esconden «+ Meta por tipo de negocio o sede», «Cambiar» y aceptar
+  - **Metas del año** (Techquk › Metas del año): años con datos = los que tienen metas (demo: 2024 a 2026); un año
+    sin metas no se ofrece, porque la pantalla saldría vacía. En un año cerrado se esconden «+ Meta por tipo de negocio o sede», «Cambiar» y aceptar
     sugerencias; «Historial de cambios» sigue.
   - **Así va Techquk** (con su sección «Margen por proyecto»): el selector va arriba de las cifras; años con datos =
     los de «Año contra año» (contratos firmados, facturas de venta o proyectos que empezaron). El año elegido mueve el
@@ -86,7 +86,6 @@ Sin tablas nuevas. El año de cada registro sale de una fecha que ya tiene (inic
 - Qué es «lo vivo» en cada lista (arriba, en «Estados»): en Cotizaciones la aceptada cuenta como cerrada (ganada).
 - El año de cada registro: inicio del proyecto (o su alta), firma del contrato, emisión de la factura y alta en lo
   demás.
-- En Metas del año, los años con datos incluyen los años en que empezó algún proyecto, aunque no tengan metas.
 - Contratos usa un selector «Todos los años» (no tiene columna de filtros).
 - En Presupuesto de la empresa de un año cerrado se puede seguir registrando un gasto directo (es ejecución).
 - En Así va Techquk, «La caja mes a mes» y «Lo que viene» no cambian con el año (son de hoy en adelante).
@@ -94,7 +93,7 @@ Sin tablas nuevas. El año de cada registro sale de una fecha que ya tiene (inic
 ## Atajos tomados
 
 - Las listas de tarjetas filtran el año en memoria (como el resto de `Facetas`); en el repo original, en la base.
-- `Periodo::aniosDe` consulta tablas de otros módulos por nombre (Metas del año mira `proyectos`).
+- `Periodo::aniosDe` consulta tablas de otros módulos por nombre.
 - Sin el patrón todavía: Cobranzas y Por pagar (tableros por columnas), Oportunidades (su propia portada por etapa),
   Subcontratos, Tickets de postventa (ya entra con «Abiertos»), Campañas y Resultados de Oportunidades (periodo
   mes/trimestre/año propio), Agenda (calendario), Histórico SEACE (es la importación por año).
@@ -106,4 +105,6 @@ cada lista en su módulo; `Presupuestos/Buscador/BuscablesPresupuestos`.
 
 ## Cambios desde la versión anterior
 
+- v2 (auditoría): Metas del año ya no ofrece en «Años anteriores» los años sin metas (2021 a 2023 salían con la
+  pantalla vacía: «Todavía no hay metas para 2023»).
 - v1: ficha nueva.

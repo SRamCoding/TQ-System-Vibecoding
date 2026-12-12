@@ -110,14 +110,14 @@ final class MetasEmpresa
 
     /** Fija o cambia una meta; deja su historial. Solo quien tiene el permiso de fijar metas. */
     /**
-     * MV-179: los años con datos en «Metas del año» (sus metas o proyectos que empezaron ese año), para el selector
-     * «Años anteriores».
+     * MV-179: los años con datos en «Metas del año» (los que tienen metas), para el selector «Años anteriores». Un año
+     * sin metas mostraría la pantalla vacía.
      *
      * @return list<int>
      */
     public function aniosConDatos(): array
     {
-        return array_values(array_unique([...Periodo::aniosDe('metas_empresa', 'anio', esAnio: true), ...Periodo::aniosDe('proyectos', 'fecha_inicio')]));
+        return Periodo::aniosDe('metas_empresa', 'anio', esAnio: true);
     }
 
     public function guardar(User $u, int $anio, string $clave, string $valor, ?int $linea, ?int $sede, string $motivo): void
