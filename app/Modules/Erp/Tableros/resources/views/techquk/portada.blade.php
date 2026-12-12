@@ -28,7 +28,9 @@
             .tq-vt-viene .flecha { color: var(--g-tenue); }
         </style>
 
-        <div class="tq-g-bloque-cab" style="margin-bottom: -8px"><span class="tq-g-et">Año {{ \App\Modules\Erp\Tableros\Services\AsiVaTechquk::anio() }} · los proyectos en ejecución o que empezaron en el año</span></div>
+        {{-- MV-179: el selector de periodo de todo el sistema; el año elegido mueve las cifras y «Margen por proyecto». --}}
+        @include('nucleo::filament.periodo', ['anio' => $anioElegido, 'conDatos' => $conDatos])
+        <div class="tq-g-bloque-cab" style="margin-bottom: -8px"><span class="tq-g-et">Año {{ $anioElegido }} · los proyectos en ejecución o que empezaron en el año</span></div>
         {{-- Cuatro cifras del año --}}
         <div class="tq-g-cifras">
             @foreach ($cifras as $c)

@@ -31,8 +31,15 @@ almacén) y se consulta en la misma pantalla donde vive el dato:
   - **Metas del año** (Techquk › Metas del año): años con datos = los que tienen metas o proyectos que empezaron ese
     año (demo: 2021 a 2027). En un año cerrado se esconden «+ Meta por tipo de negocio o sede», «Cambiar» y aceptar
     sugerencias; «Historial de cambios» sigue.
-  - **Así va Techquk** (con su sección «Margen por proyecto») y **Presupuesto de la empresa**: ver v1 de esta ficha
-    en «Cambios» (segunda parte del punto).
+  - **Así va Techquk** (con su sección «Margen por proyecto»): el selector va arriba de las cifras; años con datos =
+    los de «Año contra año» (contratos firmados, facturas de venta o proyectos que empezaron). El año elegido mueve el
+    título («Así va Techquk · 2025»), las cifras de arriba con su «De dónde sale», la meta de margen y, en «Margen por
+    proyecto», las cifras del año y las tarjetas (con otro año, solo los proyectos de ese año). «La caja mes a mes» y
+    «Lo que viene» siguen siendo de hoy. Sin edición: no muestra el candado.
+  - **Presupuesto de la empresa**: el selector va arriba de las tarjetas (y de la grilla); reemplaza el botón
+    «Presupuesto <año siguiente>» / «Volver a <año>». Años con datos = los que tienen presupuesto. En un año cerrado
+    se esconden «Preparar el presupuesto», «Aprobar» y «Traspasar»; «Registrar gasto directo» y «Rubros» siguen (el
+    gasto es lo ejecutado, no el presupuesto; los rubros son un catálogo sin año).
 - **Listas** (lo vivo al entrar; «Quitar todos los filtros» vuelve a lo vivo):
   - **Proyectos** (columna de filtros): «Estado» entra con En preparación y En ejecución marcados; grupo nuevo
     «Periodo» (año de su inicio; si no tiene, de su alta), con su cantidad. URL `?periodo[0]=2024`.
@@ -56,6 +63,8 @@ almacén) y se consulta en la misma pantalla donde vive el dato:
 
 - **Fijar o cambiar una meta** de un año cerrado: rechazada («El año N ya cerró: sus metas se ven pero no se
   cambian.»).
+- **Preparar, editar, aprobar o traspasar** el presupuesto de la empresa de un año cerrado: rechazado («El año N ya
+  cerró: su presupuesto se ve pero no se cambia.»).
 
 ## Estados
 
@@ -79,6 +88,8 @@ Sin tablas nuevas. El año de cada registro sale de una fecha que ya tiene (inic
   demás.
 - En Metas del año, los años con datos incluyen los años en que empezó algún proyecto, aunque no tengan metas.
 - Contratos usa un selector «Todos los años» (no tiene columna de filtros).
+- En Presupuesto de la empresa de un año cerrado se puede seguir registrando un gasto directo (es ejecución).
+- En Así va Techquk, «La caja mes a mes» y «Lo que viene» no cambian con el año (son de hoy en adelante).
 
 ## Atajos tomados
 

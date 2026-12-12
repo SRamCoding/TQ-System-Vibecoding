@@ -47,7 +47,7 @@ final class AsiVaTechquk extends Page
 
     public function getTitle(): string
     {
-        return 'Así va Techquk · '.Datos::anio();
+        return 'Así va Techquk · '.$this->anioMargen();
     }
 
     /** @return array<string, mixed> */
@@ -57,8 +57,9 @@ final class AsiVaTechquk extends Page
 
         // MV-162: debajo, la sección «Margen por proyecto» (lo que era «¿Cuánto se ganó?»).
         // MV-188: «Cobertura de la empresa», una cifra más en la fila de arriba.
-        return ['cifras' => [...$d->cifras(Datos::anio()), app(CoberturaEmpresa::class)->cifra(Datos::anio())], 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen(),
-            'anioContraAnio' => app(AnioContraAnio::class)->filas()]; // MV-180
+        return ['cifras' => [...$d->cifras($this->anioMargen()), app(CoberturaEmpresa::class)->cifra($this->anioMargen())], 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen(),
+            'anioContraAnio' => app(AnioContraAnio::class)->filas(), // MV-180
+            'conDatos' => app(AnioContraAnio::class)->anios(), 'anioElegido' => $this->anioMargen()]; // MV-179
     }
 
     /**
@@ -80,11 +81,11 @@ final class AsiVaTechquk extends Page
             str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
             str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
             $clave === 'costo' => $this->desgloseCosto(),
-            $clave === 'cobertura' => app(CoberturaEmpresa::class)->desglose(Datos::anio()), // MV-188
+            $clave === 'cobertura' => app(CoberturaEmpresa::class)->desglose($this->anioMargen()), // MV-188
             str_starts_with($clave, 'aca-') && str_ends_with($clave, '-cobertura') => app(CoberturaEmpresa::class)->desglose((int) explode('-', $clave)[1]),
             // MV-180: «Año contra año»: aca-<año>-<cifra>; el cumplimiento de una meta abre la cifra que se mide.
             str_starts_with($clave, 'aca-') => app(Datos::class)->desglose((int) explode('-', $clave)[1], ['meta_ventas' => 'vendido', 'meta_margen' => 'margen'][explode('-', $clave, 3)[2]] ?? explode('-', $clave, 3)[2]),
-            default => app(Datos::class)->desglose(Datos::anio(), $clave),
+            default => app(Datos::class)->desglose($this->anioMargen(), $clave),
         };
     }
 }

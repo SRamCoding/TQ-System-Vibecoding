@@ -12,6 +12,7 @@ use App\Modules\Nucleo\Iconos\Icono;
 use App\Modules\Nucleo\Iconos\SugerenciaDeIcono;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -109,12 +110,15 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         $hasta = $this->anio < (int) Calendario::ahora()->format('Y') ? 12 : (int) Calendario::ahora()->format('n');
 
         $tarjetas = View::make('presupuestos::empresa.tarjetas')->viewData(fn (): array => $this->datosTarjetas());
+        // MV-179: el selector de periodo de todo el sistema; un año cerrado queda de solo lectura.
+        $periodo = View::make('nucleo::filament.periodo')->viewData(fn (): array => ['anio' => $this->anio, 'conDatos' => Periodo::aniosDe('presupuestos_empresa', 'anio', esAnio: true), 'soloLectura' => true]);
 
         return $schema->components($this->vista === 'grilla' ? [
+            $periodo,
             View::make('presupuestos::empresa.alternar')->viewData(['vista' => 'grilla']),
             EmbeddedTable::make(),
             View::make('presupuestos::empresa.comparativo')->viewData(['filas' => $this->servicio()->comparativo($this->anio, $hasta)]),
-        ] : [$tarjetas]);
+        ] : [$periodo, $tarjetas]);
     }
 
     /** @return array<string, mixed> */
@@ -272,20 +276,19 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         $gestiona = fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false;
+        // MV-179: en un año cerrado no se prepara, ni se aprueba, ni se traspasa.
+        $formula = fn (): bool => $gestiona() && ! Periodo::cerrado($this->anio);
         $sedes = fn (): array => $this->servicio()->sedes();
         $lineas = fn (): array => DB::table('presupuesto_empresa_lineas as l')->join('rubros_empresa as r', 'r.id', '=', 'l.rubro_id')->where('l.presupuesto_empresa_id', $this->presupuesto()?->id ?? 0)->select('l.*', 'r.nombre as rubro')->get()
             ->mapWithKeys(fn (object $l): array => [$l->id => ($sedes()[$l->sede_id ?? 'empresa'] ?? '—').' · '.$l->rubro])->all();
         $meses = array_combine(range(1, 12), ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre']);
 
-        $hoy = (int) Calendario::ahora()->format('Y');
-
         return [
             $this->rubrosAction(),
-            // MV-152: el del año siguiente se prepara copiando el de este año con un ajuste; luego se aprueba.
-            Action::make('otroAnio')->label(fn (): string => $this->anio === $hoy ? 'Presupuesto '.($hoy + 1) : 'Volver a '.$hoy)->color('gray')->icon('heroicon-o-calendar-days')
-                ->url(fn (): string => '/presupuesto-empresa'.($this->anio === $hoy ? '?anio='.($hoy + 1) : '')),
+            // MV-152: el del año siguiente se prepara copiando el de este año con un ajuste; luego se aprueba (MV-179: el año se
+            // elige con el selector de periodo, que reemplaza el botón «Presupuesto <año siguiente>»).
             Action::make('preparar')->label(fn (): string => "Preparar el presupuesto de {$this->anio}")->icon('heroicon-o-document-duplicate')
-                ->visible(fn (): bool => $gestiona() && $this->presupuesto() === null)
+                ->visible(fn (): bool => $formula() && $this->presupuesto() === null)
                 ->modalDescription(fn (): string => DB::table('presupuestos_empresa')->where('anio', $this->anio - 1)->exists()
                     ? 'Se copia el presupuesto de '.($this->anio - 1).' rubro por rubro y mes por mes, con el ajuste que digas. Queda en borrador hasta que lo apruebes.'
                     : 'Se crea vacío, en borrador.')
@@ -324,7 +327,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
 
                     Notification::make()->success()->title('Gasto registrado.')->send();
                 }),
-            Action::make('traspasar')->label('Traspasar')->icon('heroicon-o-arrows-right-left')->color('gray')->visible($gestiona)
+            Action::make('traspasar')->label('Traspasar')->icon('heroicon-o-arrows-right-left')->color('gray')->visible($formula)
                 ->schema([
                     Select::make('desde')->label('Desde')->options($lineas)->required(),
                     Select::make('desde_mes')->label('Mes de origen')->options($meses)->required(),
@@ -345,7 +348,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
                     Notification::make()->success()->title('Traspaso hecho.')->send();
                 }),
             Action::make('aprobar')->label('Aprobar')->icon('heroicon-o-check-badge')->color('success')->requiresConfirmation()
-                ->visible(fn (): bool => $gestiona() && $this->presupuesto()?->estado === 'borrador')
+                ->visible(fn (): bool => $formula() && $this->presupuesto()?->estado === 'borrador')
                 ->modalDescription('La versión aprobada es la base: desde ahí controla el gasto y los cambios van por traspasos.')
                 ->action(fn () => $this->servicio()->aprobar((int) $this->presupuesto()?->id)),
         ];

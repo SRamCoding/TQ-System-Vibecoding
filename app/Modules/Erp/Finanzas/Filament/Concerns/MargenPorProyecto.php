@@ -32,6 +32,15 @@ trait MargenPorProyecto
     #[Url(except: '')]
     public string $grupo = '';
 
+    /** Observación 21.2 (MV-179): el año de la página (selector de periodo, `?anio=`); sin él, el de hoy. */
+    #[Url(except: null)]
+    public ?int $anio = null;
+
+    protected function anioMargen(): int
+    {
+        return $this->anio ?? ResultadosGerencia::anio();
+    }
+
     /** @var list<array<string, mixed>>|null */
     private ?array $proyectos = null;
 
@@ -61,12 +70,13 @@ trait MargenPorProyecto
     protected function datosMargen(): array
     {
         $s = app(ResultadosGerencia::class);
-        $anio = ResultadosGerencia::anio();
+        $anio = $this->anioMargen();
         $todos = $this->proyectos();
         $meta = $s->metaMargen($anio);
         $filtros = ['pierden' => fn (array $p): bool => $p['pierde'], 'bajo' => fn (array $p): bool => $p['bajo'], 'sobre' => fn (array $p): bool => $p['sobre'],
             'marcha' => fn (array $p): bool => $p['estado'] === 'en_marcha', 'cerrados' => fn (array $p): bool => $p['estado'] === 'terminado'];
-        $visibles = $todos;
+        // MV-179: con otro año elegido, las tarjetas son los proyectos de ese año.
+        $visibles = $anio === ResultadosGerencia::anio() ? $todos : array_values(array_filter($todos, fn (array $p): bool => (int) $p['anio'] === $anio));
         if ($this->grupo !== '' && str_contains($this->grupo, ':')) {
             [$campo, $valor] = explode(':', $this->grupo, 2);
             $visibles = array_values(array_filter($visibles, fn (array $p): bool => (string) ($p[$campo] ?? '') === $valor));
@@ -101,7 +111,7 @@ trait MargenPorProyecto
                 }
                 $rg = app(ResultadosGerencia::class);
 
-                return view('finanzas::resultados.panel', ['p' => $p, 'd' => $rg->detalle($p), 'meta' => $rg->metaMargen(ResultadosGerencia::anio()), 'lecciones' => $this->leccionesParecidas((int) $p['id'])]);
+                return view('finanzas::resultados.panel', ['p' => $p, 'd' => $rg->detalle($p), 'meta' => $rg->metaMargen($this->anioMargen()), 'lecciones' => $this->leccionesParecidas((int) $p['id'])]);
             })
             ->modalSubmitAction(false)->modalCancelAction(false)
             ->extraModalFooterActions(fn (array $arguments): array => [
@@ -146,7 +156,7 @@ trait MargenPorProyecto
     /** MV-146: de dónde sale el costo real del año, por origen (Compras, Tareo, Subcontratos…) y por proyecto. */
     protected function desgloseCosto(): ?array
     {
-        $anio = ResultadosGerencia::anio();
+        $anio = $this->anioMargen();
         $a = app(ResultadosGerencia::class)->delAnio($anio, $this->proyectos());
         $ids = array_column($a['proyectos'], 'id');
         $nombres = ['orden_linea' => 'Compras (órdenes recibidas)', 'subcontrato_alcance' => 'Subcontratos', 'tareo_linea' => 'Tareo (mano de obra)', 'gasto_demo' => 'Gastos', 'fondo_gasto' => 'Fondos rendidos',

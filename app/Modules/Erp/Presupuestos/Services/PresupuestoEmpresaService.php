@@ -10,6 +10,7 @@ use App\Modules\Nucleo\Imputacion\CentroDeCosto;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
 use App\Modules\Nucleo\Services\EmpresaService;
 use App\Modules\Nucleo\Services\ImputacionService;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -38,6 +39,8 @@ final readonly class PresupuestoEmpresaService
 
     public function crear(int $anio, ?int $copiarDe = null, string $ajustePct = '0'): int
     {
+        self::exigirAnioAbierto($anio);
+
         return DB::transaction(function () use ($anio, $copiarDe, $ajustePct): int {
             $id = DB::table('presupuestos_empresa')->insertGetId(['anio' => $anio, 'estado' => 'borrador', 'created_by' => auth()->id() ?? 1, 'created_at' => now()]);
 
@@ -97,6 +100,7 @@ final readonly class PresupuestoEmpresaService
 
         DB::transaction(function () use ($desdeLinea, $desdeMes, $haciaLinea, $haciaMes, $monto, $motivo): void {
             $desde = DB::table('presupuesto_empresa_lineas')->lockForUpdate()->find($desdeLinea);
+            self::exigirAnioAbierto((int) DB::table('presupuestos_empresa')->where('id', $desde?->presupuesto_empresa_id ?? 0)->value('anio'));
             $col = sprintf('m%02d', $desdeMes);
 
             if (bccomp((string) $desde->{$col}, $monto, 2) < 0) {
@@ -257,8 +261,17 @@ final readonly class PresupuestoEmpresaService
                 'monto' => (string) $t->monto, 'motivo' => (string) $t->motivo])->all();
     }
 
+    /** Observación 21.2 (MV-179): el presupuesto de un año ya cerrado se ve pero no se edita. */
+    private static function exigirAnioAbierto(int $anio): void
+    {
+        if (Periodo::cerrado($anio)) {
+            throw new RuntimeException("El año {$anio} ya cerró: su presupuesto se ve pero no se cambia.");
+        }
+    }
+
     private function exigirBorrador(int $presupuestoId): void
     {
+        self::exigirAnioAbierto((int) DB::table('presupuestos_empresa')->where('id', $presupuestoId)->value('anio'));
         if (DB::table('presupuestos_empresa')->where('id', $presupuestoId)->value('estado') !== 'borrador') {
             throw new RuntimeException('El presupuesto aprobado ya no se edita: los cambios van por traspasos.');
         }
