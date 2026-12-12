@@ -16,6 +16,7 @@ y las reglas del negocio.
 
 ## Decisiones de Sebastián
 
+- **MV-188** (cruza módulos) · Así va Techquk suma la cifra «Cobertura de la empresa»: los gastos generales presupuestados (y ejecutados) de los proyectos del año contra lo gastado en el presupuesto de la empresa, en %; verde si cubre el 100 % o más, rojo si no; su «De dónde sale» lista los proyectos con lo que aporta cada uno y los rubros de la empresa; entra también en «Año contra año».
 - **MV-180** (ficha) · «Año contra año» en Así va Techquk, antes de «Margen por proyecto»: por año con datos, uno al lado del otro, vendido, facturado, cobrado, margen al cierre y el cumplimiento de las metas de ventas y de margen; el año en curso «a la fecha»; arriba, barras de vendido y cobrado con el margen como línea, en los tonos de la franja; cada número abre su «De dónde sale»; más de cinco años, los últimos cinco y «Ver todos».
 - **MV-181** (cruza módulos) · En las cinco cajas de Techquk, lo que falta para la meta (barra de avance y su línea, «faltan N puntos», el monto de una meta que aún no llega) y lo proyectado («al cierre») van en el azul de la franja, no en ámbar ni gris; los números neutros en el color del texto; rojo solo lo negativo, verde la meta cumplida. Fuera de Techquk, igual que antes. Reemplaza aquí el ámbar de MV-158 y el gris del proyectado de MV-176.
 - **MV-176** (cruza módulos) · Las tarjetas que pueden dar negativo (margen hoy → al cierre) van sin barra: hoy grande con su color, una flecha de tendencia dibujada y el proyectado chico y gris; la nota de abajo gris con «de dónde sale» como enlace; una sola pieza. Reemplaza en las tarjetas la barra de MV-157 y MV-170.
@@ -55,6 +56,13 @@ y las reglas del negocio.
 
 ## Pantallas y navegación
 
+- **Cobertura de la empresa (v3, MV-188):** quinta cifra de la fila de arriba, con su barra fina: «102 %» y «los
+  proyectos cubren lo que cuesta la empresa» (verde), o «los proyectos cubren el 78 % de lo que cuesta la empresa»
+  (rojo). Toda la tarjeta abre su «De dónde sale»: la cuenta (gastos generales presupuestados ÷ gasto de la empresa),
+  los gastos generales ejecutados aparte, el porqué (cuánto sobra o cuánto falta y el rubro que más pesa) y las filas:
+  cada proyecto con su gasto general presupuestado y ejecutado (abre el proyecto en sus partidas de control) y cada
+  rubro de la empresa con lo gastado (abre Presupuesto de la empresa). En «Año contra año», la fila «Cobertura de la
+  empresa» por año («sin gasto de la empresa» si ese año no tiene presupuesto de la empresa cargado).
 - **Año contra año (v3, MV-180), entre «Lo que viene» y «Margen por proyecto»:** el título y, a la derecha, «N años
   con datos» (con más de cinco, «Ver todos» / «Ver los últimos cinco»). Una leyenda (Vendido, Cobrado, Margen al
   cierre) y un gráfico: por año, dos barras juntas (vendido en el acento de la franja, cobrado en su tono claro) con el
@@ -191,6 +199,12 @@ La portada solo lee.
 
 ## Reglas y números
 
+- **Cobertura de la empresa (v3, MV-188)** = Σ partida «Gastos generales» presupuestada de los proyectos del año (los
+  mismos del margen del año) ÷ lo gastado en el año en las líneas del presupuesto de la empresa × 100. Verde desde
+  100 %, rojo debajo (no cubrir es pérdida para la empresa). Demo 2026: S/ 322,742 (4 proyectos; ejecutados
+  S/ 232,410) ÷ S/ 317,832 (8 rubros; el que más pesa, Alquiler de local, S/ 159,500) = 101.5 %. 2024 y 2025: sin
+  presupuesto de la empresa cargado.
+
 - **Año contra año (v3, MV-180):** años con datos = los que tienen un contrato firmado, una factura de venta o un
   proyecto (no interno) que empezó, hasta el año en curso; se omite el año pasado que no tenga venta, facturación ni
   margen. Cada cifra es la de arriba calculada para ese año: vendido = contratos firmados (o con buena pro) en el año;
@@ -240,6 +254,11 @@ La portada solo lee.
 
 ## Supuestos sin confirmar
 
+- (v3, MV-188) La cifra usa los gastos generales presupuestados (lo que los proyectos cobran en su precio); los
+  ejecutados van aparte en su «De dónde sale». El gasto de la empresa del año en curso es el de la fecha, mientras los
+  gastos generales son los de todo el proyecto. Un gasto general es la partida de control cuyo nombre dice «gastos
+  generales».
+
 - (v3, MV-180) Un proyecto que empezó un año y sigue en ejecución cuenta en su año de inicio y también en el año en
   curso (en el año en curso, como siempre). El cumplimiento de la meta de margen se dice en % de la meta («41 % de
   14.0 %»), también si sale negativo. Las metas de 2024 y 2025 son de demo (no había metas anteriores a 2026).
@@ -276,6 +295,11 @@ La portada solo lee.
 
 ## Atajos tomados
 
+- (v3, MV-188) El gasto de la empresa sale de las líneas del presupuesto de la empresa tal como las muestra su pantalla
+  (`porLinea`, lo gastado de cada línea), sumadas por rubro en Tableros: el servicio del presupuesto de la empresa
+  todavía no tiene un método propio para el total gastado del año y su desglose por rubro. En el repo original, ese
+  total va en el servicio del presupuesto de la empresa. La partida de gastos generales se reconoce por su nombre.
+
 - El aviso de la campana del 1 de enero lo da una tarea diaria (`fin-de-anio:avisar`, 07:05); su clave única
   (`anual:<cosa>:<año>`) evita repetirlo.
 
@@ -284,12 +308,13 @@ La portada solo lee.
 ## Cambios desde la versión anterior
 
 - **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181). «Año contra
-  año» en Así va Techquk (MV-180); un año ya pasado ya no suma los proyectos que hoy siguen en ejecución.
+  año» en Así va Techquk (MV-180); un año ya pasado ya no suma los proyectos que hoy siguen en ejecución. «Cobertura de
+  la empresa» (MV-188).
 
 ## Dónde está en el código
 
 - `app/Modules/Erp/Tableros/Filament/Pages/AsiVaTechquk.php`, `Services/AsiVaTechquk.php`, `Services/MetasEmpresa.php`,
-  `Services/AnioContraAnio.php` (MV-180, con la vista `tableros::techquk.anio-contra-anio`),
+  `Services/AnioContraAnio.php` (MV-180, con la vista `tableros::techquk.anio-contra-anio`), `Services/CoberturaEmpresa.php` (MV-188),
   la vista `tableros::techquk.portada` y el estilo compartido `nucleo::filament.gerencia.estilos`.
 - La caja `asi-va-techquk` la registra `TablerosServiceProvider`; `Proceso::cajaInicial()` dice con qué caja abre el
   proceso (si no, la del medio) y `PortadaProceso` redirige ahí.

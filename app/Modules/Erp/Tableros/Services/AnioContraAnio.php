@@ -30,7 +30,7 @@ final class AnioContraAnio
 
     /**
      * Una fila por año, del más viejo al en curso: {anio, a_la_fecha, vendido, facturado, cobrado, margen (al cierre, %),
-     * meta_ventas, meta_margen, pct_ventas, pct_margen} (montos sin IGV, strings decimales; null = sin dato).
+     * meta_ventas, meta_margen, pct_ventas, pct_margen, cobertura (%, MV-188), cubre} (montos sin IGV, strings decimales; null = sin dato).
      *
      * @return list<array<string, mixed>>
      */
@@ -53,7 +53,8 @@ final class AnioContraAnio
             if ($anio !== $hoy && $a['final'] === null && bccomp($vendido, '0', 2) === 0 && bccomp($sum('facturado'), '0', 2) === 0) {
                 continue;
             }
-            $filas[] = ['anio' => $anio, 'a_la_fecha' => $anio === $hoy, 'vendido' => $vendido, 'facturado' => $sum('facturado'), 'cobrado' => $sum('cobrado'),
+            $cob = app(CoberturaEmpresa::class)->de($anio); // MV-188
+            $filas[] = ['anio' => $anio, 'cobertura' => $cob['pct'], 'cubre' => $cob['cubre'], 'a_la_fecha' => $anio === $hoy, 'vendido' => $vendido, 'facturado' => $sum('facturado'), 'cobrado' => $sum('cobrado'),
                 'margen' => $a['final'], 'meta_ventas' => $mv, 'meta_margen' => $mm,
                 'pct_ventas' => $mv === null || bccomp($mv, '0', 2) <= 0 ? null : bcmul(bcdiv($vendido, $mv, 6), '100', 1),
                 'pct_margen' => $mm === null || $a['final'] === null || bccomp($mm, '0', 2) <= 0 ? null : bcmul(bcdiv((string) $a['final'], $mm, 6), '100', 1)];

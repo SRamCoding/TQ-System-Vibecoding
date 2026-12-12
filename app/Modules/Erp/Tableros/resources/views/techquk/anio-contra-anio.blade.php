@@ -105,6 +105,10 @@
                 <tr><th scope="row">Meta de margen</th>
                     @foreach ($vistas as $f)<td class="{{ $f['a_la_fecha'] ? 'hoy' : '' }}">@if ($f['pct_margen'] === null)<small>sin meta</small>@else<button type="button" data-tono="{{ $tonoPct($f['pct_margen'], (float) $f['margen'] < 0) }}" wire:click="{{ $celda($f['anio'], 'meta_margen') }}">{{ number_format((float) $f['pct_margen'], 0) }} %</button><small>de {{ $pc($f['meta_margen']) }}</small>@endif</td>@endforeach
                 </tr>
+                {{-- MV-188: los gastos generales de los proyectos contra lo que cuesta la empresa. --}}
+                <tr class="sep"><th scope="row">Cobertura de la empresa</th>
+                    @foreach ($vistas as $f)<td class="{{ $f['a_la_fecha'] ? 'hoy' : '' }}">@if ($f['cobertura'] === null)<small>sin gasto de la empresa</small>@else<button type="button" data-tono="{{ $f['cubre'] ? 'verde' : 'coral' }}" wire:click="{{ $celda($f['anio'], 'cobertura') }}">{{ number_format((float) $f['cobertura'], 0) }} %</button>@endif</td>@endforeach
+                </tr>
             </tbody>
         </table>
     </div>

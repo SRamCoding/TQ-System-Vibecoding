@@ -2446,3 +2446,18 @@ confirma, recién entonces se vuelve una decisión con su número.
   Licitaciones)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.2: pantallas por año con un solo selector de periodo y listas con filtro Periodo (MV-179)»
+
+### MV-188 · 2026-12-12 · Así va Techquk: «Cobertura de la empresa»
+
+- **Ficha:** `fichas/op-techquk.md`
+- **Dijo Sebastián:** (observaciones-21, punto 11) «una cifra «Cobertura de la empresa»: suma de los gastos generales
+  presupuestados (y los ejecutados) de los proyectos del año contra lo gastado en el presupuesto de la empresa, en
+  porcentaje («los proyectos cubren el 78 % de lo que cuesta la empresa»), verde si cubre el 100 % o más, rojo si no
+  cubre …; con su «De dónde sale» … que lista los proyectos y lo que aporta cada uno, y los rubros de la empresa. Entra
+  también en «Año contra año».»
+- **Decisión:** lo dicho, como quinta cifra de la fila de arriba de Así va Techquk y como fila de «Año contra año». El
+  porcentaje usa los gastos generales presupuestados; los ejecutados van en su «De dónde sale». Los proyectos son los
+  del margen del año; el gasto de la empresa, lo gastado en sus líneas ese año (el mismo de su pantalla).
+- **Alcance:** cruza módulos (Tableros, Presupuestos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.11: Así va Techquk con «Cobertura de la empresa» (MV-188)»
