@@ -59,6 +59,12 @@ final class GastosEmpresaCasosSeeder extends Seeder
                 'Se pasó del presupuesto del mes (demo)', diasParaPagar: 15);
         }
 
+        // MV-186: un gasto que entró sin saber su rubro: queda «por clasificar» en «A vigilar» de Mien.
+        if (! DB::table('gastos_empresa')->where('descripcion', 'Recarga de extintores de la oficina')->exists()) {
+            $finanzas->registrarGastoEmpresa(null, $rubros->porDefecto(), $cc('ADM'), 'Extintores del Norte E.I.R.L.', null, 'boleta', 'B001-0004410', 'Recarga de extintores de la oficina',
+                CarbonImmutable::parse('2026-12-10'), '360.00', 'Se registró sin saber el rubro (demo)', diasParaPagar: 7);
+        }
+
         // Postventa: la visita al TK-0002 (garantía vencida) va a gasto directo de Operaciones.
         $ticket = DB::table('tickets_postventa')->where('codigo', 'TK-0002')->first(['id', 'garantia']);
         if ($ticket !== null && $ticket->garantia === 'vencida' && ! DB::table('gastos_empresa')->where('origen', 'postventa')->exists()) {

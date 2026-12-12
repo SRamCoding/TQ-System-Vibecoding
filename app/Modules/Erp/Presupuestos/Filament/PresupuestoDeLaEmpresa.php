@@ -67,6 +67,12 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
             $this->anio = (int) Calendario::ahora()->format('Y');
         }
 
+        // Observación 21.9.6 (MV-186): `?clasificar=<id>` (desde «A vigilar» de Mien) abre «Pasar a su rubro».
+        $clasificar = request()->query('clasificar');
+        if (is_numeric($clasificar)) {
+            $this->defaultAction = 'clasificar';
+            $this->defaultActionArguments = ['id' => (int) $clasificar];
+        }
         // MV-173: `?linea=<id>` (desde un «De dónde sale») abre el panel de ese rubro.
         $linea = request()->query('linea');
         if (is_numeric($linea)) {
@@ -249,6 +255,32 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         return collect($this->servicio()->porLinea($this->anio))->reject(fn (array $x): bool => $x['id'] === $sin)
             ->map(fn (array $x): array => ['id' => $x['id'], 'nombre' => $x['rubro'].' · '.$x['sede'], 'libre' => bcsub($x['meses'][$mes - 1]['presupuestado'], $x['meses'][$mes - 1]['gastado'], 2)])
             ->filter(fn (array $x): bool => bccomp($x['libre'], '0', 2) > 0)->sortByDesc(fn (array $x): float => (float) $x['libre'])->values()->all();
+    }
+
+    /** Observación 21.9.6 (MV-186): pasar un gasto «por clasificar» a su rubro (con el sugerido por sus palabras). */
+    public function clasificarAction(): Action
+    {
+        $gasto = fn (array $arguments): ?array => collect($this->servicio()->porClasificar())->firstWhere('id', (int) ($arguments['id'] ?? 0));
+
+        return Action::make('clasificar')->modalWidth('lg')->modalHeading('Pasar a su rubro')->modalSubmitActionLabel('Pasar')
+            ->visible(fn (): bool => auth()->user()?->can(PresupuestoEmpresaService::PERMISO_GESTIONAR) ?? false)
+            ->modalDescription(fn (array $arguments): string => ($g = $gasto($arguments)) === null ? 'Ese gasto ya tiene su rubro.'
+                : "{$g['numero']} · {$g['descripcion']} · {$g['proveedor']} · {$g['fecha']} · S/ ".number_format((float) $g['monto'], 2)." ({$g['origen']}). Hoy está en «Otros gastos de la empresa».")
+            ->fillForm(fn (array $arguments): array => ['rubro' => $gasto($arguments)['sugerido'] ?? null])
+            ->schema([Select::make('rubro')->label('Rubro')->options(fn (): array => app(RubrosEmpresaService::class)->opciones())->searchable()->required()
+                ->helperText('Viene sugerido por las palabras del gasto: confírmalo o elige otro.')])
+            ->action(function (array $data, array $arguments, Action $action) use ($gasto): void {
+                if ($gasto($arguments) === null) {
+                    return;
+                }
+                try {
+                    $this->servicio()->reclasificar((int) $arguments['id'], (int) $data['rubro']);
+                } catch (RuntimeException $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                    $action->halt();
+                }
+                Notification::make()->success()->title('Listo: el gasto ya está en su rubro.')->send();
+            });
     }
 
     /** Todos los gastos de una línea en el año («Ver los 46» y «Ver gastos en la lista»). */

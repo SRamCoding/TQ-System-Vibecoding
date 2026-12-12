@@ -12,6 +12,7 @@ use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
 use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Erp\Presupuestos\Services\DineroDelProyecto;
+use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -375,6 +376,13 @@ final readonly class CifrasMien
                 $alertas[] = ['titulo' => "Penalidad · {$c->codigo}", 'frase' => "{$dias} ".($dias === 1 ? 'día' : 'días').' de atraso · ya suma '.self::s($r).' de un tope de '.self::s($tope),
                     'etiqueta' => self::s($r), 'tono' => 'coral', 'barras' => [['pct' => min(100, $r / $tope * 100), 'rotulo' => 'Lleva '.number_format($r / $tope * 100, 0).' % del tope', 'tono' => 'coral']],
                     'url' => "/contratos/{$c->id}", 'peso' => 100 + $r / $tope * 100];
+            }
+        }
+        // Observación 21.9.6 (MV-186): los gastos de la empresa en «Otros gastos de la empresa», por clasificar.
+        if ($u->can(PresupuestoEmpresaService::PERMISO_GESTIONAR)) {
+            foreach (app(PresupuestoEmpresaService::class)->porClasificar() as $g) {
+                $alertas[] = ['titulo' => 'Por clasificar · '.Str::limit($g['descripcion'], 34), 'frase' => "{$g['origen']} · {$g['fecha']} · ".self::s($g['monto']).' en «Otros gastos de la empresa»: pásalo a su rubro.',
+                    'etiqueta' => 'por clasificar', 'tono' => 'ambar', 'barras' => [], 'url' => '/presupuesto-empresa?clasificar='.$g['id'], 'peso' => 300];
             }
         }
         usort($alertas, fn (array $a, array $b): int => $b['peso'] <=> $a['peso']);

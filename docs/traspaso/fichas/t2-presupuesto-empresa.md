@@ -119,10 +119,16 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
   lista** y Cerrar. «Ver los N» y «Ver gastos en la lista» abren el panel «Gastos de <rubro> · <sede> · <año>» con todos
   (número, documento, proveedor, lo pagado si falta, el motivo del exceso).
 
+- **Por clasificar (MV-186):** cada gasto en «Otros gastos de la empresa» aparece en **A vigilar** de Mien («Por
+  clasificar · <descripción>», «Finanzas · 10/12/2026 · S/ 360.00 en «Otros gastos de la empresa»: pásalo a su rubro.»,
+  etiqueta ámbar «por clasificar»); su enlace abre Presupuesto de la empresa con la ventana **Pasar a su rubro**
+  (`?clasificar=<id>`): el gasto descrito y el rubro sugerido por sus palabras, para confirmar o cambiar.
+
 ## Operaciones
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
+| Pasar a su rubro (MV-186) | rubro (activo; viene el sugerido) | permiso de formular; el gasto sigue en «Otros» | el gasto cambia de rubro y sale de «A vigilar» |
 | Traspasar a esta línea (pie del panel, línea al 95 % o más; MV-189) | mes de destino (el actual por omisión), sacar de (las 6 líneas con más saldo libre ese mes: presupuestado − gastado del mes, con su monto), monto (por omisión, lo que se pasó), motivo | permiso de formular, año abierto, presupuesto aprobado; el origen tiene ese monto presupuestado en el mes; motivo | baja el origen y sube esta línea en el mismo mes; queda en los traspasos de las dos |
 | Mover saldo a otra línea (pie del panel, línea bajo el 95 %; MV-189) | mes de origen (con «Libre ese mes en esta línea: S/ …»), hacia, mes de destino, monto, motivo | lo mismo | lo mismo, con esta línea como origen |
 | Registrar gasto (Finanzas › Por pagar, MV-183; permiso `erp.finanzas.registrar-gasto`) | comprobante (PDF o foto; la IA lo lee si está configurada y llena fecha, serie, descripción y monto), sede (o Empresa), rubro, centro de costo, proveedor, tipo (factura, boleta, recibo por honorarios), serie y número, RUC (opcional), fecha, monto (> 0), días para pagar, descripción, motivo del exceso | sede con presupuesto aprobado ese mes (D4); si pasa el saldo de la sede en el mes, motivo | comprobante por pagar en Tesorería (sin IGV aparte) y gasto `GE-AAAA-NNNN` de origen Finanzas, comprometido, con su imputación al centro de costo; al pagarse en Tesorería, ejecutado y pagado |
@@ -221,7 +227,8 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
 - **MV-186:** se sumó «Mermas y ajustes de inventario» (ícono caja) para el gasto que manda Almacén al cerrar un conteo
   con pérdida; los rubros se agrupan como en el pedido y los nuevos van a «Creados por la empresa». La sugerencia sin
   IA es por palabras del nombre (cada ícono tiene las suyas). Un rubro desactivado sigue en los registros que ya lo
-  tienen. La sugerencia corre al salir del nombre y solo mientras la persona no haya elegido un ícono a mano.
+  tienen. La sugerencia corre al salir del nombre y solo mientras la persona no haya elegido un ícono a mano. «Por
+  clasificar» se ve solo para quien tiene el permiso de formular, uno por gasto, de cualquier año.
 
 - **MV-152:** el presupuesto del año siguiente se prepara copiando el anterior con un % de ajuste igual para todo (no
   hay edición línea por línea del borrador en esta pantalla todavía).

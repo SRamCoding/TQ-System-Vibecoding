@@ -244,6 +244,32 @@ final readonly class PresupuestoEmpresaService
         });
     }
 
+    /**
+     * Observación 21.9.6 (MV-186): los gastos que cayeron en el rubro por defecto («Otros gastos de la empresa») están por
+     * clasificar: aparecen en «A vigilar» de Mien hasta que alguien los pasa a su rubro.
+     *
+     * @return list<array{id: int, numero: string, descripcion: string, proveedor: string, fecha: string, monto: string, origen: string, sugerido: int}>
+     */
+    public function porClasificar(): array
+    {
+        $rubros = app(RubrosEmpresaService::class);
+
+        return DB::table('gastos_empresa')->where('rubro_id', $rubros->porDefecto())->orderByDesc('fecha')->get()
+            ->map(fn (object $g): array => ['id' => (int) $g->id, 'numero' => (string) $g->numero, 'descripcion' => (string) $g->descripcion, 'proveedor' => (string) $g->proveedor,
+                'fecha' => CarbonImmutable::parse($g->fecha)->format('d/m/Y'), 'monto' => (string) $g->comprometido, 'origen' => self::ORIGENES[$g->origen] ?? $g->origen,
+                'sugerido' => $rubros->sugerirPara((string) $g->descripcion)])->all();
+    }
+
+    /** Pasa un gasto a su rubro (desde «por clasificar»). */
+    public function reclasificar(int $gastoId, int $rubroId): void
+    {
+        if (! DB::table('rubros_empresa')->where('id', $rubroId)->where('es_activo', true)->exists()) {
+            throw new RuntimeException('Ese rubro no existe o está desactivado.');
+        }
+
+        GastoEmpresa::query()->whereKey($gastoId)->firstOrFail()->update(['rubro_id' => $rubroId]);
+    }
+
     /** Observación 21.11 (MV-188): lo gastado (comprometido) por la empresa en el año, de todos los caminos. */
     public function gastadoDelAnio(int $anio): string
     {
