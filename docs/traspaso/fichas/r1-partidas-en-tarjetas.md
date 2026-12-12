@@ -58,7 +58,7 @@ proyecto.
 - Mes a mes: el año en curso (o el del fin del proyecto si ya terminó); el presupuesto de cada mes = presupuestado ÷
   meses del plazo (de inicio a fin previsto), solo en los meses del plazo; el gasto del mes por la fecha de cada
   imputación. Ej.: PRY-2026-0001 (junio 2026 a enero 2027, 8 meses), PC-01 con S/ 315,250.00 → S/ 39,406.25 al mes; julio
-  gastó S/ 132,034.18 → «2 de 6 meses gastaron más que su mes».
+  gastó S/ 132,034.18 contra S/ 39,406.25 (el mayor). La nota cuenta solo los meses con presupuesto o gasto.
 - Ícono por tipo: gastos generales → billetera; no presupuestados → paquete; «mano de obra / personal / instalación» →
   casco; «subcontrat…» → contrato; «material / equipo / suministro» → caja; si no, por las palabras del nombre y, si
   nada calza, paquete («otros»).
