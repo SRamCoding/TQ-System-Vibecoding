@@ -2423,3 +2423,26 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.13: Margen por proyecto con tarjetas livianas y su detalle (MV-190)»
+
+### MV-179 · 2026-12-12 · El pasado se consulta donde vive el dato: un patrón de periodo para todo el sistema
+
+- **Ficha:** `fichas/op-periodo.md`
+- **Dijo Sebastián:** (observaciones-21, punto 2) «el histórico se queda en la misma base de datos»; «por defecto los
+  chips «anterior · actual · siguiente» … al lado, un selector «Años anteriores» con todos los años que tienen datos en
+  esa pantalla»; «Listas … por defecto muestran lo vivo … y se suma un filtro «Periodo» por año»; «El buscador de
+  arriba (Ctrl K) encuentra cualquier código o nombre de cualquier año»; «Un año ya cerrado se ve pero no se edita»;
+  «Un solo componente de periodo para todas las pantallas por año».
+- **Decisión:** lo dicho. Pieza única `nucleo::filament.periodo` (el año en la URL, `?anio=`), regla en
+  `docs/convenciones/interfaz.md`. Pantallas por año con el selector: Metas del año, Así va Techquk (con Margen por
+  proyecto) y Presupuesto de la empresa. Año cerrado (menor que el de hoy) de solo lectura en Metas del año y
+  Presupuesto de la empresa: se esconden sus acciones de edición y el servicio lo rechaza. Listas con lo vivo al
+  entrar y filtro «Periodo»: Proyectos, Cotizaciones y Presupuestos (grupo en la columna de filtros), Contratos (chips
+  «Cerrados» y «Anulados» y selector de año), Órdenes, Requerimientos, Facturas emitidas y Licitaciones (tablas).
+  Quedan sin el patrón: Cobranzas y Por pagar, Oportunidades, Subcontratos, Tickets (ya entra con «Abiertos»),
+  Campañas y Resultados de Oportunidades (su propio periodo mes/trimestre/año), Agenda e Histórico SEACE. El buscador
+  de arriba no filtraba por año ni estado; se suman los presupuestos. Sin prueba automática (no hay `tests/`): se
+  revisó con capturas y con el buscador desde artisan.
+- **Alcance:** cruza módulos (Núcleo, Tableros, Presupuestos, Proyectos, Cotizaciones, Contratos, Compras, Finanzas,
+  Licitaciones)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.2: pantallas por año con un solo selector de periodo y listas con filtro Periodo (MV-179)»

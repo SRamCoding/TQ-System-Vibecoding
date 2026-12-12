@@ -37,6 +37,9 @@ final readonly class PortadaCotizaciones
 
     public const array ESTADOS = ['borrador' => 'Borrador', 'enviada' => 'Enviada', 'aceptada' => 'Aceptada', 'rechazada' => 'Rechazada', 'vencida' => 'Vencida'];
 
+    /** Observación 21.2 (MV-179): al entrar se ve lo vivo; lo ganado, perdido o vencido, marcándolo en «Estado». */
+    public const array ESTADOS_VIVOS = ['borrador', 'enviada'];
+
     public const array REVISAR = ['por-vencer' => 'Por vencer en 7 días', 'vencidas' => 'Vencidas'];
 
     public const array AGRUPAR = ['sin' => 'Sin agrupar', 'cliente' => 'Por cliente o entidad', 'oportunidad' => 'Por oportunidad'];
@@ -123,6 +126,7 @@ final readonly class PortadaCotizaciones
             'estados' => Facetas::marcadas($f->estados, fn (array $t): array => [$t['estado']]),
             'clientes' => Facetas::marcadas($f->clientes, fn (array $t): array => [$t['cuentaId']]),
             'ejecutivos' => Facetas::marcadas($f->ejecutivos, fn (array $t): array => [$t['ejecutivoId']]),
+            'periodos' => Facetas::marcadas($f->periodos, fn (array $t): array => [self::anioDe($t)]),
         ];
     }
 
@@ -156,6 +160,7 @@ final readonly class PortadaCotizaciones
             'estados' => array_map(fn (string $clave): array => ['etiqueta' => self::ESTADOS[$clave], 'cantidad' => $estados[$clave] ?? 0], array_combine(array_keys(self::ESTADOS), array_keys(self::ESTADOS))),
             'clientes' => array_map(fn (int $id): array => ['etiqueta' => $nombresCliente[$id], 'cantidad' => $clientes[$id] ?? 0], array_combine(array_keys($totalPorCliente), array_keys($totalPorCliente))),
             'ejecutivos' => array_map(fn (int $id): array => ['etiqueta' => $nombresEjecutivo[$id], 'cantidad' => $ejecutivos[$id] ?? 0], array_combine(array_keys($nombresEjecutivo), array_keys($nombresEjecutivo))),
+            'periodos' => Facetas::periodos($fichas, $p, self::anioDe(...)),
         ];
     }
 
@@ -343,6 +348,12 @@ final readonly class PortadaCotizaciones
             'cotizacion_id' => isset($nombres[$c->auditable_id]) ? $c->auditable_id : null,
             'cuando' => $c->fecha,
         ])->values()->all();
+    }
+
+    /** MV-179: el año de una cotización para «Periodo», el de su alta. */
+    private static function anioDe(array $t): int
+    {
+        return (int) $t['fecha']->format('Y');
     }
 
     /**

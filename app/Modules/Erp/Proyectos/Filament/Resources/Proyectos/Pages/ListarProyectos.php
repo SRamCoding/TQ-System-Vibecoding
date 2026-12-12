@@ -45,9 +45,13 @@ final class ListarProyectos extends Page
     #[Url(as: 'q', except: '')]
     public string $buscar = '';
 
-    /** @var list<string> */
-    #[Url(as: 'estado', except: [])]
-    public array $estados = [];
+    /** @var list<string> MV-179: al entrar, lo vivo (en preparación y en ejecución); lo cerrado y lo anulado, marcándolo. */
+    #[Url(as: 'estado', except: FiltrosPortada::ESTADOS_VIVOS)]
+    public array $estados = FiltrosPortada::ESTADOS_VIVOS;
+
+    /** @var list<int|string> MV-179: el filtro «Periodo», por año. */
+    #[Url(as: 'periodo', except: [])]
+    public array $periodos = [];
 
     /** @var list<int|string> */
     #[Url(as: 'jefe', except: [])]
@@ -85,14 +89,14 @@ final class ListarProyectos extends Page
 
     public function updated(string $propiedad): void
     {
-        if (in_array($propiedad, ['buscar', 'orden', 'mios'], true) || str_starts_with($propiedad, 'estados') || str_starts_with($propiedad, 'jefes') || str_starts_with($propiedad, 'salud') || str_starts_with($propiedad, 'lineas') || str_starts_with($propiedad, 'origenes')) {
+        if (in_array($propiedad, ['buscar', 'orden', 'mios'], true) || str_starts_with($propiedad, 'estados') || str_starts_with($propiedad, 'jefes') || str_starts_with($propiedad, 'salud') || str_starts_with($propiedad, 'lineas') || str_starts_with($propiedad, 'origenes') || str_starts_with($propiedad, 'periodos')) {
             $this->resetPage();
         }
     }
 
     public function quitarFiltros(): void
     {
-        $this->reset('buscar', 'estados', 'jefes', 'salud', 'mios', 'lineas', 'origenes');
+        $this->reset('buscar', 'estados', 'jefes', 'salud', 'mios', 'lineas', 'origenes', 'periodos');
         $this->resetPage();
     }
 
@@ -105,6 +109,7 @@ final class ListarProyectos extends Page
             salud: array_map(strval(...), $this->salud),
             lineas: array_map(intval(...), $this->lineas),
             origenes: array_map(strval(...), $this->origenes),
+            periodos: array_map(intval(...), $this->periodos),
             mios: $this->mios,
             orden: array_key_exists($this->orden, FiltrosPortada::ORDENES) ? $this->orden : 'recientes',
         );
@@ -133,7 +138,7 @@ final class ListarProyectos extends Page
                 ...$c,
                 'url' => $c['proyecto_id'] === null ? null : VerProyecto::getUrl(['record' => $c['proyecto_id']]),
             ], $portada->ultimosCambios()),
-            'conFiltros' => $this->buscar !== '' || $this->estados !== [] || $this->jefes !== [] || $this->salud !== [] || $this->mios || $this->lineas !== [] || $this->origenes !== [],
+            'conFiltros' => $this->buscar !== '' || $this->estados !== FiltrosPortada::ESTADOS_VIVOS || $this->periodos !== [] || $this->jefes !== [] || $this->salud !== [] || $this->mios || $this->lineas !== [] || $this->origenes !== [],
         ];
     }
 

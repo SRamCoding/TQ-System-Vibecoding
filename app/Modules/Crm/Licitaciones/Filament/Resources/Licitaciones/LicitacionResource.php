@@ -17,6 +17,7 @@ use App\Modules\Crm\Licitaciones\Models\Licitacion;
 use App\Modules\Crm\Licitaciones\Services\LicitacionesService;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
+use App\Modules\Nucleo\Filament\FiltrosDePeriodo;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -122,7 +123,9 @@ final class LicitacionResource extends Resource
                 TextColumn::make('responsable.name')->label('Responsable')->toggleable(),
             ])
             ->filters([
-                SelectFilter::make('estado')->label('Estado')->options(EstadoLicitacion::opciones()),
+                // MV-179: al entrar, lo vivo; lo ganado, perdido, desierto o sin participar, marcándolo. Y «Periodo».
+                FiltrosDePeriodo::estado(EstadoLicitacion::opciones(), ['registrada', 'en_preparacion', 'presentada']),
+                FiltrosDePeriodo::periodo('licitaciones'),
                 SelectFilter::make('tipo_procedimiento')->label('Procedimiento')->options(TipoProcedimiento::opciones()),
             ])
             ->recordUrl(fn (Licitacion $record): string => VerLicitacion::getUrl(['record' => $record]))

@@ -25,5 +25,7 @@ final readonly class FiltrosPresupuestos
         public array $vinculos = [],
         public array $clientes = [],
         public array $autores = [],
+        /** Observación 21.2 (MV-179): los años del filtro «Periodo» (el de su alta). */
+        public array $periodos = [],
     ) {}
 }

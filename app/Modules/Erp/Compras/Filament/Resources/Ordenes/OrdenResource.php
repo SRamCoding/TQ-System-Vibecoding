@@ -12,6 +12,7 @@ use App\Modules\Erp\Compras\Models\OrdenLinea;
 use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
+use App\Modules\Nucleo\Filament\FiltrosDePeriodo;
 use App\Modules\Nucleo\Services\ImputacionService;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -98,7 +99,9 @@ final class OrdenResource extends Resource
                 TextColumn::make('estado')->label('Estado')->badge()->formatStateUsing(fn (string $state): string => ComprasService::ESTADOS_ORDEN[$state])->color(fn (string $state): string => self::color($state)),
             ])
             ->filters([
-                SelectFilter::make('estado')->label('Estado')->options(ComprasService::ESTADOS_ORDEN),
+                // MV-179: al entrar, lo vivo; lo recibido y lo anulado, marcándolo. Y el filtro «Periodo».
+                FiltrosDePeriodo::estado(ComprasService::ESTADOS_ORDEN, ['borrador', 'aprobada', 'recibida_parcial']),
+                FiltrosDePeriodo::periodo('ordenes'),
                 Filter::make('riesgo')->label('Atrasadas o por vencer')
                     ->query(fn (Builder $query): Builder => $query->whereIn('id', array_map(fn (array $e): int => (int) $e['orden']->id, app(AbastecerService::class)->entregasEnRiesgo()))),
                 SelectFilter::make('clase')->label('Clase')->options(['compra' => 'Órdenes de compra', 'servicio' => 'Órdenes de servicio']),

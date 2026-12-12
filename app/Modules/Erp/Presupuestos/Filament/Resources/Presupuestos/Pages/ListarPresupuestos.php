@@ -49,9 +49,13 @@ final class ListarPresupuestos extends Page
     #[Url(as: 'revisar', except: [])]
     public array $revisar = [];
 
-    /** @var list<string> */
-    #[Url(as: 'estado', except: [])]
-    public array $estados = [];
+    /** @var list<string> MV-179: al entrar, lo vivo (borrador, ofertado y vigente); lo demás, marcándolo. */
+    #[Url(as: 'estado', except: PortadaPresupuestos::ESTADOS_VIVOS)]
+    public array $estados = PortadaPresupuestos::ESTADOS_VIVOS;
+
+    /** @var list<int|string> MV-179: el filtro «Periodo», por año. */
+    #[Url(as: 'periodo', except: [])]
+    public array $periodos = [];
 
     /** @var list<string> */
     #[Url(as: 'vinculo', except: [])]
@@ -124,7 +128,7 @@ final class ListarPresupuestos extends Page
 
     public function quitarFiltros(): void
     {
-        $this->reset('buscar', 'mios', 'revisar', 'estados', 'vinculos', 'clientes', 'autores');
+        $this->reset('buscar', 'mios', 'revisar', 'estados', 'vinculos', 'clientes', 'autores', 'periodos');
     }
 
     public function filtros(): FiltrosPresupuestos
@@ -137,6 +141,7 @@ final class ListarPresupuestos extends Page
             vinculos: array_values(array_intersect(array_map(strval(...), $this->vinculos), array_keys(PortadaPresupuestos::VINCULOS))),
             clientes: array_map(intval(...), $this->clientes),
             autores: array_map(intval(...), $this->autores),
+            periodos: array_map(intval(...), $this->periodos),
         );
     }
 
@@ -160,6 +165,7 @@ final class ListarPresupuestos extends Page
                     ['propiedad' => 'vinculos', 'titulo' => 'Vínculo', 'opciones' => $opciones['vinculos']],
                     ['propiedad' => 'clientes', 'titulo' => 'Cliente o entidad', 'opciones' => $opciones['clientes'], 'limite' => 4],
                     ['propiedad' => 'autores', 'titulo' => 'Elaborado por', 'opciones' => $opciones['autores']],
+                    ['propiedad' => 'periodos', 'titulo' => 'Periodo', 'opciones' => $opciones['periodos']],
                 ],
                 'buscador' => 'Buscar por número, nombre, oportunidad o proyecto…',
                 'agrupaciones' => PortadaPresupuestos::AGRUPAR,
@@ -169,7 +175,7 @@ final class ListarPresupuestos extends Page
                     'titulo' => $s['titulo'],
                     'tarjetas' => array_map(PortadaPresupuestos::tarjeta(...), $s['fichas']),
                 ], $portada->secciones($filtradas, $this->orden, $this->agrupar)),
-                'conFiltros' => $this->buscar !== '' || $this->mios || $this->revisar !== [] || $this->estados !== [] || $this->vinculos !== [] || $this->clientes !== [] || $this->autores !== [],
+                'conFiltros' => $this->buscar !== '' || $this->mios || $this->revisar !== [] || $this->estados !== PortadaPresupuestos::ESTADOS_VIVOS || $this->periodos !== [] || $this->vinculos !== [] || $this->clientes !== [] || $this->autores !== [],
                 'vacio' => $fichas === [] ? 'Todavía no hay presupuestos' : 'Ningún presupuesto cumple los filtros',
                 'abierta' => $this->ver,
                 'panel' => $this->ver === null ? null : $this->panelDe($this->ver),

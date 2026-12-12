@@ -78,6 +78,15 @@
                     </label>
                 @endforeach
             </div>
+            {{-- MV-179: «Periodo», los años que tienen proyectos (por su inicio). --}}
+            <div class="tq-pp-grupo">
+                <h3>Periodo</h3>
+                @foreach ($opciones['periodos'] as $anio => $op)
+                    <label @class(['tq-pp-op', 'tq-cero' => $op['cantidad'] === 0])>
+                        <x-filament::input.checkbox wire:model.live="periodos" value="{{ $anio }}" />{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                    </label>
+                @endforeach
+            </div>
             <div class="tq-pp-grupo">
                 <h3>Jefe de proyecto</h3>
                 <label class="tq-pp-op"><x-filament::input.checkbox wire:model.live="mios" />Solo los míos</label>

@@ -14,6 +14,7 @@ use App\Modules\Erp\Finanzas\Services\ResultadosGerencia;
 use App\Modules\Nucleo\Cifras\Desglose;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -108,10 +109,25 @@ final class MetasEmpresa
     }
 
     /** Fija o cambia una meta; deja su historial. Solo quien tiene el permiso de fijar metas. */
+    /**
+     * MV-179: los años con datos en «Metas del año» (sus metas o proyectos que empezaron ese año), para el selector
+     * «Años anteriores».
+     *
+     * @return list<int>
+     */
+    public function aniosConDatos(): array
+    {
+        return array_values(array_unique([...Periodo::aniosDe('metas_empresa', 'anio', esAnio: true), ...Periodo::aniosDe('proyectos', 'fecha_inicio')]));
+    }
+
     public function guardar(User $u, int $anio, string $clave, string $valor, ?int $linea, ?int $sede, string $motivo): void
     {
         if (! $u->can(self::PERMISO_FIJAR)) {
             throw new RuntimeException('Solo Gerencia fija las metas del año.');
+        }
+        if (Periodo::cerrado($anio)) {
+            // MV-179: un año ya cerrado se ve pero no se edita.
+            throw new RuntimeException("El año {$anio} ya cerró: sus metas se ven pero no se cambian.");
         }
         if (! isset(self::CLAVES[$clave]) || bccomp($valor, '0', 2) <= 0) {
             throw new RuntimeException('La meta tiene que ser mayor que cero.');

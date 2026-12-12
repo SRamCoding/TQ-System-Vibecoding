@@ -149,6 +149,15 @@
                             @endforeach
                         </x-filament::input.select>
                     </x-filament::input.wrapper>
+                    {{-- MV-179: el filtro «Periodo», por el año de la firma. --}}
+                    <x-filament::input.wrapper style="max-width: 11rem">
+                        <x-filament::input.select wire:change="poner('periodo', $event.target.value)" aria-label="Periodo">
+                            <option value="">Todos los años</option>
+                            @foreach ($d['periodos'] as $anio => $etiqueta)
+                                <option value="{{ $anio }}" @selected($this->periodo === (int) $anio)>{{ $etiqueta }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
                     <x-filament::input.wrapper prefix="Orden">
                         <x-filament::input.select wire:change="poner('orden', $event.target.value)" aria-label="Orden">
                             @foreach (\App\Modules\Erp\Contratos\Services\TableroContratos::ORDENES as $clave => $nombre)
@@ -171,7 +180,7 @@
                     @endforeach
                 </div>
                 @if ($resto !== [])
-                    <div class="tq-ct-grupo">En curso y culminados · {{ count($resto) }}</div>
+                    <div class="tq-ct-grupo">{{ $this->filtro === null ? 'En curso' : 'En curso y cerrados' }} · {{ count($resto) }}</div>
                 @endif
             @endif
 

@@ -14,6 +14,7 @@ use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\PreciosService;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
+use App\Modules\Nucleo\Filament\FiltrosDePeriodo;
 use App\Modules\Nucleo\Services\ParametrosService;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -24,7 +25,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -88,7 +88,8 @@ final class RequerimientoResource extends Resource
                 TextColumn::make('fecha_necesidad')->label('Se necesita')->date('d/m/Y')->placeholder('—'),
                 TextColumn::make('estado')->label('Estado')->badge()->formatStateUsing(fn (string $state): string => ComprasService::ESTADOS_REQ[$state])->color(fn (string $state): string => self::color($state)),
             ])
-            ->filters([SelectFilter::make('estado')->label('Estado')->options(ComprasService::ESTADOS_REQ)])
+            // MV-179: al entrar, lo vivo; lo rechazado y lo atendido, marcándolo. Y el filtro «Periodo».
+            ->filters([FiltrosDePeriodo::estado(ComprasService::ESTADOS_REQ, ['borrador', 'por_aprobar', 'aprobado']), FiltrosDePeriodo::periodo('requerimientos')])
             ->recordUrl(fn (Requerimiento $record): string => VerRequerimiento::getUrl(['record' => $record]));
     }
 

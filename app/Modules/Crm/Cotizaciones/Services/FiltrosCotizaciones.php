@@ -23,5 +23,7 @@ final readonly class FiltrosCotizaciones
         public array $estados = [],
         public array $clientes = [],
         public array $ejecutivos = [],
+        /** Observación 21.2 (MV-179): los años del filtro «Periodo» (el de su alta). */
+        public array $periodos = [],
     ) {}
 }

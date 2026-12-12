@@ -35,6 +35,7 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [r1-familias-catalogo](fichas/r1-familias-catalogo.md) | Observaciones 19 | en curso | v1 | — |
 | [r1-portada-proyectos](fichas/r1-portada-proyectos.md) | Observaciones 20 | en curso | v1 | — |
 | [r1-portada-cotizaciones-presupuestos](fichas/r1-portada-cotizaciones-presupuestos.md) | Observaciones 20 | en curso | v1 | — |
+| [op-periodo](fichas/op-periodo.md) | Observaciones 21 | en curso | v1 | — |
 
 ## Registro del repositorio
 

@@ -11,6 +11,7 @@ use App\Modules\Erp\Tableros\Services\MetasEmpresa;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -63,16 +64,22 @@ final class MetasDelAnio extends Page
         return Filament::auth()->user()?->can(MetasEmpresa::PERMISO_FIJAR) ?? false;
     }
 
+    /** MV-179: un año ya cerrado se ve pero no se edita (y el servicio lo rechaza igual). */
+    public function puedeEditar(): bool
+    {
+        return self::puedeFijar() && ! Periodo::cerrado((int) $this->anio);
+    }
+
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $hoy = (int) CarbonImmutable::parse(Calendario::hoy())->year;
+        $hoy = Periodo::actual();
         $metas = app(MetasEmpresa::class)->conAvance((int) $this->anio);
 
         $faltan = array_values(array_diff(array_keys(MetasEmpresa::CLAVES), array_column(array_filter($metas, fn ($m) => $m['general']), 'clave')));
 
         // MV-152: las que faltan vienen con su sugerencia (con lo del año anterior), si ese año ya pasó o está en curso.
-        return ['metas' => $metas, 'anios' => [$hoy - 1, $hoy, $hoy + 1], 'puede' => self::puedeFijar(), 'faltan' => $faltan,
+        return ['metas' => $metas, 'conDatos' => app(MetasEmpresa::class)->aniosConDatos(), 'puede' => $this->puedeEditar(), 'faltan' => $faltan,
             'sugeridas' => $faltan !== [] && (int) $this->anio - 1 <= $hoy ? app(MetasEmpresa::class)->sugerencias((int) $this->anio) : []];
     }
 
@@ -94,7 +101,7 @@ final class MetasDelAnio extends Page
     /** MV-152: aceptar la sugerencia tal cual (una, o las que faltan); queda en el historial con el motivo «Metas del año». */
     public function aceptar(?string $clave = null): void
     {
-        if (! self::puedeFijar()) {
+        if (! $this->puedeEditar()) {
             return;
         }
         /** @var User $u */
@@ -113,7 +120,7 @@ final class MetasDelAnio extends Page
     /** Cambiar o fijar una meta: el valor nuevo y por qué. */
     public function cambiarAction(): Action
     {
-        return Action::make('cambiar')->modalWidth('md')->visible(fn (): bool => self::puedeFijar())
+        return Action::make('cambiar')->modalWidth('md')->visible(fn (): bool => $this->puedeEditar())
             ->modalHeading(fn (array $arguments): string => (isset($arguments['id']) ? 'Cambiar la meta' : 'Fijar la meta').' · '.$this->anio)
             ->fillForm(function (array $arguments): array {
                 $m = isset($arguments['id']) ? DB::table('metas_empresa')->find((int) $arguments['id']) : null;

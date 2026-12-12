@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Models\Comprobante;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Nucleo\Filament\FiltrosDePeriodo;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -16,7 +17,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +66,10 @@ abstract class Comprobantes extends Base implements HasTable
                     }),
             ])
             ->filters([
-                SelectFilter::make('estado')->label('Estado')->options(array_intersect_key(self::ESTADOS, array_flip(static::CLASE === 'venta' ? ['por_cobrar', 'cobrado', 'anulado'] : ['por_programar', 'programado', 'pagado', 'anulado']))),
+                // MV-179: al entrar, lo vivo (por cobrar o por pagar); lo cobrado, pagado o anulado, marcándolo. Y «Periodo».
+                FiltrosDePeriodo::estado(array_intersect_key(self::ESTADOS, array_flip(static::CLASE === 'venta' ? ['por_cobrar', 'cobrado', 'anulado'] : ['por_programar', 'programado', 'pagado', 'anulado'])),
+                    static::CLASE === 'venta' ? ['por_cobrar'] : ['por_programar', 'programado']),
+                FiltrosDePeriodo::periodo('comprobantes', 'emision'),
             ])
             ->recordActions(static::CLASE === 'venta' ? [$this->accionCobrar()] : [])
             // Observación 10.3: clic en una factura de venta abre su ficha de cobranza.

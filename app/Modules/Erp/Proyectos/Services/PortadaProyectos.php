@@ -13,8 +13,10 @@ use App\Modules\Nucleo\Models\AuditoriaCambio;
 use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Lo que lee la portada de la lista de proyectos (plan 2.10, D1), con el patrón de Cuentas: pestañas por estado, el
@@ -132,6 +134,10 @@ final readonly class PortadaProyectos
             $consulta->where('proyectos.es_interno', in_array('interno', $filtros->origenes, true));
         }
 
+        if ($salvo !== 'periodos' && $filtros->periodos !== []) {
+            $consulta->whereIn(DB::raw(FiltrosPortada::ANIO_SQL), array_map('intval', $filtros->periodos));
+        }
+
         if ($salvo !== 'salud' && $filtros->salud !== []) {
             $saludes ??= $this->saludes($usuario);
 
@@ -234,7 +240,15 @@ final readonly class PortadaProyectos
         $porOrigen = $this->filtrar($filtros, $usuario, 'origenes', $saludes)->groupBy('proyectos.es_interno')->selectRaw('proyectos.es_interno as interno, count(*) as n')->pluck('n', 'interno');
         $origenes = ['contrato' => ['etiqueta' => 'De contrato', 'cantidad' => (int) ($porOrigen[0] ?? $porOrigen[''] ?? 0)], 'interno' => ['etiqueta' => 'Interno', 'cantidad' => (int) ($porOrigen[1] ?? 0)]];
 
-        return ['estados' => $estados, 'jefes' => $jefes, 'salud' => $salud, 'lineas' => $lineas, 'origenes' => $origenes];
+        // MV-179: «Periodo», los años que tienen proyectos (del más reciente al más viejo), con su cantidad.
+        $porAnio = $this->filtrar($filtros, $usuario, 'periodos', $saludes)->groupBy(DB::raw(FiltrosPortada::ANIO_SQL))
+            ->selectRaw(FiltrosPortada::ANIO_SQL.' as anio, count(*) as n')->pluck('n', 'anio');
+        $periodos = [];
+        foreach (Periodo::opciones(Proyecto::query()->selectRaw('distinct '.FiltrosPortada::ANIO_SQL.' as anio')->pluck('anio')) as $anio => $etiqueta) {
+            $periodos[$anio] = ['etiqueta' => $etiqueta, 'cantidad' => (int) ($porAnio[$anio] ?? 0)];
+        }
+
+        return ['estados' => $estados, 'jefes' => $jefes, 'salud' => $salud, 'lineas' => $lineas, 'origenes' => $origenes, 'periodos' => $periodos];
     }
 
     /**

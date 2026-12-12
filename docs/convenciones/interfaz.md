@@ -798,3 +798,21 @@ Títulos, etiquetas, botones y pestañas con **mayúscula solo al inicio** y en 
 empresas», «Tipos de cambio», «Banco de la Nación»), nunca en cada palabra. Filament pone mayúscula en cada palabra
 del nombre de un Resource (`Str::ucwords`): **todo Resource usa el trait `EtiquetasEnEspanol`**, y una prueba
 (`EtiquetasEnEspanolTest`) revisa que ninguno quede sin él.
+
+## Periodo: el pasado se consulta donde vive el dato (MVP, observación 21.2)
+
+MV-179. El histórico queda en la misma base y se consulta en la misma pantalla, nunca en otra aparte.
+
+- **Pantallas que se miran por año** (Metas del año, Así va Techquk con su Margen por proyecto, Presupuesto de la
+  empresa): una sola pieza, `nucleo::filament.periodo`. Chips «anterior · actual · siguiente» (el actual elegido al
+  entrar) y, al lado, el selector «Años anteriores» con los años más viejos que tienen datos en esa pantalla, del más
+  reciente al más viejo. Elegir uno cambia la propiedad `anio` de la página, que va en la URL (`?anio=2023`). Los años
+  con datos los da el servicio del módulo (`Periodo::aniosDe` ayuda).
+- **Un año cerrado se ve pero no se edita**: si el año ya pasó, la pieza muestra el candado «Año cerrado: se ve, no se
+  edita», las acciones de edición se esconden y el servicio rechaza el cambio (`Periodo::cerrado`).
+- **Listas**: por defecto, lo vivo (abierto, en ejecución, vigente) con sus casillas de «Estado» ya marcadas; lo
+  cerrado y lo anulado se alcanzan marcándolos. Más un filtro **«Periodo»** por año (los años con registros, con su
+  cantidad), combinable con los demás. Con columna de filtros es un grupo más (`Facetas::periodos`); en una tabla de
+  Filament, `FiltrosDePeriodo::estado()` y `FiltrosDePeriodo::periodo()`; en una portada con chips, un selector
+  «Todos los años».
+- **El buscador de arriba (Ctrl K)** no filtra por año ni por estado: encuentra cualquier código o nombre.

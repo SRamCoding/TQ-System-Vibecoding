@@ -82,6 +82,7 @@ use App\Modules\Nucleo\Alertas\DefinicionAlerta;
 use App\Modules\Nucleo\Alertas\RegistroAlertas;
 use App\Modules\Nucleo\Anual\CosaDelAnio;
 use App\Modules\Nucleo\Anual\RegistroCosasDelAnio;
+use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Enums\TipoParametro;
 use App\Modules\Nucleo\Estados\MotivoInicial;
 use App\Modules\Nucleo\Estados\RegistroDocumentos;
@@ -146,6 +147,8 @@ final class PresupuestosServiceProvider extends ServiceProvider
             fn (int $anio): string => "/presupuesto-empresa?anio={$anio}", 'heroicon-o-building-office-2', 'el presupuesto del año aprobado (la base)'));
         // Observación 16.2.6 (MV-145): sus reglas en frases, para «Reglas del negocio».
         ReglasPresupuestos::declarar($this->app->make(RegistroReglas::class));
+        // Observación 21.2 (MV-179): el buscador de arriba encuentra los presupuestos de cualquier año.
+        Buscador\BuscablesPresupuestos::declarar($this->app->make(RegistroBuscador::class));
         // Observación 14.1 (MV-126): sus tipos de pendiente en Mien.
         PendientesPresupuestos::declarar($this->app->make(RegistroPendientesMien::class));
         Relation::morphMap([

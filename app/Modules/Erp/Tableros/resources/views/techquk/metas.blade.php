@@ -32,9 +32,8 @@
             .tq-mt-pie small[data-tono="coral"] { color: var(--g-coral); } .tq-mt-pie small[data-tono="ambar"] { color: var(--g-ambar); } .tq-mt-pie small[data-tono="verde"] { color: var(--g-verde); }
         </style>
         <div class="tq-mt-cab">
-            <div class="tq-g-chips" role="group" aria-label="Año">
-                @foreach ($anios as $a)<button type="button" class="tq-g-chip" wire:click="$set('anio', {{ $a }})" aria-pressed="{{ $anio === $a ? 'true' : 'false' }}">{{ $a }}</button>@endforeach
-            </div>
+            {{-- MV-179: el selector de periodo de todo el sistema; un año cerrado queda de solo lectura. --}}
+            @include('nucleo::filament.periodo', ['anio' => (int) $anio, 'conDatos' => $conDatos, 'soloLectura' => true])
             <span style="display: inline-flex; gap: 8px">
                 <button type="button" class="tq-mt-btn" wire:click="mountAction('historial')">Historial de cambios</button>
                 @if ($puede)<button type="button" class="tq-mt-btn prim" wire:click="mountAction('cambiar')">+ Meta por tipo de negocio o sede</button>@endif

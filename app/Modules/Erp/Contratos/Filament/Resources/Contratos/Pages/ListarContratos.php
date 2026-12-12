@@ -11,6 +11,7 @@ use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Contratos\Services\DesgloseCifrasContratos;
 use App\Modules\Erp\Contratos\Services\TableroContratos;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
+use App\Modules\Nucleo\Tiempo\Periodo;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Page;
 use Livewire\Attributes\Url;
@@ -45,6 +46,10 @@ final class ListarContratos extends Page
     #[Url]
     public string $orden = 'urgencia';
 
+    /** Observación 21.2 (MV-179): el filtro «Periodo», el año de su firma. */
+    #[Url]
+    public ?int $periodo = null;
+
     /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
     protected function desglose(array $arguments): ?array
     {
@@ -63,6 +68,7 @@ final class ListarContratos extends Page
             'filtro' => $this->filtro = $this->filtro === $valor || ! isset(TableroContratos::FILTROS[(string) $valor]) ? null : (string) $valor,
             'cliente' => $this->cliente = filled($valor) ? (int) $valor : null,
             'orden' => $this->orden = isset(TableroContratos::ORDENES[(string) $valor]) ? (string) $valor : 'urgencia',
+            'periodo' => $this->periodo = filled($valor) ? (int) $valor : null,
             default => null,
         };
     }
@@ -72,6 +78,7 @@ final class ListarContratos extends Page
         $this->filtro = null;
         $this->buscar = '';
         $this->cliente = null;
+        $this->periodo = null;
     }
 
     /**
@@ -82,11 +89,15 @@ final class ListarContratos extends Page
     public function datos(): array
     {
         $tablero = app(TableroContratos::class);
-        $todas = $tablero->tarjetas();
+        // MV-179: la lista trae también los anulados (chip «Anulados»); las cifras de arriba, como antes, sin ellos.
+        $conAnulados = $tablero->tarjetas(conAnulados: true);
+        $todas = array_values(array_filter($conAnulados, fn (array $t): bool => $t['estado'] !== 'anulado'));
         $buscar = mb_strtolower(trim($this->buscar));
-        $base = array_values(array_filter($todas, fn (array $t): bool => ($this->cliente === null || $t['cliente_id'] === $this->cliente)
+        $base = array_values(array_filter($conAnulados, fn (array $t): bool => ($this->cliente === null || $t['cliente_id'] === $this->cliente)
+            && ($this->periodo === null || $t['anio'] === $this->periodo)
             && ($buscar === '' || str_contains(mb_strtolower($t['codigo'].' '.$t['numero_entidad'].' '.$t['objeto'].' '.$t['cliente']), $buscar))));
-        $tarjetas = $tablero->ordenar(array_values(array_filter($base, fn (array $t): bool => $this->filtro === null || $tablero->cumple($t, $this->filtro))), $this->orden);
+        // Sin chip elegido, lo vivo (por completar y vigentes); lo cerrado y lo anulado, con su chip.
+        $tarjetas = $tablero->ordenar(array_values(array_filter($base, fn (array $t): bool => $this->filtro === null ? in_array($t['estado'], TableroContratos::ESTADOS_VIVOS, true) : $tablero->cumple($t, $this->filtro))), $this->orden);
         $clientes = collect($todas)->pluck('cliente', 'cliente_id')->sort()->all();
 
         return [
@@ -97,7 +108,8 @@ final class ListarContratos extends Page
             'agrupar' => $this->orden === 'urgencia',
             'calendario' => $this->vista === 'calendario' ? $tablero->calendario() : [],
             'gestiona' => ContratoResource::puede(ContratosService::PERMISO_GESTIONAR),
-            'hayFiltros' => $this->filtro !== null || $buscar !== '' || $this->cliente !== null,
+            'periodos' => Periodo::opciones(array_column($conAnulados, 'anio')),
+            'hayFiltros' => $this->filtro !== null || $buscar !== '' || $this->cliente !== null || $this->periodo !== null,
         ];
     }
 

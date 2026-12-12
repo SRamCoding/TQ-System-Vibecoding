@@ -48,9 +48,13 @@ final class ListarCotizaciones extends Page
     #[Url(as: 'revisar', except: [])]
     public array $revisar = [];
 
-    /** @var list<string> */
-    #[Url(as: 'estado', except: [])]
-    public array $estados = [];
+    /** @var list<string> MV-179: al entrar, lo vivo (borrador y enviada); lo demás, marcándolo. */
+    #[Url(as: 'estado', except: PortadaCotizaciones::ESTADOS_VIVOS)]
+    public array $estados = PortadaCotizaciones::ESTADOS_VIVOS;
+
+    /** @var list<int|string> MV-179: el filtro «Periodo», por año. */
+    #[Url(as: 'periodo', except: [])]
+    public array $periodos = [];
 
     /** @var list<int|string> */
     #[Url(as: 'cliente', except: [])]
@@ -96,8 +100,22 @@ final class ListarCotizaciones extends Page
             default => null,
         };
 
+        // MV-179: un enlace a un cliente, una oportunidad o un número trae todas sus cotizaciones, no solo las vivas.
+        if ($this->carpeta !== null && $this->estados === PortadaCotizaciones::ESTADOS_VIVOS) {
+            $this->estados = [];
+        }
+
         $this->aviso = null;
         $this->carpeta = null;
+        $this->updatedRevisar();
+    }
+
+    /** MV-179: «Vencidas» de «Revisar» suma su estado, que no está entre los vivos de la entrada. */
+    public function updatedRevisar(): void
+    {
+        if (in_array('vencidas', $this->revisar, true) && $this->estados !== [] && ! in_array('vencida', $this->estados, true)) {
+            $this->estados[] = 'vencida';
+        }
     }
 
     public function abrir(int $cotizacionId): void
@@ -117,7 +135,7 @@ final class ListarCotizaciones extends Page
 
     public function quitarFiltros(): void
     {
-        $this->reset('buscar', 'mias', 'revisar', 'estados', 'clientes', 'ejecutivos');
+        $this->reset('buscar', 'mias', 'revisar', 'estados', 'clientes', 'ejecutivos', 'periodos');
     }
 
     public function filtros(): FiltrosCotizaciones
@@ -129,6 +147,7 @@ final class ListarCotizaciones extends Page
             estados: array_values(array_intersect(array_map(strval(...), $this->estados), array_keys(PortadaCotizaciones::ESTADOS))),
             clientes: array_map(intval(...), $this->clientes),
             ejecutivos: array_map(intval(...), $this->ejecutivos),
+            periodos: array_map(intval(...), $this->periodos),
         );
     }
 
@@ -151,6 +170,7 @@ final class ListarCotizaciones extends Page
                     ['propiedad' => 'estados', 'titulo' => 'Estado', 'opciones' => $opciones['estados']],
                     ['propiedad' => 'clientes', 'titulo' => 'Cliente o entidad', 'opciones' => $opciones['clientes'], 'limite' => 4],
                     ['propiedad' => 'ejecutivos', 'titulo' => 'Ejecutivo', 'opciones' => $opciones['ejecutivos']],
+                    ['propiedad' => 'periodos', 'titulo' => 'Periodo', 'opciones' => $opciones['periodos']],
                 ],
                 'buscador' => 'Buscar por código, oportunidad o cliente…',
                 'agrupaciones' => PortadaCotizaciones::AGRUPAR,
@@ -160,7 +180,7 @@ final class ListarCotizaciones extends Page
                     'titulo' => $s['titulo'],
                     'tarjetas' => array_map(PortadaCotizaciones::tarjeta(...), $s['fichas']),
                 ], $portada->secciones($filtradas, $this->orden, $this->agrupar)),
-                'conFiltros' => $this->buscar !== '' || $this->mias || $this->revisar !== [] || $this->estados !== [] || $this->clientes !== [] || $this->ejecutivos !== [],
+                'conFiltros' => $this->buscar !== '' || $this->mias || $this->revisar !== [] || $this->estados !== PortadaCotizaciones::ESTADOS_VIVOS || $this->periodos !== [] || $this->clientes !== [] || $this->ejecutivos !== [],
                 'vacio' => $fichas === [] ? 'Todavía no hay cotizaciones' : 'Ninguna cotización cumple los filtros',
                 'abierta' => $this->ver,
                 'panel' => $this->ver === null ? null : $this->panel($this->ver),

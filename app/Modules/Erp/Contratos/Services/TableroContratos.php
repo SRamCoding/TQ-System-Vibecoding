@@ -21,8 +21,12 @@ final readonly class TableroContratos
     /** Más de estos puntos de avance detrás del tiempo: «atrasado». */
     public const int PUNTOS_ATRASO = 10;
 
+    /** MV-179: «Culminados» pasa a «Cerrados» (culminados, liquidados o resueltos) y se suma «Anulados». */
     public const array FILTROS = ['vigentes' => 'Vigentes', 'por_completar' => 'Por completar', 'por_vencer' => 'Por vencer (30 días)', 'vencidos' => 'Vencidos',
-        'con_penalidad' => 'Con penalidad', 'culminados' => 'Culminados'];
+        'con_penalidad' => 'Con penalidad', 'culminados' => 'Cerrados', 'anulados' => 'Anulados'];
+
+    /** Observación 21.2 (MV-179): sin chip elegido se ve lo vivo (por completar y vigentes). */
+    public const array ESTADOS_VIVOS = ['borrador', 'vigente'];
 
     public const array ORDENES = ['urgencia' => 'Urgencia', 'monto' => 'Monto', 'dias' => 'Días restantes', 'atraso' => 'Atraso', 'cliente' => 'Cliente'];
 
@@ -31,13 +35,13 @@ final readonly class TableroContratos
     public function __construct(private ContratosService $contratos) {}
 
     /**
-     * Una tarjeta por contrato (sin los anulados).
+     * Una tarjeta por contrato (sin los anulados; con ellos, para la lista con el chip «Anulados», MV-179).
      *
      * @return list<array<string, mixed>>
      */
-    public function tarjetas(): array
+    public function tarjetas(bool $conAnulados = false): array
     {
-        return Contrato::query()->with(['cliente', 'hitos'])->where('estado', '!=', 'anulado')->orderBy('codigo')->get()
+        return Contrato::query()->with(['cliente', 'hitos'])->when(! $conAnulados, fn ($q) => $q->where('estado', '!=', 'anulado'))->orderBy('codigo')->get()
             ->map(fn (Contrato $c): array => $this->tarjeta($c))->all();
     }
 
@@ -57,7 +61,8 @@ final readonly class TableroContratos
         $fianza = $this->fianza($c, $hoy);
 
         return [
-            'id' => $c->id, 'codigo' => $c->codigo, 'numero_entidad' => $c->numero_entidad, 'objeto' => $c->objeto,
+            // MV-179: el año del filtro «Periodo», el de su firma (si no tiene, el de su alta).
+            'id' => $c->id, 'codigo' => $c->codigo, 'anio' => (int) ($c->fecha_firma ?? $c->created_at)->format('Y'), 'numero_entidad' => $c->numero_entidad, 'objeto' => $c->objeto,
             'cliente' => (string) $c->cliente?->razon_social, 'cliente_id' => $c->cliente_party_id,
             'estado' => $c->estado, 'estado_etiqueta' => Contrato::ESTADOS[$c->estado], 'estado_color' => Contrato::COLORES[$c->estado],
             'monto' => $s->montoVigente($c), 'tiene_adendas' => $c->adendas()->exists(),
@@ -105,13 +110,17 @@ final readonly class TableroContratos
     /** @param  array<string, mixed>  $t */
     public function cumple(array $t, string $filtro): bool
     {
+        if ($t['estado'] === 'anulado' || $filtro === 'anulados') {
+            return $t['estado'] === 'anulado' && $filtro === 'anulados';
+        }
+
         return match ($filtro) {
             'vigentes' => $t['estado'] === 'vigente',
             'por_completar' => $t['estado'] === 'borrador',
             'por_vencer' => $t['estado'] === 'vigente' && $t['restan'] >= 0 && $t['restan'] <= 30,
             'vencidos' => $t['vencido'],
             'con_penalidad' => $t['con_penalidad'],
-            'culminados' => in_array($t['estado'], ['culminado', 'liquidado'], true),
+            'culminados' => in_array($t['estado'], ['culminado', 'liquidado', 'resuelto'], true),
             default => true,
         };
     }

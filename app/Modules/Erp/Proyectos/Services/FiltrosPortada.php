@@ -12,6 +12,12 @@ final readonly class FiltrosPortada
 {
     public const array ORDENES = ['recientes' => 'Más recientes', 'fin' => 'Fin más cercano', 'nombre' => 'Por nombre'];
 
+    /** Observación 21.2 (MV-179): al entrar se ve lo vivo; lo cerrado y lo anulado, marcándolo en «Estado». */
+    public const array ESTADOS_VIVOS = ['en_preparacion', 'en_ejecucion'];
+
+    /** El año de un proyecto para el filtro «Periodo»: el de su inicio; si no tiene, el de su alta. */
+    public const string ANIO_SQL = 'extract(year from coalesce(proyectos.fecha_inicio, proyectos.created_at))::int';
+
     /**
      * @param  list<string>  $estados  códigos de estado
      * @param  list<int>  $jefes
@@ -27,5 +33,7 @@ final readonly class FiltrosPortada
         public array $origenes = [],
         public bool $mios = false,
         public string $orden = 'recientes',
+        /** Observación 21.2 (MV-179): los años del filtro «Periodo» (el de su inicio; si no tiene, el de su alta). */
+        public array $periodos = [],
     ) {}
 }

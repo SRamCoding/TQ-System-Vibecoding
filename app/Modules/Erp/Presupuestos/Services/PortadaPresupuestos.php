@@ -45,6 +45,9 @@ final readonly class PortadaPresupuestos
     /** Avisos, en su orden; cada uno es también un valor de «Revisar» (y de `?aviso=`). */
     public const array AVISOS = ['sin-producto'];
 
+    /** Observación 21.2 (MV-179): al entrar se ve lo vivo; lo reemplazado y lo anulado, marcándolo en «Estado». */
+    public const array ESTADOS_VIVOS = ['borrador', 'ofertado', 'vigente'];
+
     public const string INTERNO = 'Techquk · interno';
 
     /**
@@ -154,6 +157,7 @@ final readonly class PortadaPresupuestos
             'vinculos' => Facetas::marcadas($f->vinculos, self::vinculosDe(...)),
             'clientes' => Facetas::marcadas($f->clientes, fn (array $t): array => [$t['clienteId']]),
             'autores' => Facetas::marcadas($f->autores, fn (array $t): array => [$t['autorId']]),
+            'periodos' => Facetas::marcadas($f->periodos, fn (array $t): array => [self::anioDe($t)]),
         ];
     }
 
@@ -186,6 +190,7 @@ final readonly class PortadaPresupuestos
             'vinculos' => $con(array_keys(self::VINCULOS), self::VINCULOS, $vinculos),
             'clientes' => $con(array_keys($totalPorCliente), $nombresCliente, $clientes),
             'autores' => $con(array_keys($nombresAutor), $nombresAutor, $autores),
+            'periodos' => Facetas::periodos($fichas, $p, self::anioDe(...)),
         ];
     }
 
@@ -370,6 +375,12 @@ final readonly class PortadaPresupuestos
             'presupuesto_id' => isset($nombres[$c->auditable_id]) ? $c->auditable_id : null,
             'cuando' => $c->fecha,
         ])->values()->all();
+    }
+
+    /** MV-179: el año de un presupuesto para «Periodo», el de su alta. */
+    private static function anioDe(array $t): int
+    {
+        return (int) $t['fecha']->format('Y');
     }
 
     /**
