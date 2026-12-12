@@ -89,7 +89,8 @@ final class SaldoEnTarjeta
      */
     public static function notaDeMeses(array $meses, int $hasta, ?int $enCurso): string
     {
-        $cerrados = array_values(array_filter(array_slice($meses, 0, $hasta), fn (array $m): bool => $m['mes'] !== $enCurso));
+        // Los meses sin presupuesto ni gasto (fuera del plazo de un proyecto) no cuentan.
+        $cerrados = array_values(array_filter(array_slice($meses, 0, $hasta), fn (array $m): bool => $m['mes'] !== $enCurso && ((float) $m['presupuestado'] > 0 || (float) $m['gastado'] > 0)));
         $pasados = array_values(array_filter($cerrados, fn (array $m): bool => bccomp($m['gastado'], $m['presupuestado'], 2) > 0));
         $n = count($cerrados);
         $texto = $pasados === [] ? ($n === 0 ? 'Aún no cierra ningún mes.' : ($n === 1 ? 'El mes cerrado no gastó más que su mes.' : "Ninguno de los {$n} meses gastó más que su mes."))

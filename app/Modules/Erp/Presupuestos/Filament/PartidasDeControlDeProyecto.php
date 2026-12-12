@@ -11,7 +11,9 @@ use App\Modules\Erp\Presupuestos\Plantillas\PlantillaArbol;
 use App\Modules\Erp\Presupuestos\Services\ConsultaArbol;
 use App\Modules\Erp\Presupuestos\Services\FilaArbol;
 use App\Modules\Erp\Presupuestos\Services\PropuestaArbol;
+use App\Modules\Erp\Presupuestos\Services\TarjetasDePartidas;
 use App\Modules\Erp\Proyectos\Pestanas\ComponentePestanaProyecto;
+use App\Modules\Nucleo\Cifras\SaldoEnTarjeta;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Models\User;
@@ -41,6 +43,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 
@@ -68,6 +71,66 @@ final class PartidasDeControlDeProyecto extends ComponentePestanaProyecto implem
 
     /** Plan 2.11, D9: el panel «Plantillas» abierto, para administrarlas (sin «Usar»). */
     public bool $plantillasAbiertas = false;
+
+    /** Observación 21.10 (MV-187): con el árbol aprobado, las partidas en tarjetas; «Ver el árbol» vuelve a la tabla. */
+    public string $vista = 'tarjetas';
+
+    public function verComo(string $vista): void
+    {
+        $this->vista = $vista === 'arbol' ? 'arbol' : 'tarjetas';
+    }
+
+    /** Si van tarjetas: árbol aprobado y montos visibles; si no, la tabla de siempre. */
+    public function conTarjetas(): bool
+    {
+        $arbol = $this->arbol();
+
+        return $this->vista === 'tarjetas' && $arbol !== null && $arbol->estado->codigo === DefinicionArbolPartidas::APROBADO && Montos::visibles();
+    }
+
+    /** @return array<string, mixed> */
+    public function datosTarjetas(): array
+    {
+        $arbol = $this->arbol();
+
+        return $arbol === null ? ['partidas' => []] : app(TarjetasDePartidas::class)->de($this->proyectoId, $arbol->id) + ['arbol' => $arbol];
+    }
+
+    /** Clic en una tarjeta: el panel de saldo del núcleo con su mes a mes, sus imputaciones (con su origen) y sus hijas. */
+    public function partidaAction(): Action
+    {
+        return Action::make('partida')->slideOver()->modalWidth('2xl')->modalHeading('Detalle de la partida')
+            ->modalContent(function (array $arguments) {
+                $d = $this->datosTarjetas();
+                $pt = collect($d['partidas'])->firstWhere('id', (int) ($arguments['id'] ?? 0));
+                if ($pt === null) {
+                    return new HtmlString('<p>Esa partida ya no está.</p>');
+                }
+                $imp = app(TarjetasDePartidas::class)->imputaciones($pt['ids']);
+
+                return view('nucleo::filament.saldo.panel', ['p' => [
+                    'icono' => $pt['icono'], 'lugar' => $pt['codigo'].' · responsable: '.$pt['responsable'], 'titulo' => $pt['nombre'], 'presupuestado' => $pt['presupuestado'],
+                    'gastado' => $pt['gastado'], 'mensual' => SaldoEnTarjeta::n($pt['mensual']).' al mes en '.$pt['plazo'].($pt['plazo'] === 1 ? ' mes' : ' meses'),
+                    'ngastos' => count($imp), 'unidad' => ['imputación', 'imputaciones'], 'meses' => $pt['meses'], 'hasta' => $d['hasta'], 'en_curso' => $d['en_curso'], 'anio_cerrado' => $d['cerrado'],
+                    'gastos' => array_slice($imp, 0, 5), 'total_gastos' => count($imp), 'ver_todos' => "mountAction('imputacionesPartida', { id: {$pt['id']} })",
+                    'titulo_gastos' => 'Imputaciones', 'vacio_gastos' => 'Sin imputaciones todavía.', 'hijas' => $pt['hijas'] === [] ? null : $pt['hijas'], 'titulo_hijas' => 'Sus partidas',
+                ]]);
+            })
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
+
+    /** Todas las imputaciones de una partida («Ver las N»). */
+    public function imputacionesPartidaAction(): Action
+    {
+        return Action::make('imputacionesPartida')->slideOver()->modalWidth('2xl')
+            ->modalHeading(fn (array $arguments): string => 'Imputaciones de '.(collect($this->datosTarjetas()['partidas'])->firstWhere('id', (int) ($arguments['id'] ?? 0))['codigo'] ?? 'la partida'))
+            ->modalContent(function (array $arguments) {
+                $pt = collect($this->datosTarjetas()['partidas'])->firstWhere('id', (int) ($arguments['id'] ?? 0));
+
+                return view('presupuestos::partidas-imputaciones', ['gastos' => $pt === null ? [] : app(TarjetasDePartidas::class)->imputaciones($pt['ids'])]);
+            })
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar');
+    }
 
     #[On('proyecto-cambiado')]
     #[On('arbol-cambiado')]
@@ -120,6 +183,10 @@ final class PartidasDeControlDeProyecto extends ComponentePestanaProyecto implem
                 IconColumn::make('es_hoja')->label('Hoja')->boolean()->alignCenter(),
             ])
             ->headerActions([
+                // Observación 21.10 (MV-187): con el árbol aprobado, de vuelta a las tarjetas.
+                Action::make('verTarjetas')->label('Ver en tarjetas')->icon('heroicon-o-squares-2x2')->color('gray')
+                    ->visible(fn (): bool => $arbol !== null && $arbol->estado->codigo === DefinicionArbolPartidas::APROBADO && Montos::visibles())
+                    ->action(fn () => $this->verComo('tarjetas')),
                 $this->armarArbol(),
                 // Plan 2.11, D9: el panel común de plantillas, solo para administrarlas.
                 Action::make('plantillas')->label('Plantillas')->icon('heroicon-o-square-2-stack')->color('gray')

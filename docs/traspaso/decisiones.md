@@ -2544,3 +2544,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.12: «Traspasar» sale de arriba y queda en el panel de cada línea (MV-189)»
+
+### MV-187 · 2026-12-12 · Las partidas de control de un proyecto, con el mismo estilo de tarjeta
+
+- **Ficha:** `fichas/r1-partidas-en-tarjetas.md`
+- **Dijo Sebastián:** (observaciones-21, punto 10) «las partidas de control (las del primer nivel del árbol del proyecto)
+  en las mismas tarjetas del punto 8»; «con un ícono según el tipo de partida»; «al presionar, el mismo panel con su
+  mes a mes, sus imputaciones (con su origen) y sus hijas (PC-02.01…) como lista»; «no comparten catálogo con los
+  rubros de la empresa, solo el estilo y los íconos».
+- **Decisión:** con el árbol aprobado, la pestaña entra en tarjetas de saldo (la tarjeta y el panel del núcleo de
+  MV-185) por partida del primer nivel; «Ver el árbol» lleva a la tabla de siempre para editar. Ícono por tipo según su
+  nombre y sus marcas (gastos generales, no presupuestados). El mes a mes reparte el presupuesto de la partida parejo en
+  los meses del plazo del proyecto.
+- **Alcance:** cruza módulos (Núcleo, Presupuestos, Proyectos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.10: las partidas de control de un proyecto en tarjetas (MV-187)»
