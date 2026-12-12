@@ -2499,3 +2499,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Presupuestos, Compras, Finanzas, Campañas, Postventa, Almacén, Tableros)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.6: el gasto directo entra solo por donde se mueve la plata (MV-183)»
+
+### MV-184 · 2026-12-12 · Presupuesto de la empresa: el estado se dice claro
+
+- **Ficha:** `fichas/t2-presupuesto-empresa.md`
+- **Dijo Sebastián:** (observaciones-21, punto 7) «un chip de estado con su color más una línea en palabras, con la fecha
+  escrita»; «Sin «(base)»»; «sin presupuesto: «Aún no hay presupuesto para 2026» con el botón «Formular» si tiene el
+  permiso»; «Mismo criterio para cualquier subtítulo de estado con fecha en Techquk».
+- **Decisión:** subtítulo con chip «Aprobado» (verde) o «Borrador» (gris) y «Presupuesto 2026, aprobado el 5 de enero de
+  2026» / «Presupuesto 2026, todavía sin aprobar»; sin presupuesto, «Aún no hay presupuesto para 2027» y el botón de
+  arriba se llama **Formular** (solo con el permiso y en un año abierto). No hay reformulación todavía: la frase de
+  «reformulado el …» queda para cuando exista. Las demás cajas de Techquk no tienen subtítulo de estado con fecha.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 21.7: el estado del presupuesto de la empresa se dice claro (MV-184)»

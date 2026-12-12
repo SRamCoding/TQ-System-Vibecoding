@@ -22,9 +22,14 @@ sedes y meses con un traspaso con motivo. Los gastos generales de cada proyecto 
 - **v3:** sin **Registrar gasto directo**: la pantalla solo muestra y compara. El gasto directo entra por Compras,
   Fondos, Campañas, Postventa, Almacén y la acción nueva **Registrar gasto** de Finanzas › Por pagar, y queda en la tabla
   definitiva de gastos de la empresa con su origen y su documento (MV-183). Ejecutado = lo pagado.
+- **v3:** el subtítulo dice el estado claro: chip «Aprobado» (verde) o «Borrador» (gris) y una línea en palabras con
+  la fecha escrita; sin presupuesto, «Aún no hay presupuesto para 2027» y el botón **Formular** (MV-184).
 
 ## Decisiones de Sebastián
 
+- **MV-184** (ficha) · El estado se dice claro: chip «Aprobado» verde · «Presupuesto 2026, aprobado el 5 de enero de
+  2026»; chip «Borrador» gris · «Presupuesto 2026, todavía sin aprobar»; sin presupuesto, «Aún no hay presupuesto para
+  2026» con **Formular** (antes «Preparar el presupuesto de …»). Sin «(base)».
 - **MV-183** (cruza módulos) · El gasto directo entra solo por donde se mueve la plata; Presupuesto de la empresa solo
   muestra y compara (presupuestado, comprometido y ejecutado). El control del saldo de la sede en el mes (motivo del
   exceso) vive en el servicio del presupuesto de la empresa, al que llaman todos los caminos. «Registrar gasto» en
@@ -55,7 +60,7 @@ Del plan del repo original (no se vuelven a decidir; se construyen tal cual):
 ## Pantallas y navegación
 
 - **Vista de tarjetas (MV-143, la de siempre al entrar):** en la barra del proceso Techquk, «Presupuesto de la
-  empresa». Debajo del subtítulo («Aprobado (base) el 05/01/2026») y los botones
+  empresa». Subtítulo (MV-184): chip **Aprobado** y «Presupuesto 2026, aprobado el 5 de enero de 2026». Botones
   **Traspasar** (y **Aprobar** si está en borrador), cuatro cifras: **Presupuesto del año** «S/ 338.2 k · aprobado ·
   13 rubros»; **Gastado a la fecha** con barra fina y «94 % · lo esperado 94 %» (ámbar si va por encima de lo
   esperado; lo esperado = los meses que pasaron más la parte del mes que va); **el mes actual** «Diciembre S/ 7.5 k
@@ -159,6 +164,9 @@ inventario como Almacén y lo escrito a mano como Finanzas sin documento) y `gas
   Lima → Lima en noviembre: 7,980.00.
 
 ## Supuestos sin confirmar
+
+- **MV-184:** el presupuesto todavía no se reformula (no hay versiones además de la base); cuando exista, la línea dirá
+  «reformulado el …; el original se aprobó el …». Es el único subtítulo de estado con fecha en las cajas de Techquk.
 
 - **MV-183:** una orden de Compras no dice su sede: su gasto va a «Empresa». Las líneas con producto del catálogo que
   van a centro de costo entran al almacén (stock, no gasto) y no cuentan. El rubro de una línea de compra sale de sus

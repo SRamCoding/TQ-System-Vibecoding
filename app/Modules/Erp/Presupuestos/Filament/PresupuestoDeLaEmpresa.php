@@ -34,6 +34,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
@@ -98,11 +99,18 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
         return DB::table('presupuestos_empresa')->where('anio', $this->anio)->first();
     }
 
-    public function getSubheading(): string
+    /** Observación 21.7 (MV-184): chip de estado y una línea en palabras, con la fecha escrita. */
+    public function getSubheading(): Htmlable
     {
         $p = $this->presupuesto();
+        $fecha = fn (?string $f): string => CarbonImmutable::parse((string) $f)->locale('es')->isoFormat('D [de] MMMM [de] YYYY');
+        $linea = match (true) {
+            $p === null => "Aún no hay presupuesto para {$this->anio}",
+            $p->estado === 'aprobado' => "Presupuesto {$this->anio}, aprobado el ".$fecha($p->aprobado_at),
+            default => "Presupuesto {$this->anio}, todavía sin aprobar",
+        };
 
-        return $p === null ? "Sin presupuesto para {$this->anio}." : ($p->estado === 'aprobado' ? 'Aprobado (base) el '.CarbonImmutable::parse($p->aprobado_at)->format('d/m/Y').'' : 'En borrador');
+        return new HtmlString(view('presupuestos::empresa.estado', ['estado' => $p?->estado, 'linea' => $linea])->render());
     }
 
     public function content(Schema $schema): Schema
@@ -287,7 +295,7 @@ final class PresupuestoDeLaEmpresa extends Page implements HasTable
             $this->rubrosAction(),
             // MV-152: el del año siguiente se prepara copiando el de este año con un ajuste; luego se aprueba (MV-179: el año se
             // elige con el selector de periodo, que reemplaza el botón «Presupuesto <año siguiente>»).
-            Action::make('preparar')->label(fn (): string => "Preparar el presupuesto de {$this->anio}")->icon('heroicon-o-document-duplicate')
+            Action::make('preparar')->label('Formular')->modalHeading(fn (): string => "Formular el presupuesto de {$this->anio}")->icon('heroicon-o-document-duplicate')
                 ->visible(fn (): bool => $formula() && $this->presupuesto() === null)
                 ->modalDescription(fn (): string => DB::table('presupuestos_empresa')->where('anio', $this->anio - 1)->exists()
                     ? 'Se copia el presupuesto de '.($this->anio - 1).' rubro por rubro y mes por mes, con el ajuste que digas. Queda en borrador hasta que lo apruebes.'
