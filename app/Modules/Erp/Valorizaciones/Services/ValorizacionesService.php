@@ -148,7 +148,7 @@ final readonly class ValorizacionesService
         return DB::transaction(function () use ($proyectoId, $subcontratista, $objeto, $adelantoPct, $retencionPct, $alcance): Subcontrato {
             $total = array_reduce($alcance, fn (string $s, string $m): string => bcadd($s, $m, 2), '0');
             $sc = Subcontrato::query()->create([
-                'codigo' => app(NumeracionService::class)->siguiente('subcontrato', new FormatoNumeracion('SC'), Calendario::ahora()), 'proyecto_id' => $proyectoId,
+                'codigo' => app(NumeracionService::class)->siguiente('subcontrato', new FormatoNumeracion('SUBCONTR'), Calendario::ahora()), 'proyecto_id' => $proyectoId,
                 'subcontratista' => $subcontratista, 'objeto' => $objeto, 'monto' => $total, 'adelanto_pct' => $adelantoPct, 'retencion_pct' => $retencionPct,
             ]);
             $imputaciones = app(ImputacionService::class);

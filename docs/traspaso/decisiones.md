@@ -2559,3 +2559,16 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Núcleo, Presupuestos, Proyectos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 21.10: las partidas de control de un proyecto en tarjetas (MV-187)»
+
+### MV-196 · 2026-12-15 · Los subcontratos llevan la sigla SUBCONTR
+
+- **Ficha:** `fichas/t4-valorizaciones.md`
+- **Dijo Sebastián:** (observaciones-22, punto 4) «la sigla de los subcontratos es SUBCONTR: «SUBCONTR-2026-0001», con el
+  mismo año y correlativo de hoy (igual que CONTR en el punto 21.1)»; «Las demás siglas no cambian».
+- **Decisión:** el número del subcontrato es `SUBCONTR-AAAA-NNNN`. Los que ya existen se renumeran conservando año y
+  correlativo, el contador de la serie se mueve a la sigla nueva (sigue donde iba) y los textos guardados que citan
+  «SC-AAAA-NNNN» (conceptos de caja) se corrigen. Mien y el buscador muestran el código guardado, así que no cambian
+  aparte. Fichas y diseño v4 citan la sigla nueva.
+- **Alcance:** ficha (toca Mien y el buscador)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.4: los subcontratos llevan la sigla SUBCONTR (MV-196)»

@@ -79,7 +79,7 @@ Valorización con reajuste y amortización. Es el documento que junta casi todos
 |  el subcontratista presenta valorizaciones según su avance, Techquk le amortiza los adelantos
 |  que le dio, le retiene un porcentaje de garantía y al final lo liquida. Cada valorización aprobada
 |  pasa a ejecutado en las partidas del alcance y a cuentas por pagar por el neto.
-|  Subcontrato SC-2026-007 · Obras civiles Norte
+|  Subcontrato SUBCONTR-2026-007 · Obras civiles Norte
 |  En ejecución  |  + Valorización del subcontratista
 |  E.I.R.L.
 |  Alcance por partida  |  Valorizaciones  |  Adelantos  |  Retención  |  Liquidación  |  Documentos

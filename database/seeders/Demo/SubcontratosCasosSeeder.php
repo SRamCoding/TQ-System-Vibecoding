@@ -19,7 +19,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Observaciones 6, punto 12 (ficha t4-valorizaciones): los casos de Subcontratos, junto al SC-2026-0001 del v4 (que
+ * Observaciones 6, punto 12 (ficha t4-valorizaciones): los casos de Subcontratos, junto al SUBCONTR-2026-0001 del v4 (antes SC-2026-0001; MV-196) (que
  * sigue igual: val. 2 por aprobar y, con ella, la alarma «le pagas 75 %, cobraste 41 %»). Uno con saldo por pagar, uno
  * con la alarma sin nada pendiente, uno al 100 % listo para liberar la retención (sin valorizar al cliente) y uno terminado con la retención
  * devuelta. Además, el permiso de «Liberar retención» al rol `desarrollo`. Idempotente: si ya están, no hace nada.

@@ -421,7 +421,7 @@ motivo y revierte los efectos de la última transición; no se repite en cada ta
 |  Los porcentajes suman exactamente 100
 |  Subcontrato  |  AJUSTE SET 2026
 |  Un tipo de compra con alcance, valorizaciones, adelantos, retención y liquidación.
-|  Numeración: SC-AAAA-NNN
+|  Numeración: SUBCONTR-AAAA-NNNN
 |  CAMPOS CLAVE
 |  Campo  |  Nota
 |  Alcance  |  Asignado a partidas de control

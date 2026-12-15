@@ -97,7 +97,7 @@ es exactamente el indicado, la funcionalidad no está terminada.
 |  se aprueban valorizaciones por 500,000.00 en  |  garantía del adelanto no se libera
 |  total
 |  F10  |  Se aprueba la valorización 2 del subcontrato  |  Neto a pagar 21,000.00; ejecutado en las partidas
-|  SC-2026-007 (28,000.00, adelanto 20 %,  |  del alcance +28,000.00; retención acumulada
+|  SUBCONTR-2026-007 (28,000.00, adelanto 20 %,  |  del alcance +28,000.00; retención acumulada
 |  retención 5 %)  |  2,625.00
 |  F10  |  Se arma la liquidación de CONTR-2026-030 con los  |  Saldo a favor 51,020.00; no se puede presentar si
 |  datos del ejemplo  |  hay una valorización en borrador

@@ -18,6 +18,7 @@ pasa a ejecutado en las partidas del alcance.
 
 ## Decisiones de Sebastián
 
+- **MV-196** (ficha; toca Mien y el buscador) · Los subcontratos llevan la sigla SUBCONTR (`SUBCONTR-2026-0001`), con el mismo año y correlativo; los existentes se renumeran.
 - **MV-072** (ficha; la alarma lee Valorizaciones y los avisos tocan Mien) · Subcontratos en tarjetas, con la alarma de pagar de más y la liberación de la retención.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 
@@ -58,7 +59,7 @@ pasa a ejecutado en las partidas del alcance.
 | Registrar adelanto | tipo (directo o materiales), monto sin IGV, % de amortización, fecha | — | adelanto del contrato |
 | Nueva valorización | periodo AAAA-MM, % del periodo por partida, amortización de materiales, retención % | no hay otra en borrador; ninguna partida pasa del 100 % acumulado | borrador con la cuenta completa; base de la fórmula = el mes anterior a la firma |
 | Aprobar valorización | — | borrador | aprobada, por facturar |
-| Nuevo subcontrato | proyecto, subcontratista, objeto, adelanto %, retención %, alcance (partida y monto) | — | `SC-AAAA-NNNN`; cada partida del alcance queda comprometida por su monto |
+| Nuevo subcontrato | proyecto, subcontratista, objeto, adelanto %, retención %, alcance (partida y monto) | — | `SUBCONTR-AAAA-NNNN`; cada partida del alcance queda comprometida por su monto |
 | Valorización del subcontratista | subcontrato, periodo, avance % | el acumulado no pasa de 100 % | por aprobar: monto = total × avance; amortización = monto × adelanto %; retención = monto × retención %; neto = monto − ambas |
 | Aprobar (subcontrato) | — | por aprobar | aprobada; cada partida del alcance, ejecutado += su monto × avance |
 | Liberar retención (v2; acción registrada, permiso `erp.valorizaciones.liberar-retencion`) | fecha de conformidad, nota | 100 % aprobado; retención acumulada por devolver | la retención acumulada queda por pagar al subcontratista (`retencion_liberada`); el subcontrato pasa a «terminado» con su conformidad |
@@ -77,7 +78,7 @@ imputación) y `subcontrato_valorizaciones`. Permisos `erp.valorizaciones.ver` y
 - P8 (CONTR-2026-0001), adelanto directo 100,064.00 al 10 %: val. 1 (jul) avance 94,206.86, K 1.0092, reajuste 866.70,
   amortización 9,420.69, neto 85,652.87; val. 2 (ago) neto 182,095.27; val. 3 (set) neto 191,491.49; val. 4 (oct) en
   borrador, neto 178,095.76.
-- Subcontrato SC-2026-0001 (Obras Civiles Norte E.I.R.L., 70,000.00, adelanto 20 %, retención 5 %): val. 1 (ago, 35 %)
+- Subcontrato SUBCONTR-2026-0001 (Obras Civiles Norte E.I.R.L., 70,000.00, adelanto 20 %, retención 5 %): val. 1 (ago, 35 %)
   24,500.00 − 4,900.00 − 1,225.00 = **18,375.00**, pagada; val. 2 (set, 40 %) 28,000.00 − 5,600.00 − 1,400.00 =
   **21,000.00**, por aprobar; al aprobarla, **retención acumulada 2,625.00** y ejecutado +28,000.00 en el alcance.
 - El ejemplo de la valorización 3 del v4 (CONTR-2026-030, neto 108,776.04) no se reproduce tal cual: su K de 1.0148 no
@@ -113,7 +114,10 @@ imputación) y `subcontrato_valorizaciones`. Permisos `erp.valorizaciones.ver` y
 
 - **v2** (observaciones-6, MV-072): `/subcontratos` pasa de tabla a bandeja + tarjetas con barra apilada, alarma de
   pagar de más, cinco cifras, chips, ficha, panel y avisos en Mien; nueva operación Liberar retención. El acumulado al
-  cliente cuenta también las valorizaciones facturadas. Demo: SC-2026-0001 igual que en el v4 (val. 2 por aprobar,
-  «le pagas 75 %, cobraste 41 %»); SC-2026-0002 con 11,250.00 por pagar; SC-2026-0003 con la alarma (65 % contra
-  30 %); SC-2026-0004 al 100 %, listo para liberar 160.00, sin valorizar al cliente; SC-2026-0005 terminado con
+  cliente cuenta también las valorizaciones facturadas. Demo: SUBCONTR-2026-0001 igual que en el v4 (val. 2 por aprobar,
+  «le pagas 75 %, cobraste 41 %»); SUBCONTR-2026-0002 con 11,250.00 por pagar; SUBCONTR-2026-0003 con la alarma (65 % contra
+  30 %); SUBCONTR-2026-0004 al 100 %, listo para liberar 160.00, sin valorizar al cliente; SUBCONTR-2026-0005 terminado con
   2,250.00 devueltos.
+- **v2 · MV-196** (observaciones-22, punto 4): la sigla de los subcontratos pasa de SC a SUBCONTR. Los existentes se
+  renumeran conservando año y correlativo (SC-2026-0003 → SUBCONTR-2026-0003), el contador de la serie sigue donde iba y
+  los conceptos de caja que citen un subcontrato se corrigen. Las demás siglas no cambian.
