@@ -2,10 +2,13 @@
     Observación 22.3 (MV-195): el campo «Ícono» de una línea (lienzo contratos-cintas/Editar.dc.html). Se suelta o se
     elige un SVG; se lee en el navegador (sin subirlo aparte) y su texto queda en el formulario, así la vista previa
     cambia al instante. Solo SVG y hasta 100 KB (el servicio lo vuelve a revisar al guardar). Reemplazar y quitar.
+    Observación 23.5 (MV-204): lo usan también las categorías de herramienta, con sus propias frases (`viewData`).
 --}}
 @php
     $ruta = $getStatePath();
     $base = \Illuminate\Support\Str::beforeLast($ruta, '.');
+    $avisoColor ??= 'El archivo trae colores: se mostrará entero en el turquesa del recuadro.';
+    $notaSinIcono ??= 'Sin ícono, la línea usa el genérico de contrato.';
 @endphp
 <x-dynamic-component :component="$getFieldWrapperView()" :field="$field">
     <div
@@ -68,7 +71,7 @@
             <x-filament::button size="sm" color="gray" x-on:click="$refs.archivo.click()">Reemplazar</x-filament::button>
             <x-filament::button size="sm" color="danger" outlined x-on:click="svg = null; archivo = null; detalle = null">Quitar</x-filament::button>
         </div>
-        <p class="tq-ls-aviso" x-show="conColor" x-cloak>El archivo trae colores: se mostrará entero en el turquesa del recuadro.</p>
-        <p class="tq-ls-soltar-nota" x-show="! svg" x-cloak style="margin-top: 8px">Sin ícono, la línea usa el genérico de contrato.</p>
+        <p class="tq-ls-aviso" x-show="conColor" x-cloak>{{ $avisoColor }}</p>
+        <p class="tq-ls-soltar-nota" x-show="! svg" x-cloak style="margin-top: 8px">{{ $notaSinIcono }}</p>
     </div>
 </x-dynamic-component>

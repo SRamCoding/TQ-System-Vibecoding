@@ -39,7 +39,7 @@ final class ComprasServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class, Filament\Pages\PlanCompras::class, Filament\Pages\AcuerdosPrecio::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class, Filament\Pages\CategoriasHerramienta::class, Filament\Pages\PlanCompras::class, Filament\Pages\AcuerdosPrecio::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
     }
 
     public function boot(): void

@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v3, décima tanda; la v1 quedó aprobada)
-- **Versión:** v3
+- **Estado:** en curso (v4, vigésima tercera tanda; la v1 quedó aprobada)
+- **Versión:** v4
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -29,6 +29,8 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   almacenes de obra, devolución de obra y al proveedor, venta de material; nunca ingreso sin orden; permiso por movimiento.
 - **MV-109** (cruza módulos) · Abastecer: ofertas por enlace único, último precio con alerta del 10 %, calificación de
   proveedores, entregas atrasadas (aviso 2 días antes), juntar obras, reposición automática, plan de compras y acuerdos de precio.
+- **MV-204** (ficha) · Categorías de herramienta: una lista nueva en Directorio y catálogos › Listas, como Líneas de
+  solución, con su ícono SVG subido (mismo campo y comportamiento de MV-195), en lugar de la lista fija del código.
 
 ## Pantallas y navegación
 
@@ -96,6 +98,15 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   usado N veces, comprado con el acuerdo, «Terminar»; «Nuevo acuerdo» (proveedor, ítem, precio, desde, hasta, nota).
 - **Ficha del proyecto → Más → «Plan de compras».**
 - **Mien (globo):** Entregas (atrasadas y por vencer), Reposición automática (por enviar), Acuerdos de precio (vencen en un mes).
+- **Directorio y catálogos › Listas › Categorías de herramienta** (MV-204, tras Líneas de solución): igual que Líneas
+  de solución. Chips «Activas · N», «Desactivadas · N», «Todas · N» y «Nueva categoría»; una tarjeta por categoría con su
+  ícono en el recuadro turquesa (sin ícono: un recuadro punteado «sin ícono»), el nombre y «N herramientas» («Sin
+  herramientas todavía»; «· sin ícono» si no tiene); las desactivadas atenuadas. Al presionar una tarjeta, ventana al
+  centro: nombre (1 a 80, sin repetir sin importar tildes ni mayúsculas), «Activa» y el campo «Ícono» de Líneas de
+  solución (soltar o elegir un SVG, hasta 100 KB, reemplazar, quitar, aviso ámbar si trae colores: se verá entero en el
+  turquesa); a la derecha, la vista previa al instante: la tarjeta de una herramienta sin foto (ícono en su recuadro al
+  lado del nombre, o solo el nombre, más grande) y el renglón del filtro. Permisos: ver `catalogos.ver`, editar
+  `catalogos.editar` (los de Listas). Desactivar no cambia las herramientas que ya la tienen: solo deja de ofrecerse.
 
 ## Operaciones
 
@@ -132,6 +143,11 @@ salida, reserva), `requerimientos` y `requerimiento_lineas`, `cuadros_comparativ
 `cuadro_precios`, `ordenes` y `orden_lineas`, `recepciones` y `recepcion_lineas`. Los montos de cada línea están en
 `imputaciones` (origen: la línea de la orden o la del requerimiento despachado). Permisos `erp.compras.ver`,
 `.requerir`, `.aprobar` y `.comprar`.
+
+Categorías de herramienta (MV-204): tabla `categorias_herramienta` (código único, nombre, activa, texto del SVG del
+ícono, nombre del archivo, subido el, versión). `herramientas.categoria_id` reemplaza a `herramientas.tipo`: al migrar,
+eléctrica → Eléctricas, altura → Trabajo en altura, vehículo → Vehículos, medición → Medición y prueba, manual →
+Manuales. La demo suma Fibra óptica y pone íconos de trazo a todas menos Manuales (el caso «solo nombre»).
 
 ## Reglas y números
 
@@ -212,6 +228,8 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - (MV-109) Cronograma del plan = «inicio previsto» por partida que se anota en el plan; si no hay, el inicio del proyecto.
 - (MV-109) El acuerdo de precio manda sobre el precio ofertado al adjudicar.
 - (MV-109) Demo: las órdenes históricas de «saldo de compra» y las vencidas hace más de 60 días quedan sin fecha pactada.
+- (MV-204) Las categorías no tienen una «Otra» del sistema; ninguna se borra (solo se desactiva). Los nombres de la
+  lista de antes pasaron en plural («Eléctricas», «Manuales», «Medición y prueba», como en el lienzo).
 
 ## Atajos tomados
 
@@ -229,6 +247,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   Órdenes calcula por fila.
 - (MV-109) `partidas_control.inicio_previsto` se agregó desde la migración de Compras.
 - (MV-109) Los proveedores para pedir ofertas son los que tienen rol de proveedor o ya tienen órdenes u ofertas.
+- (MV-204) El SVG de la categoría se guarda como texto sin sanear (como en Líneas de solución) y se valida con el mismo
+  método del servicio de líneas; la pantalla de Listas vive en el módulo de Compras pero cuelga del grupo «Listas» del
+  núcleo.
 
 ## Dónde está en el código
 
@@ -241,6 +262,10 @@ páginas `PlanCompras` y `AcuerdosPrecio`, pestaña `CalificacionDeFicha`, vista
 la ruta pública `oferta/{token}` en `routes/web.php`; demo en `AbastecerCasosSeeder`.
 
 ## Cambios desde la versión anterior
+
+- **v4** (vigésima tercera tanda):
+  - **Categorías de herramienta (MV-204):** la lista fija de tipos sale del código; nueva lista en Directorio y
+    catálogos › Listas con ícono SVG; `herramientas.tipo` pasa a `categoria_id` (ver Pantallas y Datos).
 
 - **v3** (décima tanda, MV-108): el Almacén deja de ser una página de Compras y pasa a su módulo
   `app/Modules/Erp/Almacen` con kardex, series, conteos, kits, almacenes de obra, transferencias, devoluciones y venta

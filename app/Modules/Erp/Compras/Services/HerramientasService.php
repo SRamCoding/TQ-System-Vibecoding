@@ -16,16 +16,17 @@ use RuntimeException;
  */
 final class HerramientasService
 {
-    public function registrar(string $nombre, string $tipo, ?string $marcaModelo, ?string $serie): Herramienta
+    /** Una herramienta nueva entra al almacén. Su categoría, de la lista de categorías (MV-204). */
+    public function registrar(string $nombre, int $categoriaId, ?string $marcaModelo, ?string $serie): Herramienta
     {
-        if (! isset(Herramienta::TIPOS[$tipo])) {
-            throw new RuntimeException('Elige el tipo de herramienta.');
+        if (! DB::table('categorias_herramienta')->where('id', $categoriaId)->exists()) {
+            throw new RuntimeException('Elige la categoría de la herramienta.');
         }
 
-        return DB::transaction(function () use ($nombre, $tipo, $marcaModelo, $serie): Herramienta {
+        return DB::transaction(function () use ($nombre, $categoriaId, $marcaModelo, $serie): Herramienta {
             $n = (int) Herramienta::query()->count() + 1;
 
-            return Herramienta::query()->create(['codigo' => sprintf('HER-%03d', $n), 'nombre' => trim($nombre), 'tipo' => $tipo, 'marca_modelo' => $marcaModelo, 'serie' => $serie]);
+            return Herramienta::query()->create(['codigo' => sprintf('HER-%03d', $n), 'nombre' => trim($nombre), 'categoria_id' => $categoriaId, 'marca_modelo' => $marcaModelo, 'serie' => $serie]);
         });
     }
 

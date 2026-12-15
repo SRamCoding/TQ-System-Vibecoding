@@ -2704,3 +2704,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (toca Presupuestos por lo comprometido en las partidas)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.5: subcontratos: corregir, adenda, anular y culminar (MV-197)»
+
+### MV-204 · 2026-12-15 · Categorías de herramienta: una lista nueva con su ícono SVG
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-23, punto 5) «La categoría es una lista nueva»; «Va en Listas, como Líneas de
+  solución»; «que se pueda subir SVG para los iconos»; «sí, obvio la 1» (subir el SVG, no una galería fija).
+- **Decisión:** la categoría de una herramienta deja de ser la lista fija del código (eléctrica, trabajo en altura,
+  vehículo, medición, manual) y pasa a Directorio y catálogos › Listas › Categorías de herramienta, con la misma
+  pantalla que Líneas de solución: tarjetas con el ícono en el recuadro turquesa y cuántas herramientas tiene, chips
+  Activas · Desactivadas · Todas, «Nueva categoría» y la ventana al centro para editarla. El ícono se sube como SVG con
+  el mismo campo de MV-195 (hasta 100 KB, máscara en un solo color, vista previa al instante, aviso si trae colores);
+  la vista previa muestra la tarjeta de una herramienta sin foto. Las herramientas existentes pasaron de su tipo a la
+  categoría equivalente en la migración. Demo: Eléctricas, Trabajo en altura, Vehículos, Medición y prueba, Fibra óptica
+  (con ícono) y Manuales (sin ícono, para ver el caso «solo nombre»).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.5: categorías de herramienta como lista con su ícono SVG (MV-204)»

@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Compras\Filament\Pages;
 
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Models\Herramienta;
+use App\Modules\Erp\Compras\Services\CategoriasHerramientaService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\HerramientasService;
 use App\Modules\Nucleo\Models\User;
@@ -71,12 +72,13 @@ final class Herramientas extends Page implements HasTable
             ->query(fn (): Builder => Herramienta::query()
                 ->leftJoin('proyectos', 'proyectos.id', '=', 'herramientas.proyecto_id')
                 ->leftJoin('colaboradores', 'colaboradores.id', '=', 'herramientas.colaborador_id')
-                ->select('herramientas.*', 'proyectos.codigo as proyecto_codigo', 'proyectos.nombre as proyecto_nombre', 'colaboradores.nombres as quien'))
+                ->leftJoin('categorias_herramienta', 'categorias_herramienta.id', '=', 'herramientas.categoria_id')
+                ->select('herramientas.*', 'categorias_herramienta.nombre as categoria', 'proyectos.codigo as proyecto_codigo', 'proyectos.nombre as proyecto_nombre', 'colaboradores.nombres as quien'))
             ->defaultSort(fn (Builder $query): Builder => $query->orderByRaw("herramientas.estado <> 'en_obra'")->orderBy('herramientas.debe_volver')->orderBy('herramientas.codigo'))
             ->columns([
                 TextColumn::make('codigo')->label('Código')->fontFamily('mono')->searchable(['herramientas.codigo']),
                 TextColumn::make('nombre')->label('Herramienta')->searchable(['herramientas.nombre'])->wrap()
-                    ->description(fn (Herramienta $record): string => Herramienta::TIPOS[$record->tipo].($record->marca_modelo ? ' · '.$record->marca_modelo : '').($record->serie ? ' · serie '.$record->serie : '')),
+                    ->description(fn (Herramienta $record): string => ($record->getAttribute('categoria') ?? '—').($record->marca_modelo ? ' · '.$record->marca_modelo : '').($record->serie ? ' · serie '.$record->serie : '')),
                 TextColumn::make('donde')->label('Dónde está')->state(fn (Herramienta $record): string => $record->estado === 'en_obra' ? (string) $record->getAttribute('proyecto_codigo') : Herramienta::ESTADOS[$record->estado])
                     ->description(fn (Herramienta $record): ?string => $record->estado === 'en_obra' ? $record->getAttribute('proyecto_nombre') : null)->wrap(),
                 TextColumn::make('quien')->label('Quién la tiene')->placeholder('—'),
@@ -90,7 +92,7 @@ final class Herramientas extends Page implements HasTable
             ])
             ->filters([
                 SelectFilter::make('estado')->label('Estado')->options(Herramienta::ESTADOS),
-                SelectFilter::make('tipo')->label('Tipo')->options(Herramienta::TIPOS),
+                SelectFilter::make('categoria_id')->label('Categoría')->options(fn (): array => app(CategoriasHerramientaService::class)->opciones()),
             ])
             ->recordActions([
                 Action::make('enviar')->label('Enviar a obra')->button()->color('info')
@@ -124,11 +126,11 @@ final class Herramientas extends Page implements HasTable
             Action::make('nueva')->label('Nueva herramienta')->icon('heroicon-o-plus')->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR))
                 ->schema([
                     TextInput::make('nombre')->label('Nombre')->required()->maxLength(150)->placeholder('Taladro percutor'),
-                    Select::make('tipo')->label('Tipo')->required()->options(Herramienta::TIPOS),
+                    Select::make('categoria')->label('Categoría')->required()->options(fn (): array => app(CategoriasHerramientaService::class)->opciones()),
                     TextInput::make('marca')->label('Marca y modelo')->maxLength(120),
                     TextInput::make('serie')->label('Serie o placa')->maxLength(60),
                 ])
-                ->action(fn (array $data) => $this->hacer(fn () => app(HerramientasService::class)->registrar($data['nombre'], $data['tipo'], $data['marca'] ?? null, $data['serie'] ?? null), 'Herramienta registrada en el almacén.')),
+                ->action(fn (array $data) => $this->hacer(fn () => app(HerramientasService::class)->registrar($data['nombre'], (int) $data['categoria'], $data['marca'] ?? null, $data['serie'] ?? null), 'Herramienta registrada en el almacén.')),
         ];
     }
 
