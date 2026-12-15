@@ -160,7 +160,7 @@ Se quiere:
 
 Alcance: ficha (`t1-campanias.md`).
 
-## 7. Herramientas: portada de tarjetas con filtros a la izquierda
+## 4. Herramientas: portada de tarjetas con filtros a la izquierda
 
 Los puntos 4 a 7 salieron de una conversación de diseño en claude.ai (2026-12-15). Lienzos aprobados («me gustan»): `docs/vibe/pedidos/lienzos/abastecer-herramientas-ordenes/` (`Herramientas.dc.html`, `OrdenesCompra.dc.html`, `OrdenFicha.dc.html`; datos inventados). Ficha: `t3-compras`. Lo marcado **por confirmar** se pregunta antes de construir (una pregunta, con la recomendada).
 
@@ -209,7 +209,7 @@ hacerse».
    recibido en ninguna línea; una aprobación más liviana cuando solo cambia la fecha de entrega; avisar al proveedor
    con la versión aprobada.
 
-## 4. Órdenes de compra: el mismo concepto visual de cotizaciones y presupuestos
+## 7. Órdenes de compra: el mismo concepto visual de cotizaciones y presupuestos
 
 «Sobre el concepto visual también me refería el mismo.» Ver los lienzos:
 
