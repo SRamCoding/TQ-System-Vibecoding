@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campañas · vista Canales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#18181b}
+</style>
+</helmet>
+<div style="min-height: 800px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; padding: 0 24px 48px; box-sizing: border-box">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+<dc-import name="Cabecera" vista="canales" periodo="trimestre" hint-size="100%,170px"></dc-import>
+
+<div style="display: flex; align-items: center; gap: 10px; background: rgba(34,211,238,.06); border-radius: 12px; padding: 10px 14px; font-size: 12px; color: #a5f3fc">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #22d3ee"></span>
+<span>Este mes todavía no entró nadie por ningún canal, así que se muestra el trimestre.</span>
+<span style="flex: 1"></span>
+<button style="all: unset; cursor: pointer; color: #5ee6ff; font-weight: 600">Ver solo este mes</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{cifras}}" as="c" hint-placeholder-count="4">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; padding: 16px 18px"><span style="display: block; font-size: 12px; color: #a1a1aa">{{c.t}}</span><span style="display: block; font-size: 22px; font-weight: 600; margin-top: 6px; color: {{c.color}}">{{c.v}}</span><span style="display: block; font-size: 11px; color: #a1a1aa; margin-top: 3px">{{c.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="background: #232327; border-radius: 16px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 200px minmax(0, 1fr) 110px 120px 110px; gap: 16px; padding: 12px 20px; font-size: 11px; color: #a1a1aa; border-bottom: 1px solid #303036">
+<span>Canal</span><span>Contactos → calificados → ganados</span><span style="text-align: right">Ganado</span><span style="text-align: right">Gastado · por contacto</span><span style="text-align: right">Retorno</span>
+</div>
+<sc-for list="{{canales}}" as="k" hint-placeholder-count="6">
+<button style="all: unset; cursor: pointer; display: grid; grid-template-columns: 200px minmax(0, 1fr) 110px 120px 110px; gap: 16px; align-items: center; padding: 14px 20px; width: 100%; box-sizing: border-box; border-bottom: 1px solid #2c2c31">
+<span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 32px; height: 32px; border-radius: 9px; background: {{k.color}}; color: #0b0b0d; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{k.ini}}</span><span><span style="display: block; font-size: 13px; font-weight: 600">{{k.nombre}}</span><span style="display: block; font-size: 11px; color: #a1a1aa">{{k.nota}}</span></span></span>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="position: relative; display: block; height: 12px; border-radius: 6px; background: #1d1d21">
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{k.wLeads}}; border-radius: 6px; background: #1f4b54"></span>
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{k.wCalif}}; border-radius: 6px; background: #1d8ba0"></span>
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{k.wGan}}; border-radius: 6px; background: #5ee6ff"></span>
+</span>
+<span style="font-size: 11px; color: #a1a1aa"><b style="color: #f4f4f5">{{k.leads}}</b> contactos → <b style="color: #f4f4f5">{{k.calif}}</b> calificados → <b style="color: {{k.ganColor}}">{{k.ganados}}</b> ganados</span>
+</span>
+<span style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{k.ganado}}</span>
+<span style="text-align: right; font-size: 11px; color: #a1a1aa"><span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #f4f4f5">{{k.gasto}}</span>{{k.porContacto}}</span>
+<span style="text-align: right"><span style="display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; color: {{k.rColor}}; background: {{k.rFondo}}">{{k.retorno}}</span></span>
+</button>
+</sc-for>
+<div style="padding: 12px 20px; font-size: 12px; color: #a1a1aa">Sin contactos en el trimestre: Correo masivo · Página de licitaciones</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const max = 42;
+    const w = (n) => Math.round((n / max) * 100) + '%';
+    const r = (t, tono) => tono === 'v' ? { retorno: t, rColor: '#4ade80', rFondo: 'rgba(74,222,128,.1)' } : tono === 'c' ? { retorno: t, rColor: '#ff8a7a', rFondo: 'rgba(255,138,122,.1)' } : { retorno: t, rColor: '#a1a1aa', rFondo: '#1d1d21' };
+    const k = (nombre, ini, color, nota, leads, calif, ganados, ganado, gasto, porContacto, ret) => ({ nombre, ini, color, nota, leads, calif, ganados, ganado, gasto, porContacto, wLeads: w(leads), wCalif: w(calif), wGan: w(ganados), ganColor: ganados > 0 ? '#5ee6ff' : '#a1a1aa', ...ret });
+    return {
+      cifras: [
+        { t: 'Contactos del trimestre', v: '104', n: 'por 6 canales', color: '#f4f4f5' },
+        { t: 'Calificados', v: '23', n: '22 % de los contactos', color: '#f4f4f5' },
+        { t: 'El que trae más', v: 'Facebook', n: '42 contactos · 0 ganados', color: '#f4f4f5' },
+        { t: 'El que rinde más', v: 'Página web', n: '18.2× de retorno', color: '#4ade80' }
+      ],
+      canales: [
+        k('Facebook', 'f', '#93c5fd', 'anuncios', 42, 5, 0, 'S/ 0.00', 'S/ 1,200.00', 'S/ 28.57 por contacto', r('0×', 'c')),
+        k('Página web', 'W', '#5ee6ff', 'formulario de contacto', 24, 8, 2, 'S/ 31,200.00', 'S/ 600.00', 'S/ 25.00 por contacto', r('18.2×', 'v')),
+        k('Ferias', 'F', '#fcd34d', 'Expo Seguridad Norte', 15, 3, 1, 'S/ 48,600.00', 'S/ 1,800.00', 'S/ 120.00 por contacto', r('9.1×', 'v')),
+        k('Referidos', 'R', '#86efac', 'clientes que recomiendan', 9, 4, 2, 'S/ 38,300.00', 'S/ 1,350.00', 'S/ 150.00 por contacto', r('4.2×', 'v')),
+        k('Instagram', 'I', '#f9a8d4', 'publicaciones', 8, 1, 0, 'S/ 0.00', 'S/ 300.00', 'S/ 37.50 por contacto', r('0×', 'c')),
+        k('WhatsApp', 'W', '#6ee7b7', 'mensajes directos', 6, 2, 0, 'S/ 0.00', 'S/ 0.00', 'sin gasto', r('sin gasto', 'g'))
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

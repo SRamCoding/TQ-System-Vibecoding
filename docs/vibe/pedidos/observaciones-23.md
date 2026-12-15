@@ -117,3 +117,45 @@ Datos de demo que deben verse: una campaña con buen retorno y contactos sin ate
 una sin gasto.
 
 Alcance: ficha (`t1-campanias.md`). Mismo estilo en la cifra de arriba si aplica; Canales no cambia en este punto.
+
+## 3. La pestaña Campañas completa: periodo común, Canales que nunca queda vacía y Volver a vender con sus clientes
+
+Lienzo: `lienzos/campanias-tarjetas/` (`Campanias.dc.html`, `Canales.dc.html`, `Volver.dc.html`; cabecera común
+`Cabecera.dc.html`).
+
+Hoy: en la vista Canales Sebastián «no ve nada». Probable causa (verificarla): Canales arranca en «Este mes» y en el mes
+en curso la demo no tiene contactos; la pantalla queda vacía sin decir por qué. Las vistas usan periodos distintos
+(Campañas, cifras del año; Canales, su propio selector).
+
+Se quiere:
+1. **Cabecera común de las tres vistas:** el cambio de vista «Campañas · N · Canales · N · Volver a vender · N» (control
+   segmentado, con su cantidad), **un solo selector de periodo «Este mes · Trimestre · Año» que vale para las tres** (por
+   defecto Trimestre; queda en la dirección) y «+ Nueva campaña».
+2. **Vista Campañas:** cinco cifras del periodo (invertido contra presupuestado, contactos y costo por contacto,
+   oportunidades y % de los contactos, ganado y en cuántos proyectos, retorno con lo esperado) y las tarjetas del punto
+   2 en dos columnas, paginadas (MV-191). Una campaña planificada sin gasto muestra «sin gasto · todavía no empieza» y
+   su presupuesto y fecha de inicio.
+3. **Vista Canales, en lista para comparar (no tarjetas):**
+   - Arriba, cuatro cifras: contactos del periodo y por cuántos canales, calificados y %, el canal que trae más
+     (con cuántos ganó) y el que rinde más (con su retorno, en verde).
+   - Una fila por canal con contactos en el periodo: ícono y nombre del canal (con una nota: anuncios, formulario,
+     la feria…); una barra en capas que se llena contactos → calificados → ganados (tres tonos de turquesa, el más
+     claro adelante) con el texto «42 contactos → 5 calificados → 0 ganados»; lo ganado; lo gastado y el costo por
+     contacto; y el retorno en pastilla verde (1× o más), coral (menos) o gris «sin gasto». Orden por defecto: más
+     contactos primero (el selector de orden de hoy se mantiene). Clic en una fila: lo de hoy (Mis oportunidades
+     filtrado por ese canal).
+   - Al pie, en una línea gris: «Sin contactos en el trimestre: Correo masivo · …».
+   - **Nunca queda vacía:** si el periodo elegido no tiene ningún contacto, se muestra el siguiente más amplio que sí
+     tenga (mes → trimestre → año) con una franja turquesa arriba: «Este mes todavía no entró nadie por ningún canal,
+     así que se muestra el trimestre» y el enlace «Ver solo este mes» (que muestra el vacío con ese mismo texto).
+4. **Vista Volver a vender:** tres tarjetas (Garantía por vencer en 90 días → ofrecer mantenimiento preventivo;
+   Instalado hace 3 años o más → ofrecer renovación; Solo nos compraron de una línea → ofrecer otra), cada una con: lo
+   que se ofrece en mayúsculas chicas, el título, un recuadro con la cantidad de clientes en grande y «podrían ser
+   S/ …» (estimado de hoy), los tres primeros clientes con su motivo («CCTV · garantía vence el 28/01/2027», «Solo
+   Software · ofrecer Videovigilancia») y su monto estimado, «Ver los N ›» (lista en ventana al medio) y el botón
+   «Crear campaña con estos» (crea la campaña a clientes con ellos, como hoy).
+5. Datos de demo que deben verse: contactos en el trimestre en al menos seis canales (uno que trae muchos y no gana,
+   otro que trae pocos y rinde mucho, uno sin gasto) y ninguno en el mes en curso para que se vea la franja; una
+   campaña planificada; clientes en los tres grupos de Volver a vender.
+
+Alcance: ficha (`t1-campanias.md`).

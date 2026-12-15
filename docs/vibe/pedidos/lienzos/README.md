@@ -76,3 +76,4 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 | Observación | Carpeta | Archivo que manda |
 |---|---|---|
 | 23.2 Tarjetas de Campañas: el veredicto arriba | `campanias-tarjetas/` | `Main.dc.html`, la columna «A · El veredicto arriba» (elegida); B y C descartadas |
+| 23.3 La pestaña Campañas completa | `campanias-tarjetas/` | `Campanias.dc.html` (vista Campañas), `Canales.dc.html` (vista Canales), `Volver.dc.html` (vista Volver a vender); `Cabecera.dc.html` es la cabecera común |

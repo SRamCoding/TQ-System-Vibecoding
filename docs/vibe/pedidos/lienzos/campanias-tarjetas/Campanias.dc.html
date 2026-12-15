@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campañas · vista Campañas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#18181b}
+</style>
+</helmet>
+<div style="min-height: 1010px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; padding: 0 24px 48px; box-sizing: border-box">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+<dc-import name="Cabecera" vista="campanias" periodo="trimestre" hint-size="100%,170px"></dc-import>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{cifras}}" as="c" hint-placeholder-count="5">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; padding: 16px 18px"><span style="display: block; font-size: 12px; color: #a1a1aa">{{c.t}}</span><span style="display: block; font-size: 22px; font-weight: 600; margin-top: 6px; color: {{c.color}}; white-space: nowrap">{{c.v}}</span><span style="display: block; font-size: 11px; color: #a1a1aa; margin-top: 3px">{{c.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="4">
+<div style="position: relative; background: #232327; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+<div><div style="font-size: 15px; font-weight: 600">{{c.nombre}}</div><div style="font-size: 11px; color: #a1a1aa; margin-top: 2px">{{c.tipo}} · {{c.fechas}}</div></div>
+<span style="display: flex; gap: 6px; align-items: center"><span style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{c.estadoFondo}}; color: {{c.estadoColor}}">{{c.estado}}</span><button aria-label="Más acciones" style="all: unset; cursor: pointer; width: 28px; height: 24px; border-radius: 6px; text-align: center; color: #a1a1aa; background: #2c2c31">⋯</button></span>
+</div>
+<div style="border-radius: 12px; padding: 12px 14px; background: {{c.vFondo}}">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 30px; font-weight: 700; color: {{c.vColor}}">{{c.retorno}}</span><span style="font-size: 12px; color: {{c.vColor}}">{{c.frase}}</span></div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 3px">{{c.esperado}}</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+<a href="#" style="width: 100%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; color: #f4f4f5; text-decoration: none; background: #1f4b54; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%)"><b>{{c.contactos}}</b> contactos · {{c.nuevos}} nuevos</a>
+<a href="#" style="width: 84%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; color: #f4f4f5; text-decoration: none; background: #1d6474; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%)"><b>{{c.ops}}</b> oportunidades</a>
+<a href="#" style="width: 66%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; text-decoration: none; background: {{c.ganFondo}}; color: {{c.ganColor}}; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%)"><b>{{c.ganadas}}</b> ganadas</a>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; padding-top: 10px; border-top: 1px solid #303036">
+<span>Invertido <b style="color: {{c.gastoColor}}">{{c.gasto}}</b> de {{c.presupuesto}}</span>
+<span>Ganado <b style="color: #f4f4f5">{{c.ganado}}</b></span>
+</div>
+<sc-if value="{{c.sinAtender}}" hint-placeholder-val="{{false}}"><div style="font-size: 11px; color: #f2c25b">● {{c.sinAtenderTxt}}</div></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa"><span>Mostrando 1–4 de 6 campañas</span><span>‹ Anterior · <span style="background: #0e7490; color: #fff; padding: 2px 8px; border-radius: 6px">1</span> · 2 · Siguiente ›</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const verde = { vColor: '#4ade80', vFondo: 'rgba(74,222,128,.08)' }, coral = { vColor: '#ff8a7a', vFondo: 'rgba(255,138,122,.08)' }, gris = { vColor: '#a1a1aa', vFondo: '#1d1d21' };
+    const gan = (n) => n > 0 ? { ganFondo: '#22d3ee', ganColor: '#0b2a30' } : { ganFondo: '#3f3f46', ganColor: '#d4d4d8' };
+    return {
+      cifras: [
+        { t: 'Invertido', v: 'S/ 4,350.00', n: 'de S/ 7,500.00 presupuestado', color: '#f4f4f5' },
+        { t: 'Contactos', v: '81', n: 'S/ 53.70 por contacto', color: '#f4f4f5' },
+        { t: 'Oportunidades', v: '12', n: '15 % de los contactos', color: '#f4f4f5' },
+        { t: 'Ganado', v: 'S/ 86,900.00', n: 'en 3 proyectos', color: '#f4f4f5' },
+        { t: 'Retorno', v: '6.4×', n: '+ 1.8× esperado', color: '#4ade80' }
+      ],
+      camps: [
+        { nombre: 'Expo Seguridad Norte', tipo: 'Feria', fechas: '10 al 12 de octubre', estado: 'Terminada', estadoFondo: '#27272a', estadoColor: '#d4d4d8', retorno: '9.1×', frase: 'por cada S/ 1, volvieron S/ 9.10 de ganancia', esperado: '+ 2.3× esperado de las 2 oportunidades que siguen abiertas', ...verde, contactos: '15', nuevos: '11', ops: '3', ganadas: '1', ...gan(1), gasto: 'S/ 1,800.00', presupuesto: 'S/ 2,500.00', gastoColor: '#f4f4f5', ganado: 'S/ 48,600.00', sinAtender: true, sinAtenderTxt: '2 contactos sin atender hace 3 días' },
+        { nombre: 'Clientes que nos recomiendan', tipo: 'Referidos', fechas: 'todo el año', estado: 'En curso', estadoFondo: '#14532d', estadoColor: '#86efac', retorno: '4.2×', frase: 'por cada S/ 1, volvieron S/ 4.20 de ganancia', esperado: '+ 0.9× esperado de 3 oportunidades abiertas', ...verde, contactos: '9', nuevos: '7', ops: '4', ganadas: '2', ...gan(2), gasto: 'S/ 1,350.00', presupuesto: 'S/ 2,000.00', gastoColor: '#f4f4f5', ganado: 'S/ 38,300.00', sinAtender: false, sinAtenderTxt: '' },
+        { nombre: 'Anuncios en Facebook · cámaras para negocios', tipo: 'Redes', fechas: 'noviembre', estado: 'En curso', estadoFondo: '#14532d', estadoColor: '#86efac', retorno: '0×', frase: 'todavía no vuelve nada de lo invertido', esperado: '+ 0.6× esperado de las 5 oportunidades abiertas', ...coral, contactos: '42', nuevos: '38', ops: '5', ganadas: '0', ...gan(0), gasto: 'S/ 1,200.00', presupuesto: 'S/ 1,000.00', gastoColor: '#ff8a7a', ganado: 'S/ 0.00', sinAtender: true, sinAtenderTxt: '6 contactos sin atender hace 3 días' },
+        { nombre: 'Boletín para municipios', tipo: 'Correo masivo', fechas: 'enero', estado: 'Planificada', estadoFondo: '#1e3a5f', estadoColor: '#bfdbfe', retorno: 'sin gasto', frase: 'todavía no empieza', esperado: 'Presupuesto S/ 2,000.00 · empieza el 12/01', ...gris, contactos: '0', nuevos: '0', ops: '0', ganadas: '0', ...gan(0), gasto: 'S/ 0.00', presupuesto: 'S/ 2,000.00', gastoColor: '#f4f4f5', ganado: 'S/ 0.00', sinAtender: false, sinAtenderTxt: '' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
