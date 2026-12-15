@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v41 (Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v42 (pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,11 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-198** (cruza módulos) · En cualquier pantalla de un proceso, deslizar dos dedos de lado en el pad pasa al
+  submódulo vecino de la barra de cajas: dedos a la derecha, el de la derecha; a la izquierda, el de la izquierda; en
+  círculo (del último vuelve al primero y del primero va al último). Hace lo mismo que presionar la caja y el contenido
+  entra desde el lado hacia el que se va. Un cambio por gesto; el «atrás / adelante» del navegador por gesto se
+  desactiva en esas pantallas.
 - **MV-192** (ficha) · Reglas del negocio en una sola vista centrada, sin el menú de la izquierda: aviso chico solo si
   falta fijar algo del año (presupuesto de la empresa, metas) con enlace a su caja; buscador; chips por tema y, solo
   para quien administra el sistema, «Ver como tabla»; cada regla en su tarjeta con la frase grande, lo que afecta hoy y
@@ -88,6 +93,13 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Gesto entre submódulos** (v42, MV-198): en toda pantalla con la barra de cajas de un proceso, un deslizamiento
+  horizontal con dos dedos en el pad (o la rueda horizontal del mouse) pasa a la caja vecina en el orden en que se ven
+  (el que la persona eligió), en círculo. Es la misma navegación que presionar la caja: sin recargar, la caja marcada
+  se desliza, cambia la dirección y «atrás» vuelve. El contenido sale hacia un lado y entra desde el otro. No se
+  dispara si el gesto empieza sobre algo que se desplaza de lado (tabla ancha, carrusel, gráfico), dentro de un campo
+  de texto, ni con una ventana al centro o un panel abiertos; tampoco con Ctrl (zoom). En esas pantallas el navegador
+  no usa el gesto para «atrás / adelante»; el botón «atrás» y Alt + ← siguen funcionando.
 - **Inicio** `/` (v2, MV-032): centrados, la **ventana** del saludo, el **saludo** grande, la **frase** y la
   **estrella de Mien**; debajo, las
   franjas con su título y su frase, repartidas en dos columnas desde 1024 px de ancho; en pantallas más chicas, una
@@ -355,6 +367,11 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Reglas y números
 
+- **Gesto entre submódulos** (v42, MV-198): umbral de 120 px horizontales acumulados en el gesto; solo si lo
+  horizontal es más del doble de lo vertical; un gesto termina cuando el pad deja de enviar movimiento 220 ms (un solo
+  cambio por gesto); la salida dura 140 ms y la entrada 250 ms, deslizándose 64 px; sin animación si la persona pidió
+  menos movimiento.
+
 - **Colores del ambiente** (v33, MV-094): corregidas la Línea de tiempo (tramos de etapa, leyenda, acento, coral, dorado, «Hoy»), el Embudo (franjas, «Por calificar», Ganadas y Perdidas), Mis oportunidades (fondo de las tarjetas y el plazo en coral), Convocatorias del SEACE (interruptor, avatares y sus colores de estado), la postulación, Campañas, la agenda, Tareo, Subcontratos, Contratos y Personal asignado: sus colores de estado pasan por el toque leve del tinte y sus superficies por `--tq-superficie`. Comprobado a las 9:04 (tinte 13 %): el tramo de la Línea de tiempo ya sale mezclado.
 
 - **Entre pestañas** (v32, MV-093): al cambiar algo de la persona, la pestaña avisa a las demás por `BroadcastChannel('tq-persona')` (respaldo: el evento `storage`) y cada una lo aplica con el evento que ya existe: el tema y las clases de «Mis preferencias» con `tq-apariencia` (sin volver a guardarlos), el orden de cajas deslizándolas (`tq-remoto-orden-cajas`), los grupos de filtros de Mis oportunidades (`tq-remoto-filtros-abiertos`). El asistente (descanso o callado) y el muelle (su lugar) ya se guardan en el navegador y escuchan `storage`. La vista, los filtros puestos y la etapa abierta no se copian. En otro navegador o equipo, el cambio llega al recargar. Probado con dos pestañas: oscuro, sistema, orden de cajas, grupo «Tipo» y letra grande.
@@ -375,6 +392,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **(v42, MV-198)** Umbral de 120 px, fin del gesto tras 220 ms sin movimiento y entrada de 250 ms. El sentido se toma
+  de la configuración por defecto de Windows (desplazamiento natural del pad: dedos a la derecha = el navegador informa
+  desplazamiento hacia la izquierda); si al probarlo resulta al revés, se invierte con un solo cambio. No aplica en
+  pantallas táctiles (solo pad y rueda horizontal); con el mouse, la rueda horizontal hace lo mismo.
 - **(v41, MV-192)** «Hoy no afecta a nada» se reconoce porque la frase de la regla dice «ningún/ninguna»; la regla de
   órdenes de compra pasó a decirlo así cuando no hay ninguna por aprobar sobre el monto del jefe. Las reglas que no
   cuentan cosas abiertas (margen objetivo, alerta de partida, jornada) no muestran esa línea. «Ver como tabla» es un
@@ -436,6 +457,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **(v42, MV-198)** El gesto es una pieza de JavaScript en la cabecera de la página que lee la barra de cajas ya
+  dibujada (su orden en pantalla y la caja marcada); en el repo original, el frontend tendrá un componente de
+  navegación del proceso que expone «anterior / siguiente» y el gesto lo usa.
 - **(v41, MV-192)** El buscador y las páginas de Reglas del negocio filtran en la pantalla la lista ya armada (son
   pocas reglas); en el repo original, el endpoint recibe la búsqueda, el tema y la página.
 - MV-182: lo que vigila que el encabezado y el pie de los paneles sean opacos es un comando (`nucleo:paneles-opacos`) que revisa el CSS de los módulos; en el repo original es una prueba de navegador que mide su color de fondo.
@@ -470,10 +494,15 @@ contar solas, porque no coinciden con ningún proceso).
 (`procesos`, `procesoDeRuta`, `porFranja`, `enDosColumnas`), `Filament/Widgets/CajasModulos.php` y su vista
 `widgets/cajas-modulos.blade.php`, `Filament/Pages/PortadaProceso.php` (entra a la caja del medio), `views/filament/procesos/pestanas.blade.php` (la
 frase y la barra), la ruta del orden en `routes/web.php`, el gancho
-`PAGE_START` en `app/Providers/Filament/AppPanelProvider.php`, `Filament/Clusters/Listas.php` y `ReglasNegocio.php`,
+`PAGE_START` en `app/Providers/Filament/AppPanelProvider.php`, `views/filament/procesos/gesto-entre-submodulos.blade.php` (el gesto de dos dedos), `Filament/Clusters/Listas.php` y `ReglasNegocio.php`,
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v42** (observaciones-22, punto 6, MV-198): el deslizamiento horizontal con dos dedos pasa al submódulo vecino, en
+  círculo, con la entrada de lado; el gesto de «atrás / adelante» del navegador queda desactivado en las pantallas de
+  un proceso. Probado simulando la rueda horizontal: Proyectos → Subcontratos → Personal en proyectos y de vuelta hasta
+  Contratos, y «atrás» regresa.
 
 - **v41** (observaciones-21, punto 15, MV-192): Reglas del negocio en una sola vista centrada sin menú a la izquierda;
   «Lo que Gerencia fija cada año» pasa a un aviso chico que solo sale si falta algo; buscador; «Ver como tabla» para

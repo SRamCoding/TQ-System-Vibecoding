@@ -167,6 +167,17 @@ filtro, un chip o la búsqueda vuelve a la página 1. El tamaño de página llen
 filas (en dos columnas, 8; si las tarjetas son altas, 6; en una columna de frases, 4). Con una sola página, el pie
 solo dice «Mostrando…».
 
+## Gesto de dos dedos entre submódulos (MVP, observación 22.6)
+
+MV-198. En toda pantalla de un proceso, deslizar dos dedos de lado en el pad (o la rueda horizontal) pasa a la caja
+vecina de la barra del proceso, en círculo, con la misma navegación que presionar la caja y el contenido entrando desde
+el lado hacia el que se va (250 ms). Una sola pieza en Núcleo (`procesos/gesto-entre-submodulos`), incluida en la
+navegación interna: ninguna pantalla la repite. Un cambio por gesto, umbral de 120 px y solo si es claramente
+horizontal. No se dispara si el gesto empieza sobre algo que se desplaza de lado, en un campo de texto o con una
+ventana o un panel abiertos: **todo lo que se desplace de lado** (tabla ancha, carrusel, gráfico) **declara
+`overflow-x: auto`** para que el gesto lo respete. El «atrás / adelante» por gesto del navegador queda desactivado en
+esas pantallas (`overscroll-behavior-x: none`).
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

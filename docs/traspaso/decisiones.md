@@ -2572,3 +2572,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha (toca Mien y el buscador)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.4: los subcontratos llevan la sigla SUBCONTR (MV-196)»
+
+### MV-198 · 2026-12-15 · Pasar de un submódulo a otro con dos dedos en el pad, en círculo
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-22, punto 6) «si con los dos dedos me voy a la derecha, que pase al submódulo de
+  la derecha; si me muevo a la izquierda, al de la izquierda; si no hay submódulo a la izquierda, que pase al del otro
+  extremo, como un círculo»
+- **Decisión:** en las pantallas de los once procesos, el deslizamiento horizontal de dos dedos (y la rueda horizontal)
+  pasa a la caja vecina en el orden en que se ven, en círculo; misma navegación que presionar la caja (sin recargar,
+  marca la caja, cambia la dirección, «atrás» funciona); el contenido sale por un lado y entra por el otro en 250 ms.
+  Un cambio por gesto, umbral de 120 px, solo si es claramente horizontal; no se dispara sobre algo que se desplaza de
+  lado, en un campo de texto ni con una ventana o panel abiertos. El «atrás / adelante» por gesto del navegador se
+  desactiva en esas pantallas. Una sola pieza en Plataforma y regla en `docs/convenciones/interfaz.md`.
+- **Alcance:** cruza módulos (navegación de procesos en Plataforma; todas las cajas de proceso)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.6: pasar de submódulo con dos dedos en el pad (MV-198)»

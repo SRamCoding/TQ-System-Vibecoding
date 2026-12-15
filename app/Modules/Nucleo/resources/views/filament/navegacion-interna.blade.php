@@ -119,7 +119,8 @@
             window.tqMarcarProceso(true)
             marcarSubnav()
             // El contenido nuevo aparece desvaneciéndose y subiendo unos px; la barra y la frase no se tocan.
-            if (! sinMovimiento()) {
+            // MV-198: si vino del gesto de dos dedos, la entrada de lado la hace gesto-entre-submodulos.
+            if (! sinMovimiento() && ! window.tqGestoLado) {
                 document.querySelectorAll('.fi-page-content, .fi-header').forEach((el) => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .7, .2, 1)' }))
             }
         })
@@ -180,3 +181,4 @@
         window.addEventListener('resize', () => desplazables().forEach(avisar))
     })()
 </script>
+@include('nucleo::filament.procesos.gesto-entre-submodulos')
