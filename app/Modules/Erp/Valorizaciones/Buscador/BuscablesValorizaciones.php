@@ -19,6 +19,6 @@ final class BuscablesValorizaciones
             fn (): bool => Subcontratos::canAccess(),
             fn (string $q, int $n): array => RegistroBuscador::coincide(DB::table('subcontratos')->leftJoin('proyectos', 'proyectos.id', '=', 'subcontratos.proyecto_id'), ['subcontratos.codigo', 'subcontratos.subcontratista', 'subcontratos.objeto', 'proyectos.codigo'], $q)->limit($n)
                 ->get(['subcontratos.id', 'subcontratos.codigo', 'subcontratos.subcontratista', 'subcontratos.objeto', 'proyectos.codigo as proyecto'])
-                ->map(fn ($s): array => ['id' => $s->id, 'titulo' => "{$s->codigo} · {$s->subcontratista}", 'contexto' => trim(($s->proyecto ?? '').' · '.Str::limit((string) $s->objeto, 50), ' ·'), 'url' => "/subcontratos/ficha?id={$s->id}"])->all(), 65));
+                ->map(fn ($s): array => ['id' => $s->id, 'titulo' => "{$s->codigo} · {$s->subcontratista}", 'contexto' => trim(($s->proyecto ?? '').' · '.Str::limit((string) $s->objeto, 50), ' ·'), 'url' => "/subcontratos/{$s->id}"])->all(), 65));
     }
 }

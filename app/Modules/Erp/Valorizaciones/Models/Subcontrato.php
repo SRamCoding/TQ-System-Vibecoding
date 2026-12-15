@@ -24,6 +24,12 @@ class Subcontrato extends Model
         return $this->hasMany(SubcontratoAlcance::class);
     }
 
+    /** Observación 22.5 (MV-197): las adendas, en su orden. */
+    public function adendas(): HasMany
+    {
+        return $this->hasMany(SubcontratoAdenda::class)->orderBy('numero');
+    }
+
     public function valorizaciones(): HasMany
     {
         return $this->hasMany(SubcontratoValorizacion::class)->orderBy('numero');

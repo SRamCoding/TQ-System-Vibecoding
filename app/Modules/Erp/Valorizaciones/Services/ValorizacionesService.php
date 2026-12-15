@@ -9,6 +9,7 @@ use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Presupuestos\Services\FormulaPolinomicaService;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
 use App\Modules\Erp\Valorizaciones\Models\Subcontrato;
+use App\Modules\Erp\Valorizaciones\Models\SubcontratoAlcance;
 use App\Modules\Erp\Valorizaciones\Models\SubcontratoValorizacion;
 use App\Modules\Erp\Valorizaciones\Models\Valorizacion;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
@@ -142,46 +143,82 @@ final readonly class ValorizacionesService
         Valorizacion::query()->whereKey($valorizacionId)->where('estado', 'borrador')->update(['estado' => 'aprobada', 'aprobada_at' => Calendario::ahora()]);
     }
 
-    /** @param  array<int, string>  $alcance  partida => monto */
-    public function crearSubcontrato(int $proyectoId, string $subcontratista, string $objeto, string $adelantoPct, string $retencionPct, array $alcance): Subcontrato
+    /**
+     * @param  array<int, string>|list<array{partida: int, monto: string, descripcion?: ?string}>  $alcance  partida => monto, o
+     *                                                                                                       las líneas con su descripción propia (observación 22.2: dos líneas pueden imputarse a la misma partida)
+     * @param  array{ruc?: ?string, contacto?: ?string, fecha_firma?: ?string, plazo_hasta?: ?string}  $datos
+     */
+    public function crearSubcontrato(int $proyectoId, string $subcontratista, string $objeto, string $adelantoPct, string $retencionPct, array $alcance, array $datos = []): Subcontrato
     {
-        return DB::transaction(function () use ($proyectoId, $subcontratista, $objeto, $adelantoPct, $retencionPct, $alcance): Subcontrato {
-            $total = array_reduce($alcance, fn (string $s, string $m): string => bcadd($s, $m, 2), '0');
+        $lineas = array_is_list($alcance) && is_array($alcance[0] ?? null) ? $alcance
+            : array_map(fn (int $partida, string $monto): array => ['partida' => $partida, 'monto' => $monto], array_keys($alcance), array_values($alcance));
+
+        return DB::transaction(function () use ($proyectoId, $subcontratista, $objeto, $adelantoPct, $retencionPct, $lineas, $datos): Subcontrato {
+            $total = array_reduce($lineas, fn (string $s, array $l): string => bcadd($s, (string) $l['monto'], 2), '0');
             $sc = Subcontrato::query()->create([
                 'codigo' => app(NumeracionService::class)->siguiente('subcontrato', new FormatoNumeracion('SUBCONTR'), Calendario::ahora()), 'proyecto_id' => $proyectoId,
                 'subcontratista' => $subcontratista, 'objeto' => $objeto, 'monto' => $total, 'adelanto_pct' => $adelantoPct, 'retencion_pct' => $retencionPct,
+                'ruc' => $datos['ruc'] ?? null, 'contacto' => $datos['contacto'] ?? null, 'fecha_firma' => $datos['fecha_firma'] ?? Calendario::hoy(), 'plazo_hasta' => $datos['plazo_hasta'] ?? null,
             ]);
-            $imputaciones = app(ImputacionService::class);
 
-            foreach ($alcance as $partidaId => $monto) {
-                $a = $sc->alcance()->create(['partida_control_id' => $partidaId, 'monto' => $monto]);
-                $imputaciones->destinar($a, app(PartidasService::class)->destino((int) $partidaId), Calendario::ahora(), 'PEN');
-                $imputaciones->mover($a, MomentoImputacion::Comprometido, $monto);
+            foreach ($lineas as $l) {
+                $this->comprometerLinea($sc, (int) $l['partida'], (string) $l['monto'], $l['descripcion'] ?? null);
             }
 
             return $sc;
         });
     }
 
-    /** La valorización del subcontratista por su avance del periodo: amortiza el adelanto y retiene la garantía. */
-    public function valorizarSubcontrato(int $subcontratoId, string $periodo, string $avancePct): SubcontratoValorizacion
+    /** Observación 22.5: una línea nueva del alcance con su destino (la partida, vía Presupuestos) y su monto comprometido. */
+    public function comprometerLinea(Subcontrato $sc, int $partidaId, string $monto, ?string $descripcion = null): SubcontratoAlcance
     {
-        $sc = Subcontrato::query()->findOrFail($subcontratoId);
-        $acumulado = (string) ($sc->valorizaciones()->sum('avance_pct') ?: '0');
+        $a = $sc->alcance()->create(['partida_control_id' => $partidaId, 'monto' => $monto, 'descripcion' => $descripcion === null || trim($descripcion) === '' ? null : mb_substr(trim($descripcion), 0, 200)]);
+        $imputaciones = app(ImputacionService::class);
+        $imputaciones->destinar($a, app(PartidasService::class)->destino($partidaId), Calendario::ahora(), 'PEN');
+        $imputaciones->mover($a, MomentoImputacion::Comprometido, bcadd($monto, '0', 2));
 
-        if (bccomp(bcadd($acumulado, $avancePct, 2), '100', 2) > 0) {
+        return $a;
+    }
+
+    /**
+     * La valorización del subcontratista por su avance del periodo: amortiza el adelanto y retiene la garantía. Con
+     * `$porLinea` (línea del alcance => monto) se valoriza cada línea por su cuenta y el avance sale de la suma; sin él,
+     * cada línea avanza el mismo porcentaje. Guarda lo valorizado de cada línea (observación 22.2).
+     *
+     * @param  array<int, string>|null  $porLinea
+     */
+    public function valorizarSubcontrato(int $subcontratoId, string $periodo, string $avancePct, ?array $porLinea = null): SubcontratoValorizacion
+    {
+        $sc = Subcontrato::query()->with('alcance')->findOrFail($subcontratoId);
+
+        if ($sc->estado !== 'en_ejecucion') {
+            throw new RuntimeException("{$sc->codigo} no está en ejecución: ya no recibe valorizaciones.");
+        }
+
+        if ($porLinea === null) {
+            $porLinea = [];
+
+            foreach ($sc->alcance as $a) {
+                $porLinea[$a->id] = bcadd(bcdiv(bcmul((string) $a->monto, $avancePct, 6), '100', 6), '0.005', 2);
+            }
+        }
+
+        $monto = array_reduce($porLinea, fn (string $s, string $m): string => bcadd($s, $m, 2), '0.00');
+        $previo = (string) ($sc->valorizaciones()->sum('monto') ?: '0');
+
+        if (bccomp(bcadd($previo, $monto, 2), (string) $sc->monto, 2) > 0) {
             throw new RuntimeException('El avance pasaría el 100 %.');
         }
 
-        $monto = bcadd(bcdiv(bcmul((string) $sc->monto, $avancePct, 6), '100', 6), '0.005', 2);
+        $avance = bccomp((string) $sc->monto, '0', 2) === 0 ? '0' : bcadd(bcdiv(bcmul($monto, '100', 6), (string) $sc->monto, 6), '0.005', 2);
         $amort = bcadd(bcdiv(bcmul($monto, (string) $sc->adelanto_pct, 6), '100', 6), '0.005', 2);
         $ret = bcadd(bcdiv(bcmul($monto, (string) $sc->retencion_pct, 6), '100', 6), '0.005', 2);
 
-        return $sc->valorizaciones()->create(['numero' => $sc->valorizaciones()->count() + 1, 'periodo' => $periodo, 'avance_pct' => $avancePct, 'monto' => $monto,
-            'amortizacion' => $amort, 'retencion' => $ret, 'neto' => bcsub(bcsub($monto, $amort, 2), $ret, 2), 'estado' => 'por_aprobar']);
+        return $sc->valorizaciones()->create(['numero' => $sc->valorizaciones()->count() + 1, 'periodo' => $periodo, 'avance_pct' => $avance, 'monto' => $monto,
+            'amortizacion' => $amort, 'retencion' => $ret, 'neto' => bcsub(bcsub($monto, $amort, 2), $ret, 2), 'estado' => 'por_aprobar', 'partidas' => array_map('strval', $porLinea)]);
     }
 
-    /** Aprobada, pasa a ejecutado en las partidas del alcance (en proporción) y a cuentas por pagar por el neto. */
+    /** Aprobada, pasa a ejecutado en las partidas del alcance (lo valorizado en cada línea) y a cuentas por pagar por el neto. */
     public function aprobarSubcontrato(int $valorizacionId): void
     {
         DB::transaction(function () use ($valorizacionId): void {
@@ -192,9 +229,14 @@ final readonly class ValorizacionesService
             }
 
             $sc = Subcontrato::query()->with('alcance')->findOrFail($v->subcontrato_id);
+            $reparto = (array) ($v->partidas ?? []);
 
             foreach ($sc->alcance as $a) {
-                app(ImputacionService::class)->mover($a, MomentoImputacion::Ejecutado, bcadd(bcdiv(bcmul((string) $a->monto, (string) $v->avance_pct, 6), '100', 6), '0.005', 2));
+                $monto = $v->partidas !== null ? bcadd((string) ($reparto[$a->id] ?? '0'), '0', 2) : bcadd(bcdiv(bcmul((string) $a->monto, (string) $v->avance_pct, 6), '100', 6), '0.005', 2);
+
+                if (bccomp($monto, '0', 2) > 0) {
+                    app(ImputacionService::class)->mover($a, MomentoImputacion::Ejecutado, $monto);
+                }
             }
 
             $v->update(['estado' => 'aprobada']);

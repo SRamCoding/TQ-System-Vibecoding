@@ -1,19 +1,24 @@
 {{--
-    Observaciones 6, punto 12: Subcontratos. Cinco cifras, la franja de filtros (chips, buscador y proyecto), la bandeja
-    «Por aprobar» (si hay pendientes) y una tarjeta por subcontrato en dos columnas, en orden por urgencia.
+    Observaciones 6, punto 12, y 22.2 (MV-194): Subcontratos. Las cifras, la bandeja «Por aprobar» (si hay pendientes),
+    los filtros en una columna a la izquierda (Estado, Avisos, Proyecto, Contrato, Subcontratista, Año) y, a la derecha,
+    el buscador, el orden y las hojas engrapadas con su pie de páginas. Un clic en una hoja abre su ficha al centro.
 --}}
 @php
     $C = \App\Modules\Erp\Valorizaciones\Filament\Pages\Subcontratos::class;
     $d = $this->datos();
-    $cuenta = [
-        'por_aprobar' => count(array_filter($d['todos'], fn ($e) => $e['pendientes'] !== [])),
-        'por_pagar' => count(array_filter($d['todos'], fn ($e) => bccomp($e['por_pagar'], '0', 2) > 0)),
-        'con_aviso' => count(array_filter($d['todos'], fn ($e) => $e['alarma'])),
-        'terminados' => count(array_filter($d['todos'], fn ($e) => $e['terminado'])),
-    ];
     $cf = $d['cifras'];
+    $grupos = [
+        ['Estado', 'estados', $d['opciones']['estados'], false],
+        ['Avisos', 'avisos', $d['opciones']['avisos'], true],
+        ['Proyecto', 'proyectos', $d['opciones']['proyectos'], false],
+        ['Contrato', 'contratos', $d['opciones']['contratos'], false],
+        ['Subcontratista', 'subcontratistas', $d['opciones']['subcontratistas'], false],
+        ['Año', 'anios', $d['opciones']['anios'], false],
+    ];
 @endphp
 <x-filament-panels::page>
+    @include('nucleo::filament.hoja.estilos')
+    @include('nucleo::filament.hoja.ventana', $this->ventanaDeHoja())
     <div class="tq-sc" style="display: flex; flex-direction: column; gap: 18px">
         @include('valorizaciones::subcontratos.estilos')
 
@@ -24,27 +29,6 @@
             <button type="button" class="tq-sc-cifra" data-cifra="por_aprobar" wire:click="mountAction('deDondeSale', { clave: 'por_aprobar' })"><b class="tq-sc-num">{{ $cf['por_aprobar_cantidad'] }} · {{ $C::soles($cf['por_aprobar']) }}</b><span>Por aprobar</span></button>
             <button type="button" class="tq-sc-cifra" data-cifra="por_pagar" wire:click="mountAction('deDondeSale', { clave: 'por_pagar' })"><b class="tq-sc-num">{{ $C::soles($cf['por_pagar']) }}</b><span>Por pagar</span></button>
             <button type="button" class="tq-sc-cifra" data-cifra="retenciones" wire:click="mountAction('deDondeSale', { clave: 'retenciones' })"><b class="tq-sc-num">{{ $C::soles($cf['retenciones']) }}</b><span>Retenciones por devolver</span></button>
-        </div>
-
-        <div class="tq-sc-franja">
-            @foreach ($C::FILTROS as $clave => $texto)
-                <button type="button" class="tq-sc-chip" aria-pressed="{{ $this->filtro === $clave ? 'true' : 'false' }}" wire:click="poner('{{ $clave }}')">{{ $texto }} <small>{{ $cuenta[$clave] }}</small></button>
-            @endforeach
-            <span style="flex: 1"></span>
-            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" style="min-width: 15rem">
-                <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Subcontratista, objeto o código" aria-label="Buscar subcontratos" />
-            </x-filament::input.wrapper>
-            <x-filament::input.wrapper style="max-width: 22rem">
-                <x-filament::input.select wire:model.live="proyecto" aria-label="Proyecto">
-                    <option value="">Todos los proyectos</option>
-                    @foreach ($d['proyectos'] as $id => $t)
-                        <option value="{{ $id }}">{{ \Illuminate\Support\Str::limit($t, 60) }}</option>
-                    @endforeach
-                </x-filament::input.select>
-            </x-filament::input.wrapper>
-            @if ($this->filtro !== null || $this->buscar !== '' || $this->proyecto !== null)
-                <button type="button" class="tq-sc-limpiar" wire:click="limpiar">Limpiar filtros</button>
-            @endif
         </div>
 
         @if ($d['bandeja'] !== [])
@@ -62,7 +46,7 @@
                             <span title="Monto">{{ $C::soles($v['monto']) }}</span> <span class="tq-sc-suave">−</span> <span title="Amortización del adelanto">{{ $C::soles($v['amortizacion']) }}</span>
                             <span class="tq-sc-suave">−</span> <span title="Retención de garantía">{{ $C::soles($v['retencion']) }}</span> <span class="tq-sc-suave">=</span> <b title="Neto a pagar">{{ $C::soles($v['neto']) }}</b>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end; flex-wrap: wrap">
+                        <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end; flex-wrap: wrap; font-size: 12px">
                             @include('valorizaciones::subcontratos.aviso', ['e' => $e])
                             @if ($C::puedeGestionar())
                                 <x-filament::button size="sm" color="success" icon="heroicon-o-check" wire:click="mountAction('aprobar', { id: {{ $v['id'] }} })">Aprobar</x-filament::button>
@@ -73,12 +57,49 @@
             </section>
         @endif
 
-        <div class="tq-sc-grilla">
-            @forelse ($d['tarjetas'] as $e)
-                @include('valorizaciones::subcontratos.tarjeta', ['e' => $e])
-            @empty
-                <p class="tq-sc-suave" style="font-size: 14px">Ningún subcontrato con estos filtros.</p>
-            @endforelse
+        <div class="tq-sc-cuerpo">
+            <aside class="tq-sc-filtros" aria-label="Filtros">
+                @if ($d['conFiltros'])
+                    <x-filament::link tag="button" wire:click="limpiar" icon="heroicon-o-x-mark">Limpiar</x-filament::link>
+                @endif
+                @foreach ($grupos as [$titulo, $prop, $ops, $conPunto])
+                    @continue($ops === [])
+                    <div class="tq-sc-grupo">
+                        <h3>{{ $titulo }}</h3>
+                        @foreach ($ops as $clave => $op)
+                            <label @class(['tq-sc-op', 'tq-cero' => $op['cantidad'] === 0]) @if (! empty($op['titulo'])) title="{{ $op['titulo'] }}" @endif>
+                                <x-filament::input.checkbox wire:model.live="{{ $prop }}" value="{{ $clave }}" />
+                                @if ($conPunto)<span class="tq-p" data-tono="{{ $op['tono'] }}"></span>@endif
+                                <span class="tq-sc-corta">{{ $op['etiqueta'] }}</span><span class="tq-n">{{ $op['cantidad'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endforeach
+            </aside>
+
+            <section style="min-width: 0">
+                <div class="tq-sc-barra-arriba">
+                    <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
+                        <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Subcontratista, objeto, código o contrato" aria-label="Buscar subcontratos" />
+                    </x-filament::input.wrapper>
+                    <x-filament::input.wrapper>
+                        <x-filament::input.select wire:model.live="orden" aria-label="Orden">
+                            @foreach ($C::ORDENES as $valor => $etiqueta)
+                                <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
+                </div>
+                <p class="tq-sc-suave" style="font-size: 13px; margin-bottom: 4px">{{ $d['total'] }} de {{ count($d['todos']) }} subcontratos</p>
+                <div class="tq-sc-grilla">
+                    @forelse ($d['tarjetas'] as $e)
+                        @include('valorizaciones::subcontratos.tarjeta', ['e' => $e])
+                    @empty
+                        <p class="tq-sc-suave" style="font-size: 14px">Ningún subcontrato con estos filtros.</p>
+                    @endforelse
+                </div>
+                <div style="margin-top: 18px">@include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pie']])</div>
+            </section>
         </div>
     </div>
 </x-filament-panels::page>

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Valorizaciones;
 
+use App\Modules\Erp\Valorizaciones\Acciones\AdendaSubcontrato;
+use App\Modules\Erp\Valorizaciones\Acciones\AnularSubcontrato;
+use App\Modules\Erp\Valorizaciones\Acciones\CulminarSubcontrato;
+use App\Modules\Erp\Valorizaciones\Acciones\EditarSubcontrato;
 use App\Modules\Erp\Valorizaciones\Acciones\LiberarRetencion;
 use App\Modules\Erp\Valorizaciones\Buscador\BuscablesValorizaciones;
-use App\Modules\Erp\Valorizaciones\Filament\Pages\FichaSubcontrato;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\Subcontratos;
 use App\Modules\Erp\Valorizaciones\Filament\Pages\ValorizacionesDeContrato;
 use App\Modules\Erp\Valorizaciones\Mien\PendientesValorizaciones;
+use App\Modules\Erp\Valorizaciones\Services\CambiosDeSubcontratoService;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
@@ -29,7 +33,7 @@ final class ValorizacionesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [ValorizacionesDeContrato::class, Subcontratos::class, FichaSubcontrato::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [ValorizacionesDeContrato::class, Subcontratos::class, Filament\Pages\HojaSubcontrato::class]);
     }
 
     public function boot(): void
@@ -42,11 +46,21 @@ final class ValorizacionesServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'valorizaciones');
         // Observaciones 6, punto 12: «Liberar retención», acción registrada con su permiso.
-        $this->app->make(RegistroAcciones::class)->registrar(LiberarRetencion::class);
+        $acciones = $this->app->make(RegistroAcciones::class);
+        $acciones->registrar(LiberarRetencion::class);
+        // Observación 22.5 (MV-197): corregir, adenda, anular y culminar, cada una con su permiso.
+        foreach ([EditarSubcontrato::class, AdendaSubcontrato::class, AnularSubcontrato::class, CulminarSubcontrato::class] as $accion) {
+            $acciones->registrar($accion);
+        }
+
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(ValorizacionesService::PERMISO_VER, 'Ver valorizaciones y subcontratos');
         $p->declarar(ValorizacionesService::PERMISO_GESTIONAR, 'Armar y aprobar valorizaciones y subcontratos');
         $p->nombrar(SubcontratosService::PERMISO_LIBERAR, 'Liberar la retención de un subcontrato terminado');
+        $p->nombrar(CambiosDeSubcontratoService::PERMISO_EDITAR, 'Corregir un subcontrato sin valorizaciones');
+        $p->nombrar(CambiosDeSubcontratoService::PERMISO_ADENDA, 'Registrar la adenda de un subcontrato');
+        $p->nombrar(CambiosDeSubcontratoService::PERMISO_ANULAR, 'Anular un subcontrato sin valorizaciones');
+        $p->nombrar(CambiosDeSubcontratoService::PERMISO_CULMINAR, 'Culminar un subcontrato al 100 %');
         $this->app->make(RegistroPendientesMien::class)->registrar('subcontratos', fn (User $u): array => self::pendientesMien($u), 'Valorizaciones', 'Quien ve valorizaciones (erp.valorizaciones.ver)', 'heroicon-o-calculator');
         $m = $this->app->make(RegistroModulos::class);
         $m->registrar(new CajaModulo('valorizaciones', 'Valorizaciones', '/valorizaciones', permiso: ValorizacionesService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-chart-bar-square',
@@ -75,13 +89,13 @@ final class ValorizacionesServiceProvider extends ServiceProvider
             foreach ($e['pendientes'] as $v) {
                 if ($v['dias'] >= SubcontratosService::DIAS_AVISO) {
                     $esperan[] = ['texto' => "La valorización de {$e['subcontratista']} espera aprobación hace {$v['dias']} días", 'nota' => "{$e['codigo']} · val. {$v['numero']} · {$v['periodo']}",
-                        'url' => Subcontratos::getUrl(['filtro' => 'por_aprobar']), 'tono' => 'warning'];
+                        'url' => Subcontratos::getUrl(['avisos' => ['por_aprobar']]), 'tono' => 'warning'];
                 }
             }
 
             if ($e['alarma']) {
                 $alarmas[] = ['texto' => "A {$e['subcontratista']} le pagas más avance del que cobraste en {$e['proyecto']}", 'nota' => 'Le pagas '.number_format((float) $e['avance'], 0).' %, cobraste '.number_format((float) $e['cliente'], 0).' %',
-                    'url' => FichaSubcontrato::getUrl(['id' => $e['id']]), 'tono' => 'danger'];
+                    'url' => Subcontratos::urlFicha((int) $e['id']), 'tono' => 'danger'];
             }
         }
 

@@ -15,6 +15,6 @@ class SubcontratoValorizacion extends Model
 
     protected function casts(): array
     {
-        return [];
+        return ['partidas' => 'array'];
     }
 }

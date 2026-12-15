@@ -364,7 +364,7 @@ final readonly class CifrasMien
                 if ($e['alarma']) {
                     $alertas[] = ['titulo' => "{$e['codigo']} {$e['subcontratista']}", 'frase' => 'Al subcontratista le pagas más de lo que ya le cobraste al cliente.', 'etiqueta' => 'pagas antes de cobrar', 'tono' => 'ambar',
                         'barras' => [['pct' => (float) $e['avance'], 'rotulo' => 'Le pagaste '.number_format((float) $e['avance'], 0).' %', 'tono' => 'ambar'], ['pct' => (float) $e['cliente'], 'rotulo' => 'Cobraste '.number_format((float) $e['cliente'], 0).' %', 'tono' => 'azul']],
-                        'url' => '/subcontratos/ficha?id='.$e['id'], 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
+                        'url' => '/subcontratos/'.$e['id'], 'peso' => 100 + (float) $e['avance'] - (float) $e['cliente']];
                 }
             }
         }
