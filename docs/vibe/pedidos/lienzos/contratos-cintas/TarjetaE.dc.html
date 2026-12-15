@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta de contrato como hoja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button style="all: unset; cursor: pointer; position: relative; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; background: #2a2a30; border-radius: 6px 0 6px 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.35); font-family: Inter, system-ui, sans-serif; color: #f4f4f5">
+<span aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 30px; height: 30px; background: linear-gradient(225deg, #18181b 50%, #44444c 50%); z-index: 3"></span>
+<div style="position: relative; padding: 16px 44px 14px 18px; border-bottom: 1px dashed #4a4a52; overflow: hidden">
+<div style="font-family: Fraunces, Georgia, serif; font-size: 16px; letter-spacing: .04em">{{c.codigo}}</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 3px">{{c.entidad}}</div>
+<div style="font-size: 11px; font-weight: 600; margin-top: 3px; color: {{estadoColor}}">{{c.estado}}</div>
+<sc-if value="{{conCintas}}" hint-placeholder-val="{{false}}">
+<span role="img" aria-label="{{aria}}" style="position: absolute; left: 48%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-14deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{cintas}}" as="k" hint-placeholder-count="1"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25); padding: {{pad}} 0; font-size: {{letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</sc-if>
+</div>
+<div style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+<div>
+<div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: 2px">{{c.objeto}}</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600">{{c.monto}}</span>
+<span style="font-size: 11px; color: #a1a1aa">{{c.linea}}</span>
+</div>
+<div style="display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 10px; align-items: center; font-size: 11px">
+<span style="color: #a1a1aa">Plazo</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.plazoPct}}; background: {{c.plazoBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.plazoColor}}">{{c.plazoTxt}}</span></span>
+<span style="color: #a1a1aa">Avance</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.avancePct}}; background: {{c.avanceBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.avanceColor}}">{{c.avanceTxt}}</span></span>
+<span style="color: #a1a1aa">Hitos</span>
+<span style="position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px">
+<span style="position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: #3f3f46"></span>
+<sc-for list="{{hitos}}" as="h" hint-placeholder-count="4"><span title="{{h.n}}" style="position: relative; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid {{h.color}}; background: {{h.fondo}}"></span></sc-for>
+<span style="position: absolute; left: {{c.hoy}}; top: -2px; width: 2px; height: 18px; background: #e4e4e7"></span>
+</span>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{c.penalidad}}</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding-top: 6px; font-size: 11px">
+<span style="border-top: 1px solid #71717a; padding-top: 4px; color: #a1a1aa; min-width: 120px">{{c.firma}}</span>
+<span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span>
+</div>
+<sc-if value="{{borrador}}" hint-placeholder-val="{{false}}">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; background: #15803d; color: #ffffff">Completar y activar</span>
+</sc-if>
+</div>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"c":{"editor":null},"$preview":{"width":390,"height":370}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.c ?? { codigo: 'CONTR-2026-0003', entidad: 'Contrato N.° 118-2026-MPVN', estado: 'Vigente', cliente: 'Municipalidad Provincial de Valle Norte', objeto: 'Videovigilancia de la Plaza de Armas de Valle Norte', monto: 'S/ 24,715.10', linea: 'Videovigilancia', cintas: [{ t: 'VENCIDO', tono: 'coral' }, { t: 'ATRASADO', tono: 'ambar' }], plazoPct: '100%', plazoTxt: '100.0 % · vencido hace 9 días', plazoColor: '#ff8a7a', plazoBarra: '#ff8a7a', avancePct: '0%', avanceTxt: '0 % · atrasado 100 puntos', avanceColor: '#ff8a7a', avanceBarra: '#71717a', hitos: ['ok', 'vencido', 'vencido', ''], hoy: '99%', penalidad: 'Penalidad diaria S/ 24.72', firma: 'Firmado el 02/09/2026', fianza: 'Fianza vence en 21 días', fianzaColor: '#ff8a7a' };
+    const tonos = { coral: { fondo: '#C2532F', texto: '#FFFFFF' }, ambar: { fondo: '#D69A1E', texto: '#2B1D00' } };
+    const n = c.cintas.length;
+    const ec = { Borrador: '#d4d4d8', Vigente: '#86efac', Culminado: '#93c5fd' };
+    const hitos = ['Firma', 'Entrega', 'Instalación', 'Conformidad'].map((nm, i) => {
+      const e = c.hitos[i];
+      return { n: nm, color: e === 'ok' ? '#22d3ee' : e === 'vencido' ? '#ff8a7a' : '#52525b', fondo: e === 'ok' ? '#22d3ee' : 'transparent' };
+    });
+    return {
+      c, hitos, conCintas: n > 0,
+      cintas: c.cintas.map((k) => ({ t: k.t, ...tonos[k.tono] })),
+      aria: 'Avisos: ' + c.cintas.map((k) => k.t).join(', '),
+      pad: n <= 1 ? '5px' : '3px', letra: n <= 1 ? '12px' : '10px',
+      estadoColor: ec[c.estado] ?? '#86efac', borrador: c.estado === 'Borrador'
+    };
+  }
+}
+</script>
+</body>
+</html>

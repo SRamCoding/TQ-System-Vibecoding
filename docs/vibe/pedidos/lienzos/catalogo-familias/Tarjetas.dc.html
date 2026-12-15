@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dos formas de la tarjeta de familia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#a99fff}a:hover{color:#c9c2ff}
+</style>
+</helmet>
+<div style="width: 1180px; height: 560px; box-sizing: border-box; padding: 40px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #a99fff">A · Resumen (recomendada)</h1>
+<p style="margin: 0; font-size: 12px; color: #a1a1aa">Nombre, cuántas subfamilias e ítems, y los avisos sumados. Todas las tarjetas miden lo mismo aunque la familia crezca.</p>
+<div style="background: #232327; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<div>
+<div style="font-size: 19px; font-weight: 600">Cómputo</div>
+<div style="font-size: 12px; color: #a1a1aa; margin-top: 3px">3 subfamilias</div>
+</div>
+<div style="text-align: right">
+<div style="font-size: 26px; font-weight: 600; line-height: 1">8</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 4px">ítems activos</div>
+</div>
+</div>
+<div style="font-size: 12px; color: #d4d4d8">Impresión · Computadoras · Servidores</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px">
+<span style="color: #ff8a7a">2 sin precio</span><span style="color: #f2c25b">2 precios viejos</span><span style="color: #f2c25b">1 sin código del Estado</span>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #d4d4d8">B · Con sus subfamilias</h1>
+<p style="margin: 0; font-size: 12px; color: #a1a1aa">Cada subfamilia en su renglón, con sus ítems y su aviso. Dice más, pero una familia con muchas subfamilias estira la tarjeta.</p>
+<div style="background: #232327; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="font-size: 19px; font-weight: 600">Cómputo</div>
+<div style="font-size: 12px; color: #a1a1aa">8 ítems activos</div>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px 150px; gap: 10px; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #303036"><span>Impresión</span><span style="text-align: right">2</span><span style="font-size: 12px; color: #ff8a7a">1 sin precio</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px 150px; gap: 10px; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #303036"><span>Computadoras</span><span style="text-align: right">3</span><span style="font-size: 12px; color: #ff8a7a">1 sin precio</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 40px 150px; gap: 10px; padding: 8px 0; font-size: 13px"><span>Servidores</span><span style="text-align: right">3</span><span style="font-size: 12px; color: #f2c25b">1 precio viejo</span></div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

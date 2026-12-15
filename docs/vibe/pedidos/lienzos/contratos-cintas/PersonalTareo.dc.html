@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Personal en proyectos: vista Tareo con los mismos filtros</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#18181b}
+</style>
+</helmet>
+<div style="min-height: 1150px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; padding: 0 24px 48px; box-sizing: border-box">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; justify-content: center">
+<div style="display: flex; background: #222226; border-radius: 0 0 14px 14px; overflow: hidden">
+<button style="all: unset; cursor: pointer; width: 120px; padding: 14px 0; text-align: center; font-size: 12px; font-weight: 600; color: #d4d4d8">Contratos</button>
+<button style="all: unset; cursor: pointer; width: 120px; padding: 14px 0; text-align: center; font-size: 12px; font-weight: 600; color: #d4d4d8">Proyectos</button>
+<button style="all: unset; cursor: pointer; width: 120px; padding: 14px 0; text-align: center; font-size: 12px; font-weight: 600; color: #d4d4d8">Subcontratos</button>
+<button style="all: unset; cursor: pointer; width: 150px; padding: 14px 0; text-align: center; font-size: 12px; font-weight: 600; color: #5ee6ff; background: #1d3c44; box-shadow: inset 0 -3px 0 #22d3ee">Personal en proyectos</button>
+</div>
+</div>
+<div style="text-align: center">
+<div style="font-size: 12px; font-style: italic; color: #5ee6ff">Cada proyecto, bajo control.</div>
+<h1 style="margin: 4px 0 0; font-size: 22px; letter-spacing: 2px; font-weight: 700; color: #5ee6ff">GERENCIA DE PROYECTOS</h1>
+</div>
+<div style="display: flex; gap: 6px; border-bottom: 1px solid #2e2e33; padding-bottom: 8px">
+<span role="tablist" aria-label="Vista" style="display: inline-flex; background: #232327; border-radius: 10px; padding: 3px"><button role="tab" style="all: unset; cursor: pointer; font-size: 12px; padding: 6px 14px; border-radius: 8px; color: #d4d4d8">Personas</button><button role="tab" style="all: unset; cursor: pointer; font-size: 12px; padding: 6px 14px; border-radius: 8px; background: #1d3c44; color: #5ee6ff; font-weight: 600">Tareo</button></span>
+<span style="flex: 1"></span>
+<button style="all: unset; cursor: pointer; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 8px; background: #0e7490; color: #ffffff">Cerrar semana 51</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 240px; max-width: 270px; background: #1f1f23; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; font-weight: 600">Filtros</span><button style="all: unset; cursor: pointer; font-size: 11px; color: #ff8a7a">Limpiar</button></div>
+<label style="display: flex; align-items: center; gap: 8px; background: #26262b; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #a1a1aa"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input placeholder="Buscar persona" style="all: unset; flex: 1; color: #f4f4f5"></label>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #a1a1aa; margin-bottom: 2px">PROYECTO</span>
+<sc-for list="{{proyectos}}" as="r" hint-placeholder-count="6">
+<button style="all: unset; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; background: {{r.fondo}}">
+<span style="flex: none; margin-top: 3px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 2px solid {{r.borde}}; background: {{r.relleno}}"></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 12px; color: {{r.color}}; line-height: 1.3">{{r.t}}</span><span style="display: block; font-size: 10px; margin-top: 2px; color: {{r.notaColor}}">{{r.nota}}</span></span>
+<span style="font-size: 11px; color: #a1a1aa">{{r.n}}</span>
+</button>
+</sc-for>
+</div>
+<sc-for list="{{grupos}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #a1a1aa">{{g.titulo}}</span>
+<sc-for list="{{g.opciones}}" as="o" hint-placeholder-count="3">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d4d4d8; cursor: pointer"><span style="flex: none; width: 13px; height: 13px; border-radius: 4px; box-sizing: border-box; border: 1.5px solid {{o.borde}}; background: {{o.fondo}}"></span><sc-if value="{{o.punto}}" hint-placeholder-val="{{false}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{o.puntoColor}}"></span></sc-if><span style="flex: 1">{{o.t}}</span><span style="color: #a1a1aa">{{o.n}}</span></label>
+</sc-for>
+</div>
+</sc-for>
+</aside>
+
+<div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<div style="background: #232327; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; border-top: 3px solid #22d3ee">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+<div style="min-width: 0">
+<div style="font-size: 11px; color: #a1a1aa"><span style="font-family: 'JetBrains Mono', monospace; color: #f4f4f5">PRY-2026-0007</span> · Universidad Nacional de Valle Norte · <a href="#" style="color: #5ee6ff; text-decoration: none">CONTR-2026-0001 ›</a></div>
+<h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 600">Cableado estructurado del pabellón de ingeniería</h2>
+<div style="font-size: 12px; color: #a1a1aa; margin-top: 4px">Jefe de proyecto: Ricardo Neyra · <span style="color: #86efac">En ejecución</span> · Redes y cableado</div>
+</div>
+<div style="text-align: right; font-size: 12px; color: #a1a1aa">Semana 51 · 14/12 al 20/12<div style="margin-top: 6px; display: flex; align-items: center; gap: 8px; justify-content: flex-end"><span style="width: 120px; height: 5px; border-radius: 9px; background: #3f3f46; display: inline-block; overflow: hidden"><span style="display: block; width: 62%; height: 100%; background: #22d3ee"></span></span>plazo 62 %</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<button style="all: unset; cursor: pointer; background: #1d1d21; border-radius: 12px; padding: 12px 14px"><span style="display: block; font-size: 11px; color: #a1a1aa">Personas esta semana</span><span style="display: block; font-size: 20px; font-weight: 600; margin-top: 4px">5</span></button>
+<button style="all: unset; cursor: pointer; background: #1d1d21; border-radius: 12px; padding: 12px 14px"><span style="display: block; font-size: 11px; color: #a1a1aa">Horas asignadas</span><span style="display: block; font-size: 20px; font-weight: 600; margin-top: 4px">192 h</span></button>
+<button style="all: unset; cursor: pointer; background: #1d1d21; border-radius: 12px; padding: 12px 14px"><span style="display: block; font-size: 11px; color: #a1a1aa">Tareado la semana pasada</span><span style="display: block; font-size: 20px; font-weight: 600; margin-top: 4px; color: #ff8a7a">78 %</span><span style="display: block; font-size: 10px; color: #a1a1aa; margin-top: 2px">150 de 192 h · 1 no cuadra</span></button>
+<button style="all: unset; cursor: pointer; background: #1d1d21; border-radius: 12px; padding: 12px 14px"><span style="display: block; font-size: 11px; color: #a1a1aa">Mano de obra del mes</span><span style="display: block; font-size: 20px; font-weight: 600; margin-top: 4px; white-space: nowrap">S/ 21,480.00</span><span style="display: block; font-size: 10px; color: #a1a1aa; margin-top: 2px">de S/ 24,000.00 presupuestado</span></button>
+</div>
+</div>
+
+<div style="background: #232327; border-radius: 16px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #303036; font-size: 12px; color: #a1a1aa">
+<span>Ver por</span>
+<span style="display: inline-flex; background: #1d1d21; border-radius: 8px; padding: 2px"><button style="all: unset; cursor: pointer; padding: 4px 10px; border-radius: 6px; background: #303036; color: #f4f4f5">Persona</button><button style="all: unset; cursor: pointer; padding: 4px 10px; border-radius: 6px; color: #d4d4d8">Partida</button></span>
+<span style="flex: 1"></span>
+<span>Semana 51 · abierta · tareado hasta hoy <b style="color: #f4f4f5">58 h</b> de 67 h esperadas · <span style="color: #ff8a7a">1 sin horas hoy</span></span>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums">
+<thead><tr style="color: #a1a1aa; font-size: 11px">
+<th style="text-align: left; font-weight: 500; padding: 10px 16px">Persona</th>
+<th style="text-align: left; font-weight: 500; padding: 10px 8px">Partida</th>
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="7"><th style="font-weight: 500; padding: 10px 4px; width: 52px; text-align: center; color: {{d.color}}; background: {{d.fondo}}">{{d.t}}</th></sc-for>
+<th style="font-weight: 500; padding: 10px 8px; text-align: right">Total</th>
+<th style="font-weight: 500; padding: 10px 16px 10px 8px; text-align: right">Asignado</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{filas}}" as="f" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #2c2c31; opacity: {{f.op}}">
+<td style="padding: 10px 16px"><span style="display: block; font-weight: 600">{{f.nombre}}</span><span style="display: block; font-size: 10px; color: {{f.notaColor}}">{{f.nota}}</span></td>
+<td style="padding: 10px 8px; color: #d4d4d8"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #a1a1aa">{{f.cod}}</span> {{f.partida}}</td>
+<sc-for list="{{f.celdas}}" as="c" hint-placeholder-count="7"><td style="padding: 4px; text-align: center; background: {{c.colFondo}}"><span style="display: block; padding: 6px 0; border-radius: 6px; background: {{c.fondo}}; color: {{c.color}}; border: 1px solid {{c.borde}}">{{c.v}}</span></td></sc-for>
+<td style="padding: 10px 8px; text-align: right; font-weight: 600">{{f.total}}</td>
+<td style="padding: 10px 16px 10px 8px; text-align: right; color: #a1a1aa">{{f.asignado}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = '#ff8a7a', ambar = '#f2c25b', turq = '#22d3ee', gris = '#52525b';
+    const sem = (t, v) => { const n = parseInt(v, 10); return { t, v: v, w: Math.min(n, 100) + '%', c: n === 0 ? gris : n > 100 ? coral : turq, c2: n > 100 ? coral : '#a1a1aa' }; };
+    const S = (a, b, c, d) => [sem('Sem 51', a), sem('Sem 52', b), sem('Sem 01', c), sem('Sem 02', d)];
+    const pr = (t, nota, n, on, notaColor) => ({ t, nota, n, fondo: on ? '#1d3c44' : 'transparent', borde: on ? turq : '#52525b', relleno: on ? turq : 'transparent', color: on ? '#f4f4f5' : '#d4d4d8', notaColor: notaColor || '#a1a1aa' });
+    const op = (t, n, on, puntoColor) => ({ t, n, borde: on ? turq : '#52525b', fondo: on ? turq : 'transparent', punto: !!puntoColor, puntoColor: puntoColor || '' });
+    const H = (vals, asign) => vals.map((v, i) => {
+      const fut = i > 1, hoyCol = i === 1;
+      const falta = !fut && v !== '' && asign && Number(v) < asign;
+      return { v: v === '' ? (fut ? '·' : '–') : v, colFondo: hoyCol ? 'rgba(34,211,238,.06)' : 'transparent',
+        fondo: fut ? 'transparent' : (falta ? 'rgba(255,138,122,.12)' : '#1d1d21'), color: falta ? '#ff8a7a' : (fut ? '#52525b' : '#f4f4f5'), borde: fut ? '#2c2c31' : 'transparent' };
+    });
+    return {
+      dias: ['Lu 14', 'Ma 15', 'Mi 16', 'Ju 17', 'Vi 18', 'Sá 19', 'Do 20'].map((t, i) => ({ t, color: i === 1 ? '#5ee6ff' : '#a1a1aa', fondo: i === 1 ? 'rgba(34,211,238,.06)' : 'transparent' })),
+      filas: [
+        { nombre: 'Jorge Ríos', nota: 'Técnico de redes · 100 %', notaColor: '#a1a1aa', cod: '01.02.02', partida: 'Tendido de cable', celdas: H(['8', '8', '', '', '', '', ''], 8), total: '16 h', asignado: '48 h', op: '1' },
+        { nombre: 'Marisol Salas', nota: 'Supervisora · 50 %', notaColor: '#a1a1aa', cod: '01.01.01', partida: 'Supervisión', celdas: H(['4', '4', '', '', '', '', ''], 4), total: '8 h', asignado: '24 h', op: '1' },
+        { nombre: 'Andrés Quispe', nota: 'No se tarea · SCTR vencido', notaColor: '#ff8a7a', cod: '01.02.01', partida: 'Canalizaciones', celdas: H(['', '', '', '', '', '', ''], 0), total: '0 h', asignado: '48 h', op: '.55' },
+        { nombre: 'Lucía Paredes', nota: 'Técnica instaladora · 100 %', notaColor: '#a1a1aa', cod: '01.02.01', partida: 'Canalizaciones', celdas: H(['6', '8', '', '', '', '', ''], 0), total: '14 h', asignado: '48 h', op: '1' },
+        { nombre: 'Lucía Paredes', nota: '', notaColor: '#a1a1aa', cod: '01.02.02', partida: 'Tendido de cable', celdas: H(['2', '', '', '', '', '', ''], 0), total: '2 h', asignado: '', op: '1' },
+        { nombre: 'Kevin Huamán', nota: 'Ayudante · 50 % · sin horas hoy', notaColor: '#ff8a7a', cod: '01.02.02', partida: 'Tendido de cable', celdas: H(['4', '0', '', '', '', '', ''], 4), total: '4 h', asignado: '24 h', op: '1' }
+      ],
+      proyectos: [
+        pr('Todos los proyectos', 'en ejecución y por empezar', '18'),
+        pr('Pabellón de ingeniería', 'PRY-2026-0007 · 1 no cuadra', '5', true, coral),
+        pr('Plaza de Armas de Valle Norte', 'PRY-2026-0009', '3'),
+        pr('Red inalámbrica GRVN', 'PRY-2026-0011', '2'),
+        pr('Hospital Regional', 'PRY-2026-0012 · empieza el 05/01', '6', false, '#5ee6ff'),
+        pr('Mantenimiento CCTV Clínica del Norte', 'PRY-2025-0004 · sin personal esta semana', '0', false, ambar)
+      ],
+      grupos: [
+        { titulo: 'SEMANA', opciones: [op('Sem 51 · esta semana', '', true), op('Sem 52 · 21/12', ''), op('Sem 01 · 28/12', '')] },
+        { titulo: 'AVISOS', opciones: [op('No cuadra', '1', false, coral), op('Habilitación incompleta', '1', false, coral), op('Sobreasignados', '1', false, ambar), op('Habilitación por vencer', '1', false, ambar)] },
+        { titulo: 'CATEGORÍA', opciones: [op('Técnico instalador', '2'), op('Técnico de redes', '1'), op('Supervisor de campo', '1'), op('Ayudante', '1')] },
+        { titulo: 'ESTADO DEL PROYECTO', opciones: [op('En ejecución', '4', true), op('Por empezar', '1', true), op('Cerrados', '12')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

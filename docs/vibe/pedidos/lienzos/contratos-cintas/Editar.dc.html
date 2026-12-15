@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editar una línea de solución: subir su ícono</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1100px; height: 760px; position: relative; overflow: hidden; background: #18181b; font-family: Inter, system-ui, sans-serif; color: #f4f4f5">
+<div aria-hidden="true" style="position: absolute; inset: 0; padding: 120px 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; filter: blur(6px); opacity: .5; align-content: start">
+<div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div>
+<div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div><div style="height: 80px; background: #232327; border-radius: 14px"></div>
+</div>
+
+<div role="dialog" aria-label="Editar línea de solución" style="position: absolute; left: 150px; top: 40px; width: 800px; height: 680px; background: #26262b; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 20px 26px; border-bottom: 1px solid #34343a; display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600">Videovigilancia</h1>
+<button aria-label="Cerrar" style="all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 10px; background: #303036; display: flex; align-items: center; justify-content: center; color: #d4d4d8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<div style="flex: 1; padding: 20px 26px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #d4d4d8">Nombre
+<input value="Videovigilancia" style="all: unset; background: #1d1d21; border: 1px solid #3f3f46; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #f4f4f5">
+</label>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #d4d4d8">
+<span style="width: 38px; height: 22px; border-radius: 999px; background: #0e7490; position: relative; display: inline-block"><span style="position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff"></span></span>Activa
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #d4d4d8">Ícono</span>
+<div style="border: 1.5px dashed #52525b; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+<span style="font-size: 13px">Suelta aquí un archivo SVG o <span style="color: #5ee6ff; font-weight: 600">elígelo</span></span>
+<span style="font-size: 11px; color: #a1a1aa">Solo SVG · hasta 100 KB · se verá en un solo color</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; background: #1d1d21; border-radius: 10px; padding: 10px 12px">
+<span style="width: 28px; height: 28px; border-radius: 8px; background: #24525b; display: flex; align-items: center; justify-content: center"><dc-import name="Icono" tipo="camara" tam="{{tam16}}" hint-size="16px,16px"></dc-import></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 12px; font-family: 'JetBrains Mono', monospace">camara-domo.svg</span><span style="display: block; font-size: 11px; color: #a1a1aa">2.4 KB · subido hoy</span></span>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: #303036; color: #d4d4d8">Reemplazar</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: #303036; color: #ff8a7a">Quitar</button>
+</div>
+<div style="font-size: 11px; color: #f2c25b; background: rgba(242,194,91,.08); border-radius: 8px; padding: 8px 10px">El archivo trae colores: se mostrará entero en el turquesa del recuadro.</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; color: #d4d4d8">Vista previa</span>
+<div style="background: #232327; border-radius: 14px; overflow: hidden">
+<div style="position: relative; height: 96px; background: #1a3035; display: flex; align-items: center; padding-left: 18px">
+<span style="width: 64px; height: 64px; border-radius: 16px; background: #24525b; display: flex; align-items: center; justify-content: center"><dc-import name="Icono" tipo="camara" tam="{{tam34}}" hint-size="34px,34px"></dc-import></span>
+<span style="position: absolute; right: 10px; top: 10px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #14532d; color: #86efac">Vigente</span>
+</div>
+<div style="padding: 10px 14px 12px; font-size: 11px; color: #a1a1aa">En la tarjeta de un contrato</div>
+</div>
+<div style="background: #232327; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: #24525b; display: flex; align-items: center; justify-content: center"><dc-import name="Icono" tipo="camara" tam="{{tam28}}" hint-size="28px,28px"></dc-import></span>
+<span style="font-size: 11px; color: #a1a1aa">En el catálogo de líneas</span>
+</div>
+<div style="background: #232327; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #1d1d21"><dc-import name="Icono" tipo="camara" tam="{{tam14}}" hint-size="14px,14px"></dc-import>Videovigilancia</span>
+<span style="font-size: 11px; color: #a1a1aa">En chips y selectores</span>
+</div>
+</div>
+</div>
+
+<div style="padding: 14px 26px; border-top: 1px solid #34343a; display: flex; justify-content: flex-end; gap: 10px">
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 14px; border-radius: 10px; background: #303036; color: #d4d4d8">Cancelar</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 14px; border-radius: 10px; background: #6f62f0; color: #ffffff; font-weight: 600">Guardar</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return { tam14: 14, tam16: 16, tam28: 28, tam34: 34 }; }
+}
+</script>
+</body>
+</html>

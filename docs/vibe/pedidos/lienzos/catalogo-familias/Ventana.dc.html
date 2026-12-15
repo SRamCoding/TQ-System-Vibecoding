@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ventana de la familia Cómputo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#a99fff}a:hover{color:#c9c2ff}
+.tq-fila:hover{background:#2b2b31}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #18181b; font-family: Inter, system-ui, sans-serif; color: #f4f4f5">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; padding: 150px 200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; filter: blur(6px); opacity: .55">
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+<div style="background: #232327; border-radius: 16px; height: 150px"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(255,255,255,.04)"></div>
+
+<div role="dialog" aria-label="Familia Cómputo" style="position: absolute; left: 290px; top: 70px; width: 860px; height: 760px; background: #26262b; border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; flex-direction: column; overflow: hidden">
+
+<div style="padding: 22px 26px 16px; display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid #34343a">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<div>
+<h1 style="margin: 0; font-size: 22px; font-weight: 600">Cómputo</h1>
+<div style="font-size: 12px; color: #a1a1aa; margin-top: 4px">3 subfamilias · 8 ítems activos · <span style="color: #ff8a7a">2 sin precio</span> · <span style="color: #f2c25b">2 precios viejos</span> · <span style="color: #f2c25b">1 sin código del Estado</span></div>
+</div>
+<a href="Main.dc.html" aria-label="Cerrar" style="display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 10px; background: #303036; color: #d4d4d8">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+</div>
+<div style="display: flex; gap: 10px; align-items: center">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1">
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #2e2a52; color: #c9c2ff; font-weight: 600">Todas · 8</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #303036; color: #d4d4d8">Impresión · 2</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #303036; color: #d4d4d8">Computadoras · 3</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #303036; color: #d4d4d8">Servidores · 3</button>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; background: #303036; border-radius: 10px; padding: 8px 12px; width: 220px; font-size: 12px; color: #a1a1aa">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar en Cómputo" style="all: unset; flex: 1; color: #f4f4f5">
+</label>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 190px 80px 150px; gap: 12px; padding: 10px 26px; font-size: 11px; color: #a1a1aa; border-bottom: 1px solid #34343a">
+<span>Producto</span><span style="text-align: right">Precio · desde</span><span style="text-align: right">Margen obj.</span><span>Avisos</span>
+</div>
+
+<div style="flex: 1; overflow: auto">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="8">
+<button class="tq-fila" style="all: unset; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 190px 80px 150px; gap: 12px; align-items: center; padding: 11px 26px; width: 100%; box-sizing: border-box">
+<span style="min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: 500">{{i.desc}}</span>
+<span style="display: block; font-size: 11px; color: #a1a1aa; margin-top: 2px">{{i.marca}} · {{i.sub}} · {{i.cod}}</span>
+</span>
+<span style="text-align: right">
+<span style="display: block; font-size: 13px; font-variant-numeric: tabular-nums; color: {{i.precioColor}}">{{i.precio}}</span>
+<span style="display: block; font-size: 11px; margin-top: 2px; color: {{i.edadColor}}">{{i.edad}}</span>
+</span>
+<span style="text-align: right; font-size: 13px; font-variant-numeric: tabular-nums">{{i.margen}}</span>
+<span style="font-size: 11px; color: {{i.avisoColor}}">{{i.aviso}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="padding: 14px 26px; border-top: 1px solid #34343a; display: flex; gap: 10px; align-items: center">
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 12px; border-radius: 10px; background: #303036; color: #d4d4d8">Renombrar familia</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 12px; border-radius: 10px; background: #303036; color: #d4d4d8">+ Subfamilia</button>
+<span style="flex: 1; font-size: 11px; color: #a1a1aa; text-align: right">Mostrando 8 de 8</span>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 14px; border-radius: 10px; background: #6f62f0; color: #ffffff; font-weight: 600">+ Nuevo ítem en Cómputo</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = '#ff8a7a', ambar = '#f2c25b', gris = '#a1a1aa', blanco = '#f4f4f5';
+    const it = (desc, marca, sub, cod, precio, edad, margen, aviso, avisoColor) => ({
+      desc, marca, sub, cod, margen,
+      precio: precio || 'sin precio', precioColor: precio ? blanco : coral,
+      edad: edad ? edad.t : '', edadColor: edad && edad.viejo ? ambar : gris,
+      aviso: aviso || '', avisoColor: avisoColor || gris
+    });
+    return {
+      items: [
+        it('Impresora de pulseras y etiquetas', 'Printwell PW-ZD620', 'Impresión', 'IMP-PUL', null, null, '—', 'Sin precio · sin código del Estado', coral),
+        it('Tableta de 10" para uso clínico', 'Andina PC AP-TAB10', 'Computadoras', 'TAB-10', null, null, '—', 'Sin precio', coral),
+        it('Servidor de rack 2U con virtualización', 'Nórdica SR-2400', 'Servidores', 'SRV-R2U', 'S/ 18,400.00', { t: 'hace 150 días', viejo: true }, '18 %', 'Precio viejo', ambar),
+        it('Computadora de escritorio con monitor de 22"', 'Andina PC AP-i3-22', 'Computadoras', 'PC-ESC22', 'S/ 2,150.00', { t: 'hace 120 días', viejo: true }, '28 %', 'Precio viejo', ambar),
+        it('Almacenamiento en red de 4 bahías', 'Nórdica NS-4', 'Servidores', 'SRV-NAS', 'S/ 3,240.00', { t: 'hace 60 días' }, '24 %'),
+        it('Impresora multifuncional láser', 'Printwell PW-M428', 'Impresión', 'IMP-MFL', 'S/ 1,890.00', { t: 'hace 45 días' }, '25 %'),
+        it('Computadora de escritorio con monitor de 24"', 'Andina PC AP-i5-24', 'Computadoras', 'PC-ESC24', 'S/ 2,950.00', { t: 'hace 30 días' }, '22 %'),
+        it('Servidor torre para sucursal', 'Nórdica ST-110', 'Servidores', 'SRV-TOR', 'S/ 7,650.00', { t: 'hace 20 días' }, '20 %')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

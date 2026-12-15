@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Contratos con portada y cintas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;background:#18181b}
+a{color:#5ee6ff}a:hover{color:#a5f0ff}
+.tq-t:hover{background:#2a2a2f}
+</style>
+</helmet>
+<div style="min-height: 1400px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; padding: 28px 24px 48px; box-sizing: border-box">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+
+<div style="text-align: center">
+<div style="font-size: 12px; font-style: italic; color: #5ee6ff">Cada proyecto, bajo control.</div>
+<h1 style="margin: 4px 0 0; font-size: 22px; letter-spacing: 2px; font-weight: 700; color: #5ee6ff">GERENCIA DE PROYECTOS</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+<div style="background: #232327; border-radius: 16px; padding: 16px 18px"><div style="font-size: 12px; color: #a1a1aa">Contratos vigentes</div><div style="font-size: 19px; font-weight: 600; margin-top: 6px; white-space: nowrap">4</div></div>
+<div style="background: #232327; border-radius: 16px; padding: 16px 18px"><div style="font-size: 12px; color: #a1a1aa">Monto vigente</div><div style="font-size: 19px; font-weight: 600; margin-top: 6px; white-space: nowrap">S/ 4,501,707.18</div></div>
+<div style="background: #232327; border-radius: 16px; padding: 16px 18px"><div style="font-size: 12px; color: #a1a1aa">Penalidad en riesgo</div><div style="font-size: 19px; font-weight: 600; margin-top: 6px; white-space: nowrap; color: #ff8a7a">S/ 4,495.56</div></div>
+<div style="background: #232327; border-radius: 16px; padding: 16px 18px"><div style="font-size: 12px; color: #a1a1aa">Cartas fianza a 30 días</div><div style="font-size: 19px; font-weight: 600; margin-top: 6px; white-space: nowrap; color: #f2c25b">3</div></div>
+<div style="background: #232327; border-radius: 16px; padding: 16px 18px"><div style="font-size: 12px; color: #a1a1aa">Garantizado con bancos</div><div style="font-size: 19px; font-weight: 600; margin-top: 6px; white-space: nowrap">S/ 438,706.40</div></div>
+</div>
+
+<div style="font-size: 12px; font-weight: 600; color: #d4d4d8; margin-top: 6px">Por completar · 1</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{porCompletar}}" as="c" hint-placeholder-count="1">
+<dc-import name="Tarjeta" c="{{c}}" hint-size="100%,400px"></dc-import>
+</sc-for>
+</div>
+
+<div style="font-size: 12px; font-weight: 600; color: #d4d4d8; margin-top: 6px">En curso · 4</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{enCurso}}" as="c" hint-placeholder-count="4">
+<dc-import name="Tarjeta" c="{{c}}" hint-size="100%,400px"></dc-import>
+</sc-for>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = '#ff8a7a', ambar = '#f2c25b', verde = '#4ade80', gris = '#71717a';
+    return {
+      porCompletar: [
+        { dibujo: 'hospital', estado: 'Borrador', cliente: 'Hospital Regional de Valle Norte', objeto: 'Historia clínica electrónica, servidores y equipamiento del Hospital Regional de Valle Norte', codigo: 'CONTR-2026-0002', entidad: 'Sin número de la entidad', monto: 'S/ 1,799,418.08',
+          cintas: [], plazoPct: '0%', plazoTxt: 'Por activar · 197 días de plazo', plazoColor: '#d4d4d8', plazoBarra: '#3f3f46', avancePct: '0%', avanceTxt: '0 % · sin valorizaciones', avanceColor: '#a1a1aa', avanceBarra: gris,
+          penalidad: 'Penalidad diaria S/ 3,286.61', fianza: 'Carta fianza solicitada', fianzaColor: '#a1a1aa', borrador: true }
+      ],
+      enCurso: [
+        { dibujo: 'camara', estado: 'Vigente', cliente: 'Clínica del Norte S.A.C.', objeto: 'Mantenimiento de CCTV de la Clínica del Norte (12 meses)', codigo: 'CONTR-2025-0002', entidad: 'OS-2025-05', monto: 'S/ 65,018.00',
+          cintas: [{ t: 'VENCIDO', tono: 'coral' }, { t: 'PENALIDAD', tono: 'coral' }], plazoPct: '100%', plazoTxt: '100.0 % · vencido hace 32 días', plazoColor: coral, plazoBarra: coral, avancePct: '94%', avanceTxt: '94.4 %', avanceColor: '#d4d4d8', avanceBarra: verde,
+          penalidad: 'Penalidad diaria S/ 65.02 · aplicada S/ 2,080.64', fianza: 'Sin carta fianza', fianzaColor: '#a1a1aa', borrador: false },
+        { dibujo: 'camara', estado: 'Vigente', cliente: 'Municipalidad Provincial de Valle Norte', objeto: 'Videovigilancia de la Plaza de Armas de Valle Norte', codigo: 'CONTR-2026-0003', entidad: 'Contrato N.° 118-2026-MPVN', monto: 'S/ 24,715.10',
+          cintas: [{ t: 'VENCIDO', tono: 'coral' }, { t: 'ATRASADO', tono: 'ambar' }], plazoPct: '100%', plazoTxt: '100.0 % · vencido hace 9 días', plazoColor: coral, plazoBarra: coral, avancePct: '0%', avanceTxt: '0 % · atrasado 100 puntos', avanceColor: coral, avanceBarra: gris,
+          penalidad: 'Penalidad diaria S/ 24.72', fianza: 'Carta fianza vence en 21 días', fianzaColor: coral, borrador: false },
+        { dibujo: 'red', estado: 'Vigente', cliente: 'Universidad Nacional de Valle Norte', objeto: 'Cableado estructurado del pabellón de ingeniería', codigo: 'CONTR-2026-0001', entidad: 'Contrato N.° 027-2026-UNVN', monto: 'S/ 312,480.00',
+          cintas: [{ t: 'FIANZA POR VENCER', tono: 'ambar' }], plazoPct: '62%', plazoTxt: '62.0 % · 68 días restantes', plazoColor: '#d4d4d8', plazoBarra: '#22d3ee', avancePct: '58%', avanceTxt: '58.0 %', avanceColor: '#d4d4d8', avanceBarra: verde,
+          penalidad: 'Penalidad diaria S/ 312.48', fianza: 'Carta fianza vence en 45 días', fianzaColor: ambar, borrador: false },
+        { dibujo: 'red', estado: 'Vigente', cliente: 'Gobierno Regional de Valle Norte', objeto: 'Red inalámbrica de la sede administrativa', codigo: 'CONTR-2026-0004', entidad: 'Contrato N.° 064-2026-GRVN', monto: 'S/ 186,240.00',
+          cintas: [], plazoPct: '35%', plazoTxt: '35.0 % · 118 días restantes', plazoColor: '#d4d4d8', plazoBarra: '#22d3ee', avancePct: '41%', avanceTxt: '41.0 %', avanceColor: '#d4d4d8', avanceBarra: verde,
+          penalidad: 'Penalidad diaria S/ 186.24', fianza: 'Carta fianza vigente', fianzaColor: verde, borrador: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

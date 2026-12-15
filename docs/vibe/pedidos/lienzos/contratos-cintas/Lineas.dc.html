@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo de líneas de solución</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1100px; height: 800px; box-sizing: border-box; padding: 28px 32px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 11px; color: #a1a1aa">Directorio y catálogos › Listas</div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">Líneas de solución</h1>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #2e2a52; color: #c9c2ff; font-weight: 600">Activas · 7</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #232327; color: #d4d4d8">Desactivadas · 7</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #232327; color: #d4d4d8">Todas · 14</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 14px; border-radius: 10px; background: #6f62f0; color: #ffffff; font-weight: 600">+ Nueva línea</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{lineas}}" as="l" hint-placeholder-count="14">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center">
+<span style="flex: none; width: 52px; height: 52px; border-radius: 14px; background: #24525b; display: flex; align-items: center; justify-content: center; opacity: {{l.opacidad}}">
+<dc-import name="Icono" tipo="{{l.tipo}}" tam="{{l.tam}}" hint-size="28px,28px"></dc-import>
+</span>
+<span style="min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: 600; line-height: 1.25; color: {{l.nombreColor}}">{{l.nombre}}</span>
+<span style="display: block; font-size: 11px; margin-top: 3px; color: {{l.notaColor}}">{{l.nota}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = (nombre, tipo, nota) => ({ nombre, tipo, tam: 28, nota, notaColor: '#a1a1aa', opacidad: '1', nombreColor: '#f4f4f5' });
+    const d = (nombre, tipo) => ({ nombre, tipo, tam: 28, nota: 'Desactivada', notaColor: '#a1a1aa', opacidad: '.45', nombreColor: '#a1a1aa' });
+    return {
+      lineas: [
+        a('Videovigilancia', 'camara', '18 oportunidades · 7 proyectos'),
+        a('Redes y cableado', 'redes', '11 oportunidades · 4 proyectos'),
+        a('Software y sistemas', 'software', '6 oportunidades · 2 proyectos'),
+        a('Centro de datos', 'datos', '4 oportunidades · 1 proyecto'),
+        a('Cómputo y servidores', 'computo', '5 oportunidades · 2 proyectos'),
+        a('Mantenimiento y soporte', 'mantenimiento', '3 oportunidades · 3 proyectos'),
+        a('Otra', 'generico', '2 oportunidades'),
+        d('Control de acceso', 'acceso'),
+        d('Detección de incendios y alarmas', 'incendio'),
+        d('Telecomunicaciones y radio', 'telecom'),
+        d('Energía (UPS y eléctrico)', 'energia'),
+        d('Audio y video', 'audio'),
+        d('Consultoría', 'consultoria'),
+        { nombre: 'Domótica', tipo: 'generico', tam: 28, nota: 'Desactivada · sin ícono', notaColor: '#f2c25b', opacidad: '.45', nombreColor: '#a1a1aa' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

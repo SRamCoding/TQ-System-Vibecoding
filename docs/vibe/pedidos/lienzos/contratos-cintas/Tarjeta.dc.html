@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta de contrato con portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button style="all: unset; cursor: pointer; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; background: #232327; border-radius: 16px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #f4f4f5; box-shadow: 0 1px 2px rgba(0,0,0,.25)">
+
+<div style="position: relative; height: 128px; overflow: hidden; background: #0e2a31">
+<sc-if value="{{camara}}" hint-placeholder-val="{{true}}">
+<svg width="100%" height="128" viewBox="0 0 520 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="520" height="128" fill="#0e2a31"></rect>
+<rect x="0" y="96" width="520" height="32" fill="#123842"></rect>
+<rect x="60" y="24" width="10" height="80" fill="#1d5866"></rect>
+<rect x="60" y="24" width="70" height="8" rx="3" fill="#1d5866"></rect>
+<rect x="112" y="32" width="64" height="28" rx="8" fill="#2a8fa3"></rect>
+<circle cx="174" cy="46" r="9" fill="#0e2a31"></circle>
+<circle cx="174" cy="46" r="4" fill="#5ee6ff"></circle>
+<path d="M183 46 L300 22 L300 82 Z" fill="#5ee6ff" opacity=".10"></path>
+<rect x="360" y="40" width="40" height="56" rx="4" fill="#174a55"></rect>
+<rect x="410" y="20" width="56" height="76" rx="4" fill="#1b5a67"></rect>
+<rect x="420" y="32" width="10" height="10" fill="#2fb3c7" opacity=".6"></rect>
+<rect x="440" y="32" width="10" height="10" fill="#2fb3c7" opacity=".6"></rect>
+<rect x="420" y="52" width="10" height="10" fill="#2fb3c7" opacity=".6"></rect>
+</svg>
+</sc-if>
+<sc-if value="{{red}}" hint-placeholder-val="{{false}}">
+<svg width="100%" height="128" viewBox="0 0 520 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="520" height="128" fill="#0e2a31"></rect>
+<rect x="180" y="18" width="160" height="96" rx="6" fill="#174a55"></rect>
+<rect x="194" y="30" width="132" height="16" rx="3" fill="#1f6574"></rect>
+<rect x="194" y="54" width="132" height="16" rx="3" fill="#1f6574"></rect>
+<rect x="194" y="78" width="132" height="16" rx="3" fill="#1f6574"></rect>
+<circle cx="206" cy="38" r="2.5" fill="#5ee6ff"></circle><circle cx="216" cy="38" r="2.5" fill="#5ee6ff"></circle><circle cx="206" cy="62" r="2.5" fill="#5ee6ff"></circle><circle cx="206" cy="86" r="2.5" fill="#4ade80"></circle>
+<path d="M20 100 C80 100 120 62 194 62" stroke="#2fb3c7" stroke-width="3" fill="none" opacity=".6"></path>
+<path d="M500 30 C440 30 400 38 326 38" stroke="#2fb3c7" stroke-width="3" fill="none" opacity=".6"></path>
+<path d="M500 104 C440 104 400 86 326 86" stroke="#2fb3c7" stroke-width="3" fill="none" opacity=".6"></path>
+</svg>
+</sc-if>
+<sc-if value="{{hospital}}" hint-placeholder-val="{{false}}">
+<svg width="100%" height="128" viewBox="0 0 520 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="520" height="128" fill="#0e2a31"></rect>
+<rect x="0" y="108" width="520" height="20" fill="#123842"></rect>
+<rect x="150" y="30" width="220" height="78" rx="4" fill="#174a55"></rect>
+<rect x="225" y="12" width="70" height="96" rx="4" fill="#1b5a67"></rect>
+<rect x="252" y="22" width="16" height="40" fill="#5ee6ff" opacity=".85"></rect>
+<rect x="240" y="34" width="40" height="16" fill="#5ee6ff" opacity=".85"></rect>
+<rect x="166" y="48" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect><rect x="196" y="48" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect>
+<rect x="306" y="48" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect><rect x="336" y="48" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect>
+<rect x="166" y="74" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect><rect x="336" y="74" width="18" height="14" fill="#2fb3c7" opacity=".5"></rect>
+</svg>
+</sc-if>
+
+<span style="position: absolute; left: 10px; top: 10px; z-index: 2; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{estadoFondo}}; color: {{estadoColor}}">{{c.estado}}</span>
+
+<sc-if value="{{conCintas}}" hint-placeholder-val="{{false}}">
+<span role="img" aria-label="{{avisosTexto}}" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-14deg); display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{cintas}}" as="k" hint-placeholder-count="1">
+<span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .09em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.22); padding: {{pad}} 0; font-size: {{letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span>
+</sc-for>
+</span>
+</span>
+</sc-if>
+</div>
+
+<div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 14px">
+<div style="min-width: 0">
+<div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: 2px">{{c.objeto}}</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 4px">{{c.codigo}}</div>
+<div style="font-size: 11px; color: #a1a1aa">{{c.entidad}}</div>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">{{c.monto}}</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 10px; align-items: center; font-size: 11px">
+<span style="color: #a1a1aa">Plazo</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.plazoPct}}; background: {{c.plazoBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.plazoColor}}">{{c.plazoTxt}}</span></span>
+<span style="color: #a1a1aa">Avance</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.avancePct}}; background: {{c.avanceBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.avanceColor}}">{{c.avanceTxt}}</span></span>
+</div>
+
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding-top: 10px; border-top: 1px solid #303036">
+<span style="font-family: 'JetBrains Mono', monospace">{{c.penalidad}}</span>
+<span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span>
+</div>
+
+<sc-if value="{{c.borrador}}" hint-placeholder-val="{{false}}">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; background: #15803d; color: #ffffff">Completar y activar</span>
+</sc-if>
+</div>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"c":{"editor":null},"$preview":{"width":513,"height":350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = this.props.c ?? { dibujo: 'camara', estado: 'Vigente', cliente: 'Clínica del Norte S.A.C.', objeto: 'Mantenimiento de CCTV de la Clínica del Norte (12 meses)', codigo: 'CONTR-2025-0002', entidad: 'OS-2025-05', monto: 'S/ 65,018.00', cintas: [{ t: 'PLAZO VENCIDO', tono: 'coral' }], plazoPct: '100%', plazoTxt: '100.0 % · vencido hace 32 días', plazoColor: '#ff8a7a', plazoBarra: '#ff8a7a', avancePct: '94%', avanceTxt: '94.4 %', avanceColor: '#d4d4d8', avanceBarra: '#4ade80', penalidad: 'Penalidad diaria S/ 65.02', fianza: 'Sin carta fianza', fianzaColor: '#a1a1aa', borrador: false };
+    const n = c.cintas.length;
+    const tonos = { coral: { fondo: '#C2532F', texto: '#FFFFFF' }, ambar: { fondo: '#D69A1E', texto: '#2B1D00' } };
+    const borr = c.estado === 'Borrador';
+    return {
+      c,
+      camara: c.dibujo === 'camara', red: c.dibujo === 'red', hospital: c.dibujo === 'hospital',
+      conCintas: n > 0,
+      cintas: c.cintas.map((k) => ({ t: k.t, ...tonos[k.tono] })),
+      avisosTexto: 'Avisos: ' + c.cintas.map((k) => k.t).join(', '),
+      pad: n <= 1 ? '7px' : '5px', letra: n <= 1 ? '15px' : '12px',
+      estadoFondo: borr ? '#3f3f46' : '#14532d', estadoColor: borr ? '#e4e4e7' : '#86efac'
+    };
+  }
+}
+</script>
+</body>
+</html>

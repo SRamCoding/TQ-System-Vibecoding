@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo de productos · portada por familias</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#18181b}
+a{color:#a99fff}a:hover{color:#c9c2ff}
+.tq-card:hover{background:#2b2b31}
+</style>
+</helmet>
+<div style="min-height: 1180px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; padding: 28px 24px 48px; box-sizing: border-box">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; justify-content: center">
+<div style="display: flex; background: #222226; border-radius: 12px; overflow: hidden">
+<button style="all: unset; cursor: pointer; padding: 14px 22px; font-size: 12px; font-weight: 600; color: #d4d4d8">Personas y empresas</button>
+<button style="all: unset; cursor: pointer; padding: 14px 22px; font-size: 12px; font-weight: 600; color: #c9c2ff; background: #2e2a52; box-shadow: inset 0 -3px 0 #8f84ff">Catálogo de productos</button>
+<button style="all: unset; cursor: pointer; padding: 14px 22px; font-size: 12px; font-weight: 600; color: #d4d4d8">Listas</button>
+<button style="all: unset; cursor: pointer; padding: 14px 22px; font-size: 12px; font-weight: 600; color: #d4d4d8">Organigrama</button>
+</div>
+</div>
+
+<div style="text-align: center">
+<div style="font-size: 12px; font-style: italic; color: #a1a1aa">Todo en su sitio.</div>
+<h1 style="margin: 4px 0 0; font-size: 22px; letter-spacing: 2px; font-weight: 700; color: #a99fff">DIRECTORIO Y CATÁLOGOS</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{cifras}}" as="c" hint-placeholder-count="5">
+<button class="tq-card" style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.25)">
+<div style="font-size: 12px; color: #a1a1aa">{{c.titulo}}</div>
+<div style="font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; color: {{c.color}}">{{c.valor}}</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 2px">{{c.nota}}</div>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 420px">
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #2e2a52; color: #c9c2ff; font-weight: 600">Todas · 6</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #232327; color: #d4d4d8">Con avisos · 5</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 7px 13px; border-radius: 999px; background: #232327; color: #d4d4d8">Desactivadas · 0</button>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; background: #232327; border-radius: 10px; padding: 8px 12px; width: 260px; font-size: 12px; color: #a1a1aa">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar un producto o una familia" style="all: unset; flex: 1; color: #f4f4f5">
+</label>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 12px; border-radius: 10px; background: #232327; color: #d4d4d8">Carga masiva de precios</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 12px; border-radius: 10px; background: #232327; color: #d4d4d8">+ Nueva familia</button>
+<button style="all: unset; cursor: pointer; font-size: 12px; padding: 8px 14px; border-radius: 10px; background: #6f62f0; color: #ffffff; font-weight: 600">+ Nuevo ítem</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{familias}}" as="f" hint-placeholder-count="6">
+<a href="Ventana.dc.html" class="tq-card" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: inherit; background: #232327; border-radius: 16px; padding: 22px 24px; box-shadow: 0 1px 2px rgba(0,0,0,.25)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+<div>
+<div style="font-size: 19px; font-weight: 600; color: #f4f4f5">{{f.nombre}}</div>
+<div style="font-size: 12px; color: #a1a1aa; margin-top: 3px">{{f.subfamilias}}</div>
+</div>
+<div style="text-align: right">
+<div style="font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1">{{f.items}}</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 4px">ítems activos</div>
+</div>
+</div>
+<div style="font-size: 12px; color: #d4d4d8">{{f.lista}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; min-height: 16px">
+<sc-for list="{{f.avisos}}" as="a" hint-placeholder-count="2">
+<span style="color: {{a.color}}">{{a.texto}}</span>
+</sc-for>
+<sc-if value="{{f.limpia}}" hint-placeholder-val="{{false}}">
+<span style="color: #6ee7b7">Todo completo</span>
+</sc-if>
+</div>
+</a>
+</sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa">
+<span>Mostrando 1–6 de 6 familias</span>
+<span>‹ Anterior · <span style="background: #6f62f0; color: #fff; padding: 2px 8px; border-radius: 6px">1</span> · Siguiente ›</span>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = '#ff8a7a', ambar = '#f2c25b';
+    const fam = (nombre, subs, items, avisos) => ({
+      nombre, items,
+      subfamilias: subs.length + ' subfamilias',
+      lista: subs.join(' · '),
+      avisos, limpia: avisos.length === 0
+    });
+    return {
+      cifras: [
+        { titulo: 'Ítems activos', valor: '35', nota: 'en 6 familias', color: '#f4f4f5' },
+        { titulo: 'Sin precio', valor: '6', nota: 'no se pueden cotizar', color: coral },
+        { titulo: 'Precio de más de 90 días', valor: '7', nota: 'revisar antes de cotizar', color: ambar },
+        { titulo: 'Sin código del Estado', valor: '8', nota: 'para licitaciones', color: ambar },
+        { titulo: 'Descontinuados', valor: '2', nota: 'ya no se ofrecen', color: '#f4f4f5' }
+      ],
+      familias: [
+        fam('Cómputo', ['Impresión', 'Computadoras', 'Servidores'], '8',
+          [{ texto: '2 sin precio', color: coral }, { texto: '2 precios viejos', color: ambar }, { texto: '1 sin código del Estado', color: ambar }]),
+        fam('Redes', ['Switches', 'Cableado estructurado', 'Wifi', 'Telefonía analógica (desactivada)'], '9',
+          [{ texto: '1 sin precio', color: coral }, { texto: '4 sin código del Estado', color: ambar }]),
+        fam('Videovigilancia', ['Cámaras', 'Grabadores', 'Monitores'], '8',
+          [{ texto: '1 sin precio', color: coral }, { texto: '2 precios viejos', color: ambar }, { texto: '1 sin código del Estado', color: ambar }]),
+        fam('Servicios', ['Instalación', 'Mantenimiento'], '4',
+          [{ texto: '1 sin precio', color: coral }, { texto: '3 precios viejos', color: ambar }]),
+        fam('Energía', ['UPS y estabilizadores', 'Tableros eléctricos'], '3',
+          [{ texto: '1 sin precio', color: coral }, { texto: '2 sin código del Estado', color: ambar }]),
+        fam('Control de acceso', ['Lectores biométricos', 'Cerraduras'], '3', [])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

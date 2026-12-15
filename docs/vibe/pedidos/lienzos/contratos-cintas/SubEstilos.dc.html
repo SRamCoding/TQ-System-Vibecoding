@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tres estilos para la tarjeta de subcontrato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 760px; box-sizing: border-box; padding: 32px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">H · La hoja engrapada a su contrato</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">De la misma familia que la hoja del contrato, con tres esquinas dobladas (arriba a la derecha y las dos de abajo) y un gancho grande arriba que dice de qué contrato cuelga. Las cintas cruzan el membrete.</p>
+<sc-for list="{{subs}}" as="s" hint-placeholder-count="2">
+<div style="position: relative; padding-top: 18px">
+<span style="position: absolute; left: 14px; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px">
+<svg width="22" height="36" viewBox="0 0 30 48" fill="none" stroke="#d4d4d8" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,.45))"><path d="M10 40V10a5 5 0 0 1 10 0v26a8 8 0 0 1-16 0V14"></path></svg>
+<span style="display: flex; align-items: center; gap: 6px; background: #164e5a; border: 1px solid #22d3ee; border-radius: 7px; padding: 4px 10px; font-size: 11px; color: #a5f3fc; box-shadow: 0 2px 8px rgba(0,0,0,.35)">Depende de <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: #ffffff">{{s.contrato}}</span> ›</span>
+</span>
+<div style="position: relative; background: #2a2a30; border-radius: 6px 0 0 0; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.35)">
+<span aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 24px; height: 24px; background: linear-gradient(225deg, #18181b 50%, #44444c 50%); z-index: 3"></span>
+<span aria-hidden="true" style="position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; background: linear-gradient(315deg, #18181b 50%, #44444c 50%); z-index: 3"></span>
+<span aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 24px; height: 24px; background: linear-gradient(45deg, #18181b 50%, #44444c 50%); z-index: 3"></span>
+<div style="position: relative; padding: 30px 40px 12px 18px; border-bottom: 1px dashed #4a4a52; overflow: hidden">
+<div style="font-family: Fraunces, Georgia, serif; font-size: 15px; letter-spacing: .04em">{{s.codigo}}</div>
+<div style="font-size: 11px; color: #86efac; margin-top: 3px; font-weight: 600">{{s.estado}}</div>
+<span role="img" aria-label="{{s.aria}}" style="position: absolute; left: 46%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-14deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{s.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; white-space: nowrap; padding: {{s.pad}} 0; font-size: {{s.letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</div>
+<div style="padding: 12px 22px 20px; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; gap: 12px; align-items: center"><span style="flex: none; width: 64px; height: 56px; border-radius: 10px; background: #1d3c44; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-family: Fraunces, Georgia, serif; font-size: 22px; color: #5ee6ff">{{s.pagadoTxt}}</span><span style="font-size: 9px; letter-spacing: .08em; color: #a5f3fc; margin-top: 4px">PAGADO</span></span><span style="min-width: 0"><span style="display: block; font-size: 11px; color: #a1a1aa">{{s.subcontratista}}</span><span style="display: block; font-size: 13px; font-weight: 600">{{s.objeto}}</span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600">{{s.monto}}</span><span style="font-size: 11px; color: #a1a1aa">{{s.proyecto}}</span></div>
+<span style="position: relative; display: block; height: 6px; border-radius: 9px; overflow: hidden; background: #3f3f46"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaPorAprobar}}; border-radius: 9px; background: rgba(244,244,245,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaAprobado}}; border-radius: 9px; background: #0e7490; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.pagado}}; border-radius: 9px; background: #22d3ee; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span></span>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 11px; color: #a1a1aa"><span>{{s.leyenda}}</span><span style="white-space: nowrap; color: {{s.alarmaColor}}">{{s.alarma}}</span></div>
+<div style="font-size: 11px; color: #a1a1aa; padding-top: 4px; border-top: 1px solid #3a3a40">{{s.retencion}}</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">I · La orden de trabajo con talón</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Como un talonario: a la izquierda un talón separado por una línea perforada con cuánto se ha pagado; a la derecha, la orden. Las cintas cruzan la cabecera de la orden.</p>
+<sc-for list="{{subs}}" as="s" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 92px minmax(0, 1fr); background: #232327; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.35)">
+<div style="background: #1d3c44; border-right: 2px dashed #18181b; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center">
+<span style="font-family: Fraunces, Georgia, serif; font-size: 24px; color: #5ee6ff">{{s.pagadoTxt}}</span>
+<span style="font-size: 10px; color: #a5f3fc; letter-spacing: .06em">PAGADO</span>
+<span style="font-size: 10px; color: #d4d4d8; margin-top: 6px">{{s.ini}}</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="position: relative; height: 58px; padding: 10px 14px; box-sizing: border-box; background: #26262b; overflow: hidden">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600">{{s.codigo}}</div>
+<div style="font-size: 10px; color: #a1a1aa; margin-top: 2px">de {{s.contrato}}</div>
+<span role="img" aria-label="{{s.aria}}" style="position: absolute; left: 48%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-12deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{s.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; white-space: nowrap; padding: {{s.pad}} 0; font-size: {{s.letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</div>
+<div style="padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 11px; color: #a1a1aa">{{s.subcontratista}}</div>
+<div style="font-size: 13px; font-weight: 600; margin-top: -4px">{{s.objeto}}</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{s.monto}}</span><span style="font-size: 11px; color: #a1a1aa">{{s.proyecto}}</span></div>
+<span style="position: relative; display: block; height: 6px; border-radius: 9px; overflow: hidden; background: #3f3f46"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaPorAprobar}}; border-radius: 9px; background: rgba(244,244,245,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaAprobado}}; border-radius: 9px; background: #0e7490; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.pagado}}; border-radius: 9px; background: #22d3ee; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span></span>
+<div style="font-size: 11px; color: {{s.alarmaColor}}">{{s.alarma}}</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">J · La de hoy con una franja baja</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">La tarjeta de hoy, sin dibujo, con una franja baja arriba para el código, el estado y las cintas. Es la más simple, pero no tiene identidad propia.</p>
+<sc-for list="{{subs}}" as="s" hint-placeholder-count="2">
+<div style="background: #232327; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.25)">
+<div style="position: relative; height: 54px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: #1a3035; overflow: hidden">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600">{{s.codigo}}</span>
+<span style="font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #14532d; color: #86efac">{{s.estado}}</span>
+<span role="img" aria-label="{{s.aria}}" style="position: absolute; left: 52%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-12deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{s.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; white-space: nowrap; padding: {{s.pad}} 0; font-size: {{s.letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</div>
+<div style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="flex: none; width: 30px; height: 30px; border-radius: 8px; background: #1f6574; color: #e0fbff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{s.ini}}</span><span style="min-width: 0"><span style="display: block; font-size: 11px; color: #a1a1aa">{{s.subcontratista}}</span><span style="display: block; font-size: 13px; font-weight: 600">{{s.objeto}}</span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600">{{s.monto}}</span><span style="font-size: 11px; color: #a1a1aa">{{s.proyecto}}</span></div>
+<span style="position: relative; display: block; height: 6px; border-radius: 9px; overflow: hidden; background: #3f3f46"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaPorAprobar}}; border-radius: 9px; background: rgba(244,244,245,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.hastaAprobado}}; border-radius: 9px; background: #0e7490; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{s.pagado}}; border-radius: 9px; background: #22d3ee; box-shadow: 2px 0 4px rgba(0,0,0,.45)"></span></span>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 11px; color: #a1a1aa"><span>{{s.leyenda}}</span><span style="white-space: nowrap; color: {{s.alarmaColor}}">{{s.alarma}}</span></div>
+</div>
+</div>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = { fondo: '#C2532F', texto: '#FFFFFF' }, ambar = { fondo: '#D69A1E', texto: '#2B1D00' };
+    return {
+      subs: [
+        { codigo: 'SUBCONTR-2026-0001', contrato: 'CONTR-2026-0001', estado: 'En ejecución', ini: 'IA', subcontratista: 'Instalaciones Andinas E.I.R.L.', objeto: 'Tendido de cableado y canalizaciones', proyecto: 'Pabellón de ingeniería', monto: 'S/ 84,600.00',
+          cintas: [{ t: 'PAGAS DE MÁS', ...coral }, { t: 'POR APROBAR', ...ambar }], aria: 'Avisos: le pagas más avance del que cobras, valorización por aprobar', pad: '3px', letra: '10px',
+          pagado: '45%', aprobado: '10%', porAprobar: '20%', hastaAprobado: '55%', hastaPorAprobar: '75%', pagadoTxt: '45 %', leyenda: 'Pagado 45 % · por pagar 10 % · por aprobar 20 %', alarma: 'le pagas 75 %, cobraste 60 %', alarmaColor: '#ff8a7a',
+          retencion: 'Adelanto por amortizar S/ 6,133.50 · retenido S/ 2,326.50' },
+        { codigo: 'SUBCONTR-2026-0003', contrato: 'CONTR-2026-0003', estado: 'En ejecución', ini: 'TS', subcontratista: 'Torres y Señales S.A.C.', objeto: 'Montaje de postes y cámaras en la plaza', proyecto: 'Plaza de Armas', monto: 'S/ 9,880.00',
+          cintas: [{ t: 'POR PAGAR', ...ambar }], aria: 'Avisos: aprobado por pagar', pad: '5px', letra: '12px',
+          pagado: '30%', aprobado: '40%', porAprobar: '0%', hastaAprobado: '70%', hastaPorAprobar: '70%', pagadoTxt: '30 %', leyenda: 'Pagado 30 % · por pagar 40 %', alarma: 'sin valorizar al cliente', alarmaColor: '#a1a1aa',
+          retencion: 'Sin adelanto · retenido S/ 296.40' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

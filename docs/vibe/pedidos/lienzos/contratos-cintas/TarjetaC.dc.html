@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta de contrato con ícono en recuadro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button style="all: unset; cursor: pointer; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; background: #232327; border-radius: 16px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #f4f4f5; box-shadow: 0 1px 2px rgba(0,0,0,.25)">
+<div style="position: relative; height: 96px; background: #1a3035; display: flex; align-items: center; padding-left: 20px; overflow: hidden">
+<span style="width: 64px; height: 64px; border-radius: 16px; background: #24525b; display: flex; align-items: center; justify-content: center">
+<dc-import name="Icono" tipo="{{c.icono}}" tam="{{t34}}" hint-size="34px,34px"></dc-import>
+</span>
+<span style="position: absolute; right: 12px; top: 12px; z-index: 2; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{estadoFondo}}; color: {{estadoColor}}">{{c.estado}}</span>
+<sc-if value="{{conCintas}}" hint-placeholder-val="{{false}}">
+<span role="img" aria-label="{{aria}}" style="position: absolute; left: 104px; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-12deg); display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{cintas}}" as="k" hint-placeholder-count="1">
+<span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .09em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.22); padding: {{pad}} 0; font-size: {{letra}}; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span>
+</sc-for>
+</span>
+</span>
+</sc-if>
+</div>
+
+<div style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 14px">
+<div style="min-width: 0">
+<div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: 2px">{{c.objeto}}</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 4px"><span style="font-family: 'JetBrains Mono', monospace; color: #f4f4f5">{{c.codigo}}</span> · {{c.entidad}}</div>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">{{c.monto}}</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 10px; align-items: center; font-size: 11px">
+<span style="color: #a1a1aa">Plazo</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.plazoPct}}; background: {{c.plazoBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.plazoColor}}">{{c.plazoTxt}}</span></span>
+<span style="color: #a1a1aa">Avance</span>
+<span><span style="display: block; height: 5px; border-radius: 9px; background: #3f3f46; overflow: hidden"><span style="display: block; height: 100%; width: {{c.avancePct}}; background: {{c.avanceBarra}}"></span></span><span style="display: block; margin-top: 3px; color: {{c.avanceColor}}">{{c.avanceTxt}}</span></span>
+<span style="color: #a1a1aa">Hitos</span>
+<span style="position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px">
+<span style="position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: #3f3f46"></span>
+<sc-for list="{{c.hitos}}" as="h" hint-placeholder-count="4">
+<span title="{{h.n}}" style="position: relative; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid {{h.color}}; background: {{h.fondo}}"></span>
+</sc-for>
+<span style="position: absolute; left: {{c.hoy}}; top: -2px; width: 2px; height: 18px; background: #e4e4e7"></span>
+</span>
+</div>
+
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding-top: 10px; border-top: 1px solid #303036">
+<span style="font-family: 'JetBrains Mono', monospace">{{c.penalidad}}</span>
+<span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span>
+</div>
+<sc-if value="{{borrador}}" hint-placeholder-val="{{false}}">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; background: #15803d; color: #ffffff">Completar y activar</span>
+</sc-if>
+</div>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"c":{"editor":null},"$preview":{"width":513,"height":330}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const H = (estados) => ['Firma', 'Entrega', 'Instalación', 'Conformidad'].map((n, i) => {
+      const e = estados[i];
+      return { n, color: e === 'ok' ? '#22d3ee' : e === 'vencido' ? '#ff8a7a' : '#52525b', fondo: e === 'ok' ? '#22d3ee' : 'transparent' };
+    });
+    const c = this.props.c ?? { icono: 'camara', estado: 'Vigente', cliente: 'Clínica del Norte S.A.C.', objeto: 'Mantenimiento de CCTV de la Clínica del Norte (12 meses)', codigo: 'CONTR-2025-0002', entidad: 'OS-2025-05', monto: 'S/ 65,018.00', cintas: [{ t: 'VENCIDO', tono: 'coral' }, { t: 'PENALIDAD', tono: 'coral' }], plazoPct: '100%', plazoTxt: '100.0 % · vencido hace 32 días', plazoColor: '#ff8a7a', plazoBarra: '#ff8a7a', avancePct: '94%', avanceTxt: '94.4 %', avanceColor: '#d4d4d8', avanceBarra: '#4ade80', hitos: ['ok', 'ok', 'ok', 'vencido'], hoy: '100%', penalidad: 'Penalidad diaria S/ 65.02 · aplicada S/ 2,080.64', fianza: 'Sin carta fianza', fianzaColor: '#a1a1aa' };
+    const tonos = { coral: { fondo: '#C2532F', texto: '#FFFFFF' }, ambar: { fondo: '#D69A1E', texto: '#2B1D00' } };
+    const n = c.cintas.length;
+    const estados = { Borrador: ['#3f3f46', '#e4e4e7'], Vigente: ['#14532d', '#86efac'], Culminado: ['#1e3a5f', '#bfdbfe'] };
+    const es = estados[c.estado] ?? estados.Vigente;
+    return {
+      c: { ...c, hitos: H(c.hitos) }, t34: 34,
+      conCintas: n > 0, cintas: c.cintas.map((k) => ({ t: k.t, ...tonos[k.tono] })),
+      aria: 'Avisos: ' + c.cintas.map((k) => k.t).join(', '),
+      pad: n <= 1 ? '7px' : '5px', letra: n <= 1 ? '14px' : '11px',
+      estadoFondo: es[0], estadoColor: es[1], borrador: c.estado === 'Borrador'
+    };
+  }
+}
+</script>
+</body>
+</html>

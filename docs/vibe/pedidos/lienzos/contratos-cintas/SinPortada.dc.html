@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opción B: cintas sin portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1100px; height: 400px; box-sizing: border-box; padding: 28px 32px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start">
+<div>
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #d4d4d8">B · Cintas sin portada (descartada)</h1>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">La tarjeta queda como hoy y la cinta cruza su parte de arriba. No hay dibujo donde apoyarla, así que tapa el cliente, el objeto y el monto: lo que se quiere leer primero.</p>
+</div>
+<div style="position: relative; background: #232327; border-radius: 16px; overflow: hidden; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; max-width: 520px">
+<div style="display: flex; justify-content: space-between; gap: 14px">
+<div>
+<div style="font-size: 11px; color: #a1a1aa">Clínica del Norte S.A.C.</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: 2px">Mantenimiento de CCTV de la Clínica del Norte (12 meses)</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 4px">CONTR-2025-0002</div>
+<div style="font-size: 11px; color: #a1a1aa">OS-2025-05</div>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">S/ 65,018.00</div>
+</div>
+<div style="font-size: 11px; color: #ff8a7a">Plazo 100.0 % · vencido hace 32 días</div>
+<div style="font-size: 11px; color: #d4d4d8">Avance 94.4 %</div>
+<div style="font-size: 11px; padding-top: 10px; border-top: 1px solid #303036; font-family: 'JetBrains Mono', monospace">Penalidad diaria S/ 65.02 · aplicada S/ 2,080.64</div>
+<span role="img" aria-label="Avisos: vencido, penalidad" style="position: absolute; left: 0; right: 0; top: 0; height: 110px; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-10deg); display: flex; flex-direction: column; gap: 3px">
+<span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .09em; padding: 5px 0; font-size: 12px; background: #C2532F; color: #ffffff">VENCIDO</span>
+<span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .09em; padding: 5px 0; font-size: 12px; background: #C2532F; color: #ffffff">PENALIDAD</span>
+</span>
+</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

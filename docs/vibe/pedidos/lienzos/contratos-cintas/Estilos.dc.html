@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tres estilos propios para la tarjeta de contrato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 640px; box-sizing: border-box; padding: 32px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">E · La hoja del contrato</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Cada tarjeta es una hoja: esquina doblada, membrete con el código y la entidad, y la línea de firma al pie. Las cintas cruzan el membrete como un sello.</p>
+<sc-for list="{{contratos}}" as="c" hint-placeholder-count="2">
+<div style="position: relative; background: #2a2a30; border-radius: 6px 0 6px 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.35)">
+<span aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 30px; height: 30px; background: linear-gradient(225deg, #18181b 50%, #44444c 50%); z-index: 3"></span>
+<div style="position: relative; padding: 16px 44px 14px 18px; border-bottom: 1px dashed #4a4a52; overflow: hidden">
+<div style="font-family: Fraunces, Georgia, serif; font-size: 15px; letter-spacing: .04em">{{c.codigo}}</div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 2px">{{c.entidad}} · <span style="color: {{c.estadoColor}}">{{c.estado}}</span></div>
+<sc-if value="{{c.conCintas}}" hint-placeholder-val="{{true}}">
+<span role="img" aria-label="{{c.aria}}" style="position: absolute; left: 45%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-14deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{c.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; padding: 3px 0; font-size: 10px; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</sc-if>
+</div>
+<div style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div>
+<div style="font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: -6px">{{c.objeto}}</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600">{{c.monto}}</div>
+<div style="font-size: 11px; color: {{c.plazoColor}}">Plazo {{c.plazo}} · Avance {{c.avance}}</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; font-size: 11px">
+<span style="border-top: 1px solid #71717a; padding-top: 4px; color: #a1a1aa; min-width: 120px">{{c.firma}}</span>
+<span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">F · El expediente</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Cada tarjeta es una carpeta: la pestaña lleva el código y el estado; la cara, el contrato. Las cintas cruzan la cara de la carpeta, arriba.</p>
+<sc-for list="{{contratos}}" as="c" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column">
+<div style="align-self: flex-start; background: #1f4b54; border-radius: 10px 10px 0 0; padding: 7px 14px; display: flex; gap: 10px; align-items: center">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #e0fbff">{{c.codigo}}</span>
+<span style="font-size: 10px; font-weight: 600; color: {{c.estadoColor}}">{{c.estado}}</span>
+</div>
+<div style="position: relative; background: #1f4b54; border-radius: 0 12px 12px 12px; padding: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.35)">
+<div style="position: relative; background: #232327; border-radius: 0 9px 9px 9px; overflow: hidden">
+<div style="position: relative; height: 54px; overflow: hidden; background: #26353a">
+<sc-if value="{{c.conCintas}}" hint-placeholder-val="{{true}}">
+<span role="img" aria-label="{{c.aria}}" style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-6deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{c.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; padding: 3px 0; font-size: 10px; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</sc-if>
+</div>
+<div style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 10px">
+<div><div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div><div style="font-size: 14px; font-weight: 600; line-height: 1.3">{{c.objeto}}</div></div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">{{c.monto}}</div>
+</div>
+<div style="font-size: 11px; color: {{c.plazoColor}}">Plazo {{c.plazo}} · Avance {{c.avance}}</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa"><span>{{c.entidad}}</span><span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span></div>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">G · El sello</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Tarjeta sobria con un borde de documento oficial (doble línea) y un sello redondo con los días que faltan. Las cintas cruzan la franja de arriba, junto al sello.</p>
+<sc-for list="{{contratos}}" as="c" hint-placeholder-count="2">
+<div style="background: #232327; border-radius: 12px; padding: 5px; box-shadow: 0 6px 18px rgba(0,0,0,.35)">
+<div style="border: 1px solid #3f3f46; border-radius: 9px; overflow: hidden">
+<div style="position: relative; height: 72px; display: flex; align-items: center; padding: 0 14px; gap: 12px; overflow: hidden; background: #1f2b2f">
+<span style="flex: none; width: 54px; height: 54px; border-radius: 50%; border: 2px dashed {{c.selloColor}}; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1">
+<span style="font-family: Fraunces, Georgia, serif; font-size: 16px; color: {{c.selloColor}}">{{c.dias}}</span>
+<span style="font-size: 8px; letter-spacing: .08em; color: {{c.selloColor}}; margin-top: 2px">{{c.diasTxt}}</span>
+</span>
+<span style="position: relative; z-index: 2"><span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600">{{c.codigo}}</span><span style="display: block; font-size: 10px; color: {{c.estadoColor}}">{{c.estado}}</span></span>
+<sc-if value="{{c.conCintas}}" hint-placeholder-val="{{true}}">
+<span role="img" aria-label="{{c.aria}}" style="position: absolute; left: 52%; right: 0; top: 0; bottom: 0; overflow: hidden">
+<span style="position: absolute; left: -30%; width: 160%; top: 50%; transform: translateY(-50%) rotate(-14deg); display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{c.cintas}}" as="k" hint-placeholder-count="2"><span style="display: flex; justify-content: center; font-weight: 800; letter-spacing: .08em; padding: 3px 0; font-size: 10px; background: {{k.fondo}}; color: {{k.texto}}">{{k.t}}</span></sc-for>
+</span>
+</span>
+</sc-if>
+</div>
+<div style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 3px double #3f3f46">
+<div style="display: flex; justify-content: space-between; gap: 10px">
+<div><div style="font-size: 11px; color: #a1a1aa">{{c.cliente}}</div><div style="font-size: 14px; font-weight: 600; line-height: 1.3">{{c.objeto}}</div></div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; white-space: nowrap">{{c.monto}}</div>
+</div>
+<div style="font-size: 11px; color: {{c.plazoColor}}">Plazo {{c.plazo}} · Avance {{c.avance}}</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a1aa"><span>{{c.entidad}}</span><span style="color: {{c.fianzaColor}}">● {{c.fianza}}</span></div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const coral = { fondo: '#C2532F', texto: '#FFFFFF' }, ambar = { fondo: '#D69A1E', texto: '#2B1D00' };
+    return {
+      contratos: [
+        { codigo: 'CONTR-2026-0003', entidad: 'Contrato N.° 118-2026-MPVN', estado: 'Vigente', estadoColor: '#86efac', cliente: 'Municipalidad Provincial de Valle Norte', objeto: 'Videovigilancia de la Plaza de Armas de Valle Norte', monto: 'S/ 24,715.10',
+          conCintas: true, cintas: [{ t: 'VENCIDO', ...coral }, { t: 'ATRASADO', ...ambar }], aria: 'Avisos: plazo vencido, atrasado',
+          plazo: 'vencido hace 9 días', avance: '0 %', plazoColor: '#ff8a7a', firma: 'Firmado el 02/09/2026', fianza: 'Fianza vence en 21 días', fianzaColor: '#ff8a7a',
+          dias: '−9', diasTxt: 'DÍAS', selloColor: '#ff8a7a' },
+        { codigo: 'CONTR-2026-0004', entidad: 'Contrato N.° 064-2026-GRVN', estado: 'Vigente', estadoColor: '#86efac', cliente: 'Gobierno Regional de Valle Norte', objeto: 'Red inalámbrica de la sede administrativa', monto: 'S/ 186,240.00',
+          conCintas: false, cintas: [], aria: '',
+          plazo: '35 %', avance: '41 %', plazoColor: '#d4d4d8', firma: 'Firmado el 18/10/2026', fianza: 'Fianza vigente', fianzaColor: '#4ade80',
+          dias: '118', diasTxt: 'DÍAS', selloColor: '#5ee6ff' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
