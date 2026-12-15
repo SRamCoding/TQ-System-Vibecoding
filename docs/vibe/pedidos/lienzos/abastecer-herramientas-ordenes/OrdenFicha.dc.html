@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Orden de compra · versión por aprobar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#0E7490}
+.ver:hover{background:#F1F3F8}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 960px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Abastecer › <a href="OrdenesCompra.dc.html" style="color: #5B6170">Órdenes de compra</a> › <span style="color: #18181B; font-weight: 500">OC-2026-0031 · versión 2</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; padding: 2px 6px 8px">Versiones</div>
+<div class="ver" style="display: flex; gap: 10px; padding: 8px; border-radius: 8px; background: #E8E8F7">
+<span style="width: 9px; height: 9px; border-radius: 50%; background: #D97706; margin-top: 5px; flex: none"></span>
+<div><div style="font-weight: 600; color: #01006F">Versión 2 · por aprobar</div><div style="font-size: 12px; color: #5B6170">Creada el 15/12/2026 por C. Ríos</div></div>
+</div>
+<div class="ver" style="display: flex; gap: 10px; padding: 8px; border-radius: 8px">
+<span style="width: 9px; height: 9px; border-radius: 50%; background: #0891B2; margin-top: 5px; flex: none"></span>
+<div><div style="font-weight: 500">Versión 1 · vigente</div><div style="font-size: 12px; color: #5B6170">Aprobada el 02/12/2026 · la que tiene el proveedor</div></div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px; border-top: 1px solid rgba(9,9,11,.09); font-size: 13px; cursor: pointer">
+<input type="checkbox" checked="{{ comparar }}" onChange="{{ alternar }}" style="accent-color: #01006F; margin: 0">Comparar con la versión 1
+</label>
+</div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05); font-size: 13px">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 8px">Firmas de esta versión</div>
+<div style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px"><span style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid #D97706; flex: none"></span><div><b style="font-weight: 600">Jefatura de Proyectos</b><div style="color: #5B6170; font-size: 12px">Te toca firmar</div></div></div>
+<div style="display: flex; gap: 8px; align-items: flex-start"><span style="width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #C7C9D9; flex: none"></span><div><b style="font-weight: 600">Gerencia de Operaciones</b><div style="color: #5B6170; font-size: 12px">Después, porque sube el total más de 10 %</div></div></div>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 22px">OC-2026-0031 · versión 2</h1>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #FEF3C7; color: #92400E">Por aprobar</span>
+<div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
+<button style="font: inherit; font-weight: 500; background: #fff; color: #18181B; border: 1px solid rgba(9,9,11,.15); border-radius: 10px; padding: 9px 14px; min-height: 44px; cursor: pointer">Observar</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 9px 16px; min-height: 44px; cursor: pointer">Aprobar versión 2</button>
+</div>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #0E7490; background: #E0F7FB; border-radius: 8px; padding: 7px 10px">Mientras no se apruebe, sigue vigente la versión 1: las recepciones y lo que ve el proveedor salen de ella.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 20px; margin-top: 16px; font-size: 13px">
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Proveedor</div><div style="font-weight: 500">Distribuidora Andina de Redes</div></div>
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Proyecto</div><div style="font-weight: 500">PRY-2026-014 · Videovigilancia Olmos</div></div>
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Requerimiento</div><div style="font-weight: 500">REQ-2026-0102 · Cámaras y cableado</div></div>
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Entrega comprometida</div><div style="font-weight: 500"><sc-if value="{{ comparar }}" hint-placeholder-val="{{ true }}"><s style="color: #9CA3AF; font-weight: 400">18/12/2026</s> → </sc-if><span style="background: {{ marcaFecha }}; border-radius: 4px; padding: 0 3px">22/12/2026</span></div></div>
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Moneda · pago</div><div style="font-weight: 500">Soles · crédito 30 días</div></div>
+<div><div style="font-size: 11px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em">Motivo del cambio</div><div style="font-weight: 500">Cambio de alcance: se suman cuatro cámaras</div></div>
+</div>
+</section>
+
+<sc-if value="{{ comparar }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px">
+<b style="font-weight: 600">5 cambios frente a la versión 1:</b>
+<span style="background: #FEF3C7; color: #92400E; border-radius: 99px; padding: 3px 10px">Fecha de entrega</span>
+<span style="background: #FEF3C7; color: #92400E; border-radius: 99px; padding: 3px 10px">1 cantidad</span>
+<span style="background: #FEF3C7; color: #92400E; border-radius: 99px; padding: 3px 10px">1 precio</span>
+<span style="background: #DCFCE7; color: #166534; border-radius: 99px; padding: 3px 10px">1 línea nueva</span>
+<span style="background: #FEE2E2; color: #991B1B; border-radius: 99px; padding: 3px 10px">1 línea quitada</span>
+</div>
+</sc-if>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow-x: auto">
+<div style="min-width: 760px">
+<div style="display: grid; grid-template-columns: 1fr 170px 110px 120px 120px; gap: 12px; padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170; border-bottom: 1px solid rgba(9,9,11,.09)">
+<span>Producto</span><span>Partida</span><span style="text-align: right">Cantidad</span><span style="text-align: right">Precio unit.</span><span style="text-align: right">Total</span>
+</div>
+<sc-for list="{{ lineas }}" as="l" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 1fr 170px 110px 120px 120px; gap: 12px; align-items: center; padding: 11px 16px; border-bottom: 1px solid rgba(9,9,11,.06); background: {{ l.fondo }}; opacity: {{ l.opacidad }}">
+<span style="min-width: 0"><span style="font-size: 11px; color: #5B6170; display: block">{{ l.cod }}</span><span style="font-weight: 500; text-decoration: {{ l.tachado }}">{{ l.desc }}</span><sc-if value="{{ l.etiqueta }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: {{ l.etqBg }}; color: {{ l.etqFg }}">{{ l.etiqueta }}</span></sc-if></span>
+<span style="font-size: 13px; color: #374151">{{ l.partida }}</span>
+<span style="text-align: right; font-variant-numeric: tabular-nums"><sc-if value="{{ l.cantAntes }}" hint-placeholder-val="{{ false }}"><s style="color: #9CA3AF; margin-right: 6px">{{ l.cantAntes }}</s></sc-if><span style="background: {{ l.marcaCant }}; border-radius: 4px; padding: 0 3px">{{ l.cant }}</span></span>
+<span style="text-align: right; font-variant-numeric: tabular-nums"><sc-if value="{{ l.puAntes }}" hint-placeholder-val="{{ false }}"><s style="color: #9CA3AF; margin-right: 6px; font-size: 12px">{{ l.puAntes }}</s></sc-if><span style="background: {{ l.marcaPu }}; border-radius: 4px; padding: 0 3px">{{ l.pu }}</span></span>
+<span style="text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">{{ l.total }}</span>
+</div>
+</sc-for>
+<div style="display: grid; grid-template-columns: 1fr 240px; padding: 14px 16px; gap: 6px 12px; font-size: 13px; font-variant-numeric: tabular-nums">
+<span style="text-align: right; color: #5B6170">Subtotal</span><span style="text-align: right">{{ subtotal }}</span>
+<span style="text-align: right; color: #5B6170">IGV 18 %</span><span style="text-align: right">{{ igv }}</span>
+<span style="text-align: right; font-weight: 600; font-size: 15px">Total</span><span style="text-align: right; font-weight: 700; font-size: 15px"><sc-if value="{{ comparar }}" hint-placeholder-val="{{ true }}"><s style="color: #9CA3AF; font-weight: 400; font-size: 13px; margin-right: 8px">S/ 16,708.80</s></sc-if>{{ total }}</span>
+<sc-if value="{{ comparar }}" hint-placeholder-val="{{ true }}"><span></span><span style="text-align: right; color: #92400E; font-weight: 500">Sube S/ 1,746.40 (+10,5 %)</span></sc-if>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { comparar: true }; }
+  renderVals() {
+    const c = this.state.comparar;
+    const S = (n) => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const AMB = '#FEF3C7';
+    const base = [
+      { cod: 'CAM-D4M', desc: 'Cámara domo IP 4 MP', partida: '02.01 · Equipos CCTV', cant: 24, antes: 20, pu: 385 },
+      { cod: 'NVR-32', desc: 'Grabador NVR de 32 canales', partida: '02.01 · Equipos CCTV', cant: 1, pu: 2450 },
+      { cod: 'CAB-UTP6', desc: 'Cable UTP Cat 6, caja de 305 m', partida: '03.02 · Cableado', cant: 6, pu: 420 },
+      { cod: 'SW-POE24', desc: 'Switch PoE de 24 puertos', partida: '03.04 · Red', cant: 1, pu: 1250, puAntes: 1320 },
+      { cod: 'SOP-DOMO', desc: 'Soporte de pared para domo', partida: '02.01 · Equipos CCTV', cant: 4, pu: 45, nueva: true },
+      { cod: 'CON-RJ45', desc: 'Conectores RJ45, bolsa de 100', partida: '03.02 · Cableado', cant: 2, pu: 85, quitada: true }
+    ];
+    const lineas = base.filter(l => c || !l.quitada).map(l => ({
+      cod: l.cod, desc: l.desc, partida: l.partida,
+      cant: String(l.cant), pu: S(l.pu).replace('S/ ', ''), total: l.quitada ? '—' : S(l.cant * l.pu).replace('S/ ', ''),
+      cantAntes: c && l.antes ? String(l.antes) : '', puAntes: c && l.puAntes ? S(l.puAntes).replace('S/ ', '') : '',
+      marcaCant: c && l.antes ? AMB : 'transparent', marcaPu: c && l.puAntes ? AMB : 'transparent',
+      etiqueta: c && l.nueva ? 'Nueva' : (c && l.quitada ? 'Quitada' : ''),
+      etqBg: l.nueva ? '#DCFCE7' : '#FEE2E2', etqFg: l.nueva ? '#166534' : '#991B1B',
+      fondo: c && l.nueva ? '#F4FBF6' : 'transparent', opacidad: l.quitada ? 0.6 : 1, tachado: l.quitada ? 'line-through' : 'none'
+    }));
+    const sub = base.filter(l => !l.quitada).reduce((a, l) => a + l.cant * l.pu, 0);
+    const igv = Math.round(sub * 18) / 100;
+    return {
+      comparar: c, lineas,
+      marcaFecha: c ? AMB : 'transparent',
+      subtotal: S(sub), igv: S(igv), total: S(sub + igv),
+      alternar: () => this.setState({ comparar: !c })
+    };
+  }
+}
+</script>
+</body>
+</html>

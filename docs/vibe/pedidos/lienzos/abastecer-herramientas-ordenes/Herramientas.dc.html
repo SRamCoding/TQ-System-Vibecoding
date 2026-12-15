@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Herramientas · portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#0E7490}
+.op:hover{background:#F1F3F8}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1316px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px"><a href="#" style="color: #5B6170; text-decoration: none">Inicio</a> › <a href="#" style="color: #5B6170; text-decoration: none">Abastecer</a> › <span style="color: #18181B; font-weight: 500">Herramientas</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 22px">Herramientas</h1>
+<p style="margin: 2px 0 0; color: #5B6170">Dónde está cada herramienta, quién la tiene y desde cuándo</p>
+</div>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Registrar herramienta</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Estado</div>
+<sc-for list="{{ estados }}" as="op" hint-placeholder-count="5">
+<button class="op" onClick="{{ op.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; background: {{ op.bg }}; color: {{ op.fg }}; font-weight: {{ op.peso }}">
+<span style="width: 8px; height: 8px; border-radius: 50%; flex: none; background: {{ op.dot }}"></span>{{ op.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170; background: #F1F3F8; border-radius: 99px; padding: 0 7px">{{ op.n }}</span>
+</button>
+</sc-for>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Dónde está</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Almacén central<span style="margin-left: auto; font-size: 12px; color: #5B6170">7</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Obra · Olmos<span style="margin-left: auto; font-size: 12px; color: #5B6170">3</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Obra · Ferreñafe<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Taller del proveedor<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Categoría</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Eléctricas<span style="margin-left: auto; font-size: 12px; color: #5B6170">4</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Medición y prueba<span style="margin-left: auto; font-size: 12px; color: #5B6170">3</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Fibra óptica<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Trabajo en altura<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Manuales<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Avisos</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Calibración vencida o por vencer<span style="margin-left: auto; font-size: 12px; color: #5B6170">3</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Más de 21 días fuera<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<button style="border: 0; background: none; color: #01006F; font: inherit; font-size: 12px; padding: 8px 0 0; cursor: pointer" onClick="{{ limpiar }}">Limpiar filtros</button>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0">
+<div style="display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar por nombre, código, marca o serie" aria-label="Buscar herramienta" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<select aria-label="Ordenar" style="font: inherit; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 9px 10px; background: #fff"><option>Nombre (A–Z)</option><option>Más tiempo fuera</option><option>Recién movidas</option></select>
+</div>
+<div style="font-size: 12px; color: #5B6170; margin-bottom: 10px">{{ resumen }}</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ herramientas }}" as="h" hint-placeholder-count="8">
+<div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: transform .15s, box-shadow .15s; cursor: pointer">
+
+<sc-if value="{{ h.conFoto }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; aspect-ratio: 4 / 3; background: #EAF3F6">
+<sc-if value="{{ h.fTaladro }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 240 180" style="width: 100%; height: 100%; display: block" role="img" aria-label="Foto de la herramienta"><rect width="240" height="180" fill="#E3EEF2"></rect><ellipse cx="120" cy="150" rx="78" ry="8" fill="#C9DAE0"></ellipse><rect x="64" y="52" width="104" height="40" rx="14" fill="#0E7490"></rect><rect x="168" y="62" width="22" height="20" rx="4" fill="#334155"></rect><rect x="190" y="69" width="26" height="6" rx="2" fill="#94A3B8"></rect><path d="M92 92 L84 140 H118 L116 92 Z" fill="#0F172A"></path><rect x="78" y="134" width="46" height="16" rx="5" fill="#334155"></rect><circle cx="92" cy="72" r="6" fill="#67E8F9"></circle></svg>
+</sc-if>
+<sc-if value="{{ h.fFusion }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 240 180" style="width: 100%; height: 100%; display: block" role="img" aria-label="Foto de la herramienta"><rect width="240" height="180" fill="#E8ECF4"></rect><ellipse cx="120" cy="152" rx="84" ry="8" fill="#CBD3E1"></ellipse><rect x="50" y="70" width="140" height="76" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="3"></rect><rect x="62" y="30" width="60" height="44" rx="6" fill="#1E293B"></rect><rect x="68" y="36" width="48" height="32" rx="3" fill="#38BDF8"></rect><path d="M74 52 h36" stroke="#E0F2FE" stroke-width="2"></path><rect x="134" y="88" width="44" height="12" rx="3" fill="#F59E0B"></rect><rect x="62" y="88" width="44" height="12" rx="3" fill="#F59E0B"></rect><path d="M30 94 H62 M178 94 H212" stroke="#F59E0B" stroke-width="2"></path><circle cx="150" cy="124" r="7" fill="#0E7490"></circle><circle cx="170" cy="124" r="7" fill="#334155"></circle></svg>
+</sc-if>
+<sc-if value="{{ h.fEscalera }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 240 180" style="width: 100%; height: 100%; display: block" role="img" aria-label="Foto de la herramienta"><rect width="240" height="180" fill="#EEF0E6"></rect><ellipse cx="120" cy="164" rx="60" ry="6" fill="#D6D9C8"></ellipse><path d="M96 14 L84 164 M144 14 L156 164" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"></path><path d="M94 36 H146 M92 62 H148 M90 88 H150 M88 114 H152 M86 140 H154" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"></path><rect x="80" y="158" width="14" height="8" rx="2" fill="#F97316"></rect><rect x="146" y="158" width="14" height="8" rx="2" fill="#F97316"></rect></svg>
+</sc-if>
+<sc-if value="{{ h.fTester }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 240 180" style="width: 100%; height: 100%; display: block" role="img" aria-label="Foto de la herramienta"><rect width="240" height="180" fill="#F1ECE6"></rect><ellipse cx="120" cy="158" rx="56" ry="7" fill="#DCD3C9"></ellipse><rect x="80" y="22" width="80" height="132" rx="14" fill="#FBBF24"></rect><rect x="88" y="30" width="64" height="116" rx="9" fill="#1E293B"></rect><rect x="96" y="40" width="48" height="40" rx="4" fill="#86EFAC"></rect><path d="M102 64 l8 -10 l8 6 l10 -14 l8 8" stroke="#166534" stroke-width="2.5" fill="none"></path><circle cx="120" cy="108" r="14" fill="#334155" stroke="#64748B" stroke-width="3"></circle><circle cx="100" cy="134" r="4" fill="#DC2626"></circle><circle cx="140" cy="134" r="4" fill="#0F172A"></circle></svg>
+</sc-if>
+<span style="position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{ h.pillBg }}; color: {{ h.pillFg }}">{{ h.estado }}</span>
+</div>
+</sc-if>
+
+<div style="padding: 12px 14px 14px">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+<sc-if value="{{ h.sinFoto }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{ h.pillBg }}; color: {{ h.pillFg }}">{{ h.estado }}</span>
+</sc-if>
+<span style="font-size: 11px; color: #5B6170; letter-spacing: .03em; margin-left: auto">{{ h.codigo }}</span>
+<sc-if value="{{ h.sinFoto }}" hint-placeholder-val="{{ true }}">
+<button aria-label="Subir foto" title="Subir foto" style="width: 28px; height: 28px; display: grid; place-items: center; border: 1px dashed #C7C9D9; background: #fff; border-radius: 8px; cursor: pointer; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></button>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 12px"><sc-if value="{{ h.conIcono }}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px; flex: none; border-radius: 11px; background: #E0F7FB; display: grid; place-items: center"><sc-if value="{{ h.iRayo }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></sc-if><sc-if value="{{ h.iMedidor }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"></path><path d="m12 17 4-5"></path><circle cx="12" cy="17" r="1.5"></circle></svg></sc-if><sc-if value="{{ h.iFibra }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8c4 0 4 4 9 4s5-4 9-4"></path><path d="M3 14c4 0 4 4 9 4s5-4 9-4"></path><circle cx="21" cy="8" r="1.2"></circle><circle cx="21" cy="14" r="1.2"></circle></svg></sc-if><sc-if value="{{ h.iAltura }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"></path></svg></sc-if></span></sc-if><div style="font-weight: 650; font-size: {{ h.tamNombre }}; line-height: 1.25; letter-spacing: -.01em">{{ h.nombre }}</div></div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6170; margin-top: 4px"><span style="width: 6px; height: 6px; border-radius: 2px; background: #0891B2"></span>{{ h.categoria }} · {{ h.marca }}</div>
+
+<sc-if value="{{ h.aviso }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 10px; font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 8px; background: {{ h.avisoBg }}; color: {{ h.avisoFg }}">{{ h.aviso }}</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6170; border-top: 1px solid rgba(9,9,11,.09); padding-top: 9px; margin-top: 10px">
+<sc-if value="{{ h.persona }}" hint-placeholder-val="{{ false }}">
+<span style="width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 600; flex: none; background: {{ h.avColor }}">{{ h.iniciales }}</span>
+</sc-if>
+<div style="min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><sc-if value="{{ h.persona }}" hint-placeholder-val="{{ false }}"><span style="color: #18181B; font-weight: 500">{{ h.quien }}</span></sc-if><span>{{ h.lugar }}</span></div>
+<span style="margin-left: auto; white-space: nowrap; color: {{ h.diasColor }}; font-weight: {{ h.diasPeso }}">{{ h.dias }}</span>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1316}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { estado: null }; }
+  renderVals() {
+    const E = {
+      'Disponible': ['#DCFCE7', '#166534', '#16A34A'],
+      'En obra': ['#E0F7FB', '#0E7490', '#0891B2'],
+      'En mantenimiento': ['#FEF3C7', '#92400E', '#D97706'],
+      'De baja': ['#F1F3F8', '#4B5563', '#9CA3AF']
+    };
+    const datos = [
+      { codigo: 'HER-0001', nombre: 'Taladro percutor inalámbrico 18 V', categoria: 'Eléctricas', marca: 'Bosch', estado: 'Disponible', lugar: 'Almacén central', foto: 'taladro' },
+      { codigo: 'HER-0002', nombre: 'Fusionadora de fibra óptica', categoria: 'Fibra óptica', marca: 'Fujikura', estado: 'En obra', quien: 'L. Quispe', lugar: 'Obra Olmos', ini: 'LQ', av: '#7C3AED', dias: 12, foto: 'fusion' },
+      { codigo: 'HER-0003', nombre: 'Multímetro digital', categoria: 'Medición y prueba', marca: 'Fluke', estado: 'Disponible', lugar: 'Almacén central', aviso: 'Calibración vence en 10 días', tono: 'warn' },
+      { codigo: 'HER-0004', nombre: 'Escalera telescópica 4,8 m', categoria: 'Trabajo en altura', marca: 'Werner', estado: 'En obra', quien: 'R. Torres', lugar: 'Obra Ferreñafe', ini: 'RT', av: '#0E7490', dias: 3, foto: 'escalera' },
+      { codigo: 'HER-0005', nombre: 'Ponchadora RJ45', categoria: 'Manuales', marca: 'Klein Tools', estado: 'Disponible', lugar: 'Almacén central' },
+      { codigo: 'HER-0006', nombre: 'Certificador de cableado Cat 6A', categoria: 'Medición y prueba', marca: 'Fluke', estado: 'En mantenimiento', lugar: 'Taller del proveedor', aviso: 'Calibración vencida hace 4 días', tono: 'bad' },
+      { codigo: 'HER-0007', nombre: 'Amoladora angular 4½"', categoria: 'Eléctricas', marca: 'Makita', estado: 'En obra', quien: 'M. Huamán', lugar: 'Obra Olmos', ini: 'MH', av: '#B45309', dias: 25 },
+      { codigo: 'HER-0008', nombre: 'OTDR', categoria: 'Fibra óptica', marca: 'EXFO', estado: 'Disponible', lugar: 'Almacén central' },
+      { codigo: 'HER-0009', nombre: 'Arnés con línea de vida', categoria: 'Trabajo en altura', marca: '3M', estado: 'Disponible', lugar: 'Almacén central', aviso: 'Inspección vence en 20 días', tono: 'warn' },
+      { codigo: 'HER-0010', nombre: 'Rotomartillo SDS Plus', categoria: 'Eléctricas', marca: 'DeWalt', estado: 'En obra', quien: 'J. Paredes', lugar: 'Obra Ferreñafe', ini: 'JP', av: '#BE185D', dias: 6, foto: 'taladro' },
+      { codigo: 'HER-0011', nombre: 'Probador de cámaras IP', categoria: 'Medición y prueba', marca: 'Hikvision', estado: 'Disponible', lugar: 'Almacén central', foto: 'tester' },
+      { codigo: 'HER-0012', nombre: 'Juego de destornilladores aislados', categoria: 'Manuales', marca: 'Wera', estado: 'En obra', quien: 'L. Quispe', lugar: 'Obra Olmos', ini: 'LQ', av: '#7C3AED', dias: 12 },
+      { codigo: 'HER-0013', nombre: 'Generador eléctrico 3 kW', categoria: 'Eléctricas', marca: 'Honda', estado: 'De baja', lugar: 'Dado de baja el 02/12/2026' }
+    ];
+    const ICONO = { 'Eléctricas': 'Rayo', 'Medición y prueba': 'Medidor', 'Fibra óptica': 'Fibra', 'Trabajo en altura': 'Altura' };
+    const sel = this.state.estado;
+    const herramientas = datos.filter(d => !sel || d.estado === sel).map(d => {
+      const e = E[d.estado];
+      const largo = d.nombre.length > 26;
+      return {
+        ...d,
+        conFoto: !!d.foto, sinFoto: !d.foto,
+        fTaladro: d.foto === 'taladro', fFusion: d.foto === 'fusion', fEscalera: d.foto === 'escalera', fTester: d.foto === 'tester',
+        pillBg: e[0], pillFg: e[1],
+        conIcono: !d.foto && !!ICONO[d.categoria],
+        iRayo: ICONO[d.categoria] === 'Rayo', iMedidor: ICONO[d.categoria] === 'Medidor', iFibra: ICONO[d.categoria] === 'Fibra', iAltura: ICONO[d.categoria] === 'Altura',
+        tamNombre: d.foto ? '15px' : (largo || ICONO[d.categoria] ? '17px' : '19px'),
+        persona: !!d.ini, iniciales: d.ini || '', avColor: d.av || '#999',
+        dias: d.dias ? (d.dias === 1 ? '1 día fuera' : d.dias + ' días fuera') : '',
+        diasColor: d.dias > 21 ? '#B45309' : '#5B6170', diasPeso: d.dias > 21 ? 600 : 400,
+        aviso: d.aviso || '',
+        avisoBg: d.tono === 'bad' ? '#FEE2E2' : '#FEF3C7', avisoFg: d.tono === 'bad' ? '#991B1B' : '#92400E'
+      };
+    });
+    const nombres = [null, 'Disponible', 'En obra', 'En mantenimiento', 'De baja'];
+    const estados = nombres.map(n => {
+      const activo = sel === n;
+      return {
+        nombre: n || 'Todas',
+        n: n ? datos.filter(d => d.estado === n).length : datos.length,
+        dot: n ? E[n][2] : '#01006F',
+        bg: activo ? '#E8E8F7' : 'transparent', fg: activo ? '#01006F' : '#18181B', peso: activo ? 600 : 400,
+        pick: () => this.setState({ estado: n })
+      };
+    });
+    const conFoto = herramientas.filter(h => h.conFoto).length;
+    return {
+      estados, herramientas,
+      resumen: herramientas.length + ' herramientas · ' + conFoto + ' con foto',
+      limpiar: () => this.setState({ estado: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

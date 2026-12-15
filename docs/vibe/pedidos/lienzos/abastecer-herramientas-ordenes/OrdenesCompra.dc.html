@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Órdenes de compra · portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#0E7490}
+.nodo:hover,.fila:hover{background:#F1F3F8}
+.caja:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1060px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Abastecer › <span style="color: #18181B; font-weight: 500">Órdenes de compra</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 22px">Órdenes de compra</h1>
+<p style="margin: 2px 0 0; color: #5B6170">Qué se pidió a cada proveedor, para qué proyecto y en qué va</p>
+</div>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Nueva orden</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 18px">
+<sc-for list="{{ cajas }}" as="c" hint-placeholder-count="5">
+<button class="caja" onClick="{{ c.pick }}" style="text-align: left; font: inherit; background: #fff; border: 1px solid {{ c.borde }}; border-radius: 12px; padding: 14px 16px; cursor: pointer; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ c.dot }}"></span>{{ c.nombre }}</span>
+<span style="font-size: 26px; font-weight: 700; color: #18181B">{{ c.n }}</span>
+<span style="font-size: 12px; color: #5B6170">{{ c.monto }}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 10px; align-items: center; margin: 16px 0 14px; flex-wrap: wrap">
+<label style="flex: 1 1 280px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar por número, proveedor, proyecto o producto" aria-label="Buscar orden" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<label style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 9px 12px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Solo mías</label>
+<sc-if value="{{ hayFiltro }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ limpiar }}" style="font: inherit; font-size: 13px; background: #E8E8F7; color: #01006F; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer">{{ filtroTexto }} ✕</button>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<aside style="flex: 1 1 280px; max-width: 330px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; padding: 2px 6px 8px">Carpetas · Proyecto › Requerimiento › Orden › Versión</div>
+<sc-for list="{{ nodos }}" as="n" hint-placeholder-count="12">
+<button class="nodo" onClick="{{ n.pick }}" style="display: flex; width: 100%; align-items: center; gap: 7px; border: 0; font: inherit; text-align: left; cursor: pointer; border-radius: 7px; padding: 5px 6px 5px {{ n.sangria }}; background: {{ n.bg }}; font-size: {{ n.tam }}; font-weight: {{ n.peso }}; color: {{ n.color }}">
+<sc-if value="{{ n.esCarpeta }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h6l2 2h10v10.5H3z"></path></svg></sc-if>
+<sc-if value="{{ n.esVersion }}" hint-placeholder-val="{{ false }}"><span style="width: 7px; height: 7px; border-radius: 50%; flex: none; background: {{ n.dot }}"></span></sc-if>
+<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ n.texto }}</span>
+</button>
+</sc-for>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow-x: auto">
+<div style="min-width: 760px">
+<div style="display: grid; grid-template-columns: 150px 1fr 150px 120px 100px 150px; gap: 12px; padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170; border-bottom: 1px solid rgba(9,9,11,.09)">
+<span>Orden</span><span>Proveedor · proyecto</span><span>Estado</span><span style="text-align: right">Total</span><span>Entrega</span><span>Recibido</span>
+</div>
+<sc-for list="{{ filas }}" as="f" hint-placeholder-count="7">
+<a class="fila" href="OrdenFicha.dc.html" style="display: grid; grid-template-columns: 150px 1fr 150px 120px 100px 150px; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(9,9,11,.06); color: #18181B; text-decoration: none">
+<span><span style="font-weight: 600; display: block">{{ f.num }}</span><span style="font-size: 12px; color: #5B6170">versión {{ f.ver }}</span></span>
+<span style="min-width: 0"><span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500">{{ f.prov }}</span><span style="display: block; font-size: 12px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.proy }}</span></span>
+<span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.estado }}</span><sc-if value="{{ f.nota }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; color: #92400E; margin-top: 4px">{{ f.nota }}</span></sc-if></span>
+<span style="text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">{{ f.total }}</span>
+<span style="font-size: 13px; color: {{ f.entregaColor }}">{{ f.entrega }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; height: 6px; background: #F1F3F8; border-radius: 99px; overflow: hidden"><span style="display: block; height: 100%; width: {{ f.pctCss }}; background: #0891B2; border-radius: 99px"></span></span><span style="font-size: 12px; color: #5B6170; width: 42px; text-align: right; white-space: nowrap">{{ f.pct }}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px; text-align: center; color: #5B6170">No hay órdenes con ese filtro</div></sc-if>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { estado: null, carpeta: null }; }
+  renderVals() {
+    const E = {
+      'Por aprobar': ['#FEF3C7', '#92400E', '#D97706'],
+      'Enviada': ['#E0F7FB', '#0E7490', '#0891B2'],
+      'Recibida en parte': ['#E0F7FB', '#0E7490', '#67C6D9'],
+      'Recibida': ['#DCFCE7', '#166534', '#16A34A'],
+      'Anulada': ['#F1F3F8', '#4B5563', '#9CA3AF']
+    };
+    const P1 = 'PRY-2026-014 · Videovigilancia Olmos', P2 = 'PRY-2026-017 · Red de datos Ferreñafe', SP = 'Sin proyecto';
+    const ordenes = [
+      { num: 'OC-2026-0031', ver: '2 · la 1 sigue vigente', estado: 'Por aprobar', prov: 'Distribuidora Andina de Redes', proy: P1, carpeta: P1, total: 18455.20, entrega: '22/12/2026', pct: 0, nota: 'Cambia fecha y cantidades' },
+      { num: 'OC-2026-0033', ver: '1', estado: 'Enviada', prov: 'Seguridad Total del Norte', proy: P1, carpeta: P1, total: 6320.00, entrega: '19/12/2026', pct: 0 },
+      { num: 'OC-2026-0040', ver: '1', estado: 'Recibida en parte', prov: 'Redes Pacífico', proy: P1, carpeta: P1, total: 12980.40, entrega: '16/12/2026', pct: 60, atraso: true },
+      { num: 'OC-2026-0042', ver: '1', estado: 'Por aprobar', prov: 'Cables y Conectores del Norte', proy: P2, carpeta: P2, total: 4115.00, entrega: '28/12/2026', pct: 0 },
+      { num: 'OC-2026-0029', ver: '3', estado: 'Recibida', prov: 'Redes Pacífico', proy: P2, carpeta: P2, total: 9870.00, entrega: '10/12/2026', pct: 100 },
+      { num: 'OC-2026-0038', ver: '1', estado: 'Enviada', prov: 'Librería Central', proy: 'Gasto de oficina · Administración', carpeta: SP, total: 640.00, entrega: '18/12/2026', pct: 0 },
+      { num: 'OC-2026-0025', ver: '1', estado: 'Anulada', prov: 'Seguridad Total del Norte', proy: 'Gasto de oficina · Logística', carpeta: SP, total: 1200.00, entrega: '—', pct: 0 }
+    ];
+    const S = (n) => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const st = this.state;
+    const filas = ordenes.filter(o => (!st.estado || o.estado === st.estado) && (!st.carpeta || o.carpeta === st.carpeta)).map(o => ({
+      ...o, total: S(o.total), bg: E[o.estado][0], fg: E[o.estado][1], pct: o.pct + ' %', pctCss: o.pct + '%', nota: o.nota || (o.atraso ? 'Entrega vencida' : ''),
+      entregaColor: o.atraso ? '#B45309' : '#374151'
+    }));
+    const cajas = Object.keys(E).map(k => {
+      const l = ordenes.filter(o => o.estado === k);
+      return { nombre: k, n: l.length, monto: S(l.reduce((a, o) => a + o.total, 0)), dot: E[k][2], borde: st.estado === k ? '#01006F' : 'rgba(9,9,11,.09)', pick: () => this.setState({ estado: st.estado === k ? null : k }) };
+    });
+    const arbol = [
+      [0, P1, 'c'], [1, 'REQ-2026-0102 · Cámaras y cableado', 'c'], [2, 'OC-2026-0031', 'c'], [3, 'versión 2 · por aprobar', 'v', '#D97706'], [3, 'versión 1 · vigente', 'v', '#0891B2'],
+      [2, 'OC-2026-0033', 'c'], [3, 'versión 1 · enviada', 'v', '#0891B2'],
+      [1, 'REQ-2026-0108 · Equipos de red', 'c'], [2, 'OC-2026-0040', 'c'], [3, 'versión 1 · recibida en parte', 'v', '#67C6D9'],
+      [0, P2, 'c'], [1, 'REQ-2026-0110 · Cableado estructurado', 'c'], [2, 'OC-2026-0042', 'c'], [3, 'versión 1 · por aprobar', 'v', '#D97706'],
+      [2, 'OC-2026-0029', 'c'], [3, 'versión 3 · recibida', 'v', '#16A34A'], [3, 'versiones 2 y 1 · reemplazadas', 'v', '#9CA3AF'],
+      [0, SP, 'c'], [1, 'OC-2026-0038', 'c'], [2, 'versión 1 · enviada', 'v', '#0891B2'], [1, 'OC-2026-0025', 'c'], [2, 'versión 1 · anulada', 'v', '#9CA3AF']
+    ];
+    const nodos = arbol.map(([lv, texto, k, dot]) => {
+      const raiz = lv === 0, activo = raiz && st.carpeta === texto;
+      return {
+        texto, esCarpeta: k === 'c', esVersion: k === 'v', dot: dot || '',
+        sangria: (6 + lv * 16) + 'px', tam: raiz ? '13px' : '12.5px', peso: raiz || activo ? 600 : 400,
+        color: k === 'v' ? '#5B6170' : '#18181B', bg: activo ? '#E8E8F7' : 'transparent',
+        pick: raiz ? () => this.setState({ carpeta: activo ? null : texto }) : () => {}
+      };
+    });
+    const partes = [st.estado, st.carpeta].filter(Boolean);
+    return {
+      cajas, nodos, filas, vacio: filas.length === 0,
+      hayFiltro: partes.length > 0, filtroTexto: partes.join(' · '),
+      limpiar: () => this.setState({ estado: null, carpeta: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
