@@ -2743,3 +2743,23 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.2: tarjeta de campaña con el veredicto arriba (MV-201)»
+
+### MV-203 · 2026-12-15 · Herramientas dentro de Almacén, como portada de tarjetas
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-23, punto 4) «¿no deberían estar las herramientas dentro de almacén?» y, vista la
+  propuesta, «vale»; sobre el lienzo `Herramientas.dc.html`, «me gustan»; de las fotos, «si suben fotos pues que se
+  acomode la tarjeta»; el nombre «bien puesto, para identificarla rápido».
+- **Decisión:** Almacén › Herramientas: una pestaña de Almacén junto a Stock, cada una con su cantidad; sale la caja
+  suelta «Herramientas» del inicio y de Abastecer, y la dirección antigua lleva a la pestaña. Portada de tarjetas con
+  filtros en una columna a la izquierda: estado (Todas, Disponible, En obra, En mantenimiento, De baja, con su cantidad),
+  dónde está (Almacén Central, cada almacén de obra, las obras y el Taller del proveedor), categoría y avisos
+  (calibración vencida o por vencer, atrasadas); arriba buscador (nombre, código, marca, serie) y orden. La tarjeta:
+  estado y código arriba; con foto, la foto arriba y la tarjeta crece (cuadrícula de altos distintos); sin foto, el
+  ícono de su categoría en un recuadro al lado del nombre; si la categoría no tiene ícono, solo el nombre, más grande;
+  categoría y marca; al pie dónde está y, en obra, quién la tiene y los días fuera (atrasada en ámbar). La foto se sube
+  desde la tarjeta (botón con cámara) o desde la ficha, que se abre al centro. Se conservan Nueva herramienta, Enviar a
+  obra y Volvió. Reemplaza la ubicación de MV-028 (caja propia en Abastecer); lo demás de MV-028 sigue.
+- **Alcance:** cruza módulos (Almacén y Compras)
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.4: Herramientas como pestaña de Almacén con portada de tarjetas (MV-203)»

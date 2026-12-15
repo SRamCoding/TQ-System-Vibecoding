@@ -32,6 +32,8 @@
         .tq-alm-tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 1px 7px; margin-inline-start: 6px; white-space: nowrap; }
     </style>
     <div class="tq-alm">
+        {{-- Observación 23.4 (MV-203): Stock y Herramientas, las dos pestañas de Almacén. --}}
+        @include('almacen::pestanas', ['actual' => 'stock'])
         <div class="tq-alm-chips">
             @foreach ($d['almacenes'] as $a)
                 <button type="button" class="tq-alm-chip" aria-pressed="{{ $a['id'] === (int) $this->almacen ? 'true' : 'false' }}" wire:click="elegir({{ $a['id'] }})">

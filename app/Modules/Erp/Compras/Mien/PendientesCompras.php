@@ -43,7 +43,7 @@ final class PendientesCompras
 
         $r->declarar(new TipoPendiente('compras.herramienta-no-volvio', 'Abastecer', 'Herramientas que no volvieron', 'Quien ve compras (erp.compras.ver)', 'Ver',
             fn (User $u): array => ! $u->can(ComprasService::PERMISO_VER) ? [] : DB::table('herramientas as h')->leftJoin('colaboradores as c', 'c.id', '=', 'h.colaborador_id')->where('h.estado', 'en_obra')->where('h.debe_volver', '<', now()->toDateString())->get(['h.*', 'c.nombres'])
-                ->map(fn ($h): array => ['id' => "compras.herramienta:{$h->id}", 'que' => "Pedir la devolución de {$h->nombre}", 'detalle' => "Herramientas · {$h->codigo} · la tiene ".($h->nombres ?? '—').' · debía volver el '.CarbonImmutable::parse($h->debe_volver)->format('d/m'), 'url' => '/herramientas', 'urgencia' => 'semana', 'desde' => $h->debe_volver])->all(),
+                ->map(fn ($h): array => ['id' => "compras.herramienta:{$h->id}", 'que' => "Pedir la devolución de {$h->nombre}", 'detalle' => "Herramientas · {$h->codigo} · la tiene ".($h->nombres ?? '—').' · debía volver el '.CarbonImmutable::parse($h->debe_volver)->format('d/m'), 'url' => '/almacen/herramientas', 'urgencia' => 'semana', 'desde' => $h->debe_volver])->all(),
             'heroicon-o-wrench', 'herramientas en obra con debe_volver pasado'));
     }
 }

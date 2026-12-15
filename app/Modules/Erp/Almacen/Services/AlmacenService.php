@@ -69,6 +69,12 @@ final class AlmacenService
         return (int) DB::table('almacenes')->where('tipo', 'central')->value('id');
     }
 
+    /** Observación 23.4 (MV-203): cuántos ítems tienen stock en algún almacén (la cifra de la pestaña «Stock»). */
+    public function itemsConStock(): int
+    {
+        return (int) DB::table('stock')->where('cantidad', '>', 0)->distinct()->count('producto_id');
+    }
+
     /**
      * Los almacenes con el valor de su stock.
      *

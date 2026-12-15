@@ -54,6 +54,17 @@ final class ComprasServiceProvider extends ServiceProvider
             'cuadro_comparativo' => Models\CuadroComparativo::class, 'recepcion' => Models\Recepcion::class]);
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
         $this->loadViewsFrom(__DIR__.'/resources/views', 'compras');
+        // Observación 23.4 (MV-203): Herramientas vive en Almacén › Herramientas; la dirección de antes lleva ahí. La foto de
+        // una herramienta, solo con sesión y permiso de ver compras.
+        \Illuminate\Support\Facades\Route::middleware(['web', 'auth'])->get('herramientas', fn () => redirect('/almacen/herramientas'.(request()->getQueryString() ? '?'.request()->getQueryString() : '')));
+        \Illuminate\Support\Facades\Route::middleware(['web', 'auth'])->get('almacen/herramientas/fotos/{herramienta}', function (int $herramienta) {
+            abort_unless(auth()->user()?->can(ComprasService::PERMISO_VER), 403);
+            $ruta = \Illuminate\Support\Facades\DB::table('herramientas')->where('id', $herramienta)->value('foto_ruta');
+            $disco = \Illuminate\Support\Facades\Storage::disk(Services\HerramientasService::DISCO_FOTOS);
+            abort_if($ruta === null || ! $disco->exists($ruta), 404);
+
+            return $disco->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
+        })->whereNumber('herramienta');
 
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(ComprasService::PERMISO_VER, 'Ver requerimientos, órdenes y almacén');
@@ -105,12 +116,10 @@ final class ComprasServiceProvider extends ServiceProvider
             icono: 'heroicon-o-shopping-cart', descripcion: 'Órdenes de compra y de servicio: lo comprometido, lo recibido y lo que falta',
             preguntas: ['¿Qué órdenes faltan recibir?', '¿Qué se aprobó excediendo su partida?', '¿Cuánto le debemos a este proveedor?']));
         // Observación 10.1: la caja Almacén la registra su propio módulo (Erp/Almacen).
-        // MV-028: junto al almacén, el control de las herramientas propias.
+        // MV-028 y observación 23.4 (MV-203): las herramientas ya no tienen caja propia; son una pestaña de Almacén.
         $modulos->registrar(new CajaModulo('plan-compras', 'Plan de compras', '/plan-compras', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-calendar-days',
             descripcion: 'Qué comprar y en qué semana, desde el presupuesto y el inicio de cada partida', preguntas: ['¿Qué hay que pedir esta semana?', '¿Llegamos a tiempo con las cámaras?']));
         $modulos->registrar(new CajaModulo('acuerdos-precio', 'Acuerdos de precio', '/acuerdos-precio', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-document-check',
             descripcion: 'Precios fijos por ítem con un proveedor hasta una fecha; se aplican solos en la orden', preguntas: ['¿Qué acuerdos vencen pronto?', '¿Con quién tenemos precio fijo de cable?']));
-        $modulos->registrar(new CajaModulo('herramientas', 'Herramientas', '/herramientas', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-cube',
-            descripcion: 'Qué herramienta está en qué obra, quién la tiene y cuándo debe volver', preguntas: ['¿Dónde está la camioneta?', '¿Qué herramienta no ha vuelto?']));
     }
 }

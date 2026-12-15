@@ -31,6 +31,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   proveedores, entregas atrasadas (aviso 2 días antes), juntar obras, reposición automática, plan de compras y acuerdos de precio.
 - **MV-204** (ficha) · Categorías de herramienta: una lista nueva en Directorio y catálogos › Listas, como Líneas de
   solución, con su ícono SVG subido (mismo campo y comportamiento de MV-195), en lugar de la lista fija del código.
+- **MV-203** (cruza módulos: Almacén y Compras) · Herramientas va dentro de Almacén, como pestaña junto a Stock, con
+  portada de tarjetas y filtros a la izquierda; sale la caja suelta del inicio; «dónde está» con los almacenes reales y
+  el taller del proveedor; foto opcional que agranda la tarjeta. Reemplaza la ubicación de MV-028 (caja propia en Abastecer).
 
 ## Pantallas y navegación
 
@@ -107,6 +110,23 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   turquesa); a la derecha, la vista previa al instante: la tarjeta de una herramienta sin foto (ícono en su recuadro al
   lado del nombre, o solo el nombre, más grande) y el renglón del filtro. Permisos: ver `catalogos.ver`, editar
   `catalogos.editar` (los de Listas). Desactivar no cambia las herramientas que ya la tienen: solo deja de ofrecerse.
+- **Almacén › Herramientas** (MV-203, lienzo `abastecer-herramientas-ordenes/Herramientas.dc.html`): Abastecer ›
+  Almacén muestra arriba dos pestañas con su cantidad, «Stock» (la portada del almacén) y «Herramientas»; ya no hay caja
+  «Herramientas» en el inicio ni en Abastecer, y la dirección antigua de Herramientas lleva a la pestaña (también desde el
+  aviso de Mien «Herramientas que no volvieron»). A la derecha de las pestañas, «Nueva herramienta». Columna de filtros a
+  la izquierda: Estado (Todas, Disponible, En obra, En mantenimiento, De baja, cada una con su cantidad; uno a la vez),
+  Dónde está (Almacén Central primero, luego cada almacén de obra, las obras sin almacén y el Taller del proveedor;
+  varios), Categoría (varias) y Avisos (calibración vencida o por vencer, atrasadas); cada cantidad cuenta con los demás
+  filtros puestos; «Limpiar filtros». Arriba: buscador (nombre, código, marca o serie) y orden (Nombre A–Z, Más tiempo
+  fuera, Recién movidas); debajo «N herramientas · M con foto». Tarjetas de 12 en 12, en cuadrícula de altos distintos:
+  con foto, la foto arriba (con el estado encima) y la tarjeta crece; sin foto, arriba el estado, el código y el botón
+  de cámara («Subir foto»), y el ícono de su categoría en un recuadro turquesa al lado del nombre; si la categoría no
+  tiene ícono, solo el nombre, más grande. Luego categoría · marca, el aviso de calibración (ámbar por vencer, rojo
+  vencida) y al pie dónde está; si está en obra, el avatar con iniciales, quién la tiene, y «N días fuera» (ámbar si
+  está atrasada). Al presionar una tarjeta, su ficha en la ventana al centro: la foto (o el ícono) con «Subir foto» /
+  «Cambiar foto» y «Quitar», sus datos (categoría, marca y modelo, serie, dónde está, proyecto, quién la tiene, salió el,
+  debe volver el, calibración), «Enviar a obra» (disponible) o «Volvió» (en obra o en mantenimiento) y «Lo que le pasó»,
+  lo último primero.
 
 ## Operaciones
 
@@ -125,6 +145,11 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 | Seguimiento | texto | — | — |
 | Marcar pagada | — | — | lo ejecutado pasa a pagado (provisional hasta Tesorería, tramo 5) |
 | (Contratos) Registrar garantía con comisión | — | árbol aprobado | OS «Garantía financiera» aprobada, conforme y pagada en la partida de gastos generales |
+| Nueva herramienta (MV-203) | nombre, categoría (activas), marca y modelo, serie o placa, queda en (almacén: Central u obra), calibración o inspección vence el (opcional), foto (opcional) | categoría existente | `HER-NNN` disponible en ese almacén |
+| Enviar a obra | proyecto (en ejecución o preparación), quién la lleva, sale el, debe volver el (hoy + 14), nota | disponible; vuelta no antes de la salida | en obra; deja el almacén; queda en el almacén de obra del proyecto si lo tiene |
+| Volvió | volvió el, «pasa a mantenimiento (taller del proveedor)», a qué almacén (si no va a mantenimiento), nota | en obra o en mantenimiento | disponible en ese almacén, o en mantenimiento en el taller |
+| Subir / cambiar foto | imagen JPG, PNG o WebP hasta 5 MB (se reduce a 900 px de ancho) | — | reemplaza la foto anterior |
+| Quitar foto | — | confirmación | la tarjeta vuelve al ícono de su categoría |
 
 ## Estados
 
@@ -132,6 +157,8 @@ Requerimiento: borrador → por aprobar → aprobado → atendido (todas sus lí
 rechazado → por aprobar. Cuadro: abierto → adjudicado. Orden: borrador → aprobada → recibida parcial → recibida
 («anulada» existe en la lista, sin botón). Línea del requerimiento: pendiente, en cuadro, ordenada, reservada,
 despachada.
+Herramienta (MV-203): disponible (en un almacén) → en obra → disponible o en mantenimiento (taller del proveedor) →
+disponible; de baja (sin operación todavía, solo en la demo).
 
 ## Datos
 
@@ -148,6 +175,13 @@ Categorías de herramienta (MV-204): tabla `categorias_herramienta` (código ún
 ícono, nombre del archivo, subido el, versión). `herramientas.categoria_id` reemplaza a `herramientas.tipo`: al migrar,
 eléctrica → Eléctricas, altura → Trabajo en altura, vehículo → Vehículos, medición → Medición y prueba, manual →
 Manuales. La demo suma Fibra óptica y pone íconos de trazo a todas menos Manuales (el caso «solo nombre»).
+
+Herramientas en Almacén (MV-203): `herramientas` suma `almacen_id` (dónde descansa si está disponible; al migrar, las
+que estaban en el almacén quedan en el Central), `foto_ruta` (archivo privado, se sirve solo con sesión y permiso de ver
+compras), `calibracion_vence` y `baja_el`. La demo suma Ponchadora RJ45 (Manuales, sin ícono), OTDR, Probador de cámaras
+IP, Rotomartillo SDS Plus y Juego de destornilladores aislados (en obras con almacén) y el Generador eléctrico 3 kW de
+baja; cinco con foto (dibujos), dos atrasadas (la camioneta 4 días y la certificadora 2), calibración vencida hace 4
+días (fusionadora), por vencer en 10 y 20 días (multímetro, arnés) y lejanas sin aviso (telurómetro, OTDR).
 
 ## Reglas y números
 
@@ -201,6 +235,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   precio o el del análisis.
 - **Acuerdo:** uno vigente por proveedor e ítem; se aplica al crear cualquier orden con ese proveedor e ítem (también al
   adjudicar: manda sobre lo ofertado).
+- **Herramientas (MV-203):** «dónde está»: disponible → su almacén; en obra → el almacén de obra del proyecto o «Obra
+  · código» si no tiene; en mantenimiento → Taller del proveedor; de baja → «Dado de baja el …». La calibración avisa
+  desde 30 días antes (ámbar) y vencida o que vence hoy en rojo; las de baja no avisan. Atrasada: en obra con «debe
+  volver» antes de hoy. «Más tiempo fuera» ordena por días fuera; «Recién movidas», por el último movimiento.
 
 ## Supuestos sin confirmar
 
@@ -230,6 +268,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - (MV-109) Demo: las órdenes históricas de «saldo de compra» y las vencidas hace más de 60 días quedan sin fecha pactada.
 - (MV-204) Las categorías no tienen una «Otra» del sistema; ninguna se borra (solo se desactiva). Los nombres de la
   lista de antes pasaron en plural («Eléctricas», «Manuales», «Medición y prueba», como en el lienzo).
+- (MV-203) No hay pestaña «Movimientos» en Almacén (el lienzo la dibuja, pero no existe esa página): solo Stock y
+  Herramientas. No hay operación «Dar de baja»; la herramienta de baja la pone el seeder.
+- (MV-203) El estado «en almacén» se muestra como «Disponible» (la clave guardada no cambió).
+- (MV-203) «Enviar a obra» no pide el almacén: la herramienta queda donde está el proyecto (su almacén de obra si lo tiene).
 
 ## Atajos tomados
 
@@ -250,6 +292,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - (MV-204) El SVG de la categoría se guarda como texto sin sanear (como en Líneas de solución) y se valida con el mismo
   método del servicio de líneas; la pantalla de Listas vive en el módulo de Compras pero cuelga del grupo «Listas» del
   núcleo.
+- (MV-203) La portada filtra, cuenta y ordena en memoria sobre todas las herramientas (sin consultas por filtro); la
+  ruta de la foto y la redirección de la dirección antigua viven en el provider de Compras; la pestaña de Almacén llama
+  al servicio de Compras desde la vista. Las fotos de la demo son dibujos SVG guardados como foto (la subida solo acepta
+  JPG, PNG o WebP). Herramientas sigue en el módulo Compras aunque se vea dentro de Almacén.
 
 ## Dónde está en el código
 
@@ -260,12 +306,18 @@ datos en `DemoSeeder::compraDemo()` y `plazaDeArmas()`. El Almacén en `app/Modu
 páginas, migración) y su demo en `AlmacenCasosSeeder`. Abastecer (MV-109): `Compras/Services/{PreciosService,ProveedoresService,SolicitudesOfertaService,AbastecerService}.php`,
 páginas `PlanCompras` y `AcuerdosPrecio`, pestaña `CalificacionDeFicha`, vistas `cuadro`, `juntar`, `oferta`, `plan`, `acuerdos`,
 la ruta pública `oferta/{token}` en `routes/web.php`; demo en `AbastecerCasosSeeder`.
+Herramientas (MV-203): página `Compras/Filament/Pages/Herramientas.php` (`/almacen/herramientas`), vistas
+`Compras/resources/views/herramientas/{pantalla,tarjeta,ficha,estilos}`, pestañas `Almacen/resources/views/pestanas`,
+`HerramientasService::portada()`, migración `2026_12_15_400002_herramientas_en_el_almacen`, demo en `HerramientasSeeder`.
 
 ## Cambios desde la versión anterior
 
 - **v4** (vigésima tercera tanda):
   - **Categorías de herramienta (MV-204):** la lista fija de tipos sale del código; nueva lista en Directorio y
     catálogos › Listas con ícono SVG; `herramientas.tipo` pasa a `categoria_id` (ver Pantallas y Datos).
+  - **Herramientas dentro de Almacén (MV-203):** la caja «Herramientas» sale del inicio y de Abastecer; queda como
+    pestaña de Almacén junto a Stock, con portada de tarjetas, filtros a la izquierda, foto opcional y avisos de
+    calibración y atraso; «dónde está» usa los almacenes reales y el taller del proveedor (ver Pantallas, Operaciones y Datos).
 
 - **v3** (décima tanda, MV-108): el Almacén deja de ser una página de Compras y pasa a su módulo
   `app/Modules/Erp/Almacen` con kardex, series, conteos, kits, almacenes de obra, transferencias, devoluciones y venta
