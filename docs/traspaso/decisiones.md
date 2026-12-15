@@ -2588,3 +2588,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (navegación de procesos en Plataforma; todas las cajas de proceso)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.6: pasar de submódulo con dos dedos en el pad (MV-198)»
+
+### MV-195 · 2026-12-15 · Líneas de solución: un catálogo amplio, cada línea con su ícono SVG
+
+- **Ficha:** `fichas/r1-lineas-solucion.md`
+- **Dijo Sebastián:** (observaciones-22, punto 3) «Catálogo amplio de líneas, pensado para lo que un integrador
+  tecnológico le vende al Estado en Perú»; «Cada línea se activa o desactiva»; «Siempre existe una línea genérica
+  «Otra»»; «Las metas, filtros y selectores solo ofrecen las activas»; «Cada línea tiene su ícono, que se sube como
+  archivo SVG»; «el sistema lo muestra en un solo color»; «máximo 100 KB; solo SVG»; «Si se sube uno con relleno de
+  color, se avisa»; «Se puede reemplazar o quitar; sin ícono, la línea usa el genérico de contrato».
+- **Decisión:** lo dicho, en Directorio y catálogos › Listas › Líneas de solución: tarjetas con el ícono en el recuadro
+  turquesa, chips Activas · Desactivadas · Todas y «Nueva línea»; la ventana al centro con nombre, activa, el ícono
+  (soltar o elegir, reemplazar, quitar) y la vista previa al instante en tres tamaños (franja de contrato, tarjeta,
+  chip). Las doce líneas propuestas más «Otra» (del sistema, no se desactiva ni se borra); en la demo quedan activas
+  seis y «Otra». Los íconos de la demo son de trazo, del mismo estilo. El servicio de líneas da el ícono de cualquier
+  línea para Contratos y Subcontratos. La idea del CUBSO (punto 4) queda para después.
+- **Alcance:** cruza módulos (catálogo de la plataforma; Oportunidades, Proyectos, Contratos, Subcontratos, Metas del
+  año, Licitaciones, Leads y Catálogo de productos)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.3: líneas de solución con catálogo amplio y su ícono SVG (MV-195)»

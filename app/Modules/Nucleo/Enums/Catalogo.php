@@ -464,6 +464,8 @@ enum Catalogo: string
             self::RolesParty => ['cliente', 'proveedor', 'entidad', 'colaborador', 'banco'],
             // Plan 1.4z, D9: lo usa el ícono subido de las aplicaciones.
             self::TiposAdjunto => ['icono_aplicacion'],
+            // Observación 22.3 (MV-195): la línea genérica «Otra» siempre existe.
+            self::LineasSolucion => ['OTRA'],
             // Plan 2.20a, N3: las 21 secciones de la CIIU.
             self::Rubros => self::seccionesCiiu(),
             default => [],

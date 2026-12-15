@@ -10,6 +10,7 @@ use App\Modules\Erp\Tableros\Services\AsiVaTechquk;
 use App\Modules\Erp\Tableros\Services\MetasEmpresa;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use App\Modules\Nucleo\Tiempo\Periodo;
 use BackedEnum;
@@ -129,7 +130,7 @@ final class MetasDelAnio extends Page
             })
             ->schema(fn (array $arguments): array => [
                 Select::make('clave')->label('Meta')->options(MetasEmpresa::CLAVES)->required()->live()->disabled(isset($arguments['id']))->dehydrated(),
-                Select::make('linea')->label('Tipo de negocio')->placeholder('Toda la empresa')->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all())
+                Select::make('linea')->label('Tipo de negocio')->placeholder('Toda la empresa')->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null))
                     ->disabled(isset($arguments['id']))->dehydrated()->visible(fn (Get $get): bool => $get('sede') === null),
                 Select::make('sede')->label('Sede')->placeholder('Toda la empresa')->options(fn (): array => DB::table('party_sedes')->whereNotNull('latitud')->orderBy('nombre')->pluck('nombre', 'id')->all())
                     ->disabled(isset($arguments['id']))->dehydrated()->visible(fn (Get $get): bool => $get('linea') === null),

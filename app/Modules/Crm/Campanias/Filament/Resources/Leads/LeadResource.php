@@ -12,6 +12,7 @@ use App\Modules\Crm\Cuentas\Services\CuentasService;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -155,7 +156,7 @@ final class LeadResource extends Resource
                 TextInput::make('ruc')->label('RUC de la cuenta nueva')->maxLength(11)->visible(fn (Get $get): bool => $get('destino') === 'nueva')->required(fn (Get $get): bool => $get('destino') === 'nueva'),
                 TextInput::make('nombre')->label('Oportunidad')->required()->maxLength(200),
                 TextInput::make('monto')->label('Monto estimado (S/)')->numeric()->required()->minValue(1),
-                Select::make('linea_solucion_id')->label('Línea de solución')->required()->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all()),
+                Select::make('linea_solucion_id')->label('Línea de solución')->required()->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null)),
                 DatePicker::make('cierre')->label('Cierre estimado')->required()->format('Y-m-d'),
             ])
             ->action(function (Lead $record, array $data, Action $action): void {

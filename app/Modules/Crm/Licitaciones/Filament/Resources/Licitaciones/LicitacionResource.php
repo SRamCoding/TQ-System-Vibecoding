@@ -19,6 +19,7 @@ use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOpor
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
 use App\Modules\Nucleo\Filament\FiltrosDePeriodo;
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -41,7 +42,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /** MVP rápido (ficha t1-licitaciones): la lista de licitaciones y su ficha (CRM-04). */
@@ -207,7 +207,7 @@ final class LicitacionResource extends Resource
                 TextInput::make('nomenclatura')->label('Nomenclatura')->required()->maxLength(80)->placeholder('AS-SM-14-2026-MPVN-1'),
                 Select::make('tipo')->label('Procedimiento')->options(TipoProcedimiento::opciones())->required(),
                 Textarea::make('objeto')->label('Objeto')->required()->maxLength(500)->rows(2),
-                Select::make('linea_solucion_id')->label('Línea de solución')->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all()),
+                Select::make('linea_solucion_id')->label('Línea de solución')->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null)),
                 TextInput::make('valor_referencial')->label('Valor referencial (S/)')->numeric()->minValue(0),
                 DatePicker::make('fecha_convocatoria')->label('Fecha de convocatoria')->required()->format('Y-m-d'),
                 TextInput::make('url_bases')->label('Dirección de las bases')->url()->maxLength(500),

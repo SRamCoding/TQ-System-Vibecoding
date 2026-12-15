@@ -80,9 +80,23 @@ final class Catalogos extends Page implements HasTable
             return;
         }
 
+        // Observación 22.3 (MV-195): las líneas de solución tienen su propia pantalla (tarjetas con su ícono).
+        if ($catalogo === Catalogo::LineasSolucion->value) {
+            $this->redirect(LineasDeSolucion::getUrl(), navigate: true);
+
+            return;
+        }
+
         $this->catalogo = $catalogo;
         $this->tableSearch = '';
         $this->resetTable();
+    }
+
+    public function mount(): void
+    {
+        if ($this->catalogo === Catalogo::LineasSolucion->value) {
+            $this->redirect(LineasDeSolucion::getUrl());
+        }
     }
 
     /** Cierra el panel (la vista ya lo deslizó afuera) y devuelve el foco a la caja del catálogo que estaba abierto. */

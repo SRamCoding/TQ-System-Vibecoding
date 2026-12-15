@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $codigo
  * @property string $nombre
  * @property bool $es_activa
+ * @property ?string $icono_svg
+ * @property ?string $icono_archivo
  * @property int $version
  * @property int $created_by
  * @property ?int $updated_by
@@ -31,7 +33,17 @@ class LineaSolucion extends Model implements ElementoCatalogo
 
     protected $table = 'lineas_solucion';
 
-    protected $fillable = ['codigo', 'nombre', 'es_activa'];
+    protected $fillable = ['codigo', 'nombre', 'es_activa', 'icono_svg', 'icono_archivo', 'icono_subido_en'];
+
+    /**
+     * Observación 22.3 (MV-195): el texto del SVG es largo; la bitácora anota el nombre del archivo, no el dibujo.
+     *
+     * @return list<string>
+     */
+    public function camposSinBitacora(): array
+    {
+        return ['version', 'icono_svg'];
+    }
 
     public static function columnaActivo(): string
     {
@@ -45,6 +57,7 @@ class LineaSolucion extends Model implements ElementoCatalogo
     {
         return [
             'es_activa' => 'boolean',
+            'icono_subido_en' => 'immutable_datetime',
         ];
     }
 }
