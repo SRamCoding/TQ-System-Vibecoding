@@ -22,6 +22,13 @@ use Illuminate\Support\Facades\DB;
  * - Atrasado y carta fianza a 30 días: la red de datos del gobierno regional (avance 50 % contra 72 % del plazo); si
  *   su carta ya no vence en 30 días, se acerca a 20.
  * - Culminados: los de 2024 y 2025 de la cartera.
+ *
+ * Observación 22.2 (MV-194), para que se vean las cintas de la hoja:
+ * - Clínica del Norte: PLAZO VENCIDO y CON PENALIDAD (penalidad aplicada por los días vencidos).
+ * - Plaza de Armas: PLAZO VENCIDO y ATRASADO (sin valorizaciones: 0 % contra 100 % del plazo); su carta, a 90 días.
+ * - Sistema hospitalario: FIANZA POR VENCER sola (su carta a 45 días), en lugar de «la universidad», que no tiene contrato.
+ * - Red de datos del Gobierno Regional: al día por una adenda de ampliación de 120 días y su carta renovada a 150 días;
+ *   le queda la cinta CON PENALIDAD por la de 3 días que ya se descontó en su factura (Cobranza).
  */
 final class ContratosCasosSeeder extends Seeder
 {
@@ -59,12 +66,23 @@ final class ContratosCasosSeeder extends Seeder
             }
         }
 
-        $atrasado = $this->contrato('Red de datos%');
-        $g = $atrasado === null ? null : $s->fianzaVigente($atrasado);
+        $hasta = fn (?Contrato $c, int $dias) => ($g = $c === null ? null : $s->fianzaVigente($c)) === null ? null : $g->update(['vencimiento' => $hoy->addDays($dias)->toDateString()]);
 
-        if ($g !== null && ((int) $hoy->diffInDays($g->vencimiento, false) > 30 || $g->vencimiento->lt($hoy))) {
-            $g->update(['vencimiento' => $hoy->addDays(20)->toDateString()]);
+        // MV-194: Clínica del Norte, vencida y con penalidad aplicada.
+        if ($vencido !== null && $vencido->estado === 'vigente' && ! $vencido->penalidades()->exists() && ($dias = -$s->diasRestantes($vencido)) > 0) {
+            $s->aplicarPenalidad($vencido->id, $dias, $hoy, "Atraso de {$dias} días en la conformidad del mantenimiento.");
         }
+
+        $hasta($this->contrato('Videovigilancia de la Plaza de Armas%'), 90);
+        $hasta($alDia, 45);
+
+        $red = $this->contrato('Red de datos%');
+
+        if ($red !== null && $red->estado === 'vigente' && ! $red->adendas()->exists()) {
+            $s->registrarAdenda($red->id, 'Adenda N.° 1', $hoy->subDays(20), 'Ampliación de plazo por la reubicación del cuarto de comunicaciones.', '0', 120);
+        }
+
+        $hasta($red, 150);
     }
 
     private function contrato(string $objeto): ?Contrato

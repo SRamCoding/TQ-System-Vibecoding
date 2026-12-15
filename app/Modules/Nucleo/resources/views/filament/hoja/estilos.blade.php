@@ -65,6 +65,9 @@
         /* El sello: las cintas cruzan la mitad derecha del membrete, sin tapar el código. */
         .tq-hoja-sello { position: absolute; left: 48%; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 1; }
         .tq-hoja[data-tam="grande"] .tq-hoja-sello { left: 52%; }
+        /* En la tarjeta el sello es angosto: las cintas, como en el lienzo (12 px una sola, 10 px dos o tres). */
+        .tq-hoja:not([data-tam="grande"]) .tq-hoja-sello .tq-cinta { font-size: 10px !important; padding: 3px 0 !important; letter-spacing: .08em; }
+        .tq-hoja:not([data-tam="grande"]) .tq-hoja-sello .tq-cinta:only-child { font-size: 12px !important; padding: 5px 0 !important; }
         .tq-hoja-cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 16px; flex: 1; }
         .tq-hoja[data-tam="grande"] .tq-hoja-cuerpo { gap: 22px; padding: 22px 32px 40px; }
         .tq-hoja-firma { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding-top: 6px; margin-top: auto; font-size: 11px; }

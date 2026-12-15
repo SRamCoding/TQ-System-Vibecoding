@@ -157,6 +157,17 @@ en pastillas ni puntos: pieza única `nucleo::filament.cintas`, con los colores 
 pérdida o vencido; ámbar: atención). Cada aviso declara su texto completo y su frase corta (una o dos palabras) donde se
 registra su regla, y la cinta sale de la misma regla que el filtro de la pantalla.
 
+### La hoja: contratos y subcontratos (MVP, observación 22.2)
+
+MV-194. La tarjeta de un contrato es **«la hoja»** y solo la usan Contratos (esquina de arriba a la derecha doblada) y
+Subcontratos (la hoja engrapada a su contrato: tres esquinas dobladas y un clip): papel un poco más claro que las demás
+tarjetas, bordes casi rectos, sombra de papel, **membrete** con el código en letra de documento (serif) separado por una
+línea punteada y **línea de firma** al pie. Sus avisos van en la cinta de MV-174, **sobre el membrete**: cruzan su mitad
+derecha como un sello y nunca tapan el código. Un clic en la hoja abre la ficha completa en una **ventana al centro**
+(lo de atrás desenfocado, «×» o Esc, dirección propia `/<lista>/{id}` que funciona con «atrás»), nunca en panel
+deslizante; la ficha es una hoja grande del mismo estilo. Piezas: `nucleo::filament.hoja.estilos`,
+`nucleo::filament.hoja.ventana` y el rasgo `AbreHojaEnVentana`. Sus filtros van en la columna de la izquierda.
+
 ## Listas de tarjetas: siempre con páginas (MVP, observación 21.14)
 
 MV-191. Toda lista de tarjetas del sistema se pagina igual, nunca crece sin fin: **un solo componente** (en Núcleo, el

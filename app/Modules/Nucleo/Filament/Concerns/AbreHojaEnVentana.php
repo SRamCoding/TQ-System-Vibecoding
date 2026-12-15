@@ -19,8 +19,8 @@ use Illuminate\Contracts\View\View;
  *    tarjeta `x-on:click="$dispatch('tq-abrir-hoja', { id: 5 })"`.
  *  - La ruta de la ficha (`/<lista>/{record}`) es una subclase de la lista que en `mount($record)` llama
  *    `$this->abrirHojaAlCargar((int) $record)`: se ve la lista con la ventana ya abierta.
- *  - Los botones de la hoja montan acciones de la página (`mountAction('penalidad', {...})`): se abren encima y, al
- *    terminar, la hoja vuelve con sus datos al día.
+ *  - Los botones de la hoja montan acciones hijas que devuelve `accionesDeHoja()` (`mountAction('penalidad', {...})`):
+ *    se abren encima y, al terminar, la hoja vuelve con sus datos al día.
  */
 trait AbreHojaEnVentana
 {
@@ -30,7 +30,7 @@ trait AbreHojaEnVentana
     /** La vista de la ficha completa del registro: su barra de arriba (con «×», que llama `close()`) y la hoja. */
     abstract protected function contenidoDeHoja(int $id): View;
 
-    /** La dirección de la lista (sin el id), p. ej. la de `ListarContratos::getUrl()`. */
+    /** La dirección de la lista (sin el id), p. ej. `ContratoResource::getUrl('index')` (no `self::getUrl()`: en la subclase de la ficha pide {record}). */
     abstract protected function direccionDeLista(): string;
 
     public function hojaAction(): Action
@@ -41,7 +41,19 @@ trait AbreHojaEnVentana
             ->extraModalWindowAttributes(['class' => 'tq-ventana-hoja'])
             ->modalContent(fn (array $arguments): View => $this->contenidoDeHoja((int) ($arguments['id'] ?? 0)))
             ->modalSubmitAction(false)
-            ->modalCancelAction(false);
+            ->modalCancelAction(false)
+            ->registerModalActions($this->accionesDeHoja());
+    }
+
+    /**
+     * Los botones de la hoja: acciones hijas de la ventana (Filament busca la acción hija entre las de su madre), que
+     * la hoja monta con `wire:click="mountAction('nombre', { … })"`. Se abren encima y, al terminar, la hoja vuelve.
+     *
+     * @return list<Action>
+     */
+    protected function accionesDeHoja(): array
+    {
+        return [];
     }
 
     protected function abrirHojaAlCargar(int $id): void

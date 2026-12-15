@@ -2654,3 +2654,32 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Personal en proyectos y Recursos humanos; regla de interfaz)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.7: Personal en proyectos mirado desde el proyecto (MV-199)»
+
+### MV-194 · 2026-12-15 · Contratos y Subcontratos: la hoja, sus avisos en cintas, los filtros a la izquierda y la ficha en una ventana al centro
+
+- **Ficha:** `fichas/t2-contratos.md` (y la de Subcontratos para su lado)
+- **Dijo Sebastián:** (observaciones-22, punto 2) «La tarjeta de contrato tiene un estilo único, que se reconoce como
+  contrato … una hoja con la esquina de arriba a la derecha doblada … un membrete separado por una línea punteada: el
+  código … en letra de documento (serif) … una línea de firma»; «Avisos en cintas … que cruzan la mitad derecha del
+  membrete como un sello, sin tapar el código»; «Filtros en una columna vertical a la izquierda (como Proyectos), con
+  casillas y la cantidad de cada opción»; Subcontratos, «la hoja engrapada a su contrato» con tres esquinas dobladas,
+  clip y «Depende de CONTR-…», el «45 % PAGADO» («este dato es muy útil ver a primera vista») y la barra en capas;
+  «que el panel deslizante no se abra cuando se presione, sino la ficha completa en medio de todo»; «sí, en contratos
+  también».
+- **Decisión:** lo dicho, para Contratos y Subcontratos. Contratos: la hoja (membrete con código serif, n.° de la
+  entidad y estado; cuerpo de hoy sin ícono de línea; pie con «Firmado el dd/mm/aaaa» o «Sin firmar» y la carta fianza
+  con su punto); cintas PLAZO VENCIDO / VENCIDO y CON PENALIDAD / PENALIDAD en coral, ATRASADO (más de 10 puntos detrás
+  del plazo) en ámbar, FIANZA POR VENCER / FIANZA en ámbar a 60 días o menos y en coral a 30 o menos o vencida;
+  borrador, al día, culminado y anulado sin cinta; filtros a la izquierda (Estado con Por completar, Vigentes y
+  Culminados marcados por defecto, Avisos con su punto, Línea de solución, Cliente con «Ver los N clientes», Año) con
+  «Limpiar»; buscador y orden (Urgencia) arriba de las hojas; siguen las cifras, las vistas y los grupos. Un clic abre
+  la ficha completa en una ventana al centro con lo de atrás desenfocado, «×» o Esc, dirección `/contratos/{id}` y
+  «atrás»; sin panel deslizante ni doble clic; los botones del panel (Aplicar penalidad, Registrar adenda, Registrar
+  garantía) y los de la ficha pasan a la hoja grande. Subcontratos: la hoja engrapada, su ficha `FichaSub` en la misma
+  ventana (`/subcontratos/{id}`), cintas LE PAGAS DE MÁS / POR APROBAR / POR PAGAR, «% PAGADO» en lugar del avatar,
+  barra en capas y filtros a la izquierda. Regla en `docs/convenciones/interfaz.md` («La hoja»). Reemplaza en
+  Contratos el clic al panel y el doble clic a la ficha de MV-071, sus chips de filtro, y «la carta fianza en coral
+  solo vencida» de la observación 18.4 (ahora coral a 30 días). «Con penalidad» se tomó como penalidad aplicada.
+- **Alcance:** cruza módulos (Contratos, Subcontratos, cintas de Plataforma)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.2: los contratos como hojas, con cintas, filtros a la izquierda y su ficha al centro (MV-194)»

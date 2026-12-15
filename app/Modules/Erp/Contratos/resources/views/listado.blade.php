@@ -1,13 +1,16 @@
 {{--
     Observación 6.11 (ficha t2-contratos): los contratos en tarjetas que avisan antes. Arriba, el selector de vista
-    (Contratos · Calendario de vencimientos) y las cinco cifras; luego los chips, el buscador, el cliente y el orden; las
-    tarjetas en dos columnas (una en pantallas angostas). Clic: resumen en panel deslizante; doble clic: la ficha.
+    (Contratos · Calendario de vencimientos) y las cinco cifras. Observación 22.2 (MV-194): a la izquierda, la columna de
+    filtros con casillas y cantidades (Estado, Avisos, Línea de solución, Cliente, Año) y «Limpiar»; a la derecha, el
+    buscador y el orden arriba de las hojas, en grupos (Por completar, En curso, Culminados, Anulados) en dos columnas.
+    Un clic en una hoja abre su ficha completa en la ventana al centro (`/contratos/{id}`).
 --}}
 @php
     $d = $this->datos();
     $soles = fn ($m): string => 'S/ '.number_format((float) $m, 2);
-    $porCompletar = $d['agrupar'] ? array_values(array_filter($d['tarjetas'], fn (array $t): bool => $t['estado'] === 'borrador')) : [];
-    $resto = $d['agrupar'] ? array_values(array_filter($d['tarjetas'], fn (array $t): bool => $t['estado'] !== 'borrador')) : $d['tarjetas'];
+    $nombresGrupo = ['por_completar' => 'Por completar', 'vigentes' => 'En curso', 'culminados' => 'Culminados', 'anulados' => 'Anulados'];
+    $bloques = $d['agrupar'] ? collect($d['tarjetas'])->groupBy('grupo', preserveKeys: false)->all() : ['' => $d['tarjetas']];
+    $o = $d['opciones'];
 @endphp
 <x-filament-panels::page>
     <div class="tq-ct">
@@ -27,30 +30,29 @@
             button.tq-ct-cifra:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
             .tq-ct-cifra-titulo { font-size: 0.8rem; font-weight: 600; color: var(--tq-ct-suave); }
             .tq-ct-cifra-valor { font-size: 1.375rem; font-weight: 600; line-height: 1.875rem; font-variant-numeric: tabular-nums; }
-            .tq-ct-franja { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--tq-ct-sup); border: 1px solid var(--tq-ct-borde); }
-            .tq-ct-chips, .tq-ct-derecha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-            .tq-ct-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; border: 1px dashed var(--gray-400); color: var(--gray-600); }
-            .dark .tq-ct-chip { border-color: var(--gray-500); color: var(--gray-300); }
-            .tq-ct-chip[aria-pressed="true"] { border-style: solid; border-color: var(--primary-600); background: var(--primary-600); color: white; }
-            .dark .tq-ct-chip[aria-pressed="true"] { border-color: var(--primary-400); background: var(--primary-400); color: var(--gray-950); }
-            .tq-ct-chip-n { font-variant-numeric: tabular-nums; opacity: .8; }
-            .tq-ct-limpiar { font-size: 0.8rem; color: var(--primary-600); text-decoration: underline; }
-            .dark .tq-ct-limpiar { color: var(--primary-400); }
+            .tq-ct-codigo { font-family: ui-monospace, monospace; font-size: 0.8rem; }
+            .tq-ct-monto { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 600; white-space: nowrap; }
+            .tq-ct-objeto { font-size: 14px; margin-top: 2px; }
+            .tq-ct-penalidad { font-family: ui-monospace, monospace; font-size: 11px; }
+            .tq-ct-hoja .tq-ct-hito { background: var(--tq-hoja-papel); }
+            .tq-ct-hoja .tq-ct-barra-fila { font-size: 11px; grid-template-columns: 3rem minmax(0, 1fr); }
+            .tq-ct-cuerpo { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+            @media (max-width: 1023px) { .tq-ct-cuerpo { grid-template-columns: minmax(0, 1fr); } }
+            .tq-ct-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+            .tq-ct-filtros-cabeza { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+            .tq-ct-filtros h3 { margin-bottom: 0.4rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); }
+            .tq-ct-op { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.875rem; cursor: pointer; }
+            .tq-ct-op.tq-cero { color: var(--gray-400); }
+            .tq-ct-op .tq-n { margin-inline-start: auto; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--gray-500); }
+            .tq-ct-punto { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 9999px; }
+            .tq-ct-punto[data-tono="coral"] { background: var(--tq-ct-coral); }
+            .tq-ct-punto[data-tono="ambar"] { background: var(--tq-ct-ambar); }
+            .tq-ct-barra-arriba { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+            .tq-ct-barra-arriba .tq-ct-buscar { flex: 1 1 16rem; }
             .tq-ct-grupo { font-size: 0.85rem; font-weight: 700; letter-spacing: .02em; color: var(--tq-ct-suave); margin-top: 0.25rem; }
-            .tq-ct-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+            .tq-ct-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 0.75rem; }
             @media (max-width: 900px) { .tq-ct-rejilla { grid-template-columns: minmax(0, 1fr); } }
-            .tq-ct-tarjeta { position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.1rem 0.9rem 1.25rem; border-radius: 0.9rem; background: var(--tq-ct-elev); border: 1px solid var(--tq-ct-borde); cursor: pointer; text-align: left; transition: box-shadow .15s ease, transform .15s ease; overflow: hidden; }
-            .tq-ct-tarjeta::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tq-ct-acento); }
-            .tq-ct-tarjeta[data-alerta="coral"]::before { background: var(--tq-ct-coral); }
-            .tq-ct-tarjeta[data-alerta="ambar"]::before { background: var(--tq-ct-ambar); }
-            .tq-ct-tarjeta[data-alerta="gris"]::before { background: var(--gray-400); }
-            .tq-ct-tarjeta:hover { box-shadow: 0 6px 18px rgb(0 0 0 / .08); }
-            .tq-ct-tarjeta:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; }
-            .tq-ct-cabeza { display: flex; justify-content: space-between; gap: 1rem; }
-            .tq-ct-cliente { font-size: 0.78rem; font-weight: 600; color: var(--tq-ct-suave); }
             .tq-ct-objeto { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-            .tq-ct-codigo { font-family: ui-monospace, monospace; font-size: 0.8rem; margin-top: 0.15rem; }
-            .tq-ct-monto { font-family: ui-monospace, monospace; font-weight: 700; white-space: nowrap; text-align: right; }
             .tq-ct-barras { display: flex; flex-direction: column; gap: 0.4rem; }
             .tq-ct-barra-fila { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); column-gap: 0.6rem; row-gap: 0.1rem; align-items: center; font-size: 0.78rem; }
             .tq-ct-barra-nombre { color: var(--tq-ct-suave); font-weight: 600; grid-row: span 2; }
@@ -71,7 +73,6 @@
             .tq-ct-hoy span { position: absolute; top: -0.95rem; left: 0; transform: translateX(-50%); font-size: 0.65rem; font-weight: 700; color: var(--tq-ct-suave); }
             .tq-ct-hitos-pie { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.68rem; color: var(--tq-ct-suave); }
             .tq-ct-hecho { color: inherit; }
-            .tq-ct-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; font-size: 0.78rem; padding-top: 0.6rem; border-top: 1px solid var(--tq-ct-borde); }
             .tq-ct-semaforo { display: inline-flex; align-items: center; gap: 0.4rem; }
             .tq-ct-luz { width: 0.6rem; height: 0.6rem; border-radius: 9999px; background: var(--gray-400); }
             .tq-ct-luz[data-tono="verde"] { background: var(--tq-ct-verde); }
@@ -87,9 +88,11 @@
             .tq-ct-evento[data-tipo="fianza"] svg { color: var(--tq-ct-ambar); }
             .tq-ct-evento[data-tipo="fin"] svg { color: var(--tq-ct-acento); }
             .tq-ct-columna[data-columna="vencidos"] .tq-ct-evento svg { color: var(--tq-ct-coral); }
-            @media (prefers-reduced-motion: reduce) { .tq-ct-tarjeta, .tq-ct-barra-lleno { transition: none; } }
-            html.tq-sin-animaciones .tq-ct-tarjeta, html.tq-sin-animaciones .tq-ct-barra-lleno { transition: none; }
+            @media (prefers-reduced-motion: reduce) { .tq-ct-barra-lleno { transition: none; } }
+            html.tq-sin-animaciones .tq-ct-barra-lleno { transition: none; }
         </style>
+        @include('nucleo::filament.hoja.estilos')
+        @include('nucleo::filament.hoja.ventana', $this->ventanaDeHoja())
 
         <x-filament::tabs label="Vistas de Contratos" contained>
             <x-filament::tabs.item :active="$this->vista === 'contratos'" wire:click="poner('vista', 'contratos')" icon="heroicon-o-squares-2x2">Contratos</x-filament::tabs.item>
@@ -112,7 +115,7 @@
                         <div class="tq-ct-columna-titulo"><span>{{ $col['titulo'] }}</span><span class="tq-ct-suave">{{ count($col['items']) }}</span></div>
                         @forelse ($col['items'] as $e)
                             <button type="button" class="tq-ct-evento" data-tipo="{{ $e['tipo'] }}" wire:key="evento-{{ $e['tipo'] }}-{{ $e['contrato_id'] }}-{{ $loop->index }}"
-                                wire:click="mountAction('resumen', { contrato: {{ $e['contrato_id'] }} })">
+                                x-on:click="$dispatch('tq-abrir-hoja', { id: {{ $e['contrato_id'] }} })">
                                 <x-filament::icon :icon="$e['tipo'] === 'fianza' ? 'heroicon-o-shield-check' : 'heroicon-o-flag'" class="h-4 w-4 shrink-0" style="margin-top: 0.1rem" />
                                 <span style="display: flex; flex-direction: column; gap: 0.1rem; min-width: 0">
                                     <span><span class="tq-ct-codigo">{{ $e['codigo'] }}</span> · {{ $e['texto'] }}</span>
@@ -126,73 +129,95 @@
                 @endforeach
             </div>
         @else
-            <div class="tq-ct-franja">
-                <div class="tq-ct-chips" role="group" aria-label="Filtros">
-                    @foreach (\App\Modules\Erp\Contratos\Services\TableroContratos::FILTROS as $clave => $nombre)
-                        <button type="button" class="tq-ct-chip" aria-pressed="{{ $this->filtro === $clave ? 'true' : 'false' }}" wire:click="poner('filtro', '{{ $clave }}')" data-filtro="{{ $clave }}">
-                            {{ $nombre }} <span class="tq-ct-chip-n">{{ $d['cuentas'][$clave] }}</span>
-                        </button>
-                    @endforeach
-                    @if ($d['hayFiltros'])
-                        <button type="button" class="tq-ct-limpiar" wire:click="limpiar">Limpiar filtros</button>
+            <div class="tq-ct-cuerpo">
+                <aside class="tq-ct-filtros" aria-label="Filtros">
+                    <div class="tq-ct-filtros-cabeza"><span>Filtros</span>
+                        @if ($d['hayFiltros'])
+                            <x-filament::link tag="button" wire:click="limpiar" size="sm">Limpiar</x-filament::link>
+                        @endif
+                    </div>
+                    <div>
+                        <h3>Estado</h3>
+                        @foreach ($o['estados'] as $clave => $op)
+                            <label @class(['tq-ct-op', 'tq-cero' => $op['cantidad'] === 0]) data-filtro="estado-{{ $clave }}">
+                                <x-filament::input.checkbox wire:model.live="estados" value="{{ $clave }}" />{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <div>
+                        <h3>Avisos</h3>
+                        @foreach ($o['avisos'] as $clave => $op)
+                            <label @class(['tq-ct-op', 'tq-cero' => $op['cantidad'] === 0]) data-filtro="aviso-{{ $clave }}">
+                                <x-filament::input.checkbox wire:model.live="avisos" value="{{ $clave }}" /><span class="tq-ct-punto" data-tono="{{ $op['tono'] }}" aria-hidden="true"></span>{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @if ($o['lineas'] !== [])
+                        <div>
+                            <h3>Línea de solución</h3>
+                            @foreach ($o['lineas'] as $id => $op)
+                                <label @class(['tq-ct-op', 'tq-cero' => $op['cantidad'] === 0])>
+                                    <x-filament::input.checkbox wire:model.live="lineas" value="{{ $id }}" />{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                                </label>
+                            @endforeach
+                        </div>
                     @endif
-                </div>
-                <div class="tq-ct-derecha">
-                    <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" style="min-width: 14rem">
-                        <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Código, n.° de la entidad, objeto o cliente" aria-label="Buscar contratos" />
-                    </x-filament::input.wrapper>
-                    <x-filament::input.wrapper style="max-width: 15rem">
-                        <x-filament::input.select wire:change="poner('cliente', $event.target.value)" aria-label="Cliente">
-                            <option value="">Todos los clientes</option>
-                            @foreach ($d['clientes'] as $id => $nombre)
-                                <option value="{{ $id }}" @selected($this->cliente === (int) $id)>{{ $nombre }}</option>
+                    <div x-data="{ todos: false }">
+                        <h3>Cliente</h3>
+                        @foreach ($o['clientes'] as $id => $op)
+                            <label @class(['tq-ct-op', 'tq-cero' => $op['cantidad'] === 0]) @if ($loop->index >= 4 && ! in_array((string) $id, array_map('strval', $this->clientes), true)) x-show="todos" x-cloak @endif>
+                                <x-filament::input.checkbox wire:model.live="clientes" value="{{ $id }}" />{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                            </label>
+                        @endforeach
+                        @if (count($o['clientes']) > 4)
+                            <x-filament::link tag="button" size="sm" x-on:click="todos = ! todos" x-text="todos ? 'Ver menos' : 'Ver los {{ count($o['clientes']) }} clientes'">Ver los {{ count($o['clientes']) }} clientes</x-filament::link>
+                        @endif
+                    </div>
+                    {{-- MV-179: el año de la firma. --}}
+                    <div>
+                        <h3>Año</h3>
+                        @foreach ($o['anios'] as $anio => $op)
+                            <label @class(['tq-ct-op', 'tq-cero' => $op['cantidad'] === 0])>
+                                <x-filament::input.checkbox wire:model.live="anios" value="{{ $anio }}" />{{ $op['etiqueta'] }}<span class="tq-n">{{ $op['cantidad'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </aside>
+
+                <section>
+                    <div class="tq-ct-barra-arriba">
+                        <div class="tq-ct-buscar">
+                            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
+                                <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Código, n.° de la entidad, objeto o cliente" aria-label="Buscar contratos" />
+                            </x-filament::input.wrapper>
+                        </div>
+                        <x-filament::input.wrapper prefix="Orden">
+                            <x-filament::input.select wire:change="poner('orden', $event.target.value)" aria-label="Orden">
+                                @foreach (\App\Modules\Erp\Contratos\Services\TableroContratos::ORDENES as $clave => $nombre)
+                                    <option value="{{ $clave }}" @selected($this->orden === $clave)>{{ $nombre }}</option>
+                                @endforeach
+                            </x-filament::input.select>
+                        </x-filament::input.wrapper>
+                    </div>
+
+                    @if ($d['tarjetas'] === [])
+                        <div class="tq-ct-vacio">Ningún contrato con estos filtros.</div>
+                    @endif
+
+                    @foreach ($bloques as $grupo => $hojas)
+                        @if ($grupo !== '')
+                            <div class="tq-ct-grupo" data-grupo="{{ $grupo }}">{{ $nombresGrupo[$grupo] }} · {{ $d['grupos'][$grupo] ?? 0 }}</div>
+                        @endif
+                        <div class="tq-ct-rejilla">
+                            @foreach ($hojas as $t)
+                                @include('contratos::tarjeta', ['t' => $t, 'gestiona' => $d['gestiona']])
                             @endforeach
-                        </x-filament::input.select>
-                    </x-filament::input.wrapper>
-                    {{-- MV-179: el filtro «Periodo», por el año de la firma. --}}
-                    <x-filament::input.wrapper style="max-width: 11rem">
-                        <x-filament::input.select wire:change="poner('periodo', $event.target.value)" aria-label="Periodo">
-                            <option value="">Todos los años</option>
-                            @foreach ($d['periodos'] as $anio => $etiqueta)
-                                <option value="{{ $anio }}" @selected($this->periodo === (int) $anio)>{{ $etiqueta }}</option>
-                            @endforeach
-                        </x-filament::input.select>
-                    </x-filament::input.wrapper>
-                    <x-filament::input.wrapper prefix="Orden">
-                        <x-filament::input.select wire:change="poner('orden', $event.target.value)" aria-label="Orden">
-                            @foreach (\App\Modules\Erp\Contratos\Services\TableroContratos::ORDENES as $clave => $nombre)
-                                <option value="{{ $clave }}" @selected($this->orden === $clave)>{{ $nombre }}</option>
-                            @endforeach
-                        </x-filament::input.select>
-                    </x-filament::input.wrapper>
-                </div>
+                        </div>
+                    @endforeach
+                    {{-- MV-191: el pie común de las listas de tarjetas. --}}
+                    @include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pie']])
+                </section>
             </div>
-
-            @if ($d['tarjetas'] === [])
-                <div class="tq-ct-vacio">Ningún contrato con estos filtros.</div>
-            @endif
-
-            @if ($porCompletar !== [])
-                <div class="tq-ct-grupo">Por completar · {{ $d['grupos']['borrador'] }}</div>
-                <div class="tq-ct-rejilla">
-                    @foreach ($porCompletar as $t)
-                        @include('contratos::tarjeta', ['t' => $t, 'gestiona' => $d['gestiona']])
-                    @endforeach
-                </div>
-                @if ($resto !== [])
-                    <div class="tq-ct-grupo">{{ $this->filtro === null ? 'En curso' : 'En curso y cerrados' }} · {{ $d['grupos']['resto'] }}</div>
-                @endif
-            @endif
-
-            @if ($resto !== [])
-                <div class="tq-ct-rejilla">
-                    @foreach ($resto as $t)
-                        @include('contratos::tarjeta', ['t' => $t, 'gestiona' => $d['gestiona']])
-                    @endforeach
-                </div>
-            @endif
-            {{-- MV-191: el pie común de las listas de tarjetas. --}}
-            @include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pie']])
         @endif
     </div>
 </x-filament-panels::page>

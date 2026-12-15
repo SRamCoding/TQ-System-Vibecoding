@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Contratos\Services;
 
+use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Models\HitoContrato;
+use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -21,9 +23,19 @@ final readonly class TableroContratos
     /** Más de estos puntos de avance detrás del tiempo: «atrasado». */
     public const int PUNTOS_ATRASO = 10;
 
-    /** MV-179: «Culminados» pasa a «Cerrados» (culminados, liquidados o resueltos) y se suma «Anulados». */
-    public const array FILTROS = ['vigentes' => 'Vigentes', 'por_completar' => 'Por completar', 'por_vencer' => 'Por vencer (30 días)', 'vencidos' => 'Vencidos',
-        'con_penalidad' => 'Con penalidad', 'culminados' => 'Cerrados', 'anulados' => 'Anulados'];
+    /**
+     * Observación 22.2 (MV-194): los filtros en una columna a la izquierda. Estado (por defecto, los tres primeros),
+     * Avisos (los de las cintas), Línea de solución, Cliente y Año (MV-179).
+     */
+    public const array ESTADOS_FILTRO = ['por_completar' => 'Por completar', 'vigentes' => 'Vigentes', 'culminados' => 'Culminados', 'anulados' => 'Anulados'];
+
+    public const array ESTADOS_POR_DEFECTO = ['por_completar', 'vigentes', 'culminados'];
+
+    /** Clave del aviso => [etiqueta del filtro, tono de su punto]. */
+    public const array AVISOS_FILTRO = ['vencido' => ['Plazo vencido', 'coral'], 'penalidad' => ['Con penalidad', 'coral'], 'atrasado' => ['Atrasados', 'ambar'], 'fianza' => ['Fianza por vencer', 'ambar']];
+
+    /** Una carta fianza a estos días o menos avisa en ámbar; a 30 o menos (o vencida), en coral. */
+    public const int DIAS_FIANZA = 60;
 
     /** Observación 21.2 (MV-179): sin chip elegido se ve lo vivo (por completar y vigentes). */
     public const array ESTADOS_VIVOS = ['borrador', 'vigente'];
@@ -41,13 +53,34 @@ final readonly class TableroContratos
      */
     public function tarjetas(bool $conAnulados = false): array
     {
-        return Contrato::query()->with(['cliente', 'hitos'])->when(! $conAnulados, fn ($q) => $q->where('estado', '!=', 'anulado'))->orderBy('codigo')->get()
-            ->map(fn (Contrato $c): array => $this->tarjeta($c))->all();
+        $contratos = Contrato::query()->with(['cliente', 'hitos'])->when(! $conAnulados, fn ($q) => $q->where('estado', '!=', 'anulado'))->orderBy('codigo')->get();
+        $lineas = $this->lineas($contratos->pluck('oportunidad_id')->filter()->map(fn ($o): int => (int) $o)->unique()->values()->all());
+
+        return $contratos->map(fn (Contrato $c): array => $this->tarjeta($c, $lineas))->all();
     }
 
-    /** @return array<string, mixed> */
-    public function tarjeta(Contrato $c): array
+    /**
+     * MV-194: la línea de solución de cada oportunidad (por el servicio de Oportunidades) con su nombre.
+     *
+     * @param  list<int>  $oportunidades
+     * @return array<int, array{id: int, nombre: string}> oportunidad => línea
+     */
+    public function lineas(array $oportunidades): array
     {
+        $porOportunidad = app(OportunidadesService::class)->lineasDeSolucion($oportunidades);
+        $nombres = LineaSolucion::query()->whereKey(array_values(array_unique($porOportunidad)))->pluck('nombre', 'id');
+
+        return array_map(fn (int $l): array => ['id' => $l, 'nombre' => (string) ($nombres[$l] ?? '')], $porOportunidad);
+    }
+
+    /**
+     * @param  array<int, array{id: int, nombre: string}>|null  $lineas  las de `lineas()`; sin ellas, se buscan
+     * @return array<string, mixed>
+     */
+    public function tarjeta(Contrato $c, ?array $lineas = null): array
+    {
+        $lineas ??= $c->oportunidad_id === null ? [] : $this->lineas([(int) $c->oportunidad_id]);
+        $linea = $c->oportunidad_id === null ? null : ($lineas[(int) $c->oportunidad_id] ?? null);
         $s = $this->contratos;
         $hoy = CarbonImmutable::parse(Calendario::hoy());
         $vigente = $c->estado === 'vigente';
@@ -55,23 +88,110 @@ final readonly class TableroContratos
         $restan = $s->diasRestantes($c);
         $tiempo = $cerrado ? '100.0' : $s->tiempoPct($c);
         $avance = $s->avancePct($c);
-        $atraso = $avance === null ? null : self::entero(bcsub($tiempo, $avance, 1));
+        // MV-194: un contrato vigente sin valorizaciones lleva 0 % de avance contra su plazo (puede ir «atrasado»).
+        $atraso = $avance === null && ! $vigente ? null : self::entero(bcsub($tiempo, $avance ?? '0', 1));
         $aplicada = $s->penalidadAplicada($c);
         $riesgo = $s->penalidadEnRiesgo($c);
         $fianza = $this->fianza($c, $hoy);
 
-        return [
+        $t = [
             // MV-179: el año del filtro «Periodo», el de su firma (si no tiene, el de su alta).
             'id' => $c->id, 'codigo' => $c->codigo, 'anio' => (int) ($c->fecha_firma ?? $c->created_at)->format('Y'), 'numero_entidad' => $c->numero_entidad, 'objeto' => $c->objeto,
             'cliente' => (string) $c->cliente?->razon_social, 'cliente_id' => $c->cliente_party_id,
             'estado' => $c->estado, 'estado_etiqueta' => Contrato::ESTADOS[$c->estado], 'estado_color' => Contrato::COLORES[$c->estado],
             'monto' => $s->montoVigente($c), 'tiene_adendas' => $c->adendas()->exists(),
             'plazo' => $s->plazoVigente($c), 'fin' => $s->fin($c), 'restan' => $restan, 'vencido' => $vigente && $restan < 0,
-            'tiempo_pct' => $tiempo, 'plazo_texto' => $this->textoPlazo($c->estado, $restan),
+            'tiempo_pct' => $tiempo, 'plazo_texto' => $this->textoPlazo($c->estado, $restan, $aplicada),
             'avance_pct' => $avance, 'atraso' => $atraso, 'atrasado' => $vigente && $atraso !== null && $atraso > self::PUNTOS_ATRASO,
             'hitos' => $this->hitos($c, $hoy), 'diaria' => $s->penalidadDiaria($c), 'tope' => $s->tope($c), 'aplicada' => $aplicada, 'riesgo' => $riesgo,
             'con_penalidad' => bccomp($aplicada, '0', 2) > 0 || bccomp($riesgo, '0', 2) > 0,
             'fianza' => $fianza, 'fianza_30' => ! $cerrado && $fianza['dias'] !== null && $fianza['dias'] <= 30,
+            // MV-194: la hoja: su línea de solución, la firma al pie, su grupo y sus avisos en cintas.
+            'linea_id' => $linea['id'] ?? null, 'linea' => $linea['nombre'] ?? null,
+            'firma' => $c->fecha_firma === null ? 'Sin firmar' : 'Firmado el '.$c->fecha_firma->format('d/m/Y'),
+            'grupo' => match (true) {
+                $c->estado === 'borrador' => 'por_completar', $c->estado === 'vigente' => 'vigentes', $c->estado === 'anulado' => 'anulados', default => 'culminados'
+            },
+        ];
+        $t['avisos'] = $this->avisosDeCinta($t);
+
+        return $t;
+    }
+
+    /**
+     * Observación 22.2 (MV-194): los avisos de la hoja, en cintas sobre su membrete (pieza de MV-174), de más grave a
+     * menos. Solo los vigentes: borrador, al día, culminado y anulado van sin cinta.
+     *
+     * @param  array<string, mixed>  $t  una tarjeta de `tarjeta()`
+     * @return list<array{clave: string, texto: string, corto: string, tono: string}>
+     */
+    public function avisosDeCinta(array $t): array
+    {
+        if ($t['estado'] !== 'vigente') {
+            return [];
+        }
+
+        $d = $t['fianza']['dias'];
+        $fianza = $d !== null && $d <= self::DIAS_FIANZA
+            ? ['clave' => 'fianza', 'texto' => $d < 0 ? 'FIANZA VENCIDA' : 'FIANZA POR VENCER', 'corto' => 'FIANZA', 'tono' => $d <= 30 ? 'coral' : 'ambar'] : null;
+        $avisos = array_values(array_filter([
+            $t['vencido'] ? ['clave' => 'vencido', 'texto' => 'PLAZO VENCIDO', 'corto' => 'VENCIDO', 'tono' => 'coral'] : null,
+            bccomp((string) $t['aplicada'], '0', 2) > 0 ? ['clave' => 'penalidad', 'texto' => 'CON PENALIDAD', 'corto' => 'PENALIDAD', 'tono' => 'coral'] : null,
+            $t['atrasado'] ? ['clave' => 'atrasado', 'texto' => 'ATRASADO', 'corto' => 'ATRASADO', 'tono' => 'ambar'] : null,
+            $fianza,
+        ]));
+        usort($avisos, fn (array $a, array $b): int => ($a['tono'] === 'coral' ? 0 : 1) <=> ($b['tono'] === 'coral' ? 0 : 1));
+
+        return $avisos;
+    }
+
+    /**
+     * MV-194: los filtros de la columna izquierda. `$f` = ['estados' => [...], 'avisos' => [...], 'lineas' => [...],
+     * 'clientes' => [...], 'anios' => [...]] (dentro de un grupo basta una opción; entre grupos, todas). `$salvo` deja
+     * fuera un grupo, para contar sus opciones con los demás filtros puestos.
+     *
+     * @param  list<array<string, mixed>>  $tarjetas  con `avisos` ya puestos
+     * @param  array<string, list<int|string>>  $f
+     * @return list<array<string, mixed>>
+     */
+    public function filtrar(array $tarjetas, array $f, string $buscar = '', ?string $salvo = null): array
+    {
+        $buscar = mb_strtolower(trim($buscar));
+        $en = fn (string $grupo, mixed $valor): bool => $grupo === $salvo || ($f[$grupo] ?? []) === [] || in_array($valor, $f[$grupo], false);
+
+        return array_values(array_filter($tarjetas, fn (array $t): bool => $en('estados', $t['grupo'])
+            && ($salvo === 'avisos' || ($f['avisos'] ?? []) === [] || array_intersect(array_column($t['avisos'], 'clave'), $f['avisos']) !== [])
+            && $en('lineas', $t['linea_id']) && $en('clientes', $t['cliente_id']) && $en('anios', $t['anio'])
+            && ($buscar === '' || str_contains(mb_strtolower($t['codigo'].' '.$t['numero_entidad'].' '.$t['objeto'].' '.$t['cliente']), $buscar))));
+    }
+
+    /**
+     * Las opciones de cada grupo de filtros con su cantidad (con los demás filtros puestos).
+     *
+     * @param  list<array<string, mixed>>  $tarjetas
+     * @param  array<string, list<int|string>>  $f
+     * @return array<string, array<int|string, array{etiqueta: string, cantidad: int, tono?: string}>>
+     */
+    public function opciones(array $tarjetas, array $f, string $buscar = ''): array
+    {
+        $cuenta = fn (string $grupo, callable $clave): array => array_count_values(array_map(fn ($v): string => (string) $v,
+            array_merge(...array_map(fn (array $t): array => (array) $clave($t), $this->filtrar($tarjetas, $f, $buscar, $grupo)) ?: [[]])));
+        $n = ['estados' => $cuenta('estados', fn (array $t) => $t['grupo']), 'avisos' => $cuenta('avisos', fn (array $t) => array_column($t['avisos'], 'clave')),
+            'lineas' => $cuenta('lineas', fn (array $t) => $t['linea_id'] ?? []), 'clientes' => $cuenta('clientes', fn (array $t) => $t['cliente_id']), 'anios' => $cuenta('anios', fn (array $t) => $t['anio'])];
+        $lineas = collect($tarjetas)->filter(fn (array $t): bool => $t['linea_id'] !== null)->pluck('linea', 'linea_id')->sort()->all();
+        $clientes = collect($tarjetas)->pluck('cliente', 'cliente_id')->all();
+        // Los clientes, los de más contratos primero (los que se ven sin «Ver los N clientes»).
+        uksort($clientes, fn ($a, $b): int => [-($n['clientes'][(string) $a] ?? 0), $clientes[$a]] <=> [-($n['clientes'][(string) $b] ?? 0), $clientes[$b]]);
+        $anios = array_unique(array_column($tarjetas, 'anio'));
+        rsort($anios);
+        $op = fn (array $etiquetas, string $grupo): array => array_map(fn (string $e, int|string $k): array => ['etiqueta' => $e, 'cantidad' => $n[$grupo][(string) $k] ?? 0], $etiquetas, array_keys($etiquetas));
+
+        return [
+            'estados' => array_combine(array_keys(self::ESTADOS_FILTRO), $op(self::ESTADOS_FILTRO, 'estados')),
+            'avisos' => array_combine(array_keys(self::AVISOS_FILTRO), array_map(fn (array $o, array $a): array => $o + ['tono' => $a[1]], $op(array_combine(array_keys(self::AVISOS_FILTRO), array_column(self::AVISOS_FILTRO, 0)), 'avisos'), self::AVISOS_FILTRO)),
+            'lineas' => array_combine(array_keys($lineas), $op($lineas, 'lineas')) ?: [],
+            'clientes' => array_combine(array_keys($clientes), $op($clientes, 'clientes')) ?: [],
+            'anios' => array_combine($anios, $op(array_combine($anios, array_map('strval', $anios)), 'anios')) ?: [],
         ];
     }
 
@@ -107,24 +227,6 @@ final readonly class TableroContratos
             ->whereIn('g.estado', ['vigente', 'renovada']);
     }
 
-    /** @param  array<string, mixed>  $t */
-    public function cumple(array $t, string $filtro): bool
-    {
-        if ($t['estado'] === 'anulado' || $filtro === 'anulados') {
-            return $t['estado'] === 'anulado' && $filtro === 'anulados';
-        }
-
-        return match ($filtro) {
-            'vigentes' => $t['estado'] === 'vigente',
-            'por_completar' => $t['estado'] === 'borrador',
-            'por_vencer' => $t['estado'] === 'vigente' && $t['restan'] >= 0 && $t['restan'] <= 30,
-            'vencidos' => $t['vencido'],
-            'con_penalidad' => $t['con_penalidad'],
-            'culminados' => in_array($t['estado'], ['culminado', 'liquidado', 'resuelto'], true),
-            default => true,
-        };
-    }
-
     /**
      * Ordena las tarjetas. Urgencia: borradores, vencidos (el más atrasado primero), carta fianza a 30 días, por días
      * restantes y, al final, los culminados.
@@ -158,6 +260,7 @@ final readonly class TableroContratos
             $t['vencido'] => [1, $t['restan'], $t['codigo']],
             $t['estado'] === 'vigente' && $t['fianza_30'] => [2, (int) $t['fianza']['dias'], $t['codigo']],
             $t['estado'] === 'vigente' => [3, $t['restan'], $t['codigo']],
+            $t['estado'] === 'anulado' => [5, -$t['id'], $t['codigo']],
             default => [4, -$t['id'], $t['codigo']],
         };
     }
@@ -258,10 +361,12 @@ final readonly class TableroContratos
         return (int) (str_starts_with($x, '-') ? bcsub($x, '0.5', 0) : bcadd($x, '0.5', 0));
     }
 
-    private function textoPlazo(string $estado, int $restan): string
+    private function textoPlazo(string $estado, int $restan, string $aplicada = '0'): string
     {
         return match (true) {
             $estado === 'borrador' => 'Por activar · '.self::dias(max(0, $restan)).' de plazo',
+            // MV-194: el culminado dice si terminó a tiempo o con penalidad.
+            $estado === 'culminado' => bccomp($aplicada, '0', 2) > 0 ? 'Culminado con penalidad aplicada' : 'Culminado a tiempo',
             $estado !== 'vigente' => Contrato::ESTADOS[$estado],
             $restan < 0 => 'vencido hace '.self::dias(-$restan),
             $restan === 0 => 'vence hoy',
@@ -270,8 +375,8 @@ final readonly class TableroContratos
     }
 
     /**
-     * El semáforo de la carta fianza: verde vigente, ámbar a 60 días o menos, coral solo vencida (observación
-     * 18.4: por vencer no es vencido), gris sin carta.
+     * El semáforo de la carta fianza: verde vigente, ámbar a 60 días o menos, coral a 30 o menos o vencida (MV-194),
+     * gris sin carta.
      *
      * @return array{tono: string, texto: string, dias: ?int, banco: ?string, monto: ?string, vence: ?string}
      */
@@ -287,7 +392,8 @@ final readonly class TableroContratos
 
         $d = (int) $hoy->diffInDays($g->vencimiento, false);
 
-        return ['tono' => $d < 0 ? 'coral' : ($d <= 60 ? 'ambar' : 'verde'),
+        // MV-194: ámbar a 60 días o menos; coral a 30 o menos o vencida (reemplaza «coral solo vencida» de 18.4).
+        return ['tono' => $d <= 30 ? 'coral' : ($d <= self::DIAS_FIANZA ? 'ambar' : 'verde'),
             'texto' => 'Carta fianza '.($d < 0 ? 'vencida hace '.self::dias(-$d) : ($d <= 60 ? 'vence en '.self::dias($d) : 'vence el '.$g->vencimiento->format('d/m/Y'))),
             'dias' => $d, 'banco' => $g->banco, 'monto' => bcadd((string) $g->monto, '0', 2), 'vence' => $g->vencimiento->format('d/m/Y')];
     }

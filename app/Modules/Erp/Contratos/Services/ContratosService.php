@@ -8,6 +8,7 @@ use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Contratos\Models\AdendaContrato;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Models\GarantiaContrato;
+use App\Modules\Erp\Contratos\Models\HitoContrato;
 use App\Modules\Erp\Contratos\Models\PenalidadContrato;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Numeracion\FormatoNumeracion;
@@ -229,6 +230,27 @@ final readonly class ContratosService
     {
         $g = GarantiaContrato::query()->findOrFail($garantiaId);
         $g->update(['estado' => $estado, 'vencimiento' => $nuevoVencimiento?->toDateString() ?? $g->vencimiento->toDateString()]);
+    }
+
+    /**
+     * Observación 22.2 (MV-194): agrega o corrige un hito desde la hoja del contrato (antes, la pestaña «Hitos»).
+     *
+     * @param  array{nombre: string, fecha_prevista: string, fecha_real?: ?string, orden?: ?int}  $datos
+     */
+    public function guardarHito(int $contratoId, ?int $hitoId, array $datos): HitoContrato
+    {
+        $c = Contrato::query()->findOrFail($contratoId);
+        $valores = ['nombre' => $datos['nombre'], 'fecha_prevista' => $datos['fecha_prevista'], 'fecha_real' => filled($datos['fecha_real'] ?? null) ? $datos['fecha_real'] : null,
+            'orden' => (int) ($datos['orden'] ?? ((int) $c->hitos()->max('orden') + 1))];
+
+        if ($hitoId === null) {
+            return $c->hitos()->create($valores);
+        }
+
+        $h = $c->hitos()->findOrFail($hitoId);
+        $h->update($valores);
+
+        return $h;
     }
 
     public function registrarAdenda(int $contratoId, string $numero, CarbonImmutable $fecha, string $motivo, string $montoAdicional, int $diasAdicionales): AdendaContrato

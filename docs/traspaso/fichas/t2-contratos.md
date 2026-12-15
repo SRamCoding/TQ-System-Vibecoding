@@ -1,7 +1,7 @@
 # Ficha · Contratos, garantías, penalidad y adendas (flujo 1)
 
-- **Estado:** en curso (v4, observaciones-21; la v2 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, observaciones-22; la v2 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** T2
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t2-contratos-v2`
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t2-contratos-v1`
@@ -21,6 +21,11 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 
 ## Decisiones de Sebastián
 
+- **MV-194** (cruza módulos: Contratos, Subcontratos, cintas de Plataforma) · La tarjeta de contrato es «la hoja»
+  (esquina doblada, membrete con el código en letra de documento, línea de firma y carta fianza al pie); sus avisos van
+  en cintas sobre el membrete; filtros en columna a la izquierda; un clic abre la ficha completa en una ventana al
+  centro con dirección propia (`/contratos/{id}`), sin panel deslizante ni doble clic. Reemplaza el clic/doble clic y
+  el panel de MV-071 y, para la carta fianza, «coral solo vencida» (coral ya a 30 días).
 - **MV-191** (cruza módulos) · `/contratos` se pagina con el pie común: 8 hojas por página (cuatro filas de dos);
   los grupos «Por completar» y «En curso» dicen cuántos hay en toda la lista.
 - **MV-178** (cruza módulos) · Los contratos se numeran con la sigla CONTR («CONTR-2026-0003»); los existentes se
@@ -32,36 +37,43 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 ## Pantallas y navegación
 
 - **Inicio:** caja «Contratos» en el área ERP.
-- **Contratos** `/contratos` (v3, MV-071): pestañas **Contratos · Calendario de vencimientos**; cinco cifras (contratos
-  vigentes, monto vigente, penalidad en riesgo en coral, cartas fianza a 30 días, garantizado con bancos). No hay
-  «nuevo»: nacen al ganar.
-  - Vista Contratos: chips Vigentes, Por completar, Por vencer (30 días), Vencidos, Con penalidad, Culminados (con su
-    cuenta; «Limpiar filtros»), buscador (código, n.° de la entidad, objeto, cliente), cliente y orden (Urgencia por
-    omisión, Monto, Días restantes, Atraso, Cliente). Tarjetas en dos columnas (una en angostas) con borde izquierdo de
-    alerta: cliente, objeto, código y n.° de la entidad; monto vigente con adendas y estado; **barra doble** plazo
-    (% de días pasados, «N días restantes» o «vencido hace N días») y avance (valorizado ÷ monto vigente sin IGV; gris
-    0 % «sin valorizaciones»; coral «atrasado N puntos» si va más de 10 puntos detrás del tiempo); **hitos en
-    miniatura** (firma, entrega, instalación, conformidad) con la marca de hoy, cumplidos llenos y vencidos en coral;
-    penalidad diaria (y aplicada) y el **semáforo de la carta fianza** (verde vigente, ámbar a 60 días o menos, coral a
-    30 o vencida, gris sin carta). Con urgencia, los borradores van arriba en «Por completar · N» con su botón
-    **Completar y activar**; luego vencidos (el más atrasado primero), carta fianza a 30 días, días restantes de menos a
-    más y al final los culminados. Al filtrar u ordenar, las tarjetas se reacomodan con la animación.
-  - **Clic** en una tarjeta: panel deslizante con el resumen («Lo que hay que mirar todos los días»: plazo, monto,
-    penalidad diaria con tope, aplicada y en riesgo, garantía; la barra doble y el próximo hito) y los botones Aplicar
-    penalidad, Registrar adenda, Registrar garantía y Abrir ficha. **Doble clic:** la ficha completa.
+- **Contratos** `/contratos` (v5, MV-194): pestañas **Contratos · Calendario de vencimientos**; cinco cifras (contratos
+  vigentes, monto vigente, penalidad en riesgo en coral, cartas fianza a 30 días, garantizado con bancos), cada una con
+  su «De dónde sale». No hay «nuevo»: nacen al ganar.
+  - Vista Contratos: a la izquierda, **columna de filtros** con casillas y la cantidad de cada opción (contada con los
+    demás filtros puestos) y «Limpiar» arriba: **Estado** (Por completar, Vigentes, Culminados —incluye liquidados y
+    resueltos—, Anulados; por defecto los tres primeros), **Avisos** (Plazo vencido y Con penalidad con punto coral;
+    Atrasados y Fianza por vencer con punto ámbar), **Línea de solución** (la de su oportunidad), **Cliente** (los cuatro
+    con más contratos y «Ver los N clientes») y **Año** (de la firma). Dentro de un grupo basta una opción; entre grupos,
+    todas. A la derecha, arriba de las hojas, el **buscador** (código, n.° de la entidad, objeto, cliente) y el **orden**
+    (Urgencia por defecto, Monto, Días restantes, Atraso, Cliente). Con urgencia, grupos «Por completar · N», «En curso ·
+    N», «Culminados · N» y «Anulados · N» (N cuenta toda la lista); 8 hojas por página, en dos columnas.
+  - **La hoja** (la tarjeta): papel un poco más claro que las demás tarjetas, bordes casi rectos, sombra de papel y la
+    esquina de arriba a la derecha doblada. **Membrete** separado por línea punteada: código en letra de documento
+    (serif), n.° de la entidad («con adendas» si tiene) y el estado en su color; las **cintas** de avisos cruzan la
+    mitad derecha del membrete como un sello (una: texto completo; dos o tres: el corto; «+N MÁS»). Cuerpo: cliente,
+    objeto, monto grande con la línea de solución en gris a la derecha, barra de plazo, barra de avance, hitos con la
+    marca de «hoy» y la penalidad diaria (con aplicada y en riesgo). Pie: **línea de firma** «Firmado el dd/mm/aaaa»
+    («Sin firmar» en el borrador) y la carta fianza con su punto de color. El borrador conserva **Completar y activar**.
+  - **Clic** (o Enter) en una hoja: la **ficha completa en una ventana al centro**, con lo de atrás desenfocado; se
+    cierra con «×» o Esc; la dirección pasa a `/contratos/{id}` y «atrás» / «adelante» la cierran y la abren. Ctrl+clic
+    o la rueda la abren en otra pestaña. Sin panel deslizante ni doble clic.
   - Calendario de vencimientos: columnas Vencidos, Esta semana, las siguientes semanas y luego por mes, con chips de fin
-    de plazo (bandera) y de vencimiento de carta fianza (escudo) con su monto; clic abre el mismo panel.
+    de plazo (bandera) y de vencimiento de carta fianza (escudo) con su monto; clic abre la misma ventana.
 - **Mien (v3):** «La carta fianza de CONTR-… vence en N días», «El contrato CONTR-… vence en N días / venció hace N días» (con
   la penalidad en riesgo) y «CONTR-… va atrasado N puntos contra su plazo».
-- **Ficha** `/contratos/{id}`: pestañas Resumen, Hitos, Garantías, Adendas y Penalidades.
-  - Resumen: sección «Lo que hay que mirar todos los días» (plazo, penalidad diaria con su fórmula y tope debajo,
-    penalidad aplicada en rojo, garantía vigente) y «El contrato» (cliente, número de la entidad, origen, objeto, monto
-    contractual, con adendas, vendido neto, firma, inicio, fin con adendas, forma de pago, garantía técnica y enlace al
-    proyecto).
-  - Garantías: tipo y número, banco, monto, vence (con «en N días» a partir de 60 y en rojo a 30), comisión con el
-    gasto que generó («GD-2026-0123 › gastos generales») y estado. Botones «Registrar garantía» y «Cambiar estado».
-  - Adendas: número, fecha, motivo, monto adicional y días. Botón «Registrar adenda».
-- **Botones de la ficha:** Completar y activar (borrador), Aplicar penalidad, Culminar, Abrir proyecto.
+- **Ficha** `/contratos/{id}` (v5): la lista con la ventana ya abierta (la dirección se comparte). Arriba de la hoja,
+  una barra con «Contratos › CONTR-…», los botones y «×»: **Completar y activar** (borrador), **Aplicar penalidad**
+  (vigente o culminado), **Registrar adenda** (vigente), **Registrar garantía** (borrador o vigente), **Abrir proyecto**
+  y «⋯» con **Culminar** (vigente), **Liquidar** (vigente o culminado) y **Consorcio** (borrador o vigente). Cada botón
+  abre su formulario encima; al terminar vuelve la hoja con los datos al día. La hoja grande: membrete con el código
+  grande, estado · firma · plazo hasta, n.° de la entidad y las cintas; cliente, objeto, proyecto · oportunidad · línea
+  y el monto vigente (con el contractual si hay adendas); cuatro recuadros (plazo, penalidad diaria con su fórmula y
+  tope, penalidad aplicada y en riesgo, carta fianza); plazo contra avance con los hitos; «El contrato» (cliente, n.° de
+  la entidad, origen, monto contractual, con adendas, vendido neto, firma, inicio, fin con adendas, forma de pago,
+  garantía técnica, consorcio, liquidación, proyecto con enlace); **Hitos** (Agregar hito; Corregir en cada uno),
+  **Garantías** (Registrar garantía; Cambiar estado en cada una), **Adendas** y **Penalidades**; al pie la línea de
+  firma con el cliente y la carta fianza.
 - **Proyecto → Resumen:** tarjeta «Contrato CONTR-…» en la sección de plazo, con plazo, penalidad diaria (tope debajo),
   penalidad aplicada y garantía; avisos «está en borrador» y «la carta fianza vence el …: renovarla» (a 30 días).
 - **Proyecto → Resumen → «Costo del proyecto»:** el margen previsto o proyectado negativo sale en rojo.
@@ -78,6 +90,9 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 | Registrar adenda | número, fecha, motivo, monto adicional con IGV (negativo si deductivo), días adicionales | contrato vigente | cambian el monto vigente, el plazo vigente, la penalidad diaria, el tope y lo vendido |
 | Aplicar penalidad | días de atraso (≥ 1), fecha, motivo | queda tope disponible | monto = días × penalidad diaria, recortado a lo que falta del tope; baja lo vendido |
 | Culminar | — | vigente | culminado (también al cerrar el proyecto) |
+| Agregar / corregir hito (v5) | hito, prevista, cumplida el, orden | — | el hito (antes en la pestaña Hitos) |
+| Liquidar | — (muestra monto final − facturado = saldo) | vigente o culminado | liquidado con su saldo |
+| Consorcio | nombre (vacío: sin consorcio), participación %, modo | — | lo vendido se calcula con la participación |
 | Anular ganada (cambia) | — | el contrato sigue en borrador | contrato anulado; si está vigente, no deja anular la ganada |
 
 ## Estados
@@ -109,9 +124,27 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 - Demo P6: adenda N.° 1 por 49,625.14 con IGV y 30 días (12 computadoras para emergencia) → monto 3,231,218.88, plazo
   486 días, vendido 2,738,321.08, margen previsto 165,617.89.
 - Comisión de la carta fianza en la demo: 2.5 % del monto garantizado (5 cartas fianza con comisión imputada).
-- P8: su carta fianza vence el 12/12/2026 (aviso a 30 días en el tablero).
+- **Cintas (v5, MV-194)**, solo contratos vigentes, coral antes que ámbar: PLAZO VENCIDO / VENCIDO (coral) si pasó su
+  fin; CON PENALIDAD / PENALIDAD (coral) si tiene penalidad aplicada; ATRASADO (ámbar) si el avance va más de 10
+  puntos detrás del plazo (sin valorizaciones cuenta 0 %); FIANZA POR VENCER / FIANZA (FIANZA VENCIDA si ya venció) a
+  60 días o menos, ámbar, y coral a 30 o menos o vencida. Borrador, al día, culminado y anulado: sin cinta.
+- Carta fianza (punto y texto): verde a más de 60 días, ámbar a 60 o menos, coral a 30 o menos o vencida, gris sin
+  carta.
+- Culminado: «Culminado a tiempo» o «Culminado con penalidad aplicada».
+- Demo v5: Clínica del Norte (CONTR-2025-0002) VENCIDO y PENALIDAD (32 días aplicados, S/ 2,641.92); Plaza de Armas
+  (CONTR-2026-0003) VENCIDO y ATRASADO (0 % contra 100 %), carta a 90 días; sistema hospitalario (CONTR-2025-0003)
+  FIANZA POR VENCER sola (45 días); red de datos del Gobierno Regional (CONTR-2026-0001) al día por una adenda de 120
+  días (54.7 % de plazo, 50.3 % de avance) y carta a 150 días, con la cinta CON PENALIDAD por los 3 días (S/ 1,800.00)
+  descontados en su factura; borrador sin cinta; culminados a tiempo (CONTR-2024-0003, CONTR-2025-0001) y con
+  penalidad aplicada (CONTR-2024-0001). Todos con fecha de firma salvo el borrador.
 
 ## Supuestos sin confirmar
+
+- (v5) Los avisos de las cintas y sus colores (los propuso la analista). «Con penalidad» = penalidad aplicada (no la
+  que está en riesgo, que siempre acompaña a VENCIDO). Un vigente sin valorizaciones cuenta 0 % de avance.
+- (v5) La demo no tiene contrato con una universidad: el caso «FIANZA POR VENCER sola» es el sistema hospitalario. El
+  del Gobierno Regional no puede quedar sin cinta: conserva la penalidad de 3 días que usa Cobranza.
+- (v5) Los botones menos usados (Culminar, Liquidar, Consorcio) van en «⋯».
 
 - La penalidad se descuenta de lo vendido tal cual (se calcula sobre el monto con IGV y se resta del vendido sin IGV).
 - Fórmula, factores y tope: los del v4, «por validar» contra el reglamento de la Ley 32069; se pueden ajustar por
@@ -126,6 +159,11 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 - Quedan fuera: conformidades como documento, resolución del contrato, consorcios y la pestaña «Documentos».
 
 ## Atajos tomados
+
+- (v5) La hoja de la ficha lee el número de la oportunidad y el código del proyecto directo de sus tablas (como la
+  ficha de antes). Los filtros y sus cantidades se calculan sobre el arreglo de tarjetas en memoria. La ventana con
+  dirección propia es un truco de la pantalla: la dirección `/contratos/{id}` carga la lista y abre la ventana; el
+  historial del navegador se maneja a mano. Las cifras de la hoja grande no tienen «De dónde sale».
 
 - (v3) Las tarjetas, cifras y el calendario se calculan en cada carga en `TableroContratos` (no se guardan); filtro,
   orden y búsqueda sobre el arreglo en memoria.
@@ -143,6 +181,13 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 `DemoSeeder::contratoDe()`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (observaciones-22, punto 2, MV-194): la tarjeta pasa a «la hoja» con cintas sobre el membrete; los chips y
+  selectores de arriba pasan a la columna de filtros a la izquierda (Estado con casillas, Avisos, Línea de solución,
+  Cliente, Año); el panel deslizante y el doble clic se quitan: un clic abre la ficha completa en una ventana al centro
+  con dirección propia. La ficha deja sus pestañas: hitos, garantías, adendas y penalidades son secciones de la hoja,
+  con sus botones. La carta fianza pasa a coral a 30 días. Estilos de hoja y ventana, piezas comunes de Núcleo
+  (`nucleo::filament.hoja.estilos`, `nucleo::filament.hoja.ventana`, `AbreHojaEnVentana`), también para Subcontratos.
 
 - **v4.1** (observaciones-21, punto 14, MV-191): páginas de 8 tarjetas con el pie común. La siembra desde cero ya no
   se corta si una persona del caso de tareo dejó de estar asignada esta semana.
