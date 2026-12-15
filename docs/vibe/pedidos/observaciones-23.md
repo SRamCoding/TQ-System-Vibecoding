@@ -162,6 +162,11 @@ Alcance: ficha (`t1-campanias.md`).
 
 ## 4. Herramientas: portada de tarjetas con filtros a la izquierda
 
+**Por confirmar (propuesta visual del mismo día, lienzo `Herramientas.dc.html`):** Sebastián preguntó «¿no deberían
+estar las herramientas dentro de almacén?». Propuesta: **Almacén › Herramientas**, una pestaña de Almacén junto a
+Stock y Movimientos, con esta portada de tarjetas; sale la caja suelta «Herramientas» del inicio, y «dónde está» usa
+los almacenes reales (Almacén Central, cada almacén de obra) más el taller del proveedor. Preguntar antes de construir.
+
 Los puntos 4 a 7 salieron de una conversación de diseño en claude.ai (2026-12-15). Lienzos aprobados («me gustan»): `docs/vibe/pedidos/lienzos/abastecer-herramientas-ordenes/` (`Herramientas.dc.html`, `OrdenesCompra.dc.html`, `OrdenFicha.dc.html`; datos inventados). Ficha: `t3-compras`. Lo marcado **por confirmar** se pregunta antes de construir (una pregunta, con la recomendada).
 
 Hoy (vibecoding, MV-028 y `t3-compras` v2): `/herramientas` en Abastecer, con «Nueva herramienta», «Enviar a obra» y
@@ -216,14 +221,19 @@ cierto proyecto generalmente… un requerimiento involucre varios productos o co
 quedarían varios [órdenes], pero que se puedan unir»; se eligió **verlas juntas** (no fusionarlas en una orden), y
 «que haya filtros… en la izquierda vertical… enlazados a un proyecto». Para no mezclar, cada pantalla responde una
 pregunta: **Requerimientos**, qué pidió la obra y cuánto falta; **Órdenes**, qué le pedimos a cada proveedor y en qué
-va. Lienzos: `Requerimientos.dc.html`, `Ordenes.dc.html` y `OrdenFicha.dc.html`.
+va. Lienzos: `Requerimientos.dc.html`, `RequerimientoFicha.dc.html`, `Ordenes.dc.html` y `OrdenFicha.dc.html`.
 
 1. **Portada de Requerimientos** (`/requerimientos`): filtros a la izquierda, el primero **Proyecto** (con «Gasto
    directo»), luego estado del requerimiento, avance (con productos sin ordenar, completo), proveedor y avisos. Al
    centro, los requerimientos del proyecto elegido, cada uno como una carpeta con **sus órdenes** en chips (número,
    versión, proveedor, estado; abren la orden) y el **resumen por producto sumando todas sus órdenes**: pedido,
    ordenado, recibido, falta y barra de avance; avisos por línea («Faltan ordenar N», «Sin orden todavía», «Subió de 20
-   a 24 en la versión 2»). Al abrir un requerimiento, su ficha de hoy más una sección «Sus órdenes».
+   a 24 en la versión 2»). **Al abrir un requerimiento** (`RequerimientoFicha.dc.html`): cabecera con proyecto, quién
+   pidió, para cuándo se necesita, quién aprobó y cuatro cifras (ordenado %, recibido %, órdenes, estimado frente a
+   ordenado); botones «Despachar a obra» y «Ordenar lo que falta (N)»; **Productos** (partida, pedido, stock en el
+   Central, ordenado, recibido, falta, en qué quedó y en qué orden); **Sus órdenes** (una tarjeta por orden con versión,
+   estado, proveedor, qué lleva, entrega, total y recibido; abre la orden); a la derecha «Cómo queda cada partida»,
+   los cuadros comparativos y la historia.
    **Portada de Órdenes** (`/ordenes`): filtros a la izquierda (Proyecto, Estado con su cantidad, Proveedor, avisos y
    «Solo mías»), buscador y la lista: orden y versión, proveedor y requerimiento, estado, total, entrega (vencida en
    ámbar) y cuánto se recibió.
