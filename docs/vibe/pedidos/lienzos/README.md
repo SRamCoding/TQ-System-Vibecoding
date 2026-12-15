@@ -70,3 +70,9 @@ Son ilustrativos: se copian los colores, medidas, formas y la disposición, no e
 | 22.2 Contratos: la hoja del contrato, cintas y filtros a la izquierda | `contratos-cintas/` | `ContratosE.dc.html` (página completa, la que manda) con `TarjetaE.dc.html`; `Estilos.dc.html` compara E (elegida), F y G. Subcontratos: la «H» de `SubEstilos.dc.html` (elegida; I y J descartadas) su ficha `FichaSub.dc.html`, que se abre en ventana al centro (`PanelSub.dc.html` quedó descartado). De `Main.dc.html` y `Subcontratos.dc.html` valen solo los avisos y colores; `Contratos.dc.html`, `Iconos.dc.html` y `SinPortada.dc.html` quedaron descartadas |
 | 22.3 Líneas de solución con su ícono SVG | `contratos-cintas/` | `Lineas.dc.html` (catálogo de líneas en tarjetas, activas y desactivadas) y `Editar.dc.html` (ventana para subir el SVG con su vista previa en tres tamaños); `Icono.dc.html` dibuja los íconos de ejemplo |
 | 22.7 Personal en proyectos mirado desde el proyecto | `contratos-cintas/` | `PersonalProyectos.dc.html` (vista Personas: filtros a la izquierda, cabecera del proyecto elegido y las tarjetas de sus personas) y `PersonalTareo.dc.html` (vista Tareo con los mismos filtros) |
+
+## Vigésima tercera tanda
+
+| Observación | Carpeta | Archivo que manda |
+|---|---|---|
+| 23.2 Tarjetas de Campañas: el veredicto arriba | `campanias-tarjetas/` | `Main.dc.html`, la columna «A · El veredicto arriba» (elegida); B y C descartadas |

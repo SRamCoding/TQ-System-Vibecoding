@@ -80,3 +80,40 @@ línea desactivada que el ítem ya tiene; arquitectura en verde (Catálogo no le
 del v4 con los mismos números.
 
 Alcance: cruza módulos (Catálogo, Listas/Núcleo, Cotizaciones, Oportunidades por la línea, Así va Techquk; costura C4).
+
+## 2. Campañas: la tarjeta dice primero si valió la pena («el veredicto arriba»)
+
+Lienzo: `lienzos/campanias-tarjetas/Main.dc.html`, columna «A · El veredicto arriba» (B y C descartadas).
+
+Hoy: la tarjeta de cada campaña (`/campanias`, sección Campañas; ficha `t1-campanias.md`, MV-079, MV-103, MV-105) tiene
+el contenido correcto, pero todo al mismo volumen (retorno, mini embudo en barras, gastado/presupuesto, ganado, margen,
+sin atender): Sebastián «no entiende al toque lo que quiere decir». El contenido no cambia; cambia el estilo y el
+orden.
+
+Se quiere, de arriba hacia abajo:
+1. **Cabecera:** nombre de la campaña; debajo, tipo · fechas («Feria · 10 al 12 de octubre»); a la derecha, el estado
+   en pastilla (Planificada, En curso en verde, Terminada en gris), sin cortarse en dos líneas.
+2. **El veredicto, en un recuadro de color:** el retorno en grande («9.1×», unos 30 px) y al lado la frase que lo
+   explica: «por cada S/ 1, volvieron S/ 9.10 de ganancia». Verde (texto y fondo suave) desde 1×; coral si es menos,
+   con la frase «todavía no vuelve nada de lo invertido» si es 0× o «por cada S/ 1, volvieron S/ 0.40» si es menor
+   que 1. Debajo, en gris chico: «+ 2.3× esperado de las 2 oportunidades que siguen abiertas» (MV-105). Sin gasto:
+   «sin gasto» en gris y sin recuadro de color. Al pasar el puntero, el detalle de MV-105 como hoy.
+3. **El embudo dibujado como embudo:** tres franjas centradas que se angostan (trapecios), en tonos de turquesa de más
+   claro a más fuerte: «15 contactos · 11 nuevos» → «3 oportunidades» → «1 ganadas». La última en turquesa vivo si hay
+   ganadas; en gris si son 0. Cada franja es el enlace de hoy (MV-103): abre su lista en la ventana al medio; al pasar
+   el puntero por «nuevos», la lista de los ya registrados como hoy.
+4. **La plata en una sola línea** (separada por una raya fina): «Invertido **S/ 1,800.00** de S/ 2,500.00» a la
+   izquierda (el invertido en coral si se pasó del presupuesto) y «Ganado **S/ 48,600.00**» a la derecha. El margen de
+   lo ganado (con «(previsto)» si corresponde) va en el detalle del veredicto al pasar el puntero, no como renglón.
+5. **Avisos al pie**, en ámbar con un punto: «2 contactos sin atender hace 3 días»; en las de clientes, cuántos
+   clientes. Si no hay, nada.
+6. Los atajos de hoy (Formulario y QR, Registrar gasto, Ver contactos) se mantienen, en una fila discreta al pie o en
+   un menú «⋯» de la tarjeta (supuesto a confirmar: menú «⋯» para que no compitan con el veredicto). Clic en el resto
+   de la tarjeta, la ficha de la campaña como hoy.
+
+Datos de demo que deben verse: una campaña con buen retorno y contactos sin atender (Expo Seguridad Norte: 15 contactos,
+11 nuevos, 3 oportunidades, 1 ganada, S/ 1,800.00 de S/ 2,500.00, ganado S/ 48,600.00, retorno 9.1×), una en curso con
+0× y pasada de presupuesto (S/ 1,200.00 de S/ 1,000.00, 42 contactos, 5 oportunidades, 0 ganadas, + 0.6× esperado) y
+una sin gasto.
+
+Alcance: ficha (`t1-campanias.md`). Mismo estilo en la cifra de arriba si aplica; Canales no cambia en este punto.

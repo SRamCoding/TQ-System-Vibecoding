@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tres estilos para la tarjeta de campaña</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#5ee6ff}
+</style>
+</helmet>
+<div style="width: 1440px; height: 860px; box-sizing: border-box; padding: 32px; background: #18181b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">A · El veredicto arriba</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Lo primero que se lee es si valió la pena, en una frase. Debajo, el embudo dibujado como embudo y la plata en una línea.</p>
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="2">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+<div><div style="font-size: 15px; font-weight: 600">{{c.nombre}}</div><div style="font-size: 11px; color: #a1a1aa; margin-top: 2px">{{c.tipo}} · {{c.fechas}}</div></div>
+<span style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{c.estadoFondo}}; color: {{c.estadoColor}}">{{c.estado}}</span>
+</div>
+<div style="border-radius: 12px; padding: 12px 14px; background: {{c.vFondo}}">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 30px; font-weight: 700; color: {{c.vColor}}">{{c.retorno}}</span><span style="font-size: 12px; color: {{c.vColor}}">{{c.frase}}</span></div>
+<div style="font-size: 11px; color: #a1a1aa; margin-top: 3px">{{c.esperado}}</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px">
+<span style="width: 100%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; background: #1f4b54; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%)"><b>{{c.contactos}}</b> contactos · {{c.nuevos}} nuevos</span>
+<span style="width: 84%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; background: #1d6474; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%)"><b>{{c.ops}}</b> oportunidades</span>
+<span style="width: 66%; box-sizing: border-box; padding: 6px 0; text-align: center; font-size: 12px; background: {{c.ganFondo}}; color: {{c.ganColor}}; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%)"><b>{{c.ganadas}}</b> ganadas</span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; padding-top: 10px; border-top: 1px solid #303036">
+<span>Invertido <b style="color: {{c.gastoColor}}">{{c.gasto}}</b> de {{c.presupuesto}}</span>
+<span>Ganado <b style="color: #f4f4f5">{{c.ganado}}</b></span>
+</div>
+<sc-if value="{{c.sinAtender}}" hint-placeholder-val="{{true}}"><div style="font-size: 11px; color: #f2c25b">● {{c.sinAtenderTxt}}</div></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">B · El afiche con su sello</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Cada campaña parece su propio afiche: una cabecera de color por tipo y un sello redondo con el retorno. El embudo se lee de izquierda a derecha.</p>
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="2">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<div style="position: relative; height: 92px; padding: 14px 18px; box-sizing: border-box; background: {{c.afiche}}; overflow: hidden">
+<span aria-hidden="true" style="position: absolute; right: -20px; top: -30px; width: 140px; height: 140px; border-radius: 50%; border: 18px solid rgba(255,255,255,.07)"></span>
+<div style="font-size: 10px; letter-spacing: .1em; color: rgba(255,255,255,.75)">{{c.tipoMay}}</div>
+<div style="font-size: 17px; font-weight: 700; margin-top: 4px; max-width: 68%; line-height: 1.2">{{c.nombre}}</div>
+<span role="img" aria-label="Retorno {{c.retorno}}" style="position: absolute; right: 16px; top: 14px; width: 66px; height: 66px; border-radius: 50%; border: 3px dashed {{c.vColor}}; background: #18181b; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; transform: rotate(-8deg)"><span style="font-size: 18px; font-weight: 800; color: {{c.vColor}}">{{c.retorno}}</span><span style="font-size: 8px; letter-spacing: .08em; color: #a1a1aa; margin-top: 3px">RETORNO</span></span>
+</div>
+<div style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: center">
+<span><span style="display: block; font-size: 22px; font-weight: 700">{{c.contactos}}</span><span style="font-size: 10px; color: #a1a1aa">contactos</span></span>
+<span style="color: #52525b">→</span>
+<span><span style="display: block; font-size: 22px; font-weight: 700">{{c.ops}}</span><span style="font-size: 10px; color: #a1a1aa">oportunidades</span></span>
+<span style="color: #52525b">→</span>
+<span><span style="display: block; font-size: 22px; font-weight: 700; color: {{c.ganNum}}">{{c.ganadas}}</span><span style="font-size: 10px; color: #a1a1aa">ganadas</span></span>
+</div>
+<div style="font-size: 12px; color: {{c.vColor}}">{{c.frase}}</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; padding-top: 10px; border-top: 1px solid #303036">
+<span>Invertido <b style="color: {{c.gastoColor}}">{{c.gasto}}</b></span><span>Ganado <b style="color: #f4f4f5">{{c.ganado}}</b></span>
+</div>
+</div>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600; color: #5ee6ff">C · La balanza: lo que pusiste y lo que volvió</h1>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa">Dos montos frente a frente y una flecha. Se entiende sin leer el retorno. El embudo queda como una línea de puntos.</p>
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="2">
+<button style="all: unset; cursor: pointer; background: #232327; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><div><div style="font-size: 15px; font-weight: 600">{{c.nombre}}</div><div style="font-size: 11px; color: #a1a1aa; margin-top: 2px">{{c.tipo}} · {{c.fechas}}</div></div><span style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; height: fit-content; background: {{c.estadoFondo}}; color: {{c.estadoColor}}">{{c.estado}}</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 6px">
+<div style="background: #1d1d21; border-radius: 12px; padding: 12px"><div style="font-size: 11px; color: #a1a1aa">Pusiste</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; margin-top: 3px; color: {{c.gastoColor}}">{{c.gasto}}</div><div style="font-size: 10px; color: #a1a1aa; margin-top: 2px">de {{c.presupuesto}}</div></div>
+<div style="text-align: center; font-size: 22px; color: {{c.vColor}}">→</div>
+<div style="background: {{c.vFondo}}; border-radius: 12px; padding: 12px"><div style="font-size: 11px; color: #a1a1aa">Volvió de ganancia</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; margin-top: 3px; color: {{c.vColor}}">{{c.margen}}</div><div style="font-size: 10px; color: #a1a1aa; margin-top: 2px">{{c.retorno}} · de {{c.ganado}} ganado</div></div>
+</div>
+<div style="display: flex; gap: 6px; align-items: center; font-size: 11px; color: #a1a1aa">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #5ee6ff"></span>{{c.contactos}} contactos
+<span style="flex: 1; height: 1px; background: #3f3f46"></span>
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #22d3ee"></span>{{c.ops}} oportunidades
+<span style="flex: 1; height: 1px; background: #3f3f46"></span>
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{c.ganNum}}"></span>{{c.ganadas}} ganadas
+</div>
+<sc-if value="{{c.sinAtender}}" hint-placeholder-val="{{true}}"><div style="font-size: 11px; color: #f2c25b">● {{c.sinAtenderTxt}}</div></sc-if>
+</button>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      camps: [
+        { nombre: 'Expo Seguridad Norte', tipo: 'Feria', tipoMay: 'FERIA', fechas: '10 al 12 de octubre', estado: 'Terminada', estadoFondo: '#27272a', estadoColor: '#d4d4d8',
+          retorno: '9.1×', frase: 'por cada S/ 1, volvieron S/ 9.10 de ganancia', esperado: '+ 2.3× esperado de las 2 oportunidades que siguen abiertas', vColor: '#4ade80', vFondo: 'rgba(74,222,128,.08)',
+          contactos: '15', nuevos: '11', ops: '3', ganadas: '1', ganFondo: '#22d3ee', ganColor: '#0b2a30', ganNum: '#4ade80',
+          gasto: 'S/ 1,800.00', presupuesto: 'S/ 2,500.00', gastoColor: '#f4f4f5', ganado: 'S/ 48,600.00', margen: 'S/ 16,380.00',
+          sinAtender: true, sinAtenderTxt: '2 contactos sin atender hace 3 días', afiche: '#0e7490' },
+        { nombre: 'Anuncios en Facebook · cámaras para negocios', tipo: 'Redes', tipoMay: 'REDES', fechas: 'noviembre', estado: 'En curso', estadoFondo: '#14532d', estadoColor: '#86efac',
+          retorno: '0×', frase: 'todavía no vuelve nada de lo invertido', esperado: '+ 0.6× esperado de las 5 oportunidades abiertas', vColor: '#ff8a7a', vFondo: 'rgba(255,138,122,.08)',
+          contactos: '42', nuevos: '38', ops: '5', ganadas: '0', ganFondo: '#3f3f46', ganColor: '#d4d4d8', ganNum: '#ff8a7a',
+          gasto: 'S/ 1,200.00', presupuesto: 'S/ 1,000.00', gastoColor: '#ff8a7a', ganado: 'S/ 0.00', margen: 'S/ 0.00',
+          sinAtender: false, sinAtenderTxt: '', afiche: '#4c3a8a' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
