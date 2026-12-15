@@ -27,10 +27,11 @@ Se quiere, con el patrón de las portadas que ya existen (Proyectos, Oportunidad
 
 «La categoría es una lista nueva»: deja de ser la lista fija del código. Va en **Listas**, como Líneas de solución.
 
-- **Ícono — por confirmar.** Sebastián pidió primero «que se pueda subir SVG para los iconos»; luego eligió una galería
-  de íconos porque se le dijo que el SVG estaba prohibido. Eso vale para el repo original (los adjuntos lo prohíben),
-  **no aquí**: Líneas de solución ya sube SVG (MV-195: hasta 100 KB, pintado como máscara en un solo color, aviso si
-  trae colores). **Recomendado: igual que Líneas de solución** (mismo componente, misma vista previa).
+- **Ícono: se sube como SVG, igual que en Líneas de solución.** Sebastián: «que se pueda subir SVG para los iconos»;
+  y, confirmado el mismo día, «sí, obvio la 1» (subir el SVG, no una galería fija). Mismo comportamiento que MV-195:
+  hasta 100 KB, pintado como máscara en un solo color, vista previa al instante y aviso si trae colores; mismo
+  componente. (Por un momento eligió una galería porque se le dijo que el SVG estaba prohibido: eso vale para el repo
+  original, no aquí. Lo que vale es lo que se confirmó.)
 - Las categorías de la demo salen de los tipos de hoy (eléctrica, trabajo en altura, vehículo, medición, manual), más
   fibra óptica; una sin ícono para que se vea el caso «solo nombre».
 
