@@ -2683,3 +2683,24 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Contratos, Subcontratos, cintas de Plataforma)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.2: los contratos como hojas, con cintas, filtros a la izquierda y su ficha al centro (MV-194)»
+
+### MV-197 · 2026-12-15 · Subcontratos: corregir, adenda, anular y culminar
+
+- **Ficha:** `fichas/t4-valorizaciones.md`
+- **Dijo Sebastián:** (observaciones-22, punto 5) «misma lógica que el contrato: un documento vigente no se edita,
+  cambia con una operación que queda en la historia»; «Editar mientras el subcontrato no tenga ninguna valorización»;
+  «Adenda de subcontrato (con valorizaciones) … una partida no puede quedar por debajo de lo ya valorizado en ella»;
+  «Anular, con motivo …, solo si no tiene ninguna valorización; libera lo comprometido»; «Culminar: con el 100 %
+  aprobado; pasa a “Terminado”»; «Todas como acciones registradas con su permiso … “Editar”, “Adenda”, “Anular” y
+  “Culminar” en el menú “⋯” según el estado».
+- **Decisión:** lo dicho. Cuatro acciones registradas con su permiso (`erp.valorizaciones.editar-subcontrato`,
+  `.adenda-subcontrato`, `.anular-subcontrato`, `.culminar-subcontrato`), en el menú ⋯ de la ficha (ventana al centro):
+  Editar y Anular sin valorizaciones, Adenda con valorizaciones, Culminar con el 100 % aprobado y nada por aprobar.
+  La adenda lleva número correlativo, fecha, motivo de una lista con «Otro» y, por línea, cuánto suma o quita (o una
+  partida nueva del árbol); cambia el monto vigente y lo comprometido de cada partida con el servicio de imputaciones
+  (destino de Presupuestos). Lo «ya valorizado» se guarda por línea en cada valorización. Si al culminar queda
+  retención, la hoja la sigue mostrando y «Liberar retención» sigue disponible. Sin prueba automática (no hay
+  `tests/`): se corrió cada operación con el ejecutor de acciones dentro de una transacción deshecha.
+- **Alcance:** ficha (toca Presupuestos por lo comprometido en las partidas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.5: subcontratos: corregir, adenda, anular y culminar (MV-197)»

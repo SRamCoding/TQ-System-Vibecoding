@@ -19,6 +19,7 @@ pasa a ejecutado en las partidas del alcance.
 ## Decisiones de Sebastián
 
 - **MV-194** (cruza módulos: Contratos, Subcontratos y la pieza de cintas) · Subcontratos como «la hoja engrapada a su contrato»: tres esquinas dobladas, gancho con «Depende de CONTR-… ›», membrete con cintas, recuadro «% PAGADO», barra en capas, filtros a la izquierda y la ficha completa en una ventana al centro (`/subcontratos/{id}`). Reemplaza la tarjeta, el panel deslizante y la ficha aparte de MV-072.
+- **MV-197** (ficha; toca Presupuestos por lo comprometido) · Un subcontrato se corrige con «Editar» mientras no tenga valorizaciones; con ellas, cambia por adenda; se anula sin valorizaciones y se culmina con el 100 % aprobado. Acciones registradas con su permiso, en el menú ⋯ de la ficha.
 - **MV-196** (ficha; toca Mien y el buscador) · Los subcontratos llevan la sigla SUBCONTR (`SUBCONTR-2026-0001`), con el mismo año y correlativo; los existentes se renumeran.
 - **MV-072** (ficha; la alarma lee Valorizaciones y los avisos tocan Mien) · Subcontratos en tarjetas, con la alarma de pagar de más y la liberación de la retención.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
@@ -84,7 +85,11 @@ pasa a ejecutado en las partidas del alcance.
 | Nuevo subcontrato | proyecto, subcontratista, RUC, contacto, objeto, adelanto %, retención %, firmado el, plazo hasta, alcance (partida, descripción, monto; dos líneas pueden ir a la misma partida) | — | `SUBCONTR-AAAA-NNNN`; cada línea del alcance queda comprometida en su partida por su monto |
 | Valorización del subcontratista | subcontrato, periodo, avance % (o, por dentro, el monto de cada línea) | en ejecución; lo valorizado no pasa del monto vigente | por aprobar: cada línea valoriza su monto × avance (se guarda por línea); amortización = monto × adelanto %; retención = monto × retención %; neto = monto − ambas |
 | Aprobar (subcontrato) | — | por aprobar | aprobada; cada línea del alcance, ejecutado += lo valorizado en ella |
-| Liberar retención (v2; acción registrada, permiso `erp.valorizaciones.liberar-retencion`) | fecha de conformidad, nota | 100 % aprobado; retención acumulada por devolver | la retención acumulada queda por pagar al subcontratista (`retencion_liberada`); el subcontrato pasa a «terminado» con su conformidad |
+| Editar (v3 · MV-197; acción `erp.valorizaciones.editar-subcontrato`, mismo permiso) | subcontratista, RUC, contacto, objeto, adelanto %, retención %, firmado el, plazo hasta, alcance completo (partida, descripción, monto) | en ejecución y **sin ninguna valorización**; adelanto y retención de 0 a 100 %; al menos una línea; partidas hojas del árbol del proyecto | el monto pasa a la suma del alcance; lo comprometido de cada partida se ajusta (una línea que cambia de partida libera la vieja y compromete la nueva; la que se quita libera lo suyo) |
+| Adenda (v3 · MV-197; `erp.valorizaciones.adenda-subcontrato`) | fecha, motivo (Mayor alcance, Menor alcance, Cambio de partida, Otro → «¿Cuál?» obligatorio), por línea del alcance cuánto suma (+) o quita (−), o una partida nueva del árbol con su descripción y monto (> 0) | en ejecución y **con valorizaciones**; ninguna línea queda por debajo de lo ya valorizado en ella (todas las valorizaciones, también por aprobar) | número correlativo por subcontrato; cambia el monto vigente y lo comprometido de cada partida (vía imputaciones; el destino lo da Presupuestos); queda en la lista «Adendas» de la ficha y la hoja dice «con N adendas» |
+| Anular (v3 · MV-197; `erp.valorizaciones.anular-subcontrato`) | motivo (Error de registro, El subcontratista desistió, Se hará con personal propio, Otro → detalle), fecha | en ejecución y **sin valorizaciones** | lo comprometido de sus partidas queda en cero; estado «Anulado» con motivo y fecha; se ve marcando «Anulados» en el filtro de estado |
+| Culminar (v3 · MV-197; `erp.valorizaciones.culminar-subcontrato`) | fecha de culminación (no futura) | en ejecución, nada por aprobar, **100 % aprobado** | estado «Terminado»; si queda retención, la hoja dice «retención por devolver» y «Liberar retención» sigue activo hasta liberarla |
+| Liberar retención (v2; acción registrada, permiso `erp.valorizaciones.liberar-retencion`) | fecha de conformidad, nota | 100 % aprobado; retención sin liberar todavía (desde v3 también si ya está culminado); no anulado | la retención acumulada queda por pagar al subcontratista (`retencion_liberada`); el subcontrato pasa a «terminado» con su conformidad |
 
 ## Datos
 
@@ -96,6 +101,11 @@ imputación) y `subcontrato_valorizaciones`. Permisos `erp.valorizaciones.ver` y
 v3 (MV-194): el subcontrato guarda RUC y contacto del subcontratista, fecha de firma y plazo; cada línea del alcance
 su descripción propia (la partida es a dónde se imputa); cada valorización lo valorizado por línea y su fecha de pago.
 El contrato del que depende es el del proyecto.
+
+v3 (MV-197): `subcontrato_adendas` (subcontrato, número, fecha, motivo, detalle, monto con signo) y
+`subcontrato_adenda_lineas` (línea del alcance, monto con signo, si nació con la adenda); el subcontrato guarda motivo,
+detalle y fecha de anulación y la fecha de culminación. `subcontratos.monto` es el vigente (original + adendas).
+Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Reglas y números
 
@@ -142,6 +152,14 @@ El contrato del que depende es el del proyecto.
 - (v3) En la ficha, «Por pagar» es lo valorizado aprobado sin pagar (bruto, 8,460.00): las seis cifras suman el monto;
   el neto (7,614.00) está en su «De dónde sale». La cifra de arriba «Por pagar» sigue siendo el neto.
 - (v3) El año del filtro es el de la firma del subcontrato.
+- (v3 · MV-197) Los motivos iniciales: adenda (mayor alcance, menor alcance, cambio de partida, otro) y anular (error
+  de registro, el subcontratista desistió, se hará con personal propio, otro).
+- (v3 · MV-197) «Ya valorizado» en una línea cuenta todas sus valorizaciones, también las por aprobar.
+- (v3 · MV-197) El adelanto se calcula sobre el monto firmado: una adenda no lo cambia.
+- (v3 · MV-197) Culminar pide fecha y no pide conformidad (la conformidad queda en «Liberar retención»).
+- (v3 · MV-197) Demo: SUBCONTR-2026-0008 sin valorizaciones (Editar y Anular en ⋯); SUBCONTR-2026-0003 con la
+  adenda 1 (10/11/2026, mayor alcance, partida nueva «Supresión de incendios del centro de datos» +9,800.00 en
+  PC-03.03: 36,000.00 → 45,800.00); SUBCONTR-2026-0009 anulado el 20/10/2026 (se hará con personal propio).
 - «Habilitar factura» solo marca la valorización (el comprobante llega en el tramo 5).
 
 ## Atajos tomados
@@ -152,6 +170,10 @@ El contrato del que depende es el del proyecto.
 - (v2) Tarjetas, cifras y alarma se calculan en cada carga (`SubcontratosService::estados()`), sin guardarse.
 - (v3) Los filtros, sus cantidades y el orden se calculan en la página sobre la lista completa (sin consulta por filtro).
 - (v3) El contrato del que depende un subcontrato se lee del proyecto (primer contrato), sin columna propia.
+- (v3 · MV-197) Editar y Adenda llevan su lista de líneas como texto JSON dentro de la acción registrada (en el
+  original, una lista de líneas con su validación); los motivos son una lista en el código, no el catálogo de motivos
+  de Núcleo. Al quitar una línea, su imputación en cero se borra directo en la tabla (en el original, el servicio de
+  imputaciones).
 
 ## Dónde está en el código
 
@@ -180,3 +202,9 @@ El contrato del que depende es el del proyecto.
   aparte (`/subcontratos/ficha?id=` ya no existe) y los chips. La alarma pasa de ámbar a coral (el pedido lo dice para
   la cinta y la caja). Nuevos datos del subcontrato (RUC, contacto, firma, plazo), descripción por línea del alcance y
   lo valorizado por línea. Demo: SUBCONTR-2026-0007 con los números del pedido.
+- **v3 · MV-197** (observaciones-22, punto 5): nuevas operaciones Editar, Adenda, Anular y Culminar (acciones
+  registradas con su permiso, sembrado al rol `desarrollo`), en el menú ⋯ de la ficha según el estado; estado
+  «Anulado»; lista «Adendas» en la ficha; lo valorizado se guarda por línea (la regla de la adenda lo necesita). Liberar
+  retención acepta un subcontrato ya culminado. Sin prueba automática (no hay `tests/`): se revisó corriendo cada
+  operación con el ejecutor de acciones dentro de una transacción deshecha (editar, adenda por debajo de lo valorizado
+  rechazada, culminar con retención pendiente, anular liberando lo comprometido) y con capturas.
