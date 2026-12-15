@@ -2721,3 +2721,25 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.5: categorías de herramienta como lista con su ícono SVG (MV-204)»
+
+### MV-201 · 2026-12-15 · La tarjeta de Campañas dice primero si valió la pena («el veredicto arriba»)
+
+- **Ficha:** `fichas/t1-campanias.md`
+- **Dijo Sebastián:** (observaciones-23, punto 2) «no entiende al toque lo que quiere decir»; «El contenido no cambia;
+  cambia el estilo y el orden»; «El veredicto, en un recuadro de color: el retorno en grande … y al lado la frase que lo
+  explica»; «El embudo dibujado como embudo»; «La plata en una sola línea»; «Avisos al pie, en ámbar con un punto».
+  Lienzo `campanias-tarjetas/Main.dc.html`, columna «A · El veredicto arriba» (B y C descartadas).
+- **Decisión:** lo dicho. De arriba hacia abajo: cabecera (nombre; «tipo · fechas»; estado en pastilla: Planificada,
+  En curso en verde, Terminada en gris); el veredicto en un recuadro (retorno de 30 px y la frase: verde desde 1× «por
+  cada S/ 1, volvieron S/ 9.10 de ganancia»; coral si menos, «todavía no vuelve nada de lo invertido» en 0× o «por cada
+  S/ 1, volvieron S/ 0.40»; debajo, en gris, «+ 2.3× esperado de las 2 oportunidades que siguen abiertas»; sin gasto,
+  «sin gasto» en gris sin color); al pasar el puntero, el detalle de MV-105 con el margen de lo ganado («(previsto)» si
+  corresponde), que deja de ser renglón; el embudo en tres franjas centradas que se angostan, de turquesa claro a
+  fuerte, la de ganadas en turquesa vivo o gris con 0, cada una abre su lista al medio (MV-103/MV-104) y «nuevos» muestra
+  los ya registrados al pasar el puntero; la plata en una línea tras una raya fina («Invertido S/ 1,800.00 de S/
+  2,500.00», coral si se pasó · «Ganado S/ 48,600.00»); avisos al pie en ámbar con un punto («2 contactos sin atender
+  hace 3 días»); clic en el resto, la ficha. La cifra «Retorno» de arriba toma el mismo color. Dónde van los atajos
+  (menú «⋯») queda como supuesto en la ficha.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.2: tarjeta de campaña con el veredicto arriba (MV-201)»

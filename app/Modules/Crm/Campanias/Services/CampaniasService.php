@@ -13,6 +13,7 @@ use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
 use App\Modules\Erp\Presupuestos\Services\DineroDelProyecto;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Proyectos\Services\VentaDelProyecto;
+use App\Modules\Nucleo\Cifras\SaldoEnTarjeta;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -117,7 +118,39 @@ final readonly class CampaniasService
             'gastado' => $gastado, 'presupuesto' => $presupuesto, 'sePaso' => bccomp($gastado, $presupuesto, 2) > 0,
             'retorno' => bccomp($gastado, '0', 2) > 0 ? number_format((float) $margen / (float) $gastado, 1, '.', '') : null, 'sinAtender' => $sinAtender,
             'destinatarios' => (int) DB::table('campania_destinatarios')->where('campania_id', $c->id)->count(),
+            // Observación 23.2 (MV-201): la cabecera de la tarjeta («Feria o evento · 10 al 12 de octubre», estado en pastilla).
+            'estado' => $this->estado($c), 'fechas' => self::fechas($c->desde?->toDateString(), $c->hasta?->toDateString()), 'empieza' => $c->desde?->format('d/m'),
+            'conPresupuesto' => $c->presupuesto !== null && bccomp((string) $c->presupuesto, '0', 2) > 0,
         ];
+    }
+
+    /**
+     * Observación 23.2 (MV-201): las fechas de una campaña en palabras: «10 al 12 de octubre», «noviembre» (el mes
+     * entero), «todo el año», «1 de agosto al 31 de diciembre» o «desde el 1 de octubre».
+     */
+    public static function fechas(?string $desde, ?string $hasta): string
+    {
+        if ($desde === null) {
+            return 'sin fechas';
+        }
+
+        $m = SaldoEnTarjeta::MESES;
+        $d = CarbonImmutable::parse($desde);
+        $dia = fn (CarbonImmutable $f): string => $f->day.' de '.$m[$f->month - 1];
+
+        if ($hasta === null) {
+            return 'desde el '.$dia($d);
+        }
+
+        $h = CarbonImmutable::parse($hasta);
+
+        return match (true) {
+            $d->isSameDay($d->startOfYear()) && $h->isSameDay($d->endOfYear()) => 'todo el año',
+            $d->isSameDay($d->startOfMonth()) && $h->isSameDay($d->endOfMonth()) => $m[$d->month - 1],
+            $d->isSameDay($h) => $dia($d),
+            $d->isSameMonth($h) => $d->day.' al '.$dia($h),
+            default => $dia($d).' al '.$dia($h).($d->year !== $h->year ? ' de '.$h->year : ''),
+        };
     }
 
     /**

@@ -1,7 +1,7 @@
 # Ficha · Campañas y leads (CRM-07)
 
-- **Estado:** en curso (v9, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v9
+- **Estado:** en curso (v10, ronda de cambios; la v1 quedó aprobada)
+- **Versión:** v10
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-campanias-v1`
 - **Fuentes del diseño (v3):** `docs/vibe/pedidos/observaciones-7.md` (punto 6) y `lienzos/campanias/` (`Main.dc.html`,
@@ -19,6 +19,8 @@ sus oportunidades y cuánto costó cada lead. Como dice el v4, en Techquk el neg
 módulo es el último del CRM.
 
 ## Decisiones de Sebastián
+
+- **MV-201** (ficha) · La tarjeta de cada campaña dice primero si valió la pena: cabecera (nombre; tipo · fechas; estado en pastilla), el veredicto en un recuadro de color (retorno en grande y su frase; debajo, lo esperado), el embudo dibujado como embudo, la plata en una línea y los avisos al pie. Mismo contenido, otro orden y estilo.
 
 - **MV-106** (ficha) · La sección «Mis clientes» se llama «Volver a vender» (chips: Campañas · Canales · Volver a vender); la dirección vieja lleva a la nueva.
 
@@ -41,6 +43,14 @@ módulo es el último del CRM.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 
 ## Pantallas y navegación
+
+- **Tarjeta de campaña** (v10, MV-201, lienzo `campanias-tarjetas/Main.dc.html`, columna A), de arriba hacia abajo:
+  - **Cabecera:** nombre; debajo «tipo · fechas» («Feria o evento · 10 al 12 de octubre»; el mes entero, «noviembre»; del 1 de enero al 31 de diciembre, «todo el año»; sin fin, «desde el 1 de octubre»). A la derecha, el estado en pastilla sin cortarse (Planificada en azul suave, En curso en verde, Terminada en gris) y el botón «⋯» con los atajos de siempre: Formulario y QR, Registrar gasto (con permiso) y Ver contactos.
+  - **Veredicto** en un recuadro: el retorno en grande (30 px) y su frase al lado. Verde (texto y fondo suave) desde 1×: «por cada S/ 1, volvieron S/ 9.10 de ganancia». Coral si es menos: 0× «todavía no vuelve nada de lo invertido»; entre 0 y 1, «por cada S/ 1, volvieron S/ 0.40»; negativo, «por cada S/ 1, se perdieron S/ 0.40». Debajo, en gris chico: «+ 2.3× esperado de las 2 oportunidades que siguen abiertas» (con ganadas) o «+ 0.6× esperado de las 5 oportunidades abiertas» (sin ganadas). Sin gasto: «sin gasto» en gris sobre fondo gris; si está planificada, «sin gasto · todavía no empieza» y «Presupuesto S/ 2,000.00 · empieza el 12/01». Al pasar el puntero: la cuenta del retorno, el margen de lo ganado («(previsto)» si corresponde) y el detalle de lo esperado por oportunidad (MV-105).
+  - **Embudo** como embudo: tres franjas centradas que se angostan (100 %, 84 %, 66 %), de turquesa claro a fuerte: «15 contactos · 11 nuevos» → «3 oportunidades» → «1 ganada» (turquesa vivo; gris si son 0). Cada franja abre su lista en la ventana al medio (MV-104); al pasar el puntero por «nuevos», los ya registrados.
+  - **Plata** en una línea, tras una raya fina: «Invertido **S/ 1,800.00** de S/ 2,500.00» (coral si se pasó; «· sin presupuesto» si no tiene; abre los gastos) y, a la derecha, «Ganado **S/ 48,600.00**».
+  - **Avisos al pie:** en ámbar con un punto, «● 2 contactos sin atender hace 3 días»; en las campañas a clientes, «4 clientes en el seguimiento» en gris. Sin avisos, nada.
+  - Clic en el resto de la tarjeta: la ficha de la campaña. La cifra «Retorno» de arriba usa el mismo color (verde desde 1×, coral si menos) y debajo «+ 19.3× esperado».
 
 - **Volver a vender** (v9, MV-106): chip y texto «Volver a vender: venderle de nuevo a quien ya nos compró…»; dirección `?seccion=volver-a-vender` (la vieja `?seccion=clientes` lleva ahí). El tipo de campaña que nace de ahí sigue siendo «Campaña a clientes».
 
@@ -146,6 +156,11 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Supuestos sin confirmar
 
+- **v10 · Atajos de la tarjeta en un menú «⋯»** junto al estado (y no en una fila al pie), para que no compitan con el veredicto (a confirmar por Sebastián).
+- **v10 · «N clientes en el seguimiento»** de las campañas a clientes va al pie en gris, no en ámbar (no es un aviso).
+- **v10 · Frase con retorno negativo:** «por cada S/ 1, se perdieron S/ X» en coral.
+- **v10 · Demo:** el caso de buen retorno con contactos sin atender es la feria que ya estaba (9.1×, 2 sin atender); se sumaron «Anuncios en Facebook · cámaras para negocios» (en curso, S/ 1,200.00 de S/ 1,000.00, 42 contactos, 38 nuevos, 5 oportunidades en prospecto de S/ 12,000.00, 0 ganadas, + 0.6× esperado) y «Boletín para municipios» (planificada, del 12 al 31 de enero de 2027, presupuesto S/ 2,000.00, sin gasto).
+
 - **v8 · Margen actual** del proyecto en ejecución = el «margen proyectado» que muestra su tablero (venta − la proyección de costo).
 
 - **v7 · Imputación de una campaña:** solo gasto directo a un centro de costo (si se elige «Proyecto › partida», avisa y no guarda).
@@ -178,6 +193,8 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Atajos tomados
 
+- **v10 · Demo:** las cinco oportunidades de «cámaras para negocios» se insertan directo en la base (con su número de la serie), sin pasar por «Calificar».
+
 - **v7 · Comprobante** guardado en el disco público (`campanias/comprobantes`) con su ruta en `campania_gastos`, sin pasar por los adjuntos del núcleo.
 
 - **v6 · Reconocimiento** con consultas directas a las tablas de contactos y cuentas desde el servicio de leads (sin pasar por los servicios del Directorio).
@@ -202,6 +219,8 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 `Filament/Resources/Leads` y `Filament/Resources/Campanias`); datos en `DemoSeeder::campanias()`.
 
 ## Cambios desde la versión anterior
+
+- **v10** (MV-201): la tarjeta de campaña con el veredicto arriba (recuadro de color con la frase), el embudo dibujado como embudo, la plata en una línea, avisos al pie y los atajos en el menú «⋯». El margen de lo ganado deja de ser un renglón: va al pasar el puntero por el veredicto.
 
 - **v9** (MV-106): «Mis clientes» → «Volver a vender».
 
