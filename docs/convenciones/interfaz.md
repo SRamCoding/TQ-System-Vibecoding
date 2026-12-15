@@ -178,6 +178,14 @@ ventana o un panel abiertos: **todo lo que se desplace de lado** (tabla ancha, c
 `overflow-x: auto`** para que el gesto lo respete. El «atrás / adelante» por gesto del navegador queda desactivado en
 esas pantallas (`overscroll-behavior-x: none`).
 
+## Filtros verticales: siempre a la izquierda (MVP, observación 22.7)
+
+MV-199. Cuando una pantalla tiene una columna de filtros vertical, va **siempre a la izquierda** del contenido, en todo
+el sistema (como Proyectos, Contratos, Subcontratos y Personal en proyectos): arriba «Filtros» con «Limpiar» a la
+derecha, el buscador y los grupos con su título en versalitas y la cantidad de cada opción; en pantallas angostas pasa
+arriba del contenido. Un grupo de elección única (proyecto, semana) usa puntos redondos; uno de varias, casillas. Los
+filtros, la vista y la página van en la dirección.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

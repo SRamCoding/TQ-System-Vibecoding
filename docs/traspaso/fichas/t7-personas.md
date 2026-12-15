@@ -1,7 +1,7 @@
 # Ficha · Personas: demanda, selección, habilitación, planilla y salida (flujo 9)
 
-- **Estado:** en curso (v8, observaciones-21; la v1 quedó aprobada)
-- **Versión:** v8
+- **Estado:** en curso (v9, observaciones-22; la v1 quedó aprobada)
+- **Versión:** v9 (Nuevo colaborador vive aquí y la ficha se abre también desde Personal en proyectos, MV-199)
 - **Tramo de la ruta:** fuera de la ruta (MV-015)
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t7-personas-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-09.md`; `parte-8-criterios-aceptacion.md` (F9: J. Chávez
@@ -22,6 +22,9 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 ## Decisiones de Sebastián
 
+- **MV-199** (cruza módulos; la ficha dueña es t4-personal-tareo) · Recursos humanos responde quién es cada persona;
+  Personal en proyectos, quién está en cada obra. «Nuevo colaborador» sale de Personal en proyectos y queda solo aquí;
+  la ficha laboral se abre también desde una tarjeta de Personal en proyectos, en una ventana al centro.
 - **MV-191** (cruza módulos) · Toda lista de tarjetas se pagina con el pie común («Mostrando 1–8 de 10 personas» ·
   «‹ Anterior · 1 · 2 · Siguiente ›», `?pagina=` en la dirección; un filtro o la búsqueda vuelve a la página 1):
   Personal, 8 tarjetas por página (cuatro filas de dos); Demanda y selección, 6 (tres filas de dos: son altas).
@@ -49,6 +52,10 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
   «Planilla» ya es un vínculo de la persona y «Pagos del mes» se confundiría con los pagos de Tesorería. Las dos abren
   el **mismo panel de la persona** (la ficha laboral, con su sección Pagos); `/personal?ficha=<id>` lo abre (lo usa
   el buscador general).
+- **Nuevo colaborador (v9, MV-199):** botón gris «Nuevo colaborador» arriba de Personal (`/personal`), con los mismos
+  campos que tenía en Personal en proyectos (nombres, DNI, categoría, vínculo con su jornada propuesta, sexo, vencimiento
+  del SCTR y la jornada de Lu a Do); junto al enlace «Requisitos por categoría». La misma ficha laboral se abre al centro
+  desde las tarjetas de Personal en proyectos.
 - **Personal** `/personal` (v6, MV-156, como «Colaboradores»; v7, MV-168, caja propia; reemplaza la tabla de ocho columnas): **tarjetas en dos columnas**
   (una en pantallas angostas), con el ancho de contenido de siempre. Cada tarjeta, solo: la foto redonda grande (64 px)
   a la izquierda; el nombre en negrita; «categoría · vínculo» («Técnico · eventual»); un **chip de habilitación** y
@@ -151,6 +158,7 @@ las horas contra su costo estándar por proyecto. La salida arma la lista de pen
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
+| Nuevo colaborador (v9, viene de t4) | nombres, DNI (8), categoría, vínculo, sexo, SCTR vence (opcional), jornada Lu a Do | DNI de 8 | colaborador; si trae SCTR, su documento y la habilitación recalculada |
 | Documento | tipo (sctr, emo, inducción, certificación), nombre, emisor, vence | — | documento; recalcula la habilitación |
 | Requisitos por categoría (v3) | por cada categoría, las certificaciones que pide (lista de nombres, con sugerencias de las que ya existen) | — | guarda la lista; recalcula la habilitación de su gente |
 | CV (v3) | archivo (PDF, Word o imagen, hasta 10 MB) | — | el CV de la persona |
@@ -347,6 +355,9 @@ Los datos de pago: `PersonasService::DATOS_DE_PAGO`, `puedeVerPagos()` y `sinDat
 
 ## Cambios desde la versión anterior
 
+- **v9** (observaciones-22, punto 7, MV-199): «Nuevo colaborador» pasa de Personal en proyectos a Personal (Recursos
+  humanos); la ficha laboral se abre al centro desde las tarjetas de Personal en proyectos. Demo: Diana Paz completa
+  su habilitación (SCTR por vencer) para entrar a la Red de datos.
 - **v8** (observaciones-21, punto 14, MV-191): Personal y Demanda y selección con páginas y el pie común de toda lista
   de tarjetas.
 - **v7** (observaciones-19): 1 (MV-167) el proceso se llama «Recursos humanos» (también en los pendientes de Mien).

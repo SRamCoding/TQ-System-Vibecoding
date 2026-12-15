@@ -428,6 +428,66 @@ final readonly class TareoService
     }
 
     /**
+     * Observación 22.7 (MV-199): la cuadrícula del tareo dentro de Personal en proyectos. Lo del tablero más: lo asignado
+     * en horas de cada persona (su jornada × su dedicación), qué días ya pasaron, cuál es hoy, la celda en coral de un día
+     * pasado en que la persona tareó menos de lo asignado (sumando todas sus partidas), quién no tiene horas hoy y el
+     * resumen «tareado hasta hoy N h de M h esperadas».
+     *
+     * @return array<string, mixed>
+     */
+    public function cuadricula(int $proyectoId, CarbonImmutable $lunes, string $agrupar = 'persona'): array
+    {
+        $d = $this->tablero($proyectoId, $lunes, $agrupar);
+        $hoy = $d['hoy'];
+        $diaDe = fn (int $i): CarbonImmutable => $lunes->addDays($i);
+        $estado = [];
+        foreach (array_keys(self::DIAS) as $i => $dia) {
+            $estado[$dia] = $diaDe($i)->isSameDay($hoy) ? 'hoy' : ($diaDe($i)->lt($hoy) ? 'pasado' : 'futuro');
+        }
+        // Lo que cada persona tareó cada día en este proyecto (todas sus partidas) y lo esperado de su asignación.
+        $suma = [];
+        $personas = [];
+        foreach ($d['filas'] as $f) {
+            $id = $f['persona']['id'];
+            $personas[$id] = $f['persona'];
+            foreach ($f['celdas'] as $dia => $c) {
+                $suma[$id][$dia] = bcadd($suma[$id][$dia] ?? '0', $c['horas'], 1);
+            }
+        }
+        // Lo esperado cada día es la misma propuesta con que se rellena la semana (jornada × dedicación, sin feriados).
+        $esperado = fn (array $p, string $dia): string => $p['sctr_mal'] ? '0' : (self::propuesta($p['jornada'], (int) $p['dedicacion'], $d['feriados'])[$dia] ?? '0');
+        $tareadoHastaHoy = '0';
+        $esperadas = '0';
+        $sinHorasHoy = [];
+        foreach ($personas as $id => $p) {
+            foreach ($d['dias'] as $dia) {
+                if ($estado[$dia] === 'futuro') {
+                    continue;
+                }
+                $tareadoHastaHoy = bcadd($tareadoHastaHoy, $suma[$id][$dia] ?? '0', 1);
+                $esperadas = bcadd($esperadas, $esperado($p, $dia), 1);
+            }
+            $diaHoy = array_search('hoy', $estado, true);
+            if ($diaHoy !== false && $p['asignado'] && bccomp($esperado($p, $diaHoy), '0', 1) > 0 && bccomp($suma[$id][$diaHoy] ?? '0', '0', 1) === 0) {
+                $sinHorasHoy[$id] = true;
+            }
+        }
+        foreach ($d['filas'] as &$f) {
+            $p = $f['persona'];
+            $f['asignado_h'] = $f['primera'] && $p['asignado'] ? self::limpio(bcdiv(bcmul(self::totalJornada($p['jornada']), (string) $p['dedicacion'], 2), '100', 1)) : null;
+            $f['sin_horas_hoy'] = isset($sinHorasHoy[$p['id']]);
+            foreach ($f['celdas'] as $dia => &$c) {
+                $c['estado'] = $estado[$dia];
+                $c['corto'] = $estado[$dia] === 'pasado' && $p['asignado'] && ! $p['sctr_mal'] && bccomp($suma[$p['id']][$dia] ?? '0', $esperado($p, $dia), 1) < 0;
+            }
+            unset($c);
+        }
+        unset($f);
+
+        return [...$d, 'estadoDia' => $estado, 'resumen' => ['tareado' => self::limpio($tareadoHastaHoy), 'esperadas' => self::limpio($esperadas), 'sin_horas_hoy' => count($sinHorasHoy)]];
+    }
+
+    /**
      * Mano de obra gastada contra presupuestada del proyecto hasta esa semana: lo gastado es el costo del tareo de todas
      * sus semanas; lo presupuestado, el presupuesto vigente de las partidas donde se tarea (el mismo saldo de Partidas).
      *

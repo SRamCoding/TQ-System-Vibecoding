@@ -1,7 +1,7 @@
 # Ficha · Personal, asignación y tareo (flujo 3)
 
-- **Estado:** en curso (v3, observaciones-11; la v1 quedó aprobada)
-- **Versión:** v3
+- **Estado:** en curso (v4, observaciones-22; la v1 quedó aprobada)
+- **Versión:** v4 (Personal en proyectos mirado desde el proyecto, MV-199; v3: una caja con pestañas, MV-114)
 - **Tramo de la ruta:** T4
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t4-personal-tareo-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-03.md`; `parte-8-criterios-aceptacion.md` (F3).
@@ -15,6 +15,13 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 ## Decisiones de Sebastián
 
+- **MV-199** (cruza módulos: Personal en proyectos, Recursos humanos y la regla de interfaz) · Personal en proyectos
+  responde quién está en cada obra y cuánto cuesta, mirado desde el proyecto: filtros verticales a la izquierda
+  (proyecto de elección única con su aviso, semana, avisos, categoría, estado del proyecto, buscador), cabecera del
+  proyecto con cuatro cifras, tarjetas de sus personas con el % que dedican aquí; «Personas · Tareo» como cambio de
+  vista que conserva los filtros; «Nuevo colaborador» solo en Recursos humanos; clic en una persona abre su ficha de
+  RR. HH. al centro. Reemplaza las pestañas Asignación · Tareo de MV-114, la tarjeta por persona de MV-067 y la tira de
+  semanas y cifras del tareo de MV-070 (lo demás de esas decisiones sigue).
 - **MV-116** (cruza módulos; viene de t7-personas) · La habilitación de campo es completa solo con SCTR, examen médico, inducción y las certificaciones de su categoría vigentes; si falta algo, no se tarea (salvo la autorización con motivo).
 - **MV-115** (navegación del núcleo) · Tareo conserva la barra de Gerencia de proyectos marcando «Personal en proyectos»; toda pestaña o subpantalla de una caja conserva la barra de su proceso.
 - **MV-114** (ficha y navegación) · Una sola caja «Personal en proyectos» con pestañas Asignación y Tareo; asignado contra tareado de la semana pasada con «no cuadra» desde 20 puntos.
@@ -25,6 +32,46 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 ## Pantallas y navegación
 
+- **Personal en proyectos** `/asignacion` (v4, MV-199; reemplaza lo de abajo marcado v2/v3 donde choque). Arriba a la
+  izquierda el cambio de vista **«Personas · Tareo»**; el botón de la página es **«+ Asignar persona»** (con el
+  proyecto elegido ya puesto) en Personas y **«Cerrar semana N»** (más «⋯ Más»: copiar la semana anterior, rellenar con
+  la jornada) en Tareo con un proyecto elegido y la semana abierta. Vista, proyecto, semana, avisos, categorías,
+  estados, búsqueda, modo y página van en la dirección (`vista`, `proyecto`, `semana`, `avisos[]`, `categorias[]`,
+  `estados[]`, `buscar`, `agrupar`, `pagina`): un enlace abre la misma vista filtrada. `/tareo` lleva a la vista Tareo
+  con lo que traiga (proyecto, semana, modo).
+  - **Columna de filtros a la izquierda** (16.5 rem; arriba del contenido en pantallas angostas), con «Limpiar» y un
+    buscador de persona. **Proyecto** (elección única): «Todos los proyectos» (por defecto) y cada proyecto con su nombre
+    corto, código, cantidad de personas (asignadas en alguna de las cuatro semanas) y su aviso en texto de color: «N no
+    cuadra» (coral), «empieza el dd/mm» (acento), «sin personal esta semana» (ámbar, solo en ejecución). Entran los
+    proyectos en ejecución (aunque no tengan a nadie) y los por empezar (en preparación) que arrancan dentro de cuatro
+    semanas y ya tienen gente. **Semana**: esta y las tres siguientes (en Tareo, también la pasada, para cerrarla).
+    **Avisos** (solo en Personas): no cuadra y habilitación incompleta con punto coral; sobreasignados y habilitación
+    por vencer con punto ámbar. **Categoría** (solo en Personas). **Estado del proyecto**: en ejecución y por empezar
+    marcados; «Cerrados» para consultar el pasado (regla 21.2). Cada opción con su cantidad.
+  - **Cabecera** (tarjeta con raya del acento arriba): código · cliente · enlace a su contrato «CONTR-… ›»; nombre
+    grande; «Jefe de proyecto: … · estado (verde si en ejecución) · línea de solución»; a la derecha «Semana N · dd/mm
+    al dd/mm» y la barra del plazo («plazo 82 %»). Cuatro cifras, cada una con su «De dónde sale»: **Personas esta
+    semana**, **Horas asignadas**, **Tareado la semana pasada** (% de lo esperado, coral si alguien no cuadra, con
+    «64.6 de 89.6 h · 1 no cuadra») y **Mano de obra** (gastado acumulado, «de S/ … presupuestado · S/ … este mes»).
+    Con «Todos los proyectos», la cabecera resume la semana de todos los visibles («6 proyectos en ejecución y por
+    empezar»). Se queda arriba en las dos vistas.
+  - **Vista Personas**: tarjetas de las personas del proyecto (asignadas en alguna de las cuatro semanas), en dos
+    columnas, 8 por página (MV-191). Foto o avatar, nombre, «categoría · vínculo», habilitación (verde «Habilitado hasta
+    dd/mm/aaaa»; ámbar si vence en 30 días; coral «Habilitación incompleta · falta … / vencida el …»); a la derecha, en
+    grande, el **% que dedica a este proyecto la semana elegida** («aquí esta semana»; con Todos, su total «asignado
+    esta semana»); sus cuatro semanas en barritas con su total en todos los proyectos (coral si pasa de 100 %); al pie,
+    a la izquierda «+ 50 % en <proyecto>», «+ 40 % sin asignar», «Solo en este proyecto» o «Sin asignar esta semana», y
+    a la derecha la semana pasada «Sem 50 · asignado 100 % · tareó 0 % · no cuadra» (coral si no cuadra). Las tarjetas
+    no muestran los días. **Clic** (o Enter): la ficha de Recursos humanos de la persona en una **ventana al centro**
+    (la misma de Fichas laborales, con sus acciones).
+  - **Vista Tareo**: encima, «Ver por Persona · Partida» (y «Hoy», la asistencia del día, solo en el celular). La
+    cuadrícula de la semana del proyecto (con Todos, una por proyecto con gente esa semana, con su título y «Solo
+    este»). Arriba de cada una: «Semana 51 · abierta · tareado hasta hoy 37.8 h de 48.2 h esperadas · 1 sin horas
+    hoy». Columnas Persona, Partida, los días, Total y Asignado (jornada × dedicación, en la primera fila de la
+    persona). La columna de hoy resaltada; los días futuros en gris; en coral la celda de un día pasado en que la persona
+    tareó menos de lo esperado (sumando todas sus partidas) y «sin horas hoy» en la persona; quien no tiene la
+    habilitación completa, apagado con «No se tarea · habilitación incompleta» (MV-116). Se escribe igual que antes
+    (MV-069, MV-070).
 - **Inicio (v3, MV-114):** una sola caja **«Personal en proyectos»** en Gerencia de proyectos (antes «Personal asignado» y «Tareo»). Arriba de las dos pantallas, dos pestañas como las vistas de Oportunidades: **Asignación** (`/asignacion`) y **Tareo** (`/tareo`); las dos se titulan «Personal en proyectos» y conservan sus rutas (los enlaces de Mien y del asistente siguen sirviendo), sus pantallas y sus permisos (asignar, registrar horas y cerrar la semana siguen separados). En las dos pestañas se ve la barra del proceso Gerencia de proyectos con «Personal en proyectos» marcada (MV-115: `/tareo` está «dentro de» la caja `asignacion`).
 - **Personal asignado** `/asignacion` (v2, MV-067): buscador por nombre arriba a la derecha y **tarjetas en dos
   columnas** (una en pantallas angostas), una por persona activa, por nombre. Arriba: foto o avatar en círculo, nombre,
@@ -80,7 +127,9 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| Nuevo colaborador | nombres, DNI (8, único), categoría, vínculo (planilla o eventual), sexo, jornada, su SCTR vence el (opcional) | — | colaborador; si trae SCTR, su documento SCTR (v3); la habilitación se calcula de sus documentos (MV-116) |
+| Asignar persona (v4) | persona, proyecto (el elegido ya puesto), dedicación, desde (hoy o el lunes de la semana elegida), hasta | dedicación en rango | asignación; aviso si queda sobreasignado |
+| Cambiar de vista / filtrar (v4) | vista, proyecto, semana, avisos, categorías, estados, búsqueda, página | — | la misma pantalla con lo pedido; todo en la dirección |
+| Nuevo colaborador (v4: ahora en Recursos humanos › Personal) | nombres, DNI (8, único), categoría, vínculo (planilla o eventual), sexo, jornada, su SCTR vence el (opcional) | — | colaborador; si trae SCTR, su documento SCTR (v3); la habilitación se calcula de sus documentos (MV-116) |
 | Asignar | persona, proyecto, dedicación (1 a 100 %), desde, hasta | dedicación en rango | asignación; aviso si la suma pasa de 100 % |
 | Jornada (v2) | horas Lu a Do (0 a 16; 0 = no trabaja) | rango | jornada del colaborador; al crearlo se propone por vínculo |
 | Rellenar con la jornada (v2) | — | semana abierta | por cada asignado con SCTR vigente cuyas líneas nadie tocó: una línea «de la jornada» con jornada × dedicación repartida por igual en sus días, feriados en 0, en la partida de su última semana en el proyecto (o sin partida) |
@@ -104,6 +153,14 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Reglas y números
 
+- (v4, MV-199) **No cuadra** (semana pasada): lo tareado como % de su jornada efectiva (sin los días feriado) contra la
+  dedicación asignada; se aparta **20 puntos** o más (`DESVIO_TAREO`). Ej.: Raúl, 100 % en la Red de datos, 0 h → «no
+  cuadra»; Marco, 60 %, 17.6 h de 28 h efectivas (dos feriados) → 63 %, cuadra. **Esperado de un día**: la misma
+  propuesta con que se rellena la semana (jornada × dedicación repartida en sus días, 0 en feriado). **Horas
+  asignadas**: Σ jornada semanal × dedicación. **Por vencer**: la habilitación vence dentro de 30 días. **Por empezar**
+  entra si arranca dentro de 4 semanas y tiene gente. Demo Red de datos, semana 51: 5 personas, 180.8 h asignadas,
+  tareado la semana 50 72 % (64.6 de 89.6 h, 1 no cuadra).
+
 - Semana del 09/11/2026 en Plaza de Armas: Julio Chávez (técnico) 20 h en PC-02.03 (360.00) y 24 h en PC-01.02
   (432.00); Luis Vela (ayudante) 24 h en PC-02.03 (288.00) → **68 h por 1,080.00**; **PC-02.03 ejecutado 648.00**;
   **PC-01.02 ejecutado 432.00** (72 % de 600.00). La semana del 16/11 queda abierta.
@@ -124,6 +181,11 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Supuestos sin confirmar
 
+- **(v4, MV-199)** Al entrar se ve «Todos los proyectos» (el lienzo muestra uno elegido). La «Mano de obra» muestra lo
+  gastado acumulado contra lo presupuestado y, aparte, lo de este mes (no hay presupuesto mensual de mano de obra). En
+  Tareo la semana también ofrece la pasada (para cerrarla). Con «Todos», el tareo es una cuadrícula por proyecto y
+  sus semanas no se abren solas (se abren al elegir el proyecto). «Hoy» (asistencia) queda solo en el celular. El
+  «no cuadra» descuenta los feriados de la jornada. Los avisos y la categoría no se muestran en la vista Tareo.
 - (v3) El desvío se mide en **puntos de dedicación** con **20** de umbral, como constante (podría ser un parámetro); la
   comparación es solo de la **semana pasada** (MV-114 pide confirmarlo).
 - El costo del tareo es el estándar de la categoría; el real de planilla (flujo 9) no existe todavía.
@@ -147,6 +209,10 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Atajos tomados
 
+- **(v4, MV-199)** `PersonalEnProyectosService` lee proyectos, contratos, usuarios y línea con consultas directas y
+  recalcula el «no cuadra» de cada persona por proyecto con una consulta por persona (pocos datos de demo); en el repo
+  original, un endpoint del módulo Proyectos da la cabecera y el cálculo va agrupado en SQL. La cuadrícula de «Todos» es
+  una por proyecto, sin paginar.
 - (v3) El caso de Pedro (tareo de la semana pasada en la historia clínica) se escribe directo en la tabla desde el
   seeder: Pedro trabaja en oficina y no tiene SCTR, así que `tarear()` lo rechazaría.
 - (v3) Asignado contra tareado se calcula al mirar, con consultas directas desde `PersonalService::asignadoContraTareado`.
@@ -161,6 +227,14 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 
 ## Cambios desde la versión anterior
 
+- **v4** (observaciones-22, punto 7, MV-199): Personal en proyectos se mira desde el proyecto: filtros verticales a la
+  izquierda, cabecera del proyecto con cuatro cifras, tarjetas de su gente con el % dedicado y clic a la ficha de RR. HH.
+  al centro; Asignación · Tareo pasa a «Personas · Tareo» con los mismos filtros; Tareo sin tira de semanas ni cifras
+  propias, con columna de hoy, días futuros en gris, celdas coral y columnas Total y Asignado; «Nuevo colaborador» se
+  va a Recursos humanos; `/tareo` lleva a la vista Tareo. Demo (`Demo\PersonalProyectosCasosSeeder`): Red de datos con
+  5 personas (Raúl no cuadra y su habilitación está incompleta; Diana entra con la habilitación por vencer y sin horas
+  hoy; Milagros tareó menos el lunes); Milagros repartida con el Colegio Los Andes, por empezar el 04/01; Plaza de
+  Armas en ejecución sin personal esta semana. Revisada en claro y oscuro.
 - **v3** (observaciones-11, MV-114, MV-115 y MV-116): Personal asignado y Tareo en una sola caja «Personal en
   proyectos» con dos pestañas; asignado contra tareado de la semana pasada en la tarjeta y en el panel; Tareo dentro de
   la barra del proceso; la habilitación para tarear pasa a ser la completa de MV-116 (los mensajes dicen «habilitación»,
@@ -177,6 +251,6 @@ estado) y `tareo_lineas` (persona, partida, horas por día, costo hora). v2: `co
 ## Dónde está en el código
 
 `app/Modules/Erp/Personal/` (provider, migración con las categorías, `Services/PersonalService.php`,
-`Filament/Pages/Asignacion.php` y `TareoSemanal.php`, vistas `asignacion/`, `tareo/` y `pestanas.blade.php`; la caja en
+`Filament/Pages/Asignacion.php` (v4: las dos vistas) y `TareoSemanal.php` (v4: solo lleva a la vista Tareo), `Services/PersonalEnProyectosService.php` y `TareoService::cuadricula()` (v4), `DesgloseCifrasPersonal::personalEnProyectos()`, vistas `asignacion/pantalla` y `tareo/cuadricula`; la caja en
 `PersonalServiceProvider` y la barra en `Nucleo/Navegacion/Proceso.php`); datos en `DemoSeeder::tramo4()` y
 `Demo\TareoCasosSeeder` (v3: `asignadoContraTareado()`).

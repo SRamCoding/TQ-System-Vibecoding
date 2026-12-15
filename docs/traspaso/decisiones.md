@@ -2632,3 +2632,25 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.1: el catálogo de productos en tarjetas por familia con su ventana al centro (MV-193)»
+
+### MV-199 · 2026-12-15 · Personal en proyectos mirado desde el proyecto
+
+- **Ficha:** `fichas/t4-personal-tareo.md` (y `fichas/t7-personas.md`)
+- **Dijo Sebastián:** (observaciones-22, punto 7) «me da la sensación de que es lo mismo que el módulo de RH»; eligió
+  el cambio de vista «Personas · Tareo» en vez de poner los días en cada tarjeta: «va a cargarse mucho».
+- **Decisión:** Personal en proyectos responde quién está en cada obra y cuánto cuesta. Columna de filtros vertical a
+  la izquierda con «Limpiar» y buscador de persona: Proyecto de elección única (Todos y cada proyecto con su cantidad y
+  aviso «N no cuadra» coral, «empieza el dd/mm», «sin personal esta semana» ámbar), Semana (esta y las tres
+  siguientes), Avisos, Categoría y Estado del proyecto (en ejecución y por empezar marcados; cerrados para el pasado,
+  regla 21.2). Cabecera del proyecto con código, cliente, contrato, jefe, estado, línea, semana, plazo y cuatro cifras
+  con «De dónde sale» (personas, horas asignadas, tareado de la semana pasada, mano de obra contra lo presupuestado).
+  Tarjetas de su gente en dos columnas y con páginas (MV-191): habilitación, % dedicado aquí esta semana en grande, 4
+  semanas en barritas (coral si pasa de 100 %), otro proyecto o sin asignar, asignado contra tareado (MV-114); clic
+  abre su ficha de RR. HH. al centro. «Nuevo colaborador» queda solo en Recursos humanos; aquí «+ Asignar persona» con
+  el proyecto puesto. «Personas · Tareo» conserva los filtros; todo en la dirección; la vista Tareo con «Cerrar semana
+  N», «Ver por Persona · Partida», resumen, hoy resaltado, futuros en gris, celdas coral y columnas Total y Asignado.
+  Regla de interfaz: los filtros verticales van siempre a la izquierda. Reemplaza las pestañas Asignación · Tareo de
+  MV-114, la tarjeta por persona de MV-067 y la tira de semanas y cifras del tareo de MV-070 (el resto sigue vigente).
+- **Alcance:** cruza módulos (Personal en proyectos y Recursos humanos; regla de interfaz)
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.7: Personal en proyectos mirado desde el proyecto (MV-199)»

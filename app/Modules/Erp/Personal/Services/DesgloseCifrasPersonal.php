@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Personal\Services;
 
+use App\Modules\Erp\Personal\Filament\Pages\Asignacion;
 use App\Modules\Erp\Personal\Filament\Pages\Personas;
-use App\Modules\Erp\Personal\Filament\Pages\TareoSemanal;
 use App\Modules\Erp\Personal\Filament\Pages\Vacantes;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\Pages\VerProyecto;
 use App\Modules\Nucleo\Cifras\Desglose;
@@ -163,7 +163,7 @@ final readonly class DesgloseCifrasPersonal
                     ->cuenta('S/ '.Desglose::n($m['gastado']).' gastado ÷ S/ '.Desglose::n($m['presupuestado']).' presupuestado = '.$m['porcentaje'].' %')
                     ->porque('Lo gastado es el costo del tareo del proyecto desde su inicio hasta esta semana; lo presupuestado, el presupuesto vigente de las partidas donde se tarea.')
                     ->filas(['Partida', 'Gastado', 'Presupuestado', 'Usado'], $this->sinOrden($filas), ['Total', Desglose::n($m['gastado']), Desglose::n($m['presupuestado']), $m['porcentaje'].' %'])
-                    ->enLista(TareoSemanal::getUrl(['proyecto' => $proyectoId, 'semana' => $lunes->toDateString(), 'agrupar' => 'partida']), 'Ver por partida');
+                    ->enLista(Asignacion::getUrl(['vista' => 'tareo', 'proyecto' => $proyectoId, 'semana' => $lunes->toDateString(), 'agrupar' => 'partida']), 'Ver por partida');
                 break;
             case 'personas':
                 $asignados = app(TareoService::class)->asignados($proyectoId, $lunes);
@@ -186,6 +186,56 @@ final readonly class DesgloseCifrasPersonal
         }
 
         return $x->alcance($codigo, $semana, 'montos en soles')->arreglo();
+    }
+
+    /**
+     * Observación 22.7 (MV-199): las cuatro cifras de la cabecera de Personal en proyectos (el proyecto elegido o todos).
+     *
+     * @param  array<string, mixed>  $v  lo de `PersonalEnProyectosService::vista()`
+     */
+    public function personalEnProyectos(string $clave, array $v): ?array
+    {
+        $c = $v['cabecera'];
+        $alcance = $c['todos'] ? 'todos los proyectos en ejecución y por empezar' : $c['codigo'];
+        $semana = 'semana del '.$v['lunes']->format('d/m');
+        $ficha = fn (int $id): string => Personas::getUrl(['ficha' => $id]);
+        $proyecto = fn (int $id): string => Asignacion::getUrl(['proyecto' => $id, 'semana' => $v['lunes']->toDateString()]);
+
+        switch ($clave) {
+            case 'personas':
+            case 'horas':
+                $filas = array_map(fn (array $p): array => ['n' => $p['pct'], 'url' => $ficha($p['id']), 'accion' => 'Ver ficha', 'tono' => $p['pct'] === 0 ? 'ambar' : '',
+                    'celdas' => [$p['nombres'], $p['categoria'], $p['pct'].' %', $p['jornada'].' h', TareoService::limpio(bcdiv(bcmul($p['jornada'], (string) $p['pct'], 2), '100', 1)).' h']],
+                    array_values(array_filter($v['personasBase'], fn (array $p): bool => $p['pct'] > 0 || ! $c['todos'])));
+                $x = $clave === 'personas'
+                    ? Desglose::de('Personas esta semana', (string) $c['personas'])->cuenta($c['personas'].' personas con dedicación mayor a 0 % en la '.$semana)
+                        ->porque('Quienes tienen una asignación vigente en algún día de la semana elegida. Las que salen en ámbar están en el proyecto otras semanas, no en esta.')
+                    : Desglose::de('Horas asignadas', $c['horas'].' h')->cuenta('Σ (jornada semanal × dedicación) = '.$c['horas'].' h')
+                        ->porque('Para cada persona, las horas de su jornada de la semana por el porcentaje que dedica al proyecto (con «Todos», a todos sus proyectos).');
+                $x->filas(['Persona', 'Categoría', 'Dedicación', 'Jornada', 'Horas asignadas'], $this->sinOrden($filas));
+                break;
+            case 'tareado':
+                $filas = array_map(fn (array $d): array => ['n' => (float) $d['asig_pasada'], 'url' => $proyecto($d['id']), 'accion' => 'Ver proyecto',
+                    'celdas' => [$d['codigo'].' · '.mb_strimwidth((string) $d['nombre'], 0, 34, '…'), TareoService::limpio($d['tareado_pasada']).' h', TareoService::limpio(bcadd($d['asig_pasada'], '0', 1)).' h']], $c['detalle']);
+                $x = Desglose::de('Tareado la semana pasada', $c['pasada_pct'] === null ? '—' : $c['pasada_pct'].' %')
+                    ->cuenta($c['pasada_texto'].' = '.($c['pasada_pct'] ?? 0).' %')
+                    ->porque('Las horas tareadas en la semana del '.$c['semana_pasada']->format('d/m').' contra las asignadas esa semana (jornada × dedicación).',
+                        'Una persona «no cuadra» si lo que tareó se aparta '.PersonalService::DESVIO_TAREO.' puntos o más de lo asignado.')
+                    ->filas(['Proyecto', 'Tareado', 'Asignado'], $this->sinOrden($filas));
+                break;
+            case 'mano':
+                $filas = array_map(fn (array $d): array => ['n' => (float) $d['gastado'], 'url' => VerProyecto::getUrl(['record' => $d['id']]), 'accion' => 'Ver proyecto',
+                    'celdas' => [$d['codigo'].' · '.mb_strimwidth((string) $d['nombre'], 0, 34, '…'), Desglose::n($d['mes']), Desglose::n($d['gastado']), Desglose::n($d['presupuestado'])]], $c['detalle']);
+                $x = Desglose::de('Mano de obra', 'S/ '.Desglose::n($c['gastado']))
+                    ->cuenta('S/ '.Desglose::n($c['gastado']).' gastado de S/ '.Desglose::n($c['presupuestado']).' presupuestado · S/ '.Desglose::n($c['mes']).' este mes')
+                    ->porque('Lo gastado es el costo del tareo desde el inicio hasta la semana elegida (horas × costo hora); lo presupuestado, el presupuesto vigente de las partidas donde se tarea; «este mes», las semanas del mes hasta la elegida.')
+                    ->filas(['Proyecto', 'Este mes', 'Gastado', 'Presupuestado'], $this->sinOrden($filas), ['Total', Desglose::n($c['mes']), Desglose::n($c['gastado']), Desglose::n($c['presupuestado'])]);
+                break;
+            default:
+                return null;
+        }
+
+        return $x->alcance($alcance, $semana, 'montos en soles')->arreglo();
     }
 
     /**
