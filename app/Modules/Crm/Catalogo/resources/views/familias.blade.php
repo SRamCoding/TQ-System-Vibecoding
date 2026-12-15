@@ -1,4 +1,4 @@
-{{-- Observaciones 19.7: el panel «Familias» del catálogo: el árbol completo, con sus ítems activos y sus botones. --}}
+{{-- Observaciones 19.7: el árbol de familias con sus ítems activos y sus botones. MV-193: se abre desde «⋯» en la ventana de una familia, solo con esa familia y sus subfamilias. --}}
 <div class="tq-fam" style="display: flex; flex-direction: column; gap: 14px">
     <style>
         .tq-fam-fila { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid rgba(127, 127, 127, .18) }
@@ -15,8 +15,10 @@
     </style>
 
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-        <p class="tq-fam-ayuda">Familia › subfamilia, en el orden del catálogo. Una familia con ítems no se borra: se desactiva y sus ítems la siguen mostrando.</p>
-        <x-filament::button size="sm" icon="heroicon-o-plus" style="white-space: nowrap; flex-shrink: 0" wire:click="mountAction('crmCatalogoCrearFamilia', { padre: null })">Nueva familia</x-filament::button>
+        <p class="tq-fam-ayuda">Las flechas cambian el orden; una subfamilia con ítems no se borra: se desactiva y sus ítems la siguen mostrando.</p>
+        @if (count($arbol) === 1 && $arbol[0]['es_activa'])
+            <x-filament::button size="sm" color="gray" style="white-space: nowrap; flex-shrink: 0" wire:click="mountAction('crmCatalogoCrearFamilia', { padre: {{ $arbol[0]['id'] }} })">+ Subfamilia</x-filament::button>
+        @endif
     </div>
 
     <div>

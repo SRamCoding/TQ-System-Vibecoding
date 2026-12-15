@@ -1,7 +1,8 @@
 # Ficha · Catálogo comercial (CRM-06)
 
 - **Estado:** en curso (v1 aprobada)
-- **Versión:** v2 (2026-12-03, observación 13.6: el buscador y el orden de la tabla usan las columnas de `productos`
+- **Versión:** v3 (2026-12-15, observación 22.1: la lista pasa a una portada en tarjetas por familia, descrita en
+  `r1-familias-catalogo.md` v2; v2 del 2026-12-03, observación 13.6: el buscador y el orden de la tabla usan las columnas de `productos`
   y ninguna búsqueda da error; v1: buscar «h» daba error 500 por la columna `codigo` ambigua)
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-catalogo-v1`
@@ -24,17 +25,20 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 - **MV-005** (ficha) · Va en el tramo 1, después de la agenda.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
+- **MV-193** (ficha `r1-familias-catalogo`) · La lista del catálogo pasa a tarjetas por familia con su ventana al
+  centro; reemplaza la tabla agrupada y el filtro «Ver».
 - **MV-118** (cruza módulos) · El buscador funciona: busca y ordena por código y descripción del producto. En toda
   tabla que une otra tabla, lo que se busca u ordena lleva el nombre de su tabla, y una búsqueda nunca da error 500.
 
 ## Pantallas y navegación
 
 - **Inicio:** caja «Catálogo» en el área CRM.
-- **Catálogo comercial** `/catalogo`: subtítulo «Es el mismo catálogo que usan compras y almacén…». Tabla agrupada
-  por familia («Videovigilancia › Cámaras», plegable) con Código, Descripción (marca y modelo debajo), Und, Precio («sin
-  precio» en rojo), Margen obj. y Cód. Estado («falta» en ámbar; «—» en servicios). Filtro «Ver» con sus cuentas:
-  Activos · 30, Sin precio vigente · 6, Sin código del Estado · 8, Descontinuados · 2. Botones: **Carga masiva de
-  precios** y **Nuevo ítem** (paneles deslizantes).
+- **Catálogo comercial** `/catalogo` (v3, MV-193): ya no es una tabla. Arriba cinco cifras con «De dónde sale» (Ítems
+  activos, Sin precio, Precio de más de 90 días, Sin código del Estado, Descontinuados; reemplazan al filtro «Ver»);
+  chips de familias, buscador de productos y familias y los botones **Carga masiva de precios**, **+ Nueva familia** y
+  **+ Nuevo ítem**; una tarjeta por familia que abre la ventana de esa familia con sus ítems en renglones (precio y
+  desde cuándo rige, margen objetivo y aviso; sin «Und» ni el número del código del Estado, que quedan en la ficha).
+  Todo el detalle, en `r1-familias-catalogo.md`.
 - **Ficha del ítem** `/catalogo/{id}`: datos del ítem (familia, unidad, tipo, marca, modelo, código del Estado, precio
   vigente desde cuándo, estado, «Lo usan: cotizaciones, presupuestos, compras y almacén») y la tabla **Historia de
   precios** (desde, hasta, precio, costo, margen, origen manual o carga masiva, vigente o histórico). Botones: **Nuevo
@@ -92,7 +96,14 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 ## Dónde está en el código
 
 `app/Modules/Crm/Catalogo/` (migración `crear_productos`, modelos `FamiliaProducto` y `PrecioProducto`,
-`Services/PreciosCatalogoService.php`, `PrecioVigente.php`, `Filament/Resources/Catalogo/`); en Cotizaciones,
+`Services/PreciosCatalogoService.php`, `PrecioVigente.php`, `TableroCatalogo.php` (v3), `Filament/Resources/Catalogo/`); en Cotizaciones,
 `Filament/LineasDeCotizacion.php` (precio sugerido); datos en `CarteraDemo` (`familias`, `cubso`, `productos`) y
 `DemoSeeder::catalogo()`. La red de búsquedas (v2): `app/Modules/Nucleo/Filament/BusquedaSegura.php`, registrada en
 `NucleoServiceProvider`; la misma corrección de columnas en `Erp/Compras/Filament/Pages/Herramientas.php`.
+
+## Cambios desde la versión anterior
+
+- **v2** (observación 13.6, MV-118): búsquedas sin error.
+- **v3** (observación 22.1, MV-193): la tabla agrupada y el filtro «Ver» se reemplazan por la portada en tarjetas por
+  familia (ver `r1-familias-catalogo.md` v2). El selector «Línea de solución» del formulario ofrece solo las activas
+  más la que el ítem ya tiene (MV-195).

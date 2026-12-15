@@ -10,6 +10,7 @@ use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -24,7 +25,8 @@ use Illuminate\Support\Facades\DB;
 final class FormularioProducto
 {
     /** @return list<mixed> */
-    public static function campos(bool $conPrecio): array
+    /** MV-193: desde la ventana de una familia (`$familia`), el selector ofrece solo sus subfamilias. */
+    public static function campos(bool $conPrecio, ?int $familia = null): array
     {
         return array_values(array_filter([
             TextInput::make('codigo')->label('Código')->required()->maxLength(40)->disabled(! $conPrecio)->dehydrated($conPrecio),
@@ -32,11 +34,11 @@ final class FormularioProducto
             TextInput::make('descripcion_corta')->label('Descripción corta')->maxLength(150),
             // Observaciones 19.7: solo subfamilias activas (más la que el ítem ya tiene) y «Crear subfamilia» sin salir del alta.
             Select::make('familia_producto_id')->label('Familia')->searchable()
-                ->options(fn ($state): array => app(FamiliasProductoService::class)->opcionesFormulario(is_numeric($state) ? (int) $state : null))
+                ->options(fn ($state): array => app(FamiliasProductoService::class)->opcionesFormulario(is_numeric($state) ? (int) $state : null, $familia))
                 ->hintAction(self::crearSubfamilia()),
             Select::make('unidad_medida_id')->label('Unidad')->required()->searchable()
                 ->options(fn (): array => DB::table('unidades_medida')->orderBy('nombre')->pluck('nombre', 'id')->all()),
-            Select::make('linea_solucion_id')->label('Línea de solución')->options(fn (): array => DB::table('lineas_solucion')->orderBy('nombre')->pluck('nombre', 'id')->all()),
+            Select::make('linea_solucion_id')->label('Línea de solución')->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null)),
             Grid::make(2)->schema([
                 TextInput::make('marca')->label('Marca')->maxLength(80),
                 TextInput::make('modelo')->label('Modelo')->maxLength(100),

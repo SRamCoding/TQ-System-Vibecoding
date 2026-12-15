@@ -2607,3 +2607,28 @@ confirma, recién entonces se vuelve una decisión con su número.
   año, Licitaciones, Leads y Catálogo de productos)
 - **Estado:** vigente
 - **Commit:** el de «Observación 22.3: líneas de solución con catálogo amplio y su ícono SVG (MV-195)»
+
+### MV-193 · 2026-12-15 · Catálogo de productos: una tarjeta por familia y su ventana al centro
+
+- **Ficha:** `fichas/r1-familias-catalogo.md` (y `fichas/t1-catalogo.md`)
+- **Dijo Sebastián:** (observaciones-22, punto 1) «Portada en tarjetas, una por familia de primer nivel, en dos
+  columnas, sin ícono»; «Cifras arriba … cada una con su “De dónde sale”»; «Chips … Todas · Con avisos ·
+  Desactivadas»; «Al presionar una tarjeta, se abre una ventana al centro»; «un precio es “viejo” cuando su “vigente
+  desde” tiene más de 90 días»; lienzos `catalogo-familias/` aprobados.
+- **Decisión:** `/catalogo` deja la tabla agrupada, los filtros «Familia» y «Ver» y el botón «Familias» con su panel.
+  En su lugar: cinco cifras (Ítems activos «en N familias», Sin precio en coral, Precio de más de 90 días y Sin código
+  del Estado en ámbar —solo bienes—, Descontinuados), cada una con su «De dónde sale» que lista los ítems; chips Todas ·
+  Con avisos · Desactivadas (las desactivadas solo con su chip); buscador «Buscar un producto o una familia» que muestra
+  los productos que coinciden en renglones y las familias cuyo nombre coincide; botonera «Carga masiva de precios · +
+  Nueva familia · + Nuevo ítem»; tarjetas de la misma altura con nombre, «N subfamilias», ítems activos, la línea de
+  subfamilias («(desactivada)» en las desactivadas) y los avisos sumados en color o «Todo completo» en verde; pie común
+  de páginas (MV-191). La ventana de una familia (fondo desenfocado, encabezado y pie opacos): resumen con colores,
+  chips de subfamilias con su cantidad, buscador de la familia, renglones por urgencia (sin precio; precio viejo, el más
+  viejo primero; luego el resto del más viejo al más nuevo) que abren la ficha, sin «Und» ni el número del código del
+  Estado; pie con «Renombrar familia», «+ Subfamilia», menú «⋯» (ordenar/desactivar/borrar subfamilias, subir o bajar
+  la familia, desactivar o reactivar, borrar si está vacía) y «+ Nuevo ítem en <familia>» con la familia ya elegida.
+  Los avisos de tarjetas, ventana y cifras salen de un solo cálculo. Reemplaza de MV-172 el filtro en árbol, el botón
+  «Familias» y su panel; sus reglas (dos niveles, nombres sin repetir, desactivar en vez de borrar) siguen.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 22.1: el catálogo de productos en tarjetas por familia con su ventana al centro (MV-193)»

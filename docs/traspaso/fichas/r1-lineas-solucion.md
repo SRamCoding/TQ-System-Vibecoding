@@ -102,8 +102,8 @@ Permisos: ver con `catalogos.ver`, crear y editar con `catalogos.editar`.
   al guardar.
 - La nota de uso cuenta en las tablas de Oportunidades y Proyectos directamente desde el núcleo, sin pasar por sus
   servicios.
-- Los selectores de Metas del año, Licitaciones y Leads llaman al servicio de líneas desde la pantalla; el del
-  Catálogo de productos todavía ofrece todas (lo está rehaciendo la observación 22.1).
+- Los selectores de Metas del año, Licitaciones, Leads y el Catálogo de productos llaman al servicio de líneas desde
+  la pantalla.
 
 ## Dónde está en el código
 

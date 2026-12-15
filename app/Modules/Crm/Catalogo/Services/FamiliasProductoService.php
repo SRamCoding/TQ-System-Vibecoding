@@ -43,12 +43,21 @@ final readonly class FamiliasProductoService
         return $arbol;
     }
 
-    /** Las del selector «Familia» de un ítem: subfamilias activas de familias activas, más la que el ítem ya tiene. @return array<int, string> */
-    public function opcionesFormulario(?int $actual = null): array
+    /**
+     * Las del selector «Familia» de un ítem: subfamilias activas de familias activas, más la que el ítem ya tiene.
+     * MV-193: con `$soloDe`, solo las de esa familia (el alta desde la ventana de una familia).
+     *
+     * @return array<int, string>
+     */
+    public function opcionesFormulario(?int $actual = null, ?int $soloDe = null): array
     {
         $opciones = [];
 
         foreach ($this->arbol() as $padre) {
+            if ($soloDe !== null && $padre['id'] !== $soloDe) {
+                continue;
+            }
+
             foreach ($padre['hijas'] as $hija) {
                 if (($padre['es_activa'] && $hija['es_activa']) || $hija['id'] === $actual) {
                     $opciones[$hija['id']] = "{$padre['nombre']} › {$hija['nombre']}".($padre['es_activa'] && $hija['es_activa'] ? '' : ' (desactivada)');
@@ -63,28 +72,6 @@ final readonly class FamiliasProductoService
     public function familiasActivas(): array
     {
         return FamiliaProducto::query()->whereNull('parent_id')->where('es_activa', true)->orderBy('orden')->orderBy('codigo')->pluck('nombre', 'id')->all();
-    }
-
-    /** El selector en árbol del filtro: familia y, debajo, sus subfamilias; las desactivadas también (sus ítems siguen ahí). @return array<string, string> */
-    public function opcionesFiltro(): array
-    {
-        $opciones = [];
-
-        foreach ($this->arbol() as $padre) {
-            $opciones[(string) $padre['id']] = $padre['nombre'].($padre['es_activa'] ? '' : ' (desactivada)')." · {$padre['activos']}";
-
-            foreach ($padre['hijas'] as $hija) {
-                $opciones[(string) $hija['id']] = "\u{2003}› {$hija['nombre']}".($hija['es_activa'] ? '' : ' (desactivada)')." · {$hija['activos']}";
-            }
-        }
-
-        return $opciones;
-    }
-
-    /** La familia y sus subfamilias: elegir una familia en el filtro incluye las suyas. @return list<int> */
-    public function conSubfamilias(int $id): array
-    {
-        return [$id, ...FamiliaProducto::query()->where('parent_id', $id)->pluck('id')->map(fn ($v): int => (int) $v)->all()];
     }
 
     public function crear(string $nombre, ?int $padreId = null): FamiliaProducto
