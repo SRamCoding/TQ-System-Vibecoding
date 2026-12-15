@@ -162,10 +162,11 @@ Alcance: ficha (`t1-campanias.md`).
 
 ## 4. Herramientas: portada de tarjetas con filtros a la izquierda
 
-**Por confirmar (propuesta visual del mismo día, lienzo `Herramientas.dc.html`):** Sebastián preguntó «¿no deberían
-estar las herramientas dentro de almacén?». Propuesta: **Almacén › Herramientas**, una pestaña de Almacén junto a
-Stock y Movimientos, con esta portada de tarjetas; sale la caja suelta «Herramientas» del inicio, y «dónde está» usa
-los almacenes reales (Almacén Central, cada almacén de obra) más el taller del proveedor. Preguntar antes de construir.
+**Herramientas va dentro de Almacén (decidido el mismo día, lienzo `Herramientas.dc.html`).** Sebastián preguntó
+«¿no deberían estar las herramientas dentro de almacén?» y, vista la propuesta, «vale». Queda **Almacén ›
+Herramientas**: una pestaña de Almacén junto a Stock y Movimientos, con esta portada de tarjetas; sale la caja suelta
+«Herramientas» del inicio, y «dónde está» usa los almacenes reales (Almacén Central, cada almacén de obra) más el
+taller del proveedor.
 
 Los puntos 4 a 7 salieron de una conversación de diseño en claude.ai (2026-12-15). Lienzos aprobados («me gustan»): `docs/vibe/pedidos/lienzos/abastecer-herramientas-ordenes/` (`Herramientas.dc.html`, `OrdenesCompra.dc.html`, `OrdenFicha.dc.html`; datos inventados). Ficha: `t3-compras`. Lo marcado **por confirmar** se pregunta antes de construir (una pregunta, con la recomendada).
 
