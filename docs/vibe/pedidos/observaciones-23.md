@@ -213,10 +213,20 @@ hacerse».
 
 «Sobre el concepto visual también me refería el mismo.» Ver los lienzos:
 
-1. **Portada:** cajas por estado arriba (Por aprobar, Enviada, Recibida en parte, Recibida, Anulada, con cantidad y
-   monto; filtran), buscador, «Solo mías», **carpetas a la izquierda Proyecto › Requerimiento › Orden › Versión** (la
-   más reciente primero; sin proyecto, «Sin proyecto» o «Gasto directo») y la lista a la derecha (orden y versión,
-   proveedor y proyecto, estado, total, entrega, cuánto se recibió).
+1. **Portada (reemplaza la primera versión del lienzo, cambiada el mismo día):** Sebastián: «los requerimientos
+   pertenecen a un cierto proyecto generalmente… un requerimiento involucre varios productos o cosas pero se haga poco a
+   poco, al final quedarían varios [órdenes], pero que se puedan unir». Se eligió **verlas juntas** (no fusionarlas en
+   una orden): cada orden sigue siendo su documento con el proveedor y **el requerimiento las junta**. Y «que haya
+   filtros… en la izquierda vertical… enlazados a un proyecto».
+   - **Columna de filtros a la izquierda**, el primero **Proyecto** (cada proyecto con su cantidad de órdenes; también
+     «Gasto directo», sin proyecto); luego estado de la orden, requerimiento (con productos sin ordenar, completo),
+     proveedor y avisos (entrega vencida, versión por aprobar). Arriba, buscador.
+   - **Al centro, los requerimientos del proyecto elegido**, cada uno como una carpeta con: sus órdenes en chips
+     (número, versión, proveedor y estado; abren la ficha) y el **resumen por producto sumando todas sus órdenes**:
+     pedido en el requerimiento, ordenado, recibido, falta y una barra de avance (ordenado y recibido). Avisos por
+     línea: «Faltan ordenar N», «Sin orden todavía», «Subió de 20 a 24 en la versión 2 (por aprobar)». En la cabecera
+     de cada requerimiento, «Ordenado N %» y «Recibido N %».
+   - Ya no van las cajas por estado arriba ni la lista suelta de órdenes: el estado es un filtro.
 2. **Ficha de la versión:** aviso de que la anterior sigue vigente; **«Comparar con la versión anterior»** (cantidades,
    precios y fechas tachados y resaltados, líneas nuevas en verde y quitadas tachadas, «N cambios», cuánto sube o baja
    el total); las firmas de esa versión; «Observar» y «Aprobar versión N».

@@ -12,11 +12,11 @@
 <style>
 body{margin:0;background:#F5F6FA}
 a{color:#01006F}a:hover{color:#0E7490}
-.nodo:hover,.fila:hover{background:#F1F3F8}
-.caja:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
+.op:hover{background:#F1F3F8}
+.oc:hover{border-color:#01006F}
 </style>
 </helmet>
-<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1060px">
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 980px">
 
 <div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
 <div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
@@ -27,119 +27,171 @@ a{color:#01006F}a:hover{color:#0E7490}
 <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="flex: 1 1 320px">
 <h1 style="margin: 0; font-size: 22px">Órdenes de compra</h1>
-<p style="margin: 2px 0 0; color: #5B6170">Qué se pidió a cada proveedor, para qué proyecto y en qué va</p>
+<p style="margin: 2px 0 0; color: #5B6170">Por proyecto: cada requerimiento junta sus órdenes y dice cuánto falta</p>
 </div>
 <button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Nueva orden</button>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 18px">
-<sc-for list="{{ cajas }}" as="c" hint-placeholder-count="5">
-<button class="caja" onClick="{{ c.pick }}" style="text-align: left; font: inherit; background: #fff; border: 1px solid {{ c.borde }}; border-radius: 12px; padding: 14px 16px; cursor: pointer; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 4px">
-<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ c.dot }}"></span>{{ c.nombre }}</span>
-<span style="font-size: 26px; font-weight: 700; color: #18181B">{{ c.n }}</span>
-<span style="font-size: 12px; color: #5B6170">{{ c.monto }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 270px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Proyecto</div>
+<sc-for list="{{ proyectos }}" as="p" hint-placeholder-count="4">
+<button class="op" onClick="{{ p.pick }}" style="display: flex; width: 100%; align-items: flex-start; gap: 8px; padding: 7px 8px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; background: {{ p.bg }}; color: {{ p.fg }}">
+<span style="width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 2px; border: 2px solid {{ p.anillo }}; background: {{ p.relleno }}"></span>
+<span style="min-width: 0; flex: 1"><span style="display: block; font-weight: {{ p.peso }}; font-size: 13px">{{ p.codigo }}</span><span style="display: block; font-size: 12px; color: #5B6170">{{ p.nombre }}</span></span>
+<span style="font-size: 12px; color: #5B6170; background: #F1F3F8; border-radius: 99px; padding: 0 7px">{{ p.n }}</span>
 </button>
 </sc-for>
-</div>
 
-<div style="display: flex; gap: 10px; align-items: center; margin: 16px 0 14px; flex-wrap: wrap">
-<label style="flex: 1 1 280px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-<input placeholder="Buscar por número, proveedor, proyecto o producto" aria-label="Buscar orden" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
-</label>
-<label style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 9px 12px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Solo mías</label>
-<sc-if value="{{ hayFiltro }}" hint-placeholder-val="{{ false }}">
-<button onClick="{{ limpiar }}" style="font: inherit; font-size: 13px; background: #E8E8F7; color: #01006F; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer">{{ filtroTexto }} ✕</button>
-</sc-if>
-</div>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Estado de la orden</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D97706"></span>Por aprobar</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0891B2"></span>Enviada</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #67C6D9"></span>Recibida en parte</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A"></span>Recibida</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #9CA3AF"></span>Anulada</label>
 
-<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
-<aside style="flex: 1 1 280px; max-width: 330px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
-<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; padding: 2px 6px 8px">Carpetas · Proyecto › Requerimiento › Orden › Versión</div>
-<sc-for list="{{ nodos }}" as="n" hint-placeholder-count="12">
-<button class="nodo" onClick="{{ n.pick }}" style="display: flex; width: 100%; align-items: center; gap: 7px; border: 0; font: inherit; text-align: left; cursor: pointer; border-radius: 7px; padding: 5px 6px 5px {{ n.sangria }}; background: {{ n.bg }}; font-size: {{ n.tam }}; font-weight: {{ n.peso }}; color: {{ n.color }}">
-<sc-if value="{{ n.esCarpeta }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h6l2 2h10v10.5H3z"></path></svg></sc-if>
-<sc-if value="{{ n.esVersion }}" hint-placeholder-val="{{ false }}"><span style="width: 7px; height: 7px; border-radius: 50%; flex: none; background: {{ n.dot }}"></span></sc-if>
-<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ n.texto }}</span>
-</button>
-</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Requerimiento</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Con productos sin ordenar</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Completo</label>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Proveedor</div>
+<select aria-label="Proveedor" style="width: 100%; font: inherit; font-size: 13px; border: 1px solid rgba(9,9,11,.12); border-radius: 8px; padding: 7px 8px; background: #fff"><option>Todos</option><option>Distribuidora Andina de Redes</option><option>Redes Pacífico</option><option>Seguridad Total del Norte</option></select>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Avisos</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Entrega vencida</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Versión por aprobar</label>
 </aside>
 
-<main style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow-x: auto">
-<div style="min-width: 760px">
-<div style="display: grid; grid-template-columns: 150px 1fr 150px 120px 100px 150px; gap: 12px; padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170; border-bottom: 1px solid rgba(9,9,11,.09)">
-<span>Orden</span><span>Proveedor · proyecto</span><span>Estado</span><span style="text-align: right">Total</span><span>Entrega</span><span>Recibido</span>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar requerimiento, orden, proveedor o producto" aria-label="Buscar" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline">
+<div style="font-size: 17px; font-weight: 600">{{ titulo }}</div>
+<div style="font-size: 13px; color: #5B6170">{{ resumen }}</div>
 </div>
-<sc-for list="{{ filas }}" as="f" hint-placeholder-count="7">
-<a class="fila" href="OrdenFicha.dc.html" style="display: grid; grid-template-columns: 150px 1fr 150px 120px 100px 150px; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(9,9,11,.06); color: #18181B; text-decoration: none">
-<span><span style="font-weight: 600; display: block">{{ f.num }}</span><span style="font-size: 12px; color: #5B6170">versión {{ f.ver }}</span></span>
-<span style="min-width: 0"><span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500">{{ f.prov }}</span><span style="display: block; font-size: 12px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.proy }}</span></span>
-<span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.estado }}</span><sc-if value="{{ f.nota }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; color: #92400E; margin-top: 4px">{{ f.nota }}</span></sc-if></span>
-<span style="text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">{{ f.total }}</span>
-<span style="font-size: 13px; color: {{ f.entregaColor }}">{{ f.entrega }}</span>
-<span style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; height: 6px; background: #F1F3F8; border-radius: 99px; overflow: hidden"><span style="display: block; height: 100%; width: {{ f.pctCss }}; background: #0891B2; border-radius: 99px"></span></span><span style="font-size: 12px; color: #5B6170; width: 42px; text-align: right; white-space: nowrap">{{ f.pct }}</span></span>
+
+<sc-for list="{{ reqs }}" as="r" hint-placeholder-count="2">
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid rgba(9,9,11,.07)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h6l2 2h10v10.5H3z"></path></svg>
+<div style="min-width: 0"><div style="font-weight: 600">{{ r.codigo }} · {{ r.nombre }}</div><div style="font-size: 12px; color: #5B6170">{{ r.sub }}</div></div>
+<div style="margin-left: auto; display: flex; gap: 14px; font-size: 12px; color: #374151">
+<span>Ordenado <b style="font-weight: 600">{{ r.ordenado }}</b></span><span>Recibido <b style="font-weight: 600">{{ r.recibido }}</b></span>
+</div>
+</div>
+
+<div style="padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #FAFBFD; border-bottom: 1px solid rgba(9,9,11,.07)">
+<span style="font-size: 12px; color: #5B6170; margin-right: 4px">Sus órdenes:</span>
+<sc-for list="{{ r.ordenes }}" as="o" hint-placeholder-count="2">
+<a class="oc" href="OrdenFicha.dc.html" style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #18181B; text-decoration: none; background: #fff; border: 1px solid rgba(9,9,11,.12); border-radius: 99px; padding: 4px 10px 4px 8px">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{ o.dot }}"></span><b style="font-weight: 600">{{ o.num }}</b> v{{ o.ver }} · {{ o.prov }} · {{ o.estado }}
 </a>
 </sc-for>
-<sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px; text-align: center; color: #5B6170">No hay órdenes con ese filtro</div></sc-if>
 </div>
+
+<div style="overflow-x: auto">
+<div style="min-width: 640px">
+<div style="display: grid; grid-template-columns: 1fr 80px 90px 90px 80px 150px; gap: 10px; padding: 8px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170">
+<span>Producto</span><span style="text-align: right">Pedido</span><span style="text-align: right">Ordenado</span><span style="text-align: right">Recibido</span><span style="text-align: right">Falta</span><span>Avance</span>
+</div>
+<sc-for list="{{ r.lineas }}" as="l" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 1fr 80px 90px 90px 80px 150px; gap: 10px; align-items: center; padding: 8px 16px; border-top: 1px solid rgba(9,9,11,.05); font-size: 13px; font-variant-numeric: tabular-nums">
+<span style="min-width: 0"><span style="font-weight: 500">{{ l.desc }}</span><sc-if value="{{ l.nota }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; color: {{ l.notaColor }}">{{ l.nota }}</span></sc-if></span>
+<span style="text-align: right">{{ l.pedido }}</span>
+<span style="text-align: right">{{ l.ordenado }}</span>
+<span style="text-align: right">{{ l.recibido }}</span>
+<span style="text-align: right; font-weight: 600; color: {{ l.faltaColor }}">{{ l.falta }}</span>
+<span style="position: relative; height: 8px; background: #F1F3F8; border-radius: 99px; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ l.pOrd }}; background: #B3E5EE"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ l.pRec }}; background: #0891B2"></span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-for>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #5B6170; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 8px; border-radius: 99px; background: #B3E5EE"></span>Ordenado</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 8px; border-radius: 99px; background: #0891B2"></span>Recibido</span></div>
 </main>
 </div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { estado: null, carpeta: null }; }
+  constructor(p) { super(p); this.state = { proy: 'PRY-2026-014' }; }
   renderVals() {
-    const E = {
-      'Por aprobar': ['#FEF3C7', '#92400E', '#D97706'],
-      'Enviada': ['#E0F7FB', '#0E7490', '#0891B2'],
-      'Recibida en parte': ['#E0F7FB', '#0E7490', '#67C6D9'],
-      'Recibida': ['#DCFCE7', '#166534', '#16A34A'],
-      'Anulada': ['#F1F3F8', '#4B5563', '#9CA3AF']
-    };
-    const P1 = 'PRY-2026-014 · Videovigilancia Olmos', P2 = 'PRY-2026-017 · Red de datos Ferreñafe', SP = 'Sin proyecto';
-    const ordenes = [
-      { num: 'OC-2026-0031', ver: '2 · la 1 sigue vigente', estado: 'Por aprobar', prov: 'Distribuidora Andina de Redes', proy: P1, carpeta: P1, total: 18455.20, entrega: '22/12/2026', pct: 0, nota: 'Cambia fecha y cantidades' },
-      { num: 'OC-2026-0033', ver: '1', estado: 'Enviada', prov: 'Seguridad Total del Norte', proy: P1, carpeta: P1, total: 6320.00, entrega: '19/12/2026', pct: 0 },
-      { num: 'OC-2026-0040', ver: '1', estado: 'Recibida en parte', prov: 'Redes Pacífico', proy: P1, carpeta: P1, total: 12980.40, entrega: '16/12/2026', pct: 60, atraso: true },
-      { num: 'OC-2026-0042', ver: '1', estado: 'Por aprobar', prov: 'Cables y Conectores del Norte', proy: P2, carpeta: P2, total: 4115.00, entrega: '28/12/2026', pct: 0 },
-      { num: 'OC-2026-0029', ver: '3', estado: 'Recibida', prov: 'Redes Pacífico', proy: P2, carpeta: P2, total: 9870.00, entrega: '10/12/2026', pct: 100 },
-      { num: 'OC-2026-0038', ver: '1', estado: 'Enviada', prov: 'Librería Central', proy: 'Gasto de oficina · Administración', carpeta: SP, total: 640.00, entrega: '18/12/2026', pct: 0 },
-      { num: 'OC-2026-0025', ver: '1', estado: 'Anulada', prov: 'Seguridad Total del Norte', proy: 'Gasto de oficina · Logística', carpeta: SP, total: 1200.00, entrega: '—', pct: 0 }
+    const DOT = { 'por aprobar': '#D97706', 'enviada': '#0891B2', 'recibida en parte': '#67C6D9', 'recibida': '#16A34A', 'anulada': '#9CA3AF' };
+    const P = [
+      { codigo: 'PRY-2026-014', nombre: 'Videovigilancia Olmos', reqs: [
+        { codigo: 'REQ-2026-0102', nombre: 'Cámaras y cableado', sub: 'Pedido el 25/11/2026 · 5 productos',
+          ordenes: [ { num: 'OC-2026-0031', ver: 2, prov: 'Distribuidora Andina de Redes', estado: 'por aprobar' }, { num: 'OC-2026-0033', ver: 1, prov: 'Seguridad Total del Norte', estado: 'enviada' } ],
+          lineas: [
+            { desc: 'Cámara domo IP 4 MP', u: 'und', pedido: 24, ordenado: 24, recibido: 0, nota: 'Subió de 20 a 24 en la versión 2 (por aprobar)', tono: 'warn' },
+            { desc: 'Grabador NVR de 32 canales', u: 'und', pedido: 1, ordenado: 1, recibido: 0 },
+            { desc: 'Cable UTP Cat 6, caja de 305 m', u: 'caja', pedido: 6, ordenado: 6, recibido: 6 },
+            { desc: 'Soporte de pared para domo', u: 'und', pedido: 24, ordenado: 4, recibido: 0, nota: 'Faltan ordenar 20', tono: 'bad' },
+            { desc: 'Poste metálico de 6 m', u: 'und', pedido: 8, ordenado: 8, recibido: 3 }
+          ] },
+        { codigo: 'REQ-2026-0108', nombre: 'Equipos de red', sub: 'Pedido el 01/12/2026 · 3 productos',
+          ordenes: [ { num: 'OC-2026-0040', ver: 1, prov: 'Redes Pacífico', estado: 'recibida en parte' } ],
+          lineas: [
+            { desc: 'Switch PoE de 24 puertos', u: 'und', pedido: 2, ordenado: 2, recibido: 1 },
+            { desc: 'Patch panel de 24 puertos', u: 'und', pedido: 4, ordenado: 4, recibido: 4 },
+            { desc: 'Router de borde', u: 'und', pedido: 1, ordenado: 0, recibido: 0, nota: 'Sin orden todavía', tono: 'bad' }
+          ] }
+      ] },
+      { codigo: 'PRY-2026-017', nombre: 'Red de datos Ferreñafe', reqs: [
+        { codigo: 'REQ-2026-0110', nombre: 'Cableado estructurado', sub: 'Pedido el 03/12/2026 · 2 productos',
+          ordenes: [ { num: 'OC-2026-0029', ver: 3, prov: 'Redes Pacífico', estado: 'recibida' }, { num: 'OC-2026-0042', ver: 1, prov: 'Cables y Conectores del Norte', estado: 'por aprobar' } ],
+          lineas: [
+            { desc: 'Cable UTP Cat 6A, caja de 305 m', u: 'caja', pedido: 10, ordenado: 10, recibido: 6 },
+            { desc: 'Jack Cat 6A', u: 'und', pedido: 120, ordenado: 120, recibido: 120 }
+          ] }
+      ] },
+      { codigo: 'Gasto directo', nombre: 'Sin proyecto', reqs: [
+        { codigo: 'REQ-2026-0111', nombre: 'Útiles de oficina', sub: 'Centro de costo: Administración',
+          ordenes: [ { num: 'OC-2026-0038', ver: 1, prov: 'Librería Central', estado: 'enviada' } ],
+          lineas: [ { desc: 'Papel bond A4, caja', u: 'caja', pedido: 5, ordenado: 5, recibido: 0 } ] }
+      ] }
     ];
-    const S = (n) => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const st = this.state;
-    const filas = ordenes.filter(o => (!st.estado || o.estado === st.estado) && (!st.carpeta || o.carpeta === st.carpeta)).map(o => ({
-      ...o, total: S(o.total), bg: E[o.estado][0], fg: E[o.estado][1], pct: o.pct + ' %', pctCss: o.pct + '%', nota: o.nota || (o.atraso ? 'Entrega vencida' : ''),
-      entregaColor: o.atraso ? '#B45309' : '#374151'
-    }));
-    const cajas = Object.keys(E).map(k => {
-      const l = ordenes.filter(o => o.estado === k);
-      return { nombre: k, n: l.length, monto: S(l.reduce((a, o) => a + o.total, 0)), dot: E[k][2], borde: st.estado === k ? '#01006F' : 'rgba(9,9,11,.09)', pick: () => this.setState({ estado: st.estado === k ? null : k }) };
-    });
-    const arbol = [
-      [0, P1, 'c'], [1, 'REQ-2026-0102 · Cámaras y cableado', 'c'], [2, 'OC-2026-0031', 'c'], [3, 'versión 2 · por aprobar', 'v', '#D97706'], [3, 'versión 1 · vigente', 'v', '#0891B2'],
-      [2, 'OC-2026-0033', 'c'], [3, 'versión 1 · enviada', 'v', '#0891B2'],
-      [1, 'REQ-2026-0108 · Equipos de red', 'c'], [2, 'OC-2026-0040', 'c'], [3, 'versión 1 · recibida en parte', 'v', '#67C6D9'],
-      [0, P2, 'c'], [1, 'REQ-2026-0110 · Cableado estructurado', 'c'], [2, 'OC-2026-0042', 'c'], [3, 'versión 1 · por aprobar', 'v', '#D97706'],
-      [2, 'OC-2026-0029', 'c'], [3, 'versión 3 · recibida', 'v', '#16A34A'], [3, 'versiones 2 y 1 · reemplazadas', 'v', '#9CA3AF'],
-      [0, SP, 'c'], [1, 'OC-2026-0038', 'c'], [2, 'versión 1 · enviada', 'v', '#0891B2'], [1, 'OC-2026-0025', 'c'], [2, 'versión 1 · anulada', 'v', '#9CA3AF']
-    ];
-    const nodos = arbol.map(([lv, texto, k, dot]) => {
-      const raiz = lv === 0, activo = raiz && st.carpeta === texto;
+    const sel = this.state.proy;
+    const actual = P.find(p => p.codigo === sel) || P[0];
+    const pct = (a, b) => (b ? Math.round(a * 100 / b) : 0) + '%';
+    const reqs = actual.reqs.map(r => {
+      const tp = r.lineas.reduce((a, l) => a + l.pedido, 0);
+      const to = r.lineas.reduce((a, l) => a + l.ordenado, 0);
+      const tr = r.lineas.reduce((a, l) => a + l.recibido, 0);
       return {
-        texto, esCarpeta: k === 'c', esVersion: k === 'v', dot: dot || '',
-        sangria: (6 + lv * 16) + 'px', tam: raiz ? '13px' : '12.5px', peso: raiz || activo ? 600 : 400,
-        color: k === 'v' ? '#5B6170' : '#18181B', bg: activo ? '#E8E8F7' : 'transparent',
-        pick: raiz ? () => this.setState({ carpeta: activo ? null : texto }) : () => {}
+        ...r, ordenado: pct(to, tp).replace('%', ' %'), recibido: pct(tr, tp).replace('%', ' %'),
+        ordenes: r.ordenes.map(o => ({ ...o, dot: DOT[o.estado] })),
+        lineas: r.lineas.map(l => {
+          const falta = l.pedido - l.recibido;
+          return {
+            desc: l.desc, pedido: l.pedido + ' ' + l.u, ordenado: String(l.ordenado), recibido: String(l.recibido),
+            falta: falta === 0 ? '—' : String(falta), faltaColor: falta === 0 ? '#16A34A' : '#18181B',
+            pOrd: pct(l.ordenado, l.pedido), pRec: pct(l.recibido, l.pedido),
+            nota: l.nota || '', notaColor: l.tono === 'bad' ? '#B91C1C' : '#92400E'
+          };
+        })
       };
     });
-    const partes = [st.estado, st.carpeta].filter(Boolean);
+    const nOrd = actual.reqs.reduce((a, r) => a + r.ordenes.length, 0);
+    const porAprobar = actual.reqs.reduce((a, r) => a + r.ordenes.filter(o => o.estado === 'por aprobar').length, 0);
+    const proyectos = P.map(p => {
+      const on = p.codigo === sel;
+      return {
+        codigo: p.codigo, nombre: p.nombre, n: p.reqs.reduce((a, r) => a + r.ordenes.length, 0),
+        bg: on ? '#E8E8F7' : 'transparent', fg: on ? '#01006F' : '#18181B', peso: on ? 600 : 500,
+        anillo: on ? '#01006F' : '#C7C9D9', relleno: on ? '#01006F' : '#fff',
+        pick: () => this.setState({ proy: p.codigo })
+      };
+    });
     return {
-      cajas, nodos, filas, vacio: filas.length === 0,
-      hayFiltro: partes.length > 0, filtroTexto: partes.join(' · '),
-      limpiar: () => this.setState({ estado: null, carpeta: null })
+      proyectos, reqs,
+      titulo: actual.codigo + ' · ' + actual.nombre,
+      resumen: actual.reqs.length + ' requerimiento' + (actual.reqs.length === 1 ? '' : 's') + ' · ' + nOrd + ' orden' + (nOrd === 1 ? '' : 'es') + (porAprobar ? ' · ' + porAprobar + ' por aprobar' : '')
     };
   }
 }
