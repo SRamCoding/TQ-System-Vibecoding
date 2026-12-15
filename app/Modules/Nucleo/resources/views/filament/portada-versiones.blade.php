@@ -171,7 +171,7 @@
             @foreach ($portada['secciones'] as $seccion)
                 <div class="tq-pv-seccion" wire:key="seccion-{{ md5((string) $seccion['titulo']) }}">
                     @if ($seccion['titulo'] !== null)
-                        <h2>{{ $seccion['titulo'] }}<small>{{ count($seccion['tarjetas']) }}</small></h2>
+                        <h2>{{ $seccion['titulo'] }}<small>{{ $seccion['total'] ?? count($seccion['tarjetas']) }}</small></h2>
                     @endif
                     <div class="tq-pv-grid">
                         @foreach ($seccion['tarjetas'] as $t)
@@ -191,6 +191,10 @@
                     </div>
                 </div>
             @endforeach
+            {{-- MV-191: el pie único de las listas de tarjetas, si la página las pagina. --}}
+            @isset($portada['pie'])
+                @include('nucleo::filament.paginacion-tarjetas', ['pie' => $portada['pie']])
+            @endisset
         @endif
     </section>
 

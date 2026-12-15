@@ -46,9 +46,15 @@ final class TareoCasosSeeder extends Seeder
         if (! DB::table('tareos')->where('proyecto_id', $plaza)->where('semana', $lunes->toDateString())->exists()) {
             $tareo = $s->semana($plaza, $lunes)->id;
             $linea = fn (string $nombre): int => (int) TareoLinea::query()->where('tareo_id', $tareo)->where('colaborador_id', $id($nombre))->value('id');
-            $t->celda($linea('Julio'), 'lu', '10'); // horas extra
-            $t->cambiarPartida($linea('Marco'), $partida($plaza, 'PC-01.02')); // pasa el presupuesto de esa partida
-            $t->celda($linea('Marco'), 'lu', '0'); // ¿faltó?
+            // Observación 21 (siembra desde cero): si esta semana la persona ya no está asignada (la fecha de hoy pasó su
+            // asignación), su línea no existe y el caso se salta en vez de cortar la siembra.
+            if ($linea('Julio') > 0) {
+                $t->celda($linea('Julio'), 'lu', '10'); // horas extra
+            }
+            if ($linea('Marco') > 0) {
+                $t->cambiarPartida($linea('Marco'), $partida($plaza, 'PC-01.02')); // pasa el presupuesto de esa partida
+                $t->celda($linea('Marco'), 'lu', '0'); // ¿faltó?
+            }
         }
 
         // Red de datos, esta semana: líneas «de la jornada» (con la partida que tendrían de su semana anterior) y una falta.
@@ -58,7 +64,9 @@ final class TareoCasosSeeder extends Seeder
             $ponerPartida('Carla', 'PC-03.03');
             $ponerPartida('Milagros', 'PC-01.01');
             $ponerPartida('Marco', 'PC-03.03');
-            $t->asistencia($tareo, $id('Carla'), 'lu', false);
+            if (TareoLinea::query()->where('tareo_id', $tareo)->where('colaborador_id', $id('Carla'))->exists()) {
+                $t->asistencia($tareo, $id('Carla'), 'lu', false);
+            }
         }
 
         $this->asignadoContraTareado($lunes);

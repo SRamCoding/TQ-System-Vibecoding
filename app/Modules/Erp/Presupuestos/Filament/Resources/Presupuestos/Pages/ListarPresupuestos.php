@@ -13,6 +13,7 @@ use App\Modules\Erp\Presupuestos\Services\FiltrosPresupuestos;
 use App\Modules\Erp\Presupuestos\Services\PortadaPresupuestos;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\Pages\VerProyecto;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Portada\Facetas;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
 use Filament\Actions\Action;
@@ -30,6 +31,10 @@ use Livewire\Attributes\Url;
  */
 final class ListarPresupuestos extends Page
 {
+    use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
+
+    private const POR_PAGINA = 8;
+
     /** Los paneles que se abren encima de la lista. */
     public const array PANELES = ['insumos'];
 
@@ -128,6 +133,7 @@ final class ListarPresupuestos extends Page
 
     public function quitarFiltros(): void
     {
+        $this->volverAPagina1();
         $this->reset('buscar', 'mios', 'revisar', 'estados', 'vinculos', 'clientes', 'autores', 'periodos');
     }
 
@@ -156,6 +162,11 @@ final class ListarPresupuestos extends Page
         $opciones = $portada->opciones($fichas, $filtros, $usuarioId);
         $n = count($filtradas);
 
+        $paginadas = $this->paginarSecciones(array_map(fn (array $s): array => [
+            'titulo' => $s['titulo'],
+            'tarjetas' => array_map(PortadaPresupuestos::tarjeta(...), $s['fichas']),
+        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), self::POR_PAGINA, 'presupuestos');
+
         return [
             'portada' => [
                 'solo' => ['propiedad' => 'mios', 'etiqueta' => 'Solo los míos', 'cantidad' => $opciones['mios']],
@@ -171,10 +182,8 @@ final class ListarPresupuestos extends Page
                 'agrupaciones' => PortadaPresupuestos::AGRUPAR,
                 'ordenes' => PortadaPresupuestos::ORDENES,
                 'resumen' => $n.' '.($n === 1 ? 'presupuesto' : 'presupuestos').' · la versión vigente de cada uno',
-                'secciones' => array_map(fn (array $s): array => [
-                    'titulo' => $s['titulo'],
-                    'tarjetas' => array_map(PortadaPresupuestos::tarjeta(...), $s['fichas']),
-                ], $portada->secciones($filtradas, $this->orden, $this->agrupar)),
+                'secciones' => $paginadas['secciones'],
+                'pie' => $paginadas['pie'],
                 'conFiltros' => $this->buscar !== '' || $this->mios || $this->revisar !== [] || $this->estados !== PortadaPresupuestos::ESTADOS_VIVOS || $this->periodos !== [] || $this->vinculos !== [] || $this->clientes !== [] || $this->autores !== [],
                 'vacio' => $fichas === [] ? 'Todavía no hay presupuestos' : 'Ningún presupuesto cumple los filtros',
                 'abierta' => $this->ver,

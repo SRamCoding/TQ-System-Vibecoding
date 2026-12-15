@@ -173,14 +173,14 @@
             @endif
 
             @if ($porCompletar !== [])
-                <div class="tq-ct-grupo">Por completar · {{ count($porCompletar) }}</div>
+                <div class="tq-ct-grupo">Por completar · {{ $d['grupos']['borrador'] }}</div>
                 <div class="tq-ct-rejilla">
                     @foreach ($porCompletar as $t)
                         @include('contratos::tarjeta', ['t' => $t, 'gestiona' => $d['gestiona']])
                     @endforeach
                 </div>
                 @if ($resto !== [])
-                    <div class="tq-ct-grupo">{{ $this->filtro === null ? 'En curso' : 'En curso y cerrados' }} · {{ count($resto) }}</div>
+                    <div class="tq-ct-grupo">{{ $this->filtro === null ? 'En curso' : 'En curso y cerrados' }} · {{ $d['grupos']['resto'] }}</div>
                 @endif
             @endif
 
@@ -191,6 +191,8 @@
                     @endforeach
                 </div>
             @endif
+            {{-- MV-191: el pie común de las listas de tarjetas. --}}
+            @include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pie']])
         @endif
     </div>
 </x-filament-panels::page>

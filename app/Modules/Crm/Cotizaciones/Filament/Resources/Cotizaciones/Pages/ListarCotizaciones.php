@@ -13,6 +13,7 @@ use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Presupuestos\Filament\Resources\Presupuestos\Pages\VerPresupuesto;
 use App\Modules\Erp\Presupuestos\Services\PresupuestosService;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Portada\Facetas;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -32,6 +33,10 @@ use Throwable;
  */
 final class ListarCotizaciones extends Page
 {
+    use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
+
+    private const POR_PAGINA = 8;
+
     protected static string $resource = CotizacionResource::class;
 
     protected static ?string $title = 'Cotizaciones';
@@ -135,6 +140,7 @@ final class ListarCotizaciones extends Page
 
     public function quitarFiltros(): void
     {
+        $this->volverAPagina1();
         $this->reset('buscar', 'mias', 'revisar', 'estados', 'clientes', 'ejecutivos', 'periodos');
     }
 
@@ -162,6 +168,11 @@ final class ListarCotizaciones extends Page
         $opciones = $portada->opciones($fichas, $filtros, $usuarioId);
         $n = count($filtradas);
 
+        $paginadas = $this->paginarSecciones(array_map(fn (array $s): array => [
+            'titulo' => $s['titulo'],
+            'tarjetas' => array_map(PortadaCotizaciones::tarjeta(...), $s['fichas']),
+        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), self::POR_PAGINA, 'cotizaciones');
+
         return [
             'portada' => [
                 'solo' => ['propiedad' => 'mias', 'etiqueta' => 'Solo mías', 'cantidad' => $opciones['mias']],
@@ -176,10 +187,8 @@ final class ListarCotizaciones extends Page
                 'agrupaciones' => PortadaCotizaciones::AGRUPAR,
                 'ordenes' => PortadaCotizaciones::ORDENES,
                 'resumen' => $n.' '.($n === 1 ? 'cotización' : 'cotizaciones').' · la versión vigente de cada una',
-                'secciones' => array_map(fn (array $s): array => [
-                    'titulo' => $s['titulo'],
-                    'tarjetas' => array_map(PortadaCotizaciones::tarjeta(...), $s['fichas']),
-                ], $portada->secciones($filtradas, $this->orden, $this->agrupar)),
+                'secciones' => $paginadas['secciones'],
+                'pie' => $paginadas['pie'],
                 'conFiltros' => $this->buscar !== '' || $this->mias || $this->revisar !== [] || $this->estados !== PortadaCotizaciones::ESTADOS_VIVOS || $this->periodos !== [] || $this->clientes !== [] || $this->ejecutivos !== [],
                 'vacio' => $fichas === [] ? 'Todavía no hay cotizaciones' : 'Ninguna cotización cumple los filtros',
                 'abierta' => $this->ver,

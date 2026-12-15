@@ -59,6 +59,31 @@ trait PaginaDeTarjetas
     }
 
     /**
+     * Lo mismo para una lista agrupada en secciones (`[{titulo, tarjetas}]`): la página corta la lista en su orden, a
+     * través de las secciones, y cada sección muestra solo sus tarjetas de esta página (las vacías no salen).
+     *
+     * @param  list<array{titulo: ?string, tarjetas: list<mixed>}>  $secciones
+     * @return array{secciones: list<array{titulo: ?string, tarjetas: list<mixed>}>, pie: array{pagina: int, ultima: int, desde: int, hasta: int, total: int, nombre: string}}
+     */
+    public function paginarSecciones(array $secciones, int $porPagina, string $nombre = ''): array
+    {
+        $planas = [];
+        foreach ($secciones as $n => $s) {
+            foreach ($s['tarjetas'] as $t) {
+                $planas[] = [$n, $t];
+            }
+        }
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($planas, $porPagina, $nombre);
+        $salida = [];
+        foreach ($pagina as [$n, $t]) {
+            $salida[$n] ??= [...$secciones[$n], 'total' => count($secciones[$n]['tarjetas']), 'tarjetas' => []];
+            $salida[$n]['tarjetas'][] = $t;
+        }
+
+        return ['secciones' => array_values($salida), 'pie' => $pie];
+    }
+
+    /**
      * El mismo pie para una lista ya paginada en la base (un paginador de Laravel).
      *
      * @return array{pagina: int, ultima: int, desde: int, hasta: int, total: int, nombre: string}

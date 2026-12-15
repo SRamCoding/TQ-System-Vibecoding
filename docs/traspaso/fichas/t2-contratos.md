@@ -21,6 +21,8 @@ penalidades aplicadas bajan lo vendido. Desde aquí, **lo vendido del proyecto s
 
 ## Decisiones de Sebastián
 
+- **MV-191** (cruza módulos) · `/contratos` se pagina con el pie común: 8 hojas por página (cuatro filas de dos);
+  los grupos «Por completar» y «En curso» dicen cuántos hay en toda la lista.
 - **MV-178** (cruza módulos) · Los contratos se numeran con la sigla CONTR («CONTR-2026-0003»); los existentes se
   renumeraron conservando año y correlativo.
 - **MV-071** (ficha; los avisos tocan Mien) · `/contratos` en tarjetas que avisan antes, con calendario de vencimientos.
@@ -142,6 +144,8 @@ monto con IGV, IGV %, firma, inicio, plazo en días, forma de pago, garantía t�
 
 ## Cambios desde la versión anterior
 
+- **v4.1** (observaciones-21, punto 14, MV-191): páginas de 8 tarjetas con el pie común. La siembra desde cero ya no
+  se corta si una persona del caso de tareo dejó de estar asignada esta semana.
 - **v4** (observaciones-21, MV-178): la sigla pasa de CT a CONTR. Una migración renumera los contratos, mueve el
   contador de la serie y corrige los conceptos de caja que citaban un contrato. Auditoría: los textos de Mien, la tarjeta del proyecto y la operación «Crear contrato» de esta ficha, y la ficha del contrato en `parte-6`, también dicen CONTR.
 - **v3** (observaciones-6, MV-071): `/contratos` pasa de tabla a tarjetas con barra doble, hitos, semáforo, cifras,

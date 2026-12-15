@@ -10,6 +10,7 @@ use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Contratos\Services\DesgloseCifrasContratos;
 use App\Modules\Erp\Contratos\Services\TableroContratos;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Periodo;
 use Filament\Actions\Action;
@@ -23,7 +24,10 @@ use Livewire\Attributes\Url;
  */
 final class ListarContratos extends Page
 {
+    use PaginaDeTarjetas; // MV-191: ocho tarjetas por página (cuatro filas de dos), con el pie común (`?pagina=`).
     use TieneDeDondeSale;
+
+    private const POR_PAGINA = 8;
 
     protected static string $resource = ContratoResource::class;
 
@@ -63,6 +67,7 @@ final class ListarContratos extends Page
 
     public function poner(string $campo, mixed $valor): void
     {
+        $this->volverAPagina1();
         match ($campo) {
             'vista' => $this->vista = in_array($valor, ['contratos', 'calendario'], true) ? $valor : 'contratos',
             'filtro' => $this->filtro = $this->filtro === $valor || ! isset(TableroContratos::FILTROS[(string) $valor]) ? null : (string) $valor,
@@ -75,6 +80,7 @@ final class ListarContratos extends Page
 
     public function limpiar(): void
     {
+        $this->volverAPagina1();
         $this->filtro = null;
         $this->buscar = '';
         $this->cliente = null;
@@ -99,12 +105,18 @@ final class ListarContratos extends Page
         // Sin chip elegido, lo vivo (por completar y vigentes); lo cerrado y lo anulado, con su chip.
         $tarjetas = $tablero->ordenar(array_values(array_filter($base, fn (array $t): bool => $this->filtro === null ? in_array($t['estado'], TableroContratos::ESTADOS_VIVOS, true) : $tablero->cumple($t, $this->filtro))), $this->orden);
         $clientes = collect($todas)->pluck('cliente', 'cliente_id')->sort()->all();
+        // MV-191: los grupos «Por completar» y «En curso» cuentan todos los de la lista; la página muestra solo los suyos.
+        $grupos = ['borrador' => count(array_filter($tarjetas, fn (array $t): bool => $t['estado'] === 'borrador'))];
+        $grupos['resto'] = count($tarjetas) - $grupos['borrador'];
+        ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($tarjetas, self::POR_PAGINA, 'contratos');
 
         return [
             'cifras' => $tablero->cifras($todas),
             'cuentas' => collect(TableroContratos::FILTROS)->map(fn (string $n, string $clave): int => count(array_filter($base, fn (array $t): bool => $tablero->cumple($t, $clave))))->all(),
             'clientes' => $clientes,
             'tarjetas' => $tarjetas,
+            'pie' => $pie,
+            'grupos' => $grupos,
             'agrupar' => $this->orden === 'urgencia',
             'calendario' => $this->vista === 'calendario' ? $tablero->calendario() : [],
             'gestiona' => ContratoResource::puede(ContratosService::PERMISO_GESTIONAR),
