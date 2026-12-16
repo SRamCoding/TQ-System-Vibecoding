@@ -99,7 +99,7 @@ e `IconoSubcontratos.dc.html`; los dibujos, listos para usar, en la misma carpet
 4. Los dos van con los demás íconos propios en `Nucleo/resources/svg`, con su nota en `LICENCIAS.md` (dibujo propio),
    y cumplen la regla de los íconos únicos.
 
-## 5. Herramientas: en cada fila, las tarjetas más bajas van al medio
+## 5. Herramientas: las tarjetas se centran en su fila, en vertical y en horizontal
 
 Sebastián, con una captura de Almacén › Herramientas (23.4, MV-203) donde una fila tiene dos tarjetas sin foto
 («Certificadora de cableado», «Escalera tijera 2,4 m») a los lados de una con foto («Escalera telescópica 6 m»), y las
@@ -110,3 +110,7 @@ medio».
    en vez de quedar pegadas arriba. Las que tienen la misma altura no cambian.
 2. Las tarjetas **no se estiran** para igualar la altura: siguen con su tamaño natural (sin foto, compactas; con foto,
    más altas), solo cambia dónde se ubican dentro de la fila.
+3. **También en horizontal** (Sebastián, al confirmar: «claro, porque manejas tipo filas y columnas, que se centren en
+   forma vertical y horizontal, eso»): la fila que no se llena (la última, o cuando hay pocas herramientas tras un
+   filtro) queda **centrada** en el ancho, en vez de arrimada a la izquierda. Las tarjetas mantienen su ancho de
+   columna.
