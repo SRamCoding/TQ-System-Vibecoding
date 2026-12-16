@@ -51,3 +51,31 @@ eligió **«la R1»**: **línea con detalle**. Lienzo: `lienzos/icono-recursos-h
    dibujado en una cuadrícula de 48 × 48: se usa tal cual (`viewBox` 0 0 48 48), no hace falta redibujarlo a 24.
 3. **Un ícono no significa dos cosas:** si otra pantalla usa el mismo dibujo para otra cosa, se avisa (la regla de los
    íconos únicos).
+
+## 3. Acuerdos de precio (Abastecer) con la forma de las demás portadas, y el ahorro a la vista
+
+Sebastián: «en los acuerdos de precios es un submódulo de abastecer, ¿qué propuesta me das?». Vista la propuesta,
+«sí», incluido el cálculo nuevo del ahorro. Lienzo: `lienzos/acuerdos-precio/AcuerdosPrecio.dc.html` (datos
+inventados). Ficha: `t3-compras` (hoy `/acuerdos-precio` es una tabla: ítem, proveedor, precio, «hasta», usado,
+comprado, «Terminar»; MV-109). Lo que hace un acuerdo no cambia (uno vigente por proveedor e ítem; se aplica solo al
+crear la orden; manda sobre el precio ofertado): cambia cómo se ve y se suma el ahorro.
+
+1. **Columna de filtros a la izquierda:** Estado (Todos, Vigente, Vence pronto, Vencido, Terminado, con su cantidad),
+   Proveedor (con su cantidad), Línea de solución y Avisos (Vencen en 30 días, Sin usar). Arriba de las tarjetas,
+   buscador (ítem o proveedor) y orden (Vencen primero, por defecto; Más ahorro; Más usados).
+2. **Franja de resumen arriba:** en grande y en verde, **cuánto se ahorró este año comprando con acuerdos** («Se ahorró
+   este año comprando con acuerdos, frente al precio promedio de cada ítem»); al lado, Vigentes (N acuerdos, con N
+   proveedores), Comprado con acuerdos (S/ …, en N órdenes) y Vencen en 30 días (en ámbar, «conviene renovarlo»).
+3. **Una tarjeta por acuerdo, de tres en fila:** ítem y proveedor; estado en pastilla (Vigente verde, Vence pronto
+   ámbar, Vencido coral, Terminado gris y la tarjeta atenuada); el **precio pactado en grande** con «por und/caja…»;
+   el **ahorro** en una franja («8 % menos que el promedio de compra (S/ 418.50)»; en gris si no ahorra: «Igual al
+   promedio de compra (S/ …): no está ahorrando»); la **vigencia** como barra de «Desde …» a «hasta …» con lo que queda
+   («Quedan 74 días»; ámbar «Vence en 15 días»; coral «Venció hace 16 días: las órdenes nuevas usan el último precio»;
+   el motivo si se terminó); al pie «Usado en N órdenes · S/ …» (o «Todavía sin usar») y los botones **Renovar** (si
+   vence pronto o venció: abre «Nuevo acuerdo» con el mismo proveedor, ítem y precio, desde el día siguiente) y
+   **Terminar** (los vigentes, como hoy).
+4. **El ahorro (cálculo nuevo):** por cada línea de orden comprada con acuerdo, (precio promedio de compra del ítem −
+   precio del acuerdo) × cantidad. **Por confirmar** de qué sale «el precio promedio de compra»: recomendado, el
+   promedio de las órdenes del ítem **sin acuerdo** de los últimos 12 meses (si no hay, el de sus ofertas; si tampoco,
+   no se muestra ahorro). El porcentaje de la tarjeta compara el precio del acuerdo con ese promedio. Cada cifra con su
+   «De dónde sale».

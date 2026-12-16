@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Acuerdos de precio · portada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#0E7490}
+.op:hover{background:#F1F3F8}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1280px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Abastecer › <span style="color: #18181B; font-weight: 500">Acuerdos de precio</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 22px">Acuerdos de precio</h1>
+<p style="margin: 2px 0 0; color: #5B6170">Precios fijos pactados con un proveedor: cada orden con ese proveedor e ítem los toma sola</p>
+</div>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Nuevo acuerdo</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Estado</div>
+<sc-for list="{{ estados }}" as="e" hint-placeholder-count="5">
+<button class="op" onClick="{{ e.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ e.bg }}; color: {{ e.fg }}; font-weight: {{ e.peso }}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{ e.dot }}"></span>{{ e.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170; background: #F1F3F8; border-radius: 99px; padding: 0 7px">{{ e.n }}</span>
+</button>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Proveedor</div>
+<sc-for list="{{ proveedores }}" as="p" hint-placeholder-count="4">
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">{{ p.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ p.n }}</span></label>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Línea de solución</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Videovigilancia</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Redes y cableado</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Obras civiles</label>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Avisos</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Vencen en 30 días</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Sin usar</label>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: flex; gap: 24px; flex-wrap: wrap; align-items: center">
+<div style="display: flex; align-items: center; gap: 14px; flex: 1 1 340px">
+<div style="background: #E7F6EC; color: #166534; border-radius: 12px; padding: 8px 14px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap">S/ 6,840.00</div>
+<div style="font-size: 15px; font-weight: 600; line-height: 1.3">Se ahorró este año comprando con acuerdos, frente al precio promedio de cada ítem</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; flex: 1 1 380px">
+<div><div style="font-size: 12px; color: #5B6170">Vigentes</div><div style="font-weight: 700; font-size: 16px">5 acuerdos</div><div style="font-size: 12px; color: #5B6170">con 4 proveedores</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Comprado con acuerdos</div><div style="font-weight: 700; font-size: 16px">S/ 60,226.00</div><div style="font-size: 12px; color: #5B6170">en 21 órdenes</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Vencen en 30 días</div><div style="font-weight: 700; font-size: 16px; color: #B45309">1</div><div style="font-size: 12px; color: #5B6170">conviene renovarlo</div></div>
+</div>
+</section>
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar ítem o proveedor" aria-label="Buscar acuerdo" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<select aria-label="Ordenar" style="font: inherit; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 9px 10px; background: #fff"><option>Vencen primero</option><option>Más ahorro</option><option>Más usados</option></select>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ acuerdos }}" as="a" hint-placeholder-count="7">
+<div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 12px; opacity: {{ a.opacidad }}">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 650; font-size: 16px; line-height: 1.25">{{ a.item }}</div><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ a.proveedor }}</div></div>
+<span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: {{ a.estBg }}; color: {{ a.estFg }}">{{ a.estado }}</span>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 24px; font-weight: 700; letter-spacing: -.02em">{{ a.precio }}</span><span style="font-size: 13px; color: #5B6170">por {{ a.unidad }}</span>
+</div>
+<div style="font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 8px; background: {{ a.ahBg }}; color: {{ a.ahFg }}">{{ a.ahorro }}</div>
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6170"><span>{{ a.desde }}</span><span>{{ a.hasta }}</span></div>
+<div style="height: 6px; background: #F1F3F8; border-radius: 99px; margin-top: 4px; overflow: hidden"><div style="height: 100%; width: {{ a.pasado }}; background: {{ a.barra }}; border-radius: 99px"></div></div>
+<div style="font-size: 12px; margin-top: 4px; color: {{ a.quedaColor }}; font-weight: {{ a.quedaPeso }}">{{ a.queda }}</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(9,9,11,.07); padding-top: 10px; font-size: 13px">
+<span style="color: #5B6170; flex: 1">{{ a.uso }}</span>
+<sc-if value="{{ a.renovar }}" hint-placeholder-val="{{ true }}"><button style="font: inherit; font-size: 12px; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer">Renovar</button></sc-if>
+<sc-if value="{{ a.terminar }}" hint-placeholder-val="{{ true }}"><button style="font: inherit; font-size: 12px; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.15); border-radius: 8px; padding: 6px 10px; cursor: pointer">Terminar</button></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { estado: null }; }
+  renderVals() {
+    const st = this.state;
+    const E = {
+      'Vigente': ['#DCFCE7', '#166534', '#16A34A'],
+      'Vence pronto': ['#FEF3C7', '#92400E', '#D97706'],
+      'Vencido': ['#FDECEA', '#B4352B', '#E0614F'],
+      'Terminado': ['#F1F3F8', '#4B5563', '#9CA3AF']
+    };
+    const A = [
+      { item: 'Cable UTP Cat 6, caja de 305 m', proveedor: 'Cables y Conectores del Norte', precio: 'S/ 420.00', unidad: 'caja', ah: 5, prom: 'S/ 442.10', desde: '01/07/2026', hasta: '31/12/2026', pasado: 92, queda: 'Vence en 15 días', estado: 'Vence pronto', usos: 9, comprado: 'S/ 22,680.00' },
+      { item: 'Cámara domo IP 4 MP', proveedor: 'Distribuidora Andina de Redes', precio: 'S/ 385.00', unidad: 'und', ah: 8, prom: 'S/ 418.50', desde: '01/09/2026', hasta: '28/02/2027', pasado: 59, queda: 'Quedan 74 días', estado: 'Vigente', usos: 6, comprado: 'S/ 27,720.00' },
+      { item: 'Grabador NVR de 32 canales', proveedor: 'Distribuidora Andina de Redes', precio: 'S/ 2,450.00', unidad: 'und', ah: 3, prom: 'S/ 2,525.80', desde: '01/10/2026', hasta: '31/03/2027', pasado: 42, queda: 'Quedan 105 días', estado: 'Vigente', usos: 2, comprado: 'S/ 4,900.00' },
+      { item: 'Switch PoE de 24 puertos', proveedor: 'Redes Pacífico', precio: 'S/ 1,250.00', unidad: 'und', ah: 6, prom: 'S/ 1,329.80', desde: '15/11/2026', hasta: '30/06/2027', pasado: 14, queda: 'Quedan 196 días', estado: 'Vigente', usos: 3, comprado: 'S/ 3,750.00' },
+      { item: 'Jack Cat 6A', proveedor: 'Cables y Conectores del Norte', precio: 'S/ 9.80', unidad: 'und', ah: 12, prom: 'S/ 11.14', desde: '01/12/2026', hasta: '31/05/2027', pasado: 9, queda: 'Quedan 166 días', estado: 'Vigente', usos: 1, comprado: 'S/ 1,176.00' },
+      { item: 'Poste metálico de 6 m', proveedor: 'Seguridad Total del Norte', precio: 'S/ 310.00', unidad: 'und', ah: 0, prom: 'S/ 309.00', desde: '01/06/2026', hasta: '30/11/2026', pasado: 100, queda: 'Venció hace 16 días: las órdenes nuevas usan el último precio', estado: 'Vencido', usos: 4, comprado: 'S/ 1,240.00' },
+      { item: 'Soporte de pared para domo', proveedor: 'Distribuidora Andina de Redes', precio: 'S/ 45.00', unidad: 'und', ah: 4, prom: 'S/ 46.90', desde: '01/08/2026', hasta: '31/01/2027', pasado: 60, queda: 'Terminado por Compras el 01/11/2026 · mejor precio en otro proveedor', estado: 'Terminado', usos: 0, comprado: 'S/ 0.00' }
+    ];
+    const vis = A.filter(a => !st.estado || a.estado === st.estado);
+    const acuerdos = vis.map(a => {
+      const e = E[a.estado];
+      const activo = a.estado === 'Vigente' || a.estado === 'Vence pronto';
+      return {
+        ...a, estBg: e[0], estFg: e[1],
+        ahorro: a.ah > 0 ? a.ah + ' % menos que el promedio de compra (' + a.prom + ')' : 'Igual al promedio de compra (' + a.prom + '): no está ahorrando',
+        ahBg: a.ah > 0 ? '#E7F6EC' : '#F1F3F8', ahFg: a.ah > 0 ? '#166534' : '#4B5563',
+        desde: 'Desde ' + a.desde, hasta: 'hasta ' + a.hasta, pasado: a.pasado + '%',
+        barra: a.estado === 'Vence pronto' ? '#D97706' : (a.estado === 'Vencido' ? '#E0614F' : (a.estado === 'Terminado' ? '#9CA3AF' : '#0891B2')),
+        quedaColor: a.estado === 'Vence pronto' ? '#B45309' : (a.estado === 'Vencido' ? '#B4352B' : '#5B6170'),
+        quedaPeso: a.estado === 'Vence pronto' || a.estado === 'Vencido' ? 600 : 400,
+        uso: a.usos ? 'Usado en ' + a.usos + (a.usos === 1 ? ' orden · ' : ' órdenes · ') + a.comprado : 'Todavía sin usar',
+        renovar: a.estado === 'Vence pronto' || a.estado === 'Vencido', terminar: activo,
+        opacidad: a.estado === 'Terminado' ? .7 : 1
+      };
+    });
+    const marca = (on) => ({ bg: on ? '#E8E8F7' : 'transparent', fg: on ? '#01006F' : '#18181B', peso: on ? 600 : 400 });
+    const estados = [null, ...Object.keys(E)].map(k => ({
+      nombre: k || 'Todos', n: k ? A.filter(a => a.estado === k).length : A.length, dot: k ? E[k][2] : '#01006F',
+      ...marca(st.estado === k), pick: () => this.setState({ estado: k })
+    }));
+    const prov = {};
+    A.forEach(a => { prov[a.proveedor] = (prov[a.proveedor] || 0) + 1; });
+    const proveedores = Object.keys(prov).map(k => ({ nombre: k, n: prov[k] }));
+    return { acuerdos, estados, proveedores };
+  }
+}
+</script>
+</body>
+</html>
