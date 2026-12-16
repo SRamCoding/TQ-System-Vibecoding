@@ -76,3 +76,27 @@ la construcción lo copió.
    dice **«Conseguir el negocio»**, el nombre real del módulo (el lienzo decía «Conseguir negocio»).
 
 Lienzo actualizado: `lienzos/campanias-portada/Campanias.dc.html` (turquesa, veredicto calmado y el nombre Marketing).
+
+## 4. Un solo techo: el botón principal va en la fila del buscador, en todas las pantallas
+
+Sebastián, con una captura de Abastecer › Requerimientos: «no hagas eso, procura que se maneje solo una línea: el
+botón Nuevo requerimiento debería ir a la misma altura del buscador y del filtro, un solo techo… aplícalo para todo».
+
+Hoy la frase de la pantalla («Qué pidió cada obra, con qué órdenes se está comprando y cuánto falta») y el botón
+«+ Nuevo requerimiento» ocupan una fila propia, y la columna de filtros y el buscador empiezan más abajo. Queda así:
+
+1. **Una sola fila de arranque**: la caja de filtros de la izquierda, el buscador y el botón principal empiezan a la
+   **misma altura** (el mismo borde de arriba). El botón va a la derecha del buscador, con la misma altura que él
+   (44 px), y el buscador se angosta lo que haga falta.
+2. **La frase de la pantalla** queda como texto chico encima de todo, sin botones a su lado; no forma una fila con
+   acciones. (Supuesto: si Sebastián prefiere quitarla, se quita.)
+3. **Si la pantalla tiene más de un botón** (por ejemplo «Nuevo» y «Exportar»), todos van en esa misma fila, a la
+   derecha del buscador: el principal relleno y los demás en contorno; si no caben, los secundarios van a un menú «⋯».
+4. **Para todo el sistema**: toda portada o lista con columna de filtros y buscador (Oportunidades, Proyectos,
+   Marketing, Requerimientos, Órdenes, Herramientas, Almacén, Acuerdos de precio, Subcontratos, Contratos, Cobranzas y
+   las demás). Las acciones del encabezado de Filament de esas pantallas pasan a la fila del buscador; lo más simple es
+   un componente compartido de «fila de arranque» que reciba el buscador y los botones. Las fichas (con su tablero) no
+   cambian: allí el encabezado es el del documento.
+5. Va a `docs/convenciones/interfaz.md` como regla (patrón de las portadas), para que lo nuevo nazca así.
+
+Captura: `capturas-25-4-requerimientos-dos-techos.png`.
