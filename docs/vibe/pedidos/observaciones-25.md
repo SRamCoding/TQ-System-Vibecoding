@@ -108,3 +108,26 @@ Hoy la frase de la pantalla («Qué pidió cada obra, con qué órdenes se está
 5. Va a `docs/convenciones/interfaz.md` como regla (patrón de las portadas), para que lo nuevo nazca así.
 
 Captura: `capturas-25-4-requerimientos-dos-techos.png`.
+
+## 5. Encargos: anotar en segundos lo que a uno le piden, con su plazo (idea afinada; falta la propuesta visual)
+
+Sebastián: registrar actividades «por texto, y que seleccione qué margen de tiempo manejan»: si a alguien le piden
+«arréglame este presupuesto» y por x razones no puede en ese momento, debe haber una app móvil solo para anotar esas
+cosas, que elija hasta cuándo el sistema lo considera urgente (el plazo máximo para hacerlo) y que, pasado ese tiempo,
+**no se elimine**. Se afinó con él (sus respuestas, todas la opción recomendada):
+
+1. **Qué es un encargo:** un texto corto con un **plazo**. Opcionales, para que anotar siga siendo rápido: quién lo
+   pidió y a qué está ligado (proyecto, presupuesto, oportunidad…); si está ligado, se ve también en esa ficha.
+2. **Plazo:** botones Hoy · Mañana · Esta semana · Este mes · Fecha. La urgencia sube sola con los niveles que ya usa
+   Mien: «Para saber» mientras falta, «Esta semana» al acercarse, «Urgente» el último día.
+3. **Vencido no se borra:** queda «Vencido hace N días», en coral y arriba de todo en Mien, hasta que se marca
+   **hecho** o se **descarta con motivo**. Nada desaparece solo; todo queda en su historial.
+4. **Quién anota:** uno mismo, **y también para otro**: si un jefe le pide algo a alguien, puede anotárselo él y le cae
+   en el Mien del otro; quien lo pidió ve si se hizo.
+5. **La app del celular:** **web instalable** (una pantalla del mismo sistema que se agrega al inicio del celular,
+   sin tiendas): cuadro de texto (se puede dictar con el micrófono del teclado), botones del plazo, para quién,
+   «Anotar», y debajo la lista de encargos.
+6. **Avisos:** un aviso en la **campana** el día que vence, y en **Mien** como pendiente (tipo de pendiente propio,
+   declarado en el registro de Mien como los demás).
+
+Siguiente: propuesta visual (la pantalla del celular y cómo se ve en Mien) antes de construir.
