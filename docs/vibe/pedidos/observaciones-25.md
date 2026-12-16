@@ -44,3 +44,25 @@ Requerimientos, Subcontratos y Necesidades 6.
    cuatro filas») por la regla fija: 9 tarjetas o 20 filas, en todo el sistema.
 5. **Por confirmar** solo si en alguna pantalla 9 se ve corto o raro (por ejemplo, una de dos columnas): recomendado
    dejar 9 igual, para que todo el sistema mida lo mismo.
+
+## 3. Campañas: el color del módulo es turquesa, y la paleta más calmada
+
+Sebastián, con una captura de Campañas ya construida (24.1): «¿esta paleta de colores está bien?» y «te lo digo porque
+el color de ese módulo es turquesa». Conseguir negocio es de la franja **Misionales**, y desde MV-160 **manda el color
+de la franja, no el del área del código**: turquesa. La propuesta de 24.1 se dibujó por error con el morado del CRM y
+la construcción lo copió.
+
+1. **Turquesa en todo lo que hoy es morado en Campañas** (y en Canales y Volver a vender): la vista elegida en la
+   columna izquierda (fondo e ícono), la opción marcada de cada filtro y su punto, el período elegido, la barra del
+   embudo (oportunidades en turquesa claro, ganadas en turquesa fuerte) y cualquier otro acento. Debe salir solo del
+   acento de franja (`AcentoDeFranja`), sin colores escritos a mano. Revisar que el resto de Conseguir negocio
+   (Oportunidades, Convocatorias) tampoco tenga morado de área.
+2. **El verde queda solo para el resultado.** La pastilla «En curso» va en el color de la franja (turquesa suave),
+   no en verde, para que no se confunda con «valió la pena». Planificada y Terminada, como están.
+3. **El veredicto más calmado:** el recuadro con un fondo apenas tintado (casi blanco); el número grande (7.7×, 0×)
+   en verde o coral fuerte; la frase en gris oscuro, o en verde o coral oscuros que lleguen a 4.5:1 de contraste (hoy
+   el texto chico en verde sobre verde y rosado sobre rosado se lee poco).
+4. **Un solo aviso de «se pasó del presupuesto»:** el monto invertido en negro, como los demás; el coral queda solo en
+   el aviso del pie (hoy el mensaje sale tres veces: recuadro, monto en rojo y aviso).
+5. **Arreglo: las tarjetas van de tres en fila** como quedó en 24.1 (en la captura salen siete por fila y los nombres se
+   parten en tres o cuatro líneas). Con 25.2, 9 por página: tres filas de tres.
