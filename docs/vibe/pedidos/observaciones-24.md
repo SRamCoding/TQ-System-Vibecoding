@@ -98,3 +98,15 @@ e `IconoSubcontratos.dc.html`; los dibujos, listos para usar, en la misma carpet
    donde se muestre.
 4. Los dos van con los demás íconos propios en `Nucleo/resources/svg`, con su nota en `LICENCIAS.md` (dibujo propio),
    y cumplen la regla de los íconos únicos.
+
+## 5. Herramientas: en cada fila, las tarjetas más bajas van al medio
+
+Sebastián, con una captura de Almacén › Herramientas (23.4, MV-203) donde una fila tiene dos tarjetas sin foto
+(«Certificadora de cableado», «Escalera tijera 2,4 m») a los lados de una con foto («Escalera telescópica 6 m»), y las
+dos sin foto quedan pegadas arriba con un hueco debajo: «para este caso haz que las tarjetas más angostas se coloquen en
+medio».
+
+1. **En cada fila de la cuadrícula, las tarjetas más bajas se centran en vertical** respecto de la más alta (la de foto),
+   en vez de quedar pegadas arriba. Las que tienen la misma altura no cambian.
+2. Las tarjetas **no se estiran** para igualar la altura: siguen con su tamaño natural (sin foto, compactas; con foto,
+   más altas), solo cambia dónde se ubican dentro de la fila.
