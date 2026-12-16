@@ -114,3 +114,28 @@ medio».
    forma vertical y horizontal, eso»): la fila que no se llena (la última, o cuando hay pocas herramientas tras un
    filtro) queda **centrada** en el ancho, en vez de arrimada a la izquierda. Las tarjetas mantienen su ancho de
    columna.
+
+## 6. Un requerimiento puede pedir para varios proyectos: el proyecto va en cada línea
+
+Sebastián preguntó si un requerimiento podría involucrar a uno o más proyectos. Hoy (`t3-compras`) un requerimiento es
+de un proyecto o de ninguno, y lo que junta obras es la compra («Juntar con otras obras», MV-109). Ante las dos
+opciones —seguir así, o que un requerimiento pida para varias obras con el proyecto en cada línea— eligió la segunda:
+«debería manejarse así, porque así se suele hacer» · «la 2».
+
+1. **El proyecto pasa de la cabecera a cada línea.** Al crear el requerimiento se elige un proyecto «por defecto» (o
+   ninguno, para gasto directo); cada línea lo toma y se puede cambiar a otro proyecto. La **imputación** de cada línea
+   ofrece las partidas **de su proyecto** (o el centro de costo si no tiene). Ejemplo de demo: el jefe de logística
+   arma un solo pedido con cable para Olmos y para Ferreñafe, cada línea a la partida de su obra.
+2. **La cabecera dice qué proyectos toca:** uno («PRY-2026-014 · Videovigilancia Olmos»), varios («2 proyectos: Olmos ·
+   Ferreñafe») o «Sin proyecto».
+3. **«Cómo queda cada partida»** muestra las partidas de todos los proyectos que toca, agrupadas por proyecto.
+4. **Portada de Requerimientos (23.7):** un requerimiento de varios proyectos aparece en la carpeta **de cada proyecto**
+   que toca, y ahí su resumen (pedido, ordenado, recibido, falta) cuenta **solo las líneas de ese proyecto**, con la
+   marca «también para Ferreñafe». El filtro Proyecto lo cuenta en cada uno.
+5. **Compras y órdenes:** sin cambio de fondo. Una orden que cubre líneas de varios proyectos queda «sin proyecto» y
+   cada línea con su partida, como ya pasa al juntar obras. Juntar obras sigue igual.
+6. **Aprobación — por confirmar.** Recomendado: **una sola aprobación** del requerimiento con las reglas de
+   Configuración → Aprobaciones; si alguna regla depende del proyecto (por ejemplo, el jefe de cada obra), firman los
+   de **cada proyecto que toca**. La línea que excede su partida sigue pidiendo motivo.
+7. Los requerimientos que ya existen en la demo conservan su proyecto (pasa a sus líneas). Se suma al menos uno de
+   varios proyectos a la demo.
