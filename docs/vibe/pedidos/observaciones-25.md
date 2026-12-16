@@ -25,3 +25,22 @@ proceso; convive con el gesto de dos dedos de MV-198).
    (MV-198) sigue funcionando.
 5. En el celular, la barra encogida se desplaza de lado si no caben todas (declara `overflow-x: auto`, para que el
    gesto la respete).
+
+## 2. Un largo fijo para toda lista de tarjetas: Oportunidades se acorta
+
+Sebastián: «en oportunidades, la lista hacia abajo de las tarjetas de las oportunidades es muy larga, acórtala; hay que
+tener un largo predeterminado para todos». Hoy MV-191 pagina toda lista de tarjetas con el mismo pie, pero cada
+pantalla elige su tamaño y quedaron muy distintos: **Mis oportunidades 24** y **Proyectos 24** (ocho filas de tres),
+Herramientas 12, Campañas y Acuerdos 9, Cotizaciones, Presupuestos, Contratos, Catálogo, Personas y Lo aprendido 8,
+Requerimientos, Subcontratos y Necesidades 6.
+
+1. **Un solo largo para todas las listas de tarjetas: 9 por página** (tres filas de tres), en un solo lugar del
+   componente de MV-191 (`PaginaDeTarjetas`), sin que cada pantalla ponga su número. Mis oportunidades y Proyectos
+   pasan de 24 a 9; las demás, a 9.
+2. **Las listas en filas** (no tarjetas: Órdenes, Almacén › Stock, Movimientos, Ítems) también tienen un largo fijo
+   común: **20 filas por página**, con el mismo pie.
+3. **Las tarjetas «Por calificar»** de Mis oportunidades (solo en la primera página) cuentan dentro de las 9.
+4. Se actualiza MV-191 en `docs/convenciones/interfaz.md` («el tamaño de página llena la pantalla sin pasar de unas
+   cuatro filas») por la regla fija: 9 tarjetas o 20 filas, en todo el sistema.
+5. **Por confirmar** solo si en alguna pantalla 9 se ve corto o raro (por ejemplo, una de dos columnas): recomendado
+   dejar 9 igual, para que todo el sistema mida lo mismo.
