@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v7, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v7
+- **Estado:** en curso (v8, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v8
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,9 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-214** (ficha) · Almacén › Stock en lista con el armazón de las portadas; reemplaza la forma de MV-108, no sus
+  operaciones.
 
 - **MV-213** (ficha) · El sistema sugiere qué pedir, en la portada de Requerimientos; una persona arma y envía.
 
@@ -52,6 +55,17 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Almacén › Stock** (MV-214, v8, lienzo `abastecer-herramientas-ordenes/AlmacenStock.dc.html`), `/almacen`. Pestañas
+  Stock y Herramientas; a la derecha **Más acciones ▾** (Devolución de obra, Transferir, Consumir en obra si es almacén de
+  obra, Contar inventario, Armar kit, Devolver al proveedor, Vender material, Buscar una serie), **Despachar a obra** (abre
+  Requerimientos) y **Recibir** (principal, abre Órdenes). Filtros: Almacén (uno a la vez, con su valor y cuántos ítems;
+  «+ Almacén de obra» debajo), Avisos (Todos, Bajo el mínimo, Contar este mes, Con dañados), Línea de solución, Tipo (Con
+  serie, Kits). Franja: Valor del stock en grande; Reservado para obras, Bajo el mínimo (ámbar, «N con reposición en
+  camino»), Devoluciones de obra del mes (verde) y Último conteo con su diferencia; cada una abre «De dónde sale».
+  Buscador por código, ítem o serie; orden Más valor primero, Menos disponible o Nombre. Lista de 20 por página: siglas,
+  nombre, código · línea y etiquetas, stock con unidad, barra «N libres · N reservados», costo promedio y valor. La fila
+  abre la ficha del ítem con su kardex.
 
 - **«El sistema sugiere pedir · esta semana y la próxima»** (MV-213, v7, lienzo
   `abastecer-herramientas-ordenes/RequerimientosSugeridos.dc.html`). Franja en Requerimientos, arriba de las carpetas,
@@ -319,6 +333,9 @@ orden y los pernos del Almacén Central.
 
 ## Reglas y números
 
+- MV-214: libre = stock − reservado − dañado. «Con reposición en camino» cuenta los ítems bajo el mínimo que ya tienen un
+  requerimiento de reposición sin atender (también en borrador).
+
 - MV-213: fecha límite = inicio de la partida − plazo habitual del proveedor. Se sugiere lo que falta pedir con fecha
   límite hasta el domingo de la próxima semana. «Tarde» si la fecha límite ya pasó (antes el plan miraba la semana; hoy
   los dos usan el día). Si el Central cubre todo lo que falta, se despacha; si cubre una parte, se sugiere comprar el
@@ -395,6 +412,8 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   IGV de la versión (MV-145: hasta S/ 20,000 Compras; desde ahí el jefe del proyecto; desde el de Gerencia, Gerencia).
 
 ## Supuestos sin confirmar
+
+- MV-214: «Buscar una serie» (la historia de una serie) pasó a «Más acciones»; el lienzo no la mostraba.
 
 - MV-213: el aviso de Mien llega al jefe del proyecto, al responsable de alguna partida y también a quien compra.
 - MV-213: el plan de compras conserva su caja en el inicio mientras Sebastián no responda (recomendado: sigue, pero se

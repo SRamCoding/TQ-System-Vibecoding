@@ -82,10 +82,11 @@ final class AlmacenService
      */
     public function almacenes(): array
     {
+        $items = DB::table('stock')->where('cantidad', '>', 0)->groupBy('almacen_id')->selectRaw('almacen_id, count(*) AS n')->pluck('n', 'almacen_id');
         $valores = DB::table('stock')->groupBy('almacen_id')->selectRaw('almacen_id, COALESCE(SUM(cantidad * costo_promedio), 0) AS v')->pluck('v', 'almacen_id');
 
         return DB::table('almacenes')->orderByRaw("tipo <> 'central'")->orderBy('id')->get()
-            ->map(fn (object $a): array => ['id' => (int) $a->id, 'nombre' => $a->nombre, 'tipo' => $a->tipo, 'proyectoId' => $a->proyecto_id === null ? null : (int) $a->proyecto_id,
+            ->map(fn (object $a): array => ['id' => (int) $a->id, 'items' => (int) ($items[$a->id] ?? 0), 'nombre' => $a->nombre, 'tipo' => $a->tipo, 'proyectoId' => $a->proyecto_id === null ? null : (int) $a->proyecto_id,
                 'valor' => bcadd((string) ($valores[$a->id] ?? '0'), '0', 2)])->all();
     }
 
@@ -170,14 +171,14 @@ final class AlmacenService
             ->where('c.fecha', '>=', $hoy->subDays(90)->toDateString())->whereNotNull('l.contado')->pluck('l.producto_id')->flip();
         $series = DB::table('series')->where('almacen_id', $almacenId)->whereIn('estado', ['en_almacen', 'danada'])->groupBy('producto_id')->selectRaw('producto_id, count(*) as n')->pluck('n', 'producto_id');
         $kits = DB::table('kit_componentes')->groupBy('kit_producto_id')->selectRaw('kit_producto_id, count(*) as n')->pluck('n', 'kit_producto_id');
-        $items = DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')
+        $items = DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->leftJoin('lineas_solucion as ls', 'ls.id', '=', 'p.linea_solucion_id')
             ->where('s.almacen_id', $almacenId)->where(fn ($q) => $q->where('s.cantidad', '>', 0)->orWhereNotNull('s.stock_minimo'))->orderBy('p.codigo')
-            ->get(['s.id', 's.producto_id', 'p.codigo', 'p.descripcion', 'p.requiere_serie', 'p.es_kit', 'u.abreviatura as und', 's.cantidad', 's.reservado', 's.danado', 's.costo_promedio', 's.stock_minimo', 's.stock_maximo'])
+            ->get(['s.id', 's.producto_id', 'p.codigo', 'p.descripcion', 'p.requiere_serie', 'p.es_kit', 'p.linea_solucion_id', 'ls.nombre as linea', 'u.abreviatura as und', 's.cantidad', 's.reservado', 's.danado', 's.costo_promedio', 's.stock_minimo', 's.stock_maximo'])
             ->map(function (object $r) use ($contados, $series, $kits): array {
                 $disponible = bcsub(bcsub((string) $r->cantidad, (string) $r->reservado, 3), (string) $r->danado, 3);
 
                 return [
-                    'id' => (int) $r->producto_id, 'codigo' => $r->codigo, 'descripcion' => $r->descripcion, 'und' => $r->es_kit ? 'kit' : $r->und,
+                    'id' => (int) $r->producto_id, 'codigo' => $r->codigo, 'descripcion' => $r->descripcion, 'und' => $r->es_kit ? 'kit' : $r->und, 'lineaId' => (int) $r->linea_solucion_id, 'linea' => (string) $r->linea,
                     'stock' => (string) $r->cantidad, 'reservado' => (string) $r->reservado, 'danado' => (string) $r->danado, 'disponible' => $disponible,
                     'promedio' => (string) $r->costo_promedio, 'minimo' => $r->stock_minimo === null ? null : (string) $r->stock_minimo, 'maximo' => $r->stock_maximo === null ? null : (string) $r->stock_maximo,
                     'bajoMinimo' => $r->stock_minimo !== null && bccomp($disponible, (string) $r->stock_minimo, 3) < 0,
@@ -194,6 +195,9 @@ final class AlmacenService
         return ['cifras' => [
             'valor' => bcadd($valor, '0', 2), 'reservado' => bcadd($reservado, '0', 2),
             'requerimientos' => (int) DB::table('requerimiento_lineas')->where('estado', 'reservada')->distinct()->count('requerimiento_id'),
+            // MV-214: de los que están bajo el mínimo, cuántos ya tienen su reposición pedida.
+            'enCamino' => (int) DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->where('r.origen', 'reposicion')->whereIn('r.estado', ['borrador', 'por_aprobar', 'aprobado'])
+                ->whereIn('l.producto_id', array_column(array_filter($items, fn (array $i): bool => $i['bajoMinimo']), 'id') ?: [0])->distinct()->count('l.producto_id'),
             'bajoMinimo' => count(array_filter($items, fn (array $i): bool => $i['bajoMinimo'])),
             'devoluciones' => bcadd((string) ((clone $devoluciones)->selectRaw('COALESCE(SUM(cantidad * costo_unitario), 0) AS v')->value('v')), '0', 2),
             'devolucionesProyectos' => (int) (clone $devoluciones)->distinct()->count('proyecto_id'),

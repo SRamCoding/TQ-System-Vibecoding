@@ -2970,3 +2970,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.7: en Requerimientos el sistema sugiere qué pedir esta semana y la próxima, y
   avisa en Mien (MV-213)»
+
+### MV-214 · 2026-12-16 · Almacén › Stock con el mismo armazón que las demás portadas, en lista
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 8) «ahora el submódulo almacén, hay que darle estilo, ¿será copiar
+  alguno de los ya hechos? me refiero a la vista stock»; vista la propuesta: «me gusta».
+- **Decisión:** Stock lleva los filtros a la izquierda (Almacén primero, Avisos, Línea de solución, Tipo), una franja
+  de resumen, buscador también por serie, orden y una fila por ítem con su barra de libre y reservado. Arriba, Recibir
+  (principal), Despachar a obra y «Más acciones» con el resto. Reemplaza las fichas de almacén, los nueve botones y la
+  tabla de MV-108; las operaciones no cambian.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.8: Almacén › Stock en lista, con filtros a la izquierda, franja de resumen y Más
+  acciones (MV-214)»
