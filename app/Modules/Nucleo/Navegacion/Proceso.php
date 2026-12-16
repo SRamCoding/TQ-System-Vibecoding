@@ -70,7 +70,7 @@ enum Proceso: string
             self::Postventa => 'tq-rompecabezas-flecha', // MV-031: el rompecabezas armado y la flecha que sigue
             self::PresupuestarCotizar => 'heroicon-o-clipboard-document-check',
             self::Finanzas => 'heroicon-o-wallet',
-            self::Personas => 'heroicon-o-face-smile',
+            self::Personas => 'tq-hombre-mujer', // MV-208: un hombre y una mujer, uno al lado del otro
             self::Directorio => 'heroicon-o-book-open',
             self::Sistema => 'heroicon-o-cog-8-tooth',
         };

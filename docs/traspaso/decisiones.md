@@ -2879,3 +2879,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.1: Campañas con vista, periodo y filtros a la izquierda, una sola franja de
   resumen y tarjetas de tres en fila (MV-207)»
+
+### MV-208 · 2026-12-16 · El ícono de Recursos humanos: un hombre y una mujer, uno al lado del otro
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-24, punto 2) «el icono de recursos humanos que sea un hombre y una mujer uno al
+  lado del otro»; sobre la primera propuesta, «la primera pero con más estilo, parece dibujo de niño»; después, «algo
+  más de realismo»; eligió «la R1».
+- **Decisión:** el proceso Recursos humanos usa el ícono propio `tq-hombre-mujer` (opción R1, línea con detalle: él
+  delante con saco y corbata, ella un paso atrás con melena y flequillo), en `currentColor` y en su cuadrícula de 48 ×
+  48, en el inicio, la barra lateral y todo lugar donde el proceso muestra su ícono. Reemplaza la carita sonriente.
+  Ninguna otra pantalla usa ese dibujo.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.2: Recursos humanos con su ícono propio, un hombre y una mujer (MV-208)»

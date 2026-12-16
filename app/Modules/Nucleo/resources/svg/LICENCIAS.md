@@ -36,3 +36,4 @@ Son marcas de sus dueños (Anthropic, Meta, Google y LinkedIn): se usan solo par
 corría un poco el de PowerPoint en la pantalla; la 1.4z lo quitó: el descentrado venía de cómo se acomodaba el enlace.)
 
 - `red-whatsapp.svg`: dibujo propio (globo de conversación con auricular), sin marca registrada copiada; observación 9.3.
+- `hombre-mujer.svg`: dibujo propio (un hombre y una mujer, uno al lado del otro; opción R1), en cuadrícula de 48 × 48; proceso Recursos humanos, observación 24.2.

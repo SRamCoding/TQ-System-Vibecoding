@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v42 (pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v43 (ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -15,6 +15,8 @@ proceso y sus cajas internas (las pantallas de siempre) como barra de navegació
 elegida. Cada persona ve solo los procesos en que puede abrir al menos una pantalla y ordena sus cajas a su gusto.
 
 ## Decisiones de Sebastián
+
+- **MV-208** (ficha) · Recursos humanos con ícono propio: un hombre y una mujer, uno al lado del otro (opción R1). Reemplaza la carita sonriente.
 
 - **MV-198** (cruza módulos) · En cualquier pantalla de un proceso, deslizar dos dedos de lado en el pad pasa al
   submódulo vecino de la barra de cajas: dedos a la derecha, el de la derecha; a la izquierda, el de la izquierda; en
@@ -190,7 +192,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 - **Íconos propios de procesos:** Conseguir el negocio usa `tq-montana-bandera` (MV-030): de línea, 24 × 24, trazo
   1,9, `currentColor`, sin texto; Postventa usa `tq-rompecabezas-flecha` (MV-031), con una lengüeta por borde interior
-  para que no se empaste. Tickets de ayuda usa `tq-ticket-soporte` (MV-038). Gerencia de proyectos usa `tq-reloj-moneda-barras` (MV-054): la
+  para que no se empaste. Tickets de ayuda usa `tq-ticket-soporte` (MV-038). Recursos humanos usa `tq-hombre-mujer` (MV-208), en 48 × 48. Gerencia de proyectos usa `tq-reloj-moneda-barras` (MV-054): la
   moneda rellena con el «$» calado (una máscara). **Techquk (MV-053, MV-056):** en su caja, el logo en un solo color: siempre el azul de Estratégicos (`#01006F` en
   claro, `#6F9BFF` en oscuro, también con la apariencia por estación; más saturado al pasar el mouse): el símbolo de tres piezas de
   `LogoTechquk::PIEZAS` (de línea, con un relleno suave, achatado al 85 %) y debajo TECHQUK en Audiowide, en lugar del
@@ -498,6 +500,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 `Filament/Resources/Parametros/ParametroNegocioResource.php`, `Mien/RegistroSeccionesMien.php`.
 
 ## Cambios desde la versión anterior
+
+- **v43** (MV-208): el proceso Recursos humanos usa `tq-hombre-mujer` (48 × 48, en el color del lugar; claro y oscuro).
 
 - **v42** (observaciones-22, punto 6, MV-198): el deslizamiento horizontal con dos dedos pasa al submódulo vecino, en
   círculo, con la entrada de lado; el gesto de «atrás / adelante» del navegador queda desactivado en las pantallas de
