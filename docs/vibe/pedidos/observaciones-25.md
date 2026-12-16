@@ -167,3 +167,31 @@ Motivos; se le preguntó y eligió la opción recomendada: **todo en una sola cu
 5. Las listas nuevas de Cobranzas (tipos de gestión y motivos de no pago) nacen aquí, en el grupo que corresponda.
 
 Captura: `capturas-25-7-listas-columna.png`.
+
+## 8. Una sola fuente de productos: el catálogo pasa a Almacén › Productos
+
+Sebastián: ¿el catálogo de productos no aparece también en Almacén? Crear productos «me parece más natural hacerlo
+desde almacén», pero «tener un catálogo de productos y almacén confunde como fuente de información». Se le preguntó
+dónde vive la lista única; eligió la opción recomendada: **solo en Almacén**.
+
+1. **Directorio pierde la caja «Catálogo de productos».** Directorio queda con Personas y empresas · Listas ·
+   Organigrama.
+2. **Almacén › Stock pasa a ser Almacén › Productos** (pestañas: **Productos** · Herramientas · Movimientos). Es la
+   lista de **todos** los productos, tengan stock o no, con el armazón de 24.8 (lista, filtros a la izquierda, franja
+   de resumen, barra libre/reservado). Filtros que suma: **Almacén** con una opción «Todos» además de cada almacén;
+   **Existencias**: Con stock · Sin stock · Servicios; **Línea de solución** y **Familia** (lo que hoy tiene el
+   catálogo, MV-200). Los **servicios** (instalación, mano de obra, mantenimiento) viven aquí también, con la etiqueta
+   «Servicio» y sin barra de stock.
+3. **Una sola ficha por producto**, con lo que hoy está repartido: lo que es (nombre, familia y subfamilia, línea,
+   unidad, ficha técnica, foto, precio de referencia), cuánto hay en cada almacén y su kardex. Lo que se edita se
+   edita ahí; Recibir, Despachar y los demás solo mueven cantidades.
+4. **Crear:** «+ Nuevo producto» en la fila de arriba de Almacén › Productos (junto a Recibir), y el mismo formulario
+   corto (nombre, familia, unidad) desde Recibir, el requerimiento, la orden y la cotización, sin salir de la pantalla.
+   Antes de crear, el sistema muestra los parecidos («¿es este?») para que no nazcan duplicados.
+5. **Familias y subfamilias** se administran desde Almacén › Productos (botón «Familias», como hoy en el catálogo).
+6. **Comercial no pierde nada:** cotizar y presupuestar eligen productos con su selector de siempre; quien no tiene
+   Almacén igual puede **ver** Almacén › Productos (el permiso de ver catálogo pasa a esa pantalla) sin ver los botones
+   de mover stock. El color pasa al turquesa de Abastecer.
+7. Para el repo original: la lógica del catálogo sigue en su módulo (`Crm/Catalogo`, sus servicios); lo que cambia es
+   dónde se ve y se edita. Los enlaces que hoy llevan al catálogo («¿No está la línea?», buscador Ctrl K) llevan a
+   Almacén › Productos.
