@@ -149,3 +149,21 @@ opción era el catálogo de productos, como primer nivel del árbol).
    una fila de Catálogos que abre sus tarjetas. Así Listas queda con una sola pestaña y una sola forma de encontrar una
    lista. Si Sebastián prefiere dejarla como pestaña, se deja.
 4. El enlace «¿No está la línea?» del catálogo de productos lleva a esa misma pantalla. Los datos no cambian.
+
+## 7. Listas sin columna izquierda: todo en una sola cuadrícula de cajas
+
+Sebastián, con una captura de Directorio › Listas (columna izquierda: Catálogos · Líneas de solución · Categorías de
+herramienta · Motivos): ese menú «debería ir horizontal arriba, porque son dos». Con 25.6 quedaban solo Catálogos y
+Motivos; se le preguntó y eligió la opción recomendada: **todo en una sola cuadrícula**.
+
+1. **Se quita la columna izquierda de Listas.** La pantalla es una sola: el buscador y, debajo, las cajas agrupadas por
+   tema (como hoy Catálogos: «Comercio y pagos», «Proyectos y obras»…).
+2. **Líneas de solución y Categorías de herramienta** son una caja más en su grupo (25.6); al tocarlas abren su
+   pantalla de tarjetas con ícono.
+3. **Motivos** pasa a ser un **grupo «Motivos»** con una caja por cada lista de motivos que declara el código (anular,
+   rechazar, descartar…); al tocar una, su tabla se abre en el panel como cualquier catálogo, con agregar, renombrar,
+   desactivar y activar como hoy (MotivoResource). «Otro» sigue sin desactivar.
+4. El buscador encuentra cualquier lista, de cualquier grupo, sin acentos ni mayúsculas.
+5. Las listas nuevas de Cobranzas (tipos de gestión y motivos de no pago) nacen aquí, en el grupo que corresponda.
+
+Captura: `capturas-25-7-listas-columna.png`.
