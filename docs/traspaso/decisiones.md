@@ -2763,3 +2763,25 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Almacén y Compras)
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.4: Herramientas como pestaña de Almacén con portada de tarjetas (MV-203)»
+
+### MV-205 · 2026-12-15 · Órdenes de compra con versiones
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-23, punto 6) «se tiene que editar y esperar aprobación, o sea el cambio se debe
+  hacer rápido pero la aprobación debe hacerse». A las preguntas del agente sobre lo «por confirmar»: si la versión
+  nueva puede bajar de lo ya recibido, «No puede bajar»; si cambiar solo la fecha pide una aprobación más liviana,
+  «Misma aprobación»; cómo se avisa al proveedor, «Botón para enviarla».
+- **Decisión:** modificar una orden aprobada (o recibida en parte) crea la versión siguiente en borrador con los datos
+  de la vigente; el número no cambia (OC-2026-0050, versión 2) y la anterior no se edita. La vigente sigue mandando
+  (recepciones, comprometido, lo que tiene el proveedor) hasta que la nueva se apruebe; al aprobarse, la nueva queda
+  vigente, la anterior «reemplazada» y el comprometido de cada partida pasa al monto de la nueva (por la diferencia de
+  cada línea, con el servicio de imputaciones, como MV-197 con las adendas). Toda versión pasa por la misma aprobación
+  con su firmante según el monto (MV-145), aunque solo cambie la fecha; se puede observar (vuelve a borrador). Ninguna
+  versión deja una línea por debajo de lo ya recibido ni quita una línea con recepciones: se rechaza al guardar y al
+  aprobar, con el mensaje «"…" no puede bajar a 10: ya se recibieron 12.». La versión vigente muestra «Enviar al
+  proveedor»: abre el correo del proveedor con el asunto, el total y el enlace de la versión, y queda anotado en la
+  ficha y en la historia; nada se envía solo. La ficha de la orden pasa a ser la ficha de una versión, con
+  «Comparar con la versión anterior» (lienzo `OrdenFicha.dc.html`), sus firmas, «Observar» y «Aprobar versión N».
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.6: órdenes de compra con versiones (MV-205)»

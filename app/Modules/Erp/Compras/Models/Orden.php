@@ -16,7 +16,7 @@ class Orden extends Model
 
     protected $table = 'ordenes';
 
-    protected $fillable = ['codigo', 'clase', 'tipo_compra_id', 'proveedor_party_id', 'proveedor_nombre', 'requerimiento_id', 'cuadro_id', 'proyecto_id', 'estado', 'fecha', 'entrega_pactada', 'lugar_entrega', 'forma_pago', 'motivo_exceso', 'seguimiento', 'aprobado_por', 'aprobado_at', 'entrega_original'];
+    protected $fillable = ['codigo', 'clase', 'tipo_compra_id', 'proveedor_party_id', 'proveedor_nombre', 'requerimiento_id', 'cuadro_id', 'proyecto_id', 'estado', 'fecha', 'entrega_pactada', 'lugar_entrega', 'forma_pago', 'motivo_exceso', 'seguimiento', 'aprobado_por', 'aprobado_at', 'entrega_original', 'version'];
 
     protected function casts(): array
     {
@@ -33,6 +33,12 @@ class Orden extends Model
     public function recepciones(): HasMany
     {
         return $this->hasMany(Recepcion::class);
+    }
+
+    /** Observación 23.6 (MV-205): sus versiones, de la primera a la última. @return HasMany<OrdenVersion, $this> */
+    public function versiones(): HasMany
+    {
+        return $this->hasMany(OrdenVersion::class)->orderBy('numero');
     }
 
     /** @return BelongsTo<TipoCompra, $this> */

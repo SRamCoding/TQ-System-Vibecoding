@@ -77,6 +77,7 @@ final class DatabaseSeeder extends Seeder
         $this->call(Demo\GanadoresCasosSeeder::class);
         $this->call(Demo\CatalogoFamiliasCasosSeeder::class);
         $this->call(Demo\CotizacionesVersionesCasosSeeder::class);
+        $this->call(Demo\OrdenesVersionesCasosSeeder::class); // MV-205, MV-206
     }
 
     /**

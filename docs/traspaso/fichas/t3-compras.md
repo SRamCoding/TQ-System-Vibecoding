@@ -34,6 +34,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 - **MV-203** (cruza módulos: Almacén y Compras) · Herramientas va dentro de Almacén, como pestaña junto a Stock, con
   portada de tarjetas y filtros a la izquierda; sale la caja suelta del inicio; «dónde está» con los almacenes reales y
   el taller del proveedor; foto opcional que agranda la tarjeta. Reemplaza la ubicación de MV-028 (caja propia en Abastecer).
+- **MV-205** (ficha) · Órdenes de compra con versiones: modificar una aprobada crea la versión siguiente en borrador
+  (mismo número); la anterior sigue vigente hasta aprobar la nueva; cada versión con su aprobación y firmas (aunque solo
+  cambie la fecha); ninguna línea baja de lo recibido; la aprobada se envía al proveedor con un botón.
 
 ## Pantallas y navegación
 
@@ -53,6 +56,22 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   debajo) y «Seguimiento» (entrega pactada, lugar, forma de pago, quién aprobó y si con motivo de exceso, seguimiento,
   cuadro y su motivo). Botones: Aprobar, Registrar recepción (o «Dar conformidad» en servicios), Seguimiento, Marcar
   pagada.
+- **Ficha de la versión de la orden** (MV-205, lienzo `abastecer-herramientas-ordenes/OrdenFicha.dc.html`):
+  `/ordenes/{id}?version=N` (sin `version`, la última). Título «OC-2026-0050 · versión 2». A la izquierda, «Versiones»
+  (cada una con su estado: «Versión 2 · por aprobar», creada el … por …; «Versión 1 · vigente», aprobada el … · la que
+  tiene el proveedor; «reemplazada» con sus dos fechas; clic cambia de versión) y la casilla «Comparar con la versión
+  N−1»; debajo «Firmas de esta versión» (el firmante que pide su monto según MV-145: le toca, firmará al enviarse a
+  aprobar, o firmó quién y cuándo) y la observación si la devolvieron. Al centro: código, versión, estado de la versión
+  y de la orden, aviso «Mientras no se apruebe, sigue vigente la versión 1: las recepciones, el comprometido y lo que ve
+  el proveedor salen de ella» (o «reemplazada: la vigente es la N», o «Enviada al proveedor el …»); proveedor, proyecto,
+  requerimiento (enlace), entrega comprometida (antes tachada → nueva resaltada), moneda y pago, lugar y motivo del
+  cambio. Si compara: «N cambios frente a la versión 1:» con chips (Fecha de entrega, N cantidades, N precios, N líneas
+  nuevas en verde, N líneas quitadas, Forma de pago, Lugar de entrega). Tabla: producto, partida, cantidad y precio
+  (antes tachado, ahora resaltado), total y, en la vigente, recibido; las líneas nuevas en verde con «Nueva», las
+  quitadas tachadas con «Quitada». Al pie «Sube S/ 2,000.10 (+3,3 %)» (o «Baja», o «El total no cambia»), subtotal, IGV
+  18 % y total (el anterior tachado). En la vigente, «Seguimiento» como antes. Botones: en la vigente **Modificar**,
+  **Enviar al proveedor** y los de siempre (recepción, seguimiento, llamar, nueva fecha, pagada); en el borrador
+  **Corregir** y **Enviar a aprobar**; por aprobar **Observar** y **Aprobar versión N**.
 - **Almacén** `/almacen`: stock del Almacén Central con reservado, disponible y costo promedio; el valor del stock en
   el subtítulo.
 - **Contratos → Garantías:** la comisión muestra su orden de servicio («OS-2026-0012 › gastos generales»).
@@ -141,6 +160,12 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 | Agregar oferta de proveedor | proveedor (ficha), plazo, forma de pago, evaluación, precio por línea | cuadro abierto | — |
 | Adjudicar | proveedor elegido, motivo (obligatorio), lugar de entrega | — | `OC-` (si el tipo es un bien) u `OS-` en borrador con las líneas, imputaciones y precios elegidos |
 | Aprobar orden | motivo del exceso | si alguna partida se excede, el motivo es obligatorio («excede PC-02.01 en S/ 48.00») | aprobada; cada línea comprometida en su partida (o centro de costo) |
+| Modificar (MV-205) | motivo del cambio (obligatorio), entrega comprometida, forma de pago, lugar, líneas (producto, unidad, cantidad, precio sin IGV; las nuevas con su partida o centro de costo) | orden aprobada o recibida en parte; sin otra versión en curso; ninguna línea por debajo de lo recibido ni quitar una con recepciones («"Punto de acceso…" no puede bajar a 10: ya se recibieron 12.»); algo tiene que cambiar | versión N+1 en borrador, mismo número; la vigente no cambia |
+| Corregir versión | los mismos | en borrador | reemplaza sus líneas |
+| Enviar a aprobar | — | en borrador | por aprobar (sale en Mien a quien aprueba compras) |
+| Observar | qué corregir (obligatorio) | por aprobar | vuelve a borrador con la observación |
+| Aprobar versión N | motivo del exceso (si lo que sube excede alguna partida) | por aprobar; el firmante de MV-145 según el monto de la versión; otra vez «no baja de lo recibido»; ninguna línea por debajo de su ejecutado | la versión queda vigente y la anterior reemplazada; las líneas de la orden toman lo de la versión; el comprometido de cada línea se mueve por la diferencia (las nuevas se comprometen, las quitadas se liberan); la orden toma su fecha, pago y lugar, y su estado según lo recibido |
+| Enviar al proveedor | — | versión vigente | abre el correo del proveedor (contacto principal o correo de su ficha) con asunto «Orden de compra OC-… · versión N», total con IGV, fecha y enlace a la versión; queda «Enviada al proveedor el …» en la ficha y en la historia |
 | Registrar recepción / Dar conformidad | fecha, guía, dónde (obra o Almacén Central), cantidad por línea, observación | no más de lo pedido | recibida parcial o recibida; lo recibido pasa a ejecutado (en almacén, sin imputación, entra al stock a costo promedio) |
 | Seguimiento | texto | — | — |
 | Marcar pagada | — | — | lo ejecutado pasa a pagado (provisional hasta Tesorería, tramo 5) |
@@ -157,6 +182,7 @@ Requerimiento: borrador → por aprobar → aprobado → atendido (todas sus lí
 rechazado → por aprobar. Cuadro: abierto → adjudicado. Orden: borrador → aprobada → recibida parcial → recibida
 («anulada» existe en la lista, sin botón). Línea del requerimiento: pendiente, en cuadro, ordenada, reservada,
 despachada.
+Versión de la orden (MV-205): borrador → por aprobar → vigente → reemplazada; por aprobar → (observar) → borrador.
 Herramienta (MV-203): disponible (en un almacén) → en obra → disponible o en mantenimiento (taller del proveedor) →
 disponible; de baja (sin operación todavía, solo en la demo).
 
@@ -182,6 +208,18 @@ compras), `calibracion_vence` y `baja_el`. La demo suma Ponchadora RJ45 (Manuale
 IP, Rotomartillo SDS Plus y Juego de destornilladores aislados (en obras con almacén) y el Generador eléctrico 3 kW de
 baja; cinco con foto (dibujos), dos atrasadas (la camioneta 4 días y la certificadora 2), calibración vencida hace 4
 días (fusionadora), por vencer en 10 y 20 días (multímetro, arnés) y lejanas sin aviso (telurómetro, OTDR).
+
+Versiones de la orden (MV-205): `ordenes.version` (número de la vigente, 1 por defecto); `orden_versiones` (orden,
+número único por orden, estado, motivo, entrega, lugar, forma de pago, observación, motivo del exceso, enviada a aprobar
+el, aprobada por y el, reemplazada el, enviada al proveedor el, auditoría); `orden_version_lineas` (versión, línea viva
+de la orden —vacía si la línea es nueva—, línea del requerimiento, producto, descripción, unidad, cantidad, precio,
+subtotal, partida o centro de costo). La versión 1 de una orden de antes se crea sola (copia de la orden) la primera
+vez que se mira o se modifica. Permisos nuevos `erp.compras.modificar-orden` y `erp.compras.enviar-orden`. Demo
+(`OrdenesVersionesCasosSeeder`): REQ «Equipamiento de red del segundo y tercer piso» de PRY-2026-0001 con tres órdenes:
+puntos de acceso con versión 2 aprobada y enviada (20 → 24, 12 recibidos), switches con versión 1 vigente (2 de 4
+switches y todo el cable recibidos) y versión 2 por aprobar (entrega 12/12 → 19/12, UPS de 3,180.00 a 3,050.00, sale el
+conector RJ45, entra un gabinete: sube S/ 2,000.10), enlaces con entrega vencida el 09/12; el firewall y un gabinete sin
+orden y los pernos del Almacén Central.
 
 ## Reglas y números
 
@@ -239,6 +277,11 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   · código» si no tiene; en mantenimiento → Taller del proveedor; de baja → «Dado de baja el …». La calibración avisa
   desde 30 días antes (ámbar) y vencida o que vence hoy en rojo; las de baja no avisan. Atrasada: en obra con «debe
   volver» antes de hoy. «Más tiempo fuera» ordena por días fuera; «Recién movidas», por el último movimiento.
+- **Versiones (MV-205):** mientras haya una versión en curso, la vigente manda en todo (recepciones, comprometido,
+  lo que tiene el proveedor) y no se abre otra. «N cambios» = fecha + cantidades + precios + líneas nuevas + quitadas
+  + forma de pago + lugar. Total con IGV 18 %; «Sube S/ X (+p %)» frente al total con IGV de la anterior. Ejemplo:
+  versión 1 S/ 59,430.70 → versión 2 S/ 61,430.80, sube S/ 2,000.10 (+3,3 %), 4 cambios. Firmante por el subtotal sin
+  IGV de la versión (MV-145: hasta S/ 20,000 Compras; desde ahí el jefe del proyecto; desde el de Gerencia, Gerencia).
 
 ## Supuestos sin confirmar
 
@@ -272,6 +315,11 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   Herramientas. No hay operación «Dar de baja»; la herramienta de baja la pone el seeder.
 - (MV-203) El estado «en almacén» se muestra como «Disponible» (la clave guardada no cambió).
 - (MV-203) «Enviar a obra» no pide el almacén: la herramienta queda donde está el proyecto (su almacén de obra si lo tiene).
+- (MV-205) La versión 1 de una orden que nace en borrador es la misma aprobación de siempre («Aprobar versión 1»); las
+  versiones 2 en adelante tienen su propio botón. Se puede modificar una orden recibida en parte (no una recibida
+  completa ni anulada). El exceso de una versión se mide solo con lo que sube cada partida.
+- (MV-205) «Enviar al proveedor» abre el correo del usuario (`mailto:`) con el enlace a la ficha de la versión (el
+  proveedor no tiene acceso; no hay PDF de la orden todavía) y anota la fecha al pulsarlo, se envíe o no.
 
 ## Atajos tomados
 
@@ -296,6 +344,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   ruta de la foto y la redirección de la dirección antigua viven en el provider de Compras; la pestaña de Almacén llama
   al servicio de Compras desde la vista. Las fotos de la demo son dibujos SVG guardados como foto (la subida solo acepta
   JPG, PNG o WebP). Herramientas sigue en el módulo Compras aunque se vea dentro de Almacén.
+- (MV-205) La ficha de la versión es una vista Blade propia (`compras::orden-ficha`) que consulta usuarios, partidas
+  y requerimientos con `DB::table` desde la vista y la página; los avisos de versión del requerimiento se calculan con
+  consultas por línea. El estado de la versión es texto. Lo que se aprueba se copia a `orden_lineas` (la orden viva
+  sigue siendo la fuente para recepciones e imputaciones).
 
 ## Dónde está en el código
 
@@ -309,6 +361,10 @@ la ruta pública `oferta/{token}` en `routes/web.php`; demo en `AbastecerCasosSe
 Herramientas (MV-203): página `Compras/Filament/Pages/Herramientas.php` (`/almacen/herramientas`), vistas
 `Compras/resources/views/herramientas/{pantalla,tarjeta,ficha,estilos}`, pestañas `Almacen/resources/views/pestanas`,
 `HerramientasService::portada()`, migración `2026_12_15_400002_herramientas_en_el_almacen`, demo en `HerramientasSeeder`.
+Versiones (MV-205): `Compras/Services/VersionesOrdenService.php`, modelos `OrdenVersion` y `OrdenVersionLinea`,
+migración `2026_12_15_500001_versiones_de_orden`, página `Ordenes/Pages/VerOrden.php` con la vista
+`resources/views/orden-ficha.blade.php` y los estilos `resources/views/abastecer/estilos.blade.php`; firmante en
+`ComprasService::firmante()`; pendiente de Mien `compras.version-por-aprobar`; demo en `OrdenesVersionesCasosSeeder`.
 
 ## Cambios desde la versión anterior
 
@@ -318,6 +374,10 @@ Herramientas (MV-203): página `Compras/Filament/Pages/Herramientas.php` (`/alma
   - **Herramientas dentro de Almacén (MV-203):** la caja «Herramientas» sale del inicio y de Abastecer; queda como
     pestaña de Almacén junto a Stock, con portada de tarjetas, filtros a la izquierda, foto opcional y avisos de
     calibración y atraso; «dónde está» usa los almacenes reales y el taller del proveedor (ver Pantallas, Operaciones y Datos).
+  - **Órdenes con versiones (MV-205):** la ficha de la orden pasa a ser la ficha de una versión (versiones, comparar,
+    firmas); botones Modificar, Corregir, Enviar a aprobar, Observar, Aprobar versión N y Enviar al proveedor; tablas
+    `orden_versiones` y `orden_version_lineas`, columna `ordenes.version`; dos permisos nuevos (ver Pantallas,
+    Operaciones, Estados y Datos).
 
 - **v3** (décima tanda, MV-108): el Almacén deja de ser una página de Compras y pasa a su módulo
   `app/Modules/Erp/Almacen` con kardex, series, conteos, kits, almacenes de obra, transferencias, devoluciones y venta

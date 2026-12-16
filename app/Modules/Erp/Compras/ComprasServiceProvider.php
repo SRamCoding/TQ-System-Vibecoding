@@ -32,6 +32,9 @@ use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
 /** MVP rápido (ficha t3-compras): Compras y almacén (flujo 2). */
@@ -56,11 +59,11 @@ final class ComprasServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/resources/views', 'compras');
         // Observación 23.4 (MV-203): Herramientas vive en Almacén › Herramientas; la dirección de antes lleva ahí. La foto de
         // una herramienta, solo con sesión y permiso de ver compras.
-        \Illuminate\Support\Facades\Route::middleware(['web', 'auth'])->get('herramientas', fn () => redirect('/almacen/herramientas'.(request()->getQueryString() ? '?'.request()->getQueryString() : '')));
-        \Illuminate\Support\Facades\Route::middleware(['web', 'auth'])->get('almacen/herramientas/fotos/{herramienta}', function (int $herramienta) {
+        Route::middleware(['web', 'auth'])->get('herramientas', fn () => redirect('/almacen/herramientas'.(request()->getQueryString() ? '?'.request()->getQueryString() : '')));
+        Route::middleware(['web', 'auth'])->get('almacen/herramientas/fotos/{herramienta}', function (int $herramienta) {
             abort_unless(auth()->user()?->can(ComprasService::PERMISO_VER), 403);
-            $ruta = \Illuminate\Support\Facades\DB::table('herramientas')->where('id', $herramienta)->value('foto_ruta');
-            $disco = \Illuminate\Support\Facades\Storage::disk(Services\HerramientasService::DISCO_FOTOS);
+            $ruta = DB::table('herramientas')->where('id', $herramienta)->value('foto_ruta');
+            $disco = Storage::disk(Services\HerramientasService::DISCO_FOTOS);
             abort_if($ruta === null || ! $disco->exists($ruta), 404);
 
             return $disco->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
@@ -72,6 +75,9 @@ final class ComprasServiceProvider extends ServiceProvider
         $permisos->declarar(ComprasService::PERMISO_APROBAR, 'Aprobar requerimientos y órdenes');
         $permisos->declarar(ComprasService::PERMISO_APROBAR_GERENCIA, 'Aprobar órdenes de compra grandes (Gerencia)');
         $permisos->declarar(ComprasService::PERMISO_COMPRAR, 'Cotizar, adjudicar, recibir y despachar');
+        // Observación 23.6 (MV-205): modificar una orden aprobada (versión nueva) y enviarla al proveedor.
+        $permisos->declarar(Services\VersionesOrdenService::PERMISO_MODIFICAR, 'Modificar una orden aprobada (crea su versión siguiente)');
+        $permisos->declarar(Services\VersionesOrdenService::PERMISO_ENVIAR, 'Enviar al proveedor la versión aprobada de una orden');
         $permisos->declarar(PreciosService::PERMISO_ACUERDOS, 'Crear y terminar acuerdos de precio con proveedores');
 
         // Observación 10.2 (MV-109): los números de Abastecer.

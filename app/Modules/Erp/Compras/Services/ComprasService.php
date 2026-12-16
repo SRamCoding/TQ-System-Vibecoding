@@ -348,15 +348,7 @@ final readonly class ComprasService
             // MV-145: quién aprueba según el monto (sin IGV): desde el de Gerencia, solo Gerencia; desde el del jefe, el jefe
             // del proyecto de la orden o Gerencia.
             $total = array_reduce($orden->lineas->all(), fn (string $a, $l): string => bcadd($a, (string) $l->subtotal, 2), '0');
-            $parametros = app(ParametrosService::class);
-            $esGerencia = $quien->can(self::PERMISO_APROBAR_GERENCIA);
-            if (! $esGerencia && bccomp($total, $parametros->decimal('compras.orden_aprueba_gerencia_desde'), 2) > 0) {
-                throw new RuntimeException("La orden {$orden->codigo} pasa de S/ ".number_format((float) $parametros->decimal('compras.orden_aprueba_gerencia_desde'), 0).': la aprueba Gerencia.');
-            }
-            if (! $esGerencia && bccomp($total, $parametros->decimal('compras.orden_aprueba_jefe_desde'), 2) > 0
-                && (int) DB::table('proyectos')->where('id', $orden->proyecto_id)->value('jefe_proyecto_user_id') !== (int) $quien->id) {
-                throw new RuntimeException("La orden {$orden->codigo} pasa de S/ ".number_format((float) $parametros->decimal('compras.orden_aprueba_jefe_desde'), 0).': la aprueba el jefe del proyecto.');
-            }
+            $this->revisarAprobador($orden->codigo, $total, $orden->proyecto_id, $quien);
 
             $excesos = $this->excesos($orden);
 
@@ -389,6 +381,43 @@ final readonly class ComprasService
 
             return $orden->refresh();
         });
+    }
+
+    /**
+     * MV-145: quién firma una orden según su monto (sin IGV): desde el de Gerencia, solo Gerencia; desde el del jefe, el
+     * jefe del proyecto de la orden o Gerencia; debajo, quien aprueba en Compras. Observación 23.6 (MV-205): la misma
+     * regla firma cada versión.
+     *
+     * @return array{clave: string, rol: string, desde: ?string}
+     */
+    public function firmante(string $total, ?int $proyectoId): array
+    {
+        $parametros = app(ParametrosService::class);
+
+        if (bccomp($total, $parametros->decimal('compras.orden_aprueba_gerencia_desde'), 2) > 0) {
+            return ['clave' => 'gerencia', 'rol' => 'Gerencia', 'desde' => $parametros->decimal('compras.orden_aprueba_gerencia_desde')];
+        }
+
+        if (bccomp($total, $parametros->decimal('compras.orden_aprueba_jefe_desde'), 2) > 0) {
+            return ['clave' => 'jefe', 'rol' => 'Jefatura del proyecto', 'desde' => $parametros->decimal('compras.orden_aprueba_jefe_desde')];
+        }
+
+        return ['clave' => 'compras', 'rol' => 'Aprobación de Compras', 'desde' => null];
+    }
+
+    /** MV-145: rechaza si quien aprueba no es el firmante que pide el monto. */
+    public function revisarAprobador(string $codigo, string $total, ?int $proyectoId, User $quien): void
+    {
+        $f = $this->firmante($total, $proyectoId);
+        $esGerencia = $quien->can(self::PERMISO_APROBAR_GERENCIA);
+
+        if (! $esGerencia && $f['clave'] === 'gerencia') {
+            throw new RuntimeException("La orden {$codigo} pasa de S/ ".number_format((float) $f['desde'], 0).': la aprueba Gerencia.');
+        }
+
+        if (! $esGerencia && $f['clave'] === 'jefe' && (int) DB::table('proyectos')->where('id', $proyectoId)->value('jefe_proyecto_user_id') !== (int) $quien->id) {
+            throw new RuntimeException("La orden {$codigo} pasa de S/ ".number_format((float) $f['desde'], 0).': la aprueba el jefe del proyecto.');
+        }
     }
 
     /**
@@ -507,7 +536,7 @@ final readonly class ComprasService
     }
 
     /** El monto comprometido de una línea (de orden o de requerimiento) en su partida o centro de costo. */
-    private function comprometer(Model $linea, string $monto): void
+    public function comprometer(Model $linea, string $monto): void
     {
         $partidaId = $linea->getAttribute('partida_control_id');
         $destino = $partidaId !== null

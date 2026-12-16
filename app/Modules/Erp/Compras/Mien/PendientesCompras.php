@@ -31,6 +31,14 @@ final class PendientesCompras
                     'url' => "/ordenes/{$x->id}", 'urgencia' => 'semana', 'desde' => $x->created_at])->all(),
             'heroicon-o-shopping-cart', 'ordenes.estado = borrador'));
 
+        // Observación 23.6 (MV-205): la versión nueva de una orden aprobada también espera su firma.
+        $r->declarar(new TipoPendiente('compras.version-por-aprobar', 'Compras', 'Versiones de orden por aprobar', 'Quien aprueba compras (erp.compras.aprobar)', 'Revisar',
+            fn (User $u): array => ! $u->can(ComprasService::PERMISO_APROBAR) ? [] : DB::table('orden_versiones as v')->join('ordenes as o', 'o.id', '=', 'v.orden_id')->where('v.estado', 'por_aprobar')->where('v.numero', '>', 1)->orderBy('v.enviada_aprobar_at')
+                ->get(['o.id', 'o.codigo', 'o.proveedor_nombre', 'v.numero', 'v.motivo', 'v.enviada_aprobar_at'])
+                ->map(fn ($x): array => ['id' => "compras.version:{$x->id}-{$x->numero}", 'que' => "Aprobar la versión {$x->numero} de {$x->codigo}", 'detalle' => "Compras · {$x->proveedor_nombre} · {$x->motivo} · ".TipoPendiente::hace($x->enviada_aprobar_at),
+                    'url' => "/ordenes/{$x->id}?version={$x->numero}", 'urgencia' => 'semana', 'desde' => $x->enviada_aprobar_at])->all(),
+            'heroicon-o-document-duplicate', 'orden_versiones.estado = por_aprobar y numero > 1'));
+
         $r->declarar(new TipoPendiente('compras.cuadro-abierto', 'Compras', 'Cuadros comparativos sin adjudicar', 'Compras (erp.compras.comprar)', 'Adjudicar',
             fn (User $u): array => ! $u->can(ComprasService::PERMISO_COMPRAR) ? [] : DB::table('cuadros_comparativos as c')->join('requerimientos as r', 'r.id', '=', 'c.requerimiento_id')->where('c.estado', 'abierto')->get(['c.*', 'r.codigo as req'])
                 ->map(fn ($c): array => ['id' => "compras.cuadro:{$c->id}", 'que' => "Adjudicar el cuadro {$c->codigo}", 'detalle' => "Compras · requerimiento {$c->req} · abierto ".TipoPendiente::hace($c->created_at), 'url' => '/requerimientos', 'urgencia' => 'semana', 'desde' => $c->created_at])->all(),
