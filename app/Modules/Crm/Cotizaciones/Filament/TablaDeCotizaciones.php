@@ -23,7 +23,6 @@ trait TablaDeCotizaciones
     {
         return $table
             ->query(fn (): Builder => $recortar(Cotizacion::query()->with('estado'))->orderByDesc('numero')->orderByDesc('numero_version'))
-            ->paginated([10, 25, 50])
             ->columns([
                 TextColumn::make('numero')->label('Cotización')->fontFamily('mono')
                     ->formatStateUsing(fn (Cotizacion $record): string => "{$record->numero} v{$record->numero_version}")

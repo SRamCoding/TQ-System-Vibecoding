@@ -20,13 +20,13 @@ use App\Modules\Crm\Oportunidades\OportunidadesServiceProvider;
 use App\Modules\Crm\Oportunidades\Services\FiltrosOportunidades;
 use App\Modules\Crm\Oportunidades\Services\FotoOportunidadService;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Services\EstadoInterfazService;
 use Carbon\CarbonImmutable;
 use Filament\Resources\Pages\Page;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Illuminate\Contracts\Pagination\Paginator;
 use Livewire\Attributes\Url;
 use Livewire\WithPagination;
 
@@ -45,8 +45,6 @@ final class TarjetasOportunidades extends Page
     use MuestraLaFicha;
     use MuestraLasVistas;
     use WithPagination;
-
-    public const int POR_PAGINA = 24;
 
     /** Observación 7.1: a menos de estos días, el plazo de la licitación va en ámbar (en coral solo si venció: observación 18.4). */
     public const int DIAS_URGENTE = 5;
@@ -164,15 +162,20 @@ final class TarjetasOportunidades extends Page
     {
         $portada = app(PortadaOportunidades::class);
         $filtros = $this->filtros();
-        /** @var Paginator<int, Oportunidad> $pagina */
-        $pagina = $portada->ordenarVitrina($portada->filtrarVitrina($filtros)->with(['estado', 'ejecutivo:id,name']), $filtros->orden)->paginate(self::POR_PAGINA);
-        $oportunidades = $pagina->items();
+        // Observación 7.1: las tarjetas por calificar van primero (son la primera etapa). MV-221: cuentan dentro de las 9.
+        $porCalificar = $portada->porCalificar($filtros);
+        usort($porCalificar, fn (array $a, array $b): int => [$a['fecha'] === null ? 1 : 0, $a['fecha']?->getTimestamp() ?? 0, $a['desde']->getTimestamp()] <=> [$b['fecha'] === null ? 1 : 0, $b['fecha']?->getTimestamp() ?? 0, $b['desde']->getTimestamp()]);
+        $consulta = $portada->ordenarVitrina($portada->filtrarVitrina($filtros)->with(['estado', 'ejecutivo:id,name']), $filtros->orden);
+        $leads = count($porCalificar);
+        $total = $leads + (clone $consulta)->toBase()->getCountForPagination();
+        $n = max(1, min((int) $this->getPage(), (int) ceil($total / Paginacion::TARJETAS)));
+        $desde = ($n - 1) * Paginacion::TARJETAS;
+        $porCalificar = array_slice($porCalificar, $desde, Paginacion::TARJETAS);
+        $cabenEnLaPagina = Paginacion::TARJETAS - count($porCalificar);
+        $oportunidades = $cabenEnLaPagina === 0 ? [] : $consulta->skip(max(0, $desde - $leads))->take($cabenEnLaPagina)->get()->all();
         $cuentas = OportunidadResource::cuentas(array_map(fn (Oportunidad $o): int => $o->cuenta_id, $oportunidades));
         $lineas = LineaSolucion::query()->whereKey(array_map(fn (Oportunidad $o): int => $o->linea_solucion_id, $oportunidades))->get(['id', 'codigo', 'nombre'])->keyBy('id');
         $licitaciones = $portada->licitaciones();
-        // Observación 7.1: las tarjetas por calificar van primero (son la primera etapa), solo en la primera página.
-        $porCalificar = $pagina->currentPage() === 1 ? $portada->porCalificar($filtros) : [];
-        usort($porCalificar, fn (array $a, array $b): int => [$a['fecha'] === null ? 1 : 0, $a['fecha']?->getTimestamp() ?? 0, $a['desde']->getTimestamp()] <=> [$b['fecha'] === null ? 1 : 0, $b['fecha']?->getTimestamp() ?? 0, $b['desde']->getTimestamp()]);
 
         // Observación 9.5 (1 y 6): el margen previsto de su cotización y la propuesta sin respuesta.
         $ids = array_map(fn (Oportunidad $o): int => $o->id, $oportunidades);
@@ -181,7 +184,7 @@ final class TarjetasOportunidades extends Page
         $atencion = $portada->atencionDe($ids);
 
         return [
-            'pagina' => $pagina,
+            'pie' => Paginacion::pie($n, $total, Paginacion::TARJETAS, 'oportunidades'),
             'porCalificar' => array_map(fn (array $t): array => [...$t, 'plazo' => self::plazo($t['hito']), 'montoTexto' => $t['monto'] === null ? null : 'S/ '.number_format((float) $t['monto'], 2)], $porCalificar),
             'puedeLeads' => LeadResource::puede(LeadsService::PERMISO_GESTIONAR),
             'puedeLicitaciones' => LicitacionResource::puede(LicitacionesService::PERMISO_GESTIONAR),

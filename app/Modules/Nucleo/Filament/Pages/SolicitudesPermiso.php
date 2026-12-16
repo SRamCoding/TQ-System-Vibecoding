@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Pages;
 
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Services\SolicitudesPermisoService;
 use BackedEnum;
@@ -21,6 +22,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -60,12 +62,11 @@ final class SolicitudesPermiso extends Page implements HasTable
         $s = app(SolicitudesPermisoService::class);
 
         return $table
-            ->records(fn (?array $filters): array => DB::table('solicitudes_permiso as s')->join('users as u', 'u.id', '=', 's.user_id')
+            ->records(fn (?array $filters, int $page): LengthAwarePaginator => Paginacion::filas(DB::table('solicitudes_permiso as s')->join('users as u', 'u.id', '=', 's.user_id')
                 ->when(! self::administra(), fn ($q) => $q->where('s.user_id', auth()->id()))
                 ->when(($filters['estado']['value'] ?? 'pendiente') !== 'todas', fn ($q) => $q->where('s.estado', $filters['estado']['value'] ?? 'pendiente'))
                 ->orderByDesc('s.created_at')->get(['s.*', 'u.name'])->map(fn (object $r): array => ['__key' => (string) $r->id, ...(array) $r, 'permiso_nombre' => $s->nombre($r->permiso),
-                    'rol' => $r->rol_id === null ? null : DB::table('roles')->where('id', $r->rol_id)->value('name')])->all())
-            ->paginated(false)
+                    'rol' => $r->rol_id === null ? null : DB::table('roles')->where('id', $r->rol_id)->value('name')])->all(), $page))
             ->columns([
                 TextColumn::make('name')->label('Quién')->weight('bold')->description(fn (array $record): string => CarbonImmutable::parse($record['created_at'])->format('d/m/Y H:i')),
                 TextColumn::make('permiso_nombre')->label('Permiso')->description(fn (array $record): string => "para «{$record['accion']}» · {$record['permiso']}")->wrap(),

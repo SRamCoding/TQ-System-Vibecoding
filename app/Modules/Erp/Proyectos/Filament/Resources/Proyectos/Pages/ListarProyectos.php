@@ -16,6 +16,7 @@ use App\Modules\Erp\Proyectos\Services\ResumenProyecto;
 use App\Modules\Erp\Proyectos\Tablero\TarjetaPlazo;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
+use App\Modules\Nucleo\Filament\Paginacion;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Notifications\Notification;
@@ -41,8 +42,6 @@ final class ListarProyectos extends Page
     protected static ?string $title = 'Proyectos';
 
     protected string $view = 'proyectos::portada.index';
-
-    public const int POR_PAGINA = 24;
 
     #[Url(as: 'q', except: '')]
     public string $buscar = '';
@@ -125,7 +124,7 @@ final class ListarProyectos extends Page
         $filtros = $this->filtros();
         $saludes = $portada->saludes($usuario);
         /** @var Paginator<int, Proyecto> $pagina */
-        $pagina = $portada->ordenar($portada->filtrar($filtros, $usuario, saludes: $saludes)->with(['estado', 'jefe:id,name']), $filtros->orden)->paginate(self::POR_PAGINA);
+        $pagina = $portada->ordenar($portada->filtrar($filtros, $usuario, saludes: $saludes)->with(['estado', 'jefe:id,name']), $filtros->orden)->paginate(Paginacion::TARJETAS);
         $ids = array_map(fn (Proyecto $p): int => $p->id, $pagina->items());
         // MV-174: los avisos de cada tarjeta, en cintas sobre su portada (reemplaza la pastilla «● Costo»).
         $avisos = $portada->avisosDe($ids, $saludes, $usuario);

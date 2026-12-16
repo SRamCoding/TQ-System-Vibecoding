@@ -7,8 +7,8 @@
 --}}
 @php
     $n = $this->necesidades();
-    // MV-191: seis tarjetas por página (tres filas de dos: son altas), con el pie común.
-    ['items' => $n['tarjetas'], 'pie' => $pie] = $this->paginarTarjetas($n['tarjetas'], 6, 'necesidades');
+    // MV-191 y MV-221: las páginas y el pie comunes.
+    ['items' => $n['tarjetas'], 'pie' => $pie] = $this->paginarTarjetas($n['tarjetas'], 'necesidades');
     $puede = auth()->user()?->can(\App\Modules\Erp\Personal\Services\PersonasService::PERMISO_PLANILLA) ?? false;
     $insignia = ['sin_vacante' => 'Sin pedido', 'buscando' => 'Buscando', 'probable' => 'Probable', 'cubierta' => 'Cubierta'];
 @endphp

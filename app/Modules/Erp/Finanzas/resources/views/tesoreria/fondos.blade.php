@@ -21,7 +21,7 @@
             @include('nucleo::filament.arranque.botones')
         </div>
         <div class="tq-fz-rejilla">
-            @forelse ($fondos as $f)
+            @forelse ($lista['items'] as $f)
                 <article class="tq-fz-tarjeta" data-tono="{{ $f['tono'] }}" role="button" tabindex="0" wire:key="fo-{{ $f['id'] }}"
                     x-on:click="$wire.mountAction('verFondo', { fondo: {{ $f['id'] }} })" x-on:keydown.enter.prevent="$wire.mountAction('verFondo', { fondo: {{ $f['id'] }} })">
                     <div class="tq-fz-fila"><span class="tq-fz-titulo">{{ $f['responsable'] }}</span><span class="tq-fz-insignia">{{ $estados[$f['estado']] }}</span></div>
@@ -37,5 +37,6 @@
                 <div class="tq-fz-vacio">No hay fondos{{ $this->filtro === 'todos' ? '' : ' con ese estado' }}.</div>
             @endforelse
         </div>
+        @include('nucleo::filament.paginacion-tarjetas', ['pie' => $lista['pie']])
     </div>
 </x-filament-panels::page>

@@ -19,7 +19,7 @@ queda para Preventa como histórico; y la carta fianza, cuando el banco la liber
 - **MV-191** (cruza módulos) · Lo aprendido: arriba el buscador y «Anotar una lección» (azul de la franja) en una línea;
   el origen como control segmentado de todo el ancho con su cantidad (el filtro que manda); debajo, discretas, solo las
   causas de ese origen (con «Todo el ciclo», en filas por tipo: Obra, Comercial, Compras, Postventa); la cuenta en una
-  línea gris; tarjetas de la más usada a la menos usada, ocho por página con el pie común de toda lista de tarjetas.
+  línea gris; tarjetas de la más usada a la menos usada, nueve por página con el pie común de toda lista de tarjetas.
 - **MV-163** (cruza módulos) · Lo aprendido cubre todo el ciclo: cada lección tiene un origen (Proyecto, Oportunidad ganada o perdida, Licitación perdida, Compras y proveedores, Postventa); nace en esos momentos con un paso opcional «¿Qué aprendimos?» y desde la ficha de cada uno con «Anotar lo aprendido»; causas por origen en el catálogo (Listas) con «Otro»; el aviso «Lo aprendido en N casos parecidos» sale también en oportunidades, licitaciones, órdenes de compra y tickets (la IA sugiere, la persona decide); chips por origen en la pantalla. Amplía MV-144.
 - **MV-144** (cruza módulos) · Lo aprendido son lecciones con título, causa de un catálogo, qué hacer, proyecto, tipo de
   negocio y entidad; pantalla con buscador, chips por causa y tarjetas; y un aviso «Lo aprendido en N obras parecidas»
@@ -210,4 +210,4 @@ y `Condiciones/ProyectoSinPendientes.php` en la transición «cerrar»; datos en
 
 - **v4** (observaciones-21, punto 14, MV-191): Lo aprendido con el buscador y «Anotar una lección» en una línea, el
   origen como control segmentado, las causas debajo según el origen (por tipo en «Todo el ciclo»), la línea de cuenta,
-  tarjetas con su pie separado y ocho por página con el pie común.
+  tarjetas con su pie separado y nueve por página con el pie común.

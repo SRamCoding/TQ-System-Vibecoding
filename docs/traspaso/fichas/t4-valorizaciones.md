@@ -46,7 +46,7 @@ pasa a ejecutado en las partidas del alcance.
     nombre al pasar el puntero), Contrato, Subcontratista y Año (el de la firma). A la derecha, arriba de las hojas, el
     buscador (subcontratista, objeto, código, contrato o proyecto) y el orden (Urgencia por defecto, Monto, Código,
     Subcontratista). «N de M subcontratos» debajo. Reemplazan a los chips y al selector de proyecto.
-  - **La hoja engrapada** (una por subcontrato, por urgencia; 6 por página con el pie común de MV-191): la hoja de
+  - **La hoja engrapada** (una por subcontrato, por urgencia; 9 por página con el pie común de MV-191): la hoja de
     Núcleo (la del contrato) con tres esquinas dobladas (arriba a la derecha y las dos de abajo). Arriba, un gancho y la
     etiqueta turquesa oscura «Depende de **CONTR-2026-0001** ›», que abre la hoja de ese contrato. Membrete con el código
     en letra de documento y el estado en su color (En ejecución verde, Terminado gris, Anulado coral); las **cintas**

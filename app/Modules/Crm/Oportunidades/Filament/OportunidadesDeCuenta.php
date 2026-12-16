@@ -42,7 +42,6 @@ final class OportunidadesDeCuenta extends ComponentePestanaCuenta implements Has
             ->query(fn (): Builder => Oportunidad::query()->with(['estado', 'moneda', 'ejecutivo:id,name'])
                 ->where('cuenta_id', $this->cuentaId)
                 ->orderByRaw('fecha_cierre_real IS NOT NULL')->orderBy('fecha_cierre_estimada')->orderByDesc('id'))
-            ->paginated([10, 25, 50])
             ->columns([
                 TextColumn::make('numero')->label('Oportunidad')->fontFamily('mono')->wrap()
                     ->description(fn (Oportunidad $record): string => $record->nombre),

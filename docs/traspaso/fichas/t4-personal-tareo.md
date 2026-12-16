@@ -56,7 +56,7 @@ horas pasan a comprometido y ejecutado de cada partida a la vez: el costo del pr
     Con «Todos los proyectos», la cabecera resume la semana de todos los visibles («6 proyectos en ejecución y por
     empezar»). Se queda arriba en las dos vistas.
   - **Vista Personas**: tarjetas de las personas del proyecto (asignadas en alguna de las cuatro semanas), en dos
-    columnas, 8 por página (MV-191). Foto o avatar, nombre, «categoría · vínculo», habilitación (verde «Habilitado hasta
+    columnas, 9 por página (MV-191). Foto o avatar, nombre, «categoría · vínculo», habilitación (verde «Habilitado hasta
     dd/mm/aaaa»; ámbar si vence en 30 días; coral «Habilitación incompleta · falta … / vencida el …»); a la derecha, en
     grande, el **% que dedica a este proyecto la semana elegida** («aquí esta semana»; con Todos, su total «asignado
     esta semana»); sus cuatro semanas en barritas con su total en todos los proyectos (coral si pasa de 100 %); al pie,

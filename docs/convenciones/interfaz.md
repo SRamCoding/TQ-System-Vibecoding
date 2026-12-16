@@ -172,10 +172,11 @@ deslizante; la ficha es una hoja grande del mismo estilo. Piezas: `nucleo::filam
 
 MV-191. Toda lista de tarjetas del sistema se pagina igual, nunca crece sin fin: **un solo componente** (en Núcleo, el
 trait `PaginaDeTarjetas` y el pie `nucleo::filament.paginacion-tarjetas`) y **un solo pie**: a la izquierda «Mostrando
-1–8 de 14 lecciones» y a la derecha «‹ Anterior · 1 · 2 · Siguiente ›», la página actual rellena en el azul de la franja
+1–9 de 14 lecciones» y a la derecha «‹ Anterior · 1 · 2 · Siguiente ›», la página actual rellena en el azul de la franja
 y Anterior y Siguiente apagados en la primera y la última. La página va en la dirección (`?pagina=`); cambiar un
-filtro, un chip o la búsqueda vuelve a la página 1. El tamaño de página llena la pantalla sin pasar de unas cuatro
-filas (en dos columnas, 8; si las tarjetas son altas, 6; en una columna de frases, 4). Con una sola página, el pie
+filtro, un chip o la búsqueda vuelve a la página 1. **El largo es fijo (MV-221): 9 tarjetas o 20 filas**, en dos o en
+tres columnas; vive en `Paginacion` (Núcleo) y ninguna pantalla pone su número: `paginarTarjetas` para tarjetas,
+`paginarFilas` para filas, y las tablas de Filament ya salen con 20 y el mismo pie. Con una sola página, el pie
 solo dice «Mostrando…».
 
 ## Gesto de dos dedos entre submódulos (MVP, observación 22.6)

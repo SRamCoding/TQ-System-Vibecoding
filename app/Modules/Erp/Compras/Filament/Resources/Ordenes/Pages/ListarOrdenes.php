@@ -75,7 +75,7 @@ final class ListarOrdenes extends ListRecords
         $filas = $s->ordenes();
         $f = ['proyecto' => $this->proyecto, 'estados' => array_values($this->estados), 'proveedor' => $this->proveedor === '' ? null : (int) $this->proveedor, 'avisos' => array_values($this->avisos), 'anio' => null];
         $lista = $s->filtrarOrdenes($filas, $f, $this->buscar);
-        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($lista, 20, 'órdenes');
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarFilas($lista, 'órdenes');
         $total = array_reduce($lista, fn (string $t, array $r): string => bcadd($t, $r['total'], 2), '0.00');
 
         return ['filas' => $pagina, 'pie' => $pie, 'op' => $s->opcionesOrdenes($filas, $f, $this->buscar), 'cuantas' => count($lista), 'total' => $total,

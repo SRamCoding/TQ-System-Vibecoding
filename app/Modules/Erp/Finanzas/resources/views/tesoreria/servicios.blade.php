@@ -11,7 +11,7 @@
             @include('nucleo::filament.arranque.botones')
         </div>
         <div class="tq-fz-rejilla">
-            @forelse ($servicios as $sv)
+            @forelse ($lista['items'] as $sv)
                 <article class="tq-fz-tarjeta" data-tono="{{ $sv['tono'] }}" wire:key="sv-{{ $sv['id'] }}">
                     <div class="tq-fz-fila">
                         <span class="tq-fz-titulo">{{ $sv['descripcion'] }}</span>
@@ -31,5 +31,6 @@
                 <div class="tq-fz-vacio">No hay servicios{{ $this->filtro === 'todos' ? '' : ' con ese filtro' }}.</div>
             @endforelse
         </div>
+        @include('nucleo::filament.paginacion-tarjetas', ['pie' => $lista['pie']])
     </div>
 </x-filament-panels::page>

@@ -8,6 +8,7 @@ use App\Modules\Nucleo\Aprobaciones\DatoParaAprobar;
 use App\Modules\Nucleo\Aprobaciones\PendienteDeFirma;
 use App\Modules\Nucleo\Aprobaciones\RegistroResumenesAprobacion;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Services\AprobacionesService;
 use App\Modules\Nucleo\Services\MotivosService;
@@ -24,6 +25,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -66,8 +68,7 @@ final class MisAprobaciones extends Page implements HasTable
         };
 
         return $table
-            ->records(fn (): array => $this->filas())
-            ->paginated(false)
+            ->records(fn (int $page): LengthAwarePaginator => Paginacion::filas($this->filas(), $page))
             ->columns([
                 TextColumn::make('documento')->label('Documento')->weight('bold')
                     ->description(fn (array $record): string => "Firma: {$record['paso']}")->wrap(),

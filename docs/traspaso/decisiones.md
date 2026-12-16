@@ -3062,3 +3062,15 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.4: un solo techo en todas las portadas y listas, sin textos bajo el título
   (MV-219 y MV-220)»
+
+### MV-221 · 2026-12-16 · Página fija en todo el sistema: 9 tarjetas o 20 filas
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 2) «en oportunidades, la lista hacia abajo de las tarjetas de las
+  oportunidades es muy larga, acórtala; hay que tener un largo predeterminado para todos».
+- **Decisión:** Toda lista de tarjetas muestra 9 por página y toda lista en filas, 20, con el mismo pie. El número
+  vive en un solo lugar y ninguna pantalla pone el suyo. En Oportunidades, las tarjetas «Por calificar» cuentan
+  dentro de las 9. Cambia el tamaño de página de MV-191; el resto de MV-191 sigue.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.2: página fija en todo el sistema, 9 tarjetas o 20 filas (MV-221)»

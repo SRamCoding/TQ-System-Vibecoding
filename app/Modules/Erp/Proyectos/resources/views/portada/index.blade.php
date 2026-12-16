@@ -118,8 +118,6 @@
                 @include('nucleo::filament.arranque.botones')
             </div>
 
-            <p class="tq-pp-cli" style="margin-bottom: 0.75rem">{{ $pagina->total() }} de {{ $total }} proyectos</p>
-
             @if ($tarjetas === [])
                 <x-filament::empty-state heading="Ningún proyecto cumple los filtros" icon="tq-proyecto-cohete" />
             @else
@@ -152,7 +150,7 @@
                     @endforeach
                 </div>
                 <div style="margin-top: 1rem">
-                    <x-filament::pagination :paginator="$pagina" />
+                    @include('nucleo::filament.paginacion-tarjetas', ['pie' => \App\Modules\Nucleo\Filament\Paginacion::pieDe($pagina, 'proyectos'), 'metodo' => 'gotoPage'])
                 </div>
             @endif
         </section>

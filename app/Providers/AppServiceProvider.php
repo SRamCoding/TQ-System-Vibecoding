@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Modules\Nucleo\Filament\Paginacion;
+use Filament\Tables\Table;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,5 +30,8 @@ class AppServiceProvider extends ServiceProvider
         DevCommands::register('PHP_CLI_SERVER_WORKERS=4 '.PHP_BINARY.' artisan serve --port=8001 --no-reload', 'server');
         DevCommands::artisan('schedule:work', 'scheduler');
         DevCommands::except('vite');
+
+        // MV-221: toda tabla lleva 20 filas por página, sin selector de cantidad.
+        Table::configureUsing(fn (Table $table): Table => $table->paginationPageOptions([Paginacion::FILAS])->defaultPaginationPageOption(Paginacion::FILAS));
     }
 }

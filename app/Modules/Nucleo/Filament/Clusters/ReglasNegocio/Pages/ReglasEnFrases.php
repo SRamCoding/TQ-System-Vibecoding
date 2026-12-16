@@ -120,7 +120,7 @@ final class ReglasEnFrases extends Page
             return true;
         }));
         $cuentas = array_count_values(array_column($buscadas, 'tema'));
-        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas(array_filter($buscadas, fn (array $x): bool => $this->tema === '' || $x['tema'] === $this->tema), 4, 'reglas');
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas(array_filter($buscadas, fn (array $x): bool => $this->tema === '' || $x['tema'] === $this->tema), 'reglas');
 
         return ['reglas' => $pagina, 'pie' => $pie, 'cuentas' => $cuentas, 'temas' => RegistroReglas::TEMAS, 'total' => count($buscadas), 'puede' => self::puedeCambiar(),
             // MV-192: «Ver como tabla», solo con el permiso de las tablas técnicas.

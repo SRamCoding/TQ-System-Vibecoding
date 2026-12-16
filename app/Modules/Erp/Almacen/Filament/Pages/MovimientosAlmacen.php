@@ -123,7 +123,7 @@ final class MovimientosAlmacen extends Page
         $sinAlmacen = $this->filtrar($todos, 'almacenes');
         $proyectos = DB::table('proyectos')->whereIn('id', array_merge([0], ...array_column($todos, 'proyectos')))->orderByDesc('codigo')->selectRaw("id, codigo || ' · ' || nombre AS t")->pluck('t', 'id')->all();
 
-        return ['dias' => $this->paginarSecciones(collect($lista)->groupBy('fecha')->map(fn ($l, string $f): array => ['titulo' => self::dia($f), 'tarjetas' => $l->all()])->values()->all(), 30, 'movimientos'),
+        return ['dias' => $this->paginarSecciones(collect($lista)->groupBy('fecha')->map(fn ($l, string $f): array => ['titulo' => self::dia($f), 'tarjetas' => $l->all()])->values()->all(), 'movimientos', enFilas: true),
             // La franja es del periodo: el filtro de tipo no la mueve (si no, tres de sus cuatro cifras quedarían en cero).
             'franja' => $s->franja($this->filtrar($todos, 'tipo')), 'cuantos' => count($lista), 'tipos' => $tipos, 'proyectos' => $proyectos,
             'almacenes' => collect(app(AlmacenService::class)->almacenes())->mapWithKeys(fn (array $a): array => [$a['id'] => ['etiqueta' => $a['nombre'], 'cantidad' => count(array_filter($sinAlmacen, fn (array $m): bool => in_array($a['id'], $m['almacenes'], true)))]])->all(),

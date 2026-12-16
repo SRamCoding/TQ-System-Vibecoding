@@ -47,8 +47,6 @@ final class ListarCatalogo extends Page
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página (cuatro filas de dos).
     use TieneDeDondeSale;
 
-    private const POR_PAGINA = 8;
-
     protected static string $resource = CatalogoResource::class;
 
     protected string $view = 'catalogo::portada';
@@ -109,7 +107,7 @@ final class ListarCatalogo extends Page
             'desactivadas' => array_values(array_filter($familias, fn (array $f): bool => ! $f['es_activa'])),
             default => $vivas,
         };
-        ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($busqueda['familias'] ?? $lista, self::POR_PAGINA, 'familias');
+        ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($busqueda['familias'] ?? $lista, 'familias');
 
         return ['cifras' => $t->cifras($items), 'cuentas' => $cuentas, 'tarjetas' => $tarjetas, 'pie' => $pie, 'busqueda' => $busqueda,
             'gestiona' => CatalogoResource::puede(PreciosCatalogoService::PERMISO_GESTIONAR),

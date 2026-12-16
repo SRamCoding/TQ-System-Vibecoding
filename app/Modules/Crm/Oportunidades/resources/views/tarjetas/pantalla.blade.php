@@ -241,9 +241,7 @@
                     </a>
                 @endforeach
             </div>
-            @if ($tarjetas !== [])
-                <div style="margin-top: 1rem"><x-filament::pagination :paginator="$pagina" /></div>
-            @endif
+            <div style="margin-top: 1rem">@include('nucleo::filament.paginacion-tarjetas', ['pie' => $pie, 'metodo' => 'gotoPage'])</div>
         @endif
     </section>
 </div>

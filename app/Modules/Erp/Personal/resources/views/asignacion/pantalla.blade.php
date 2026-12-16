@@ -11,7 +11,7 @@
     $S = \App\Modules\Erp\Personal\Services\PersonalEnProyectosService::class;
     $soles = fn ($m): string => 'S/ '.number_format((float) $m, 2);
     $tareo = $this->vista === 'tareo';
-    ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($d['tarjetas'], 8, 'personas');
+    ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($d['tarjetas'], 'personas');
     $semanas = $d['semanas'];
     if ($tareo) {
         array_unshift($semanas, $semanas[0]->subWeek());

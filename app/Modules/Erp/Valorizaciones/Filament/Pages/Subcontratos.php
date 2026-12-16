@@ -192,7 +192,7 @@ class Subcontratos extends Page
 
         usort($bandeja, fn (array $a, array $b): int => $b['dias'] <=> $a['dias']);
         $unicos = fn (string $id, string $t): array => collect($todos)->filter(fn (array $e): bool => $e[$id] !== null)->mapWithKeys(fn (array $e): array => [(string) $e[$id] => $e[$t]])->sort()->all();
-        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($tarjetas, 6, 'subcontratos');
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($tarjetas, 'subcontratos');
 
         return [
             'todos' => $todos, 'tarjetas' => $pagina, 'pie' => $pie, 'total' => count($tarjetas), 'cifras' => $servicio->cifras($todos), 'bandeja' => $bandeja,

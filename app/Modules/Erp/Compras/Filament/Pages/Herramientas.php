@@ -166,7 +166,7 @@ final class Herramientas extends Page
             default => fn (array $a, array $b): int => strcoll(mb_strtolower($a['nombre']), mb_strtolower($b['nombre'])),
         });
 
-        ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($lista, 12, 'herramientas');
+        ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($lista, 'herramientas');
 
         return [
             'tarjetas' => $tarjetas, 'pie' => $pie, 'total' => count($lista), 'conFoto' => count(array_filter($lista, fn (array $h): bool => $h['foto'] !== null)),

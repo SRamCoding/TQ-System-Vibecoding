@@ -11,6 +11,8 @@ use App\Modules\Crm\Licitaciones\Services\ConvocatoriasSeaceService;
 use App\Modules\Crm\Licitaciones\Services\FiltroConvocatorias;
 use App\Modules\Crm\Licitaciones\Services\LicitacionesService;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\TarjetasOportunidades;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
 use App\Modules\Nucleo\Services\ParametrosService;
@@ -37,6 +39,8 @@ use RuntimeException;
  */
 final class BandejaConvocatorias extends Page
 {
+    use PaginaDeTarjetas;
+
     protected static ?string $slug = 'convocatorias';
 
     protected static ?string $title = 'Convocatorias del SEACE';
@@ -67,6 +71,14 @@ final class BandejaConvocatorias extends Page
 
     #[Url(as: 'c')]
     public ?int $elegida = null;
+
+    /** MV-221: con las flechas (o al llegar con una elegida) la página es la de la elegida; al pasar de página, la primera. */
+    private bool $seguirElegida = false;
+
+    public function mount(): void
+    {
+        $this->seguirElegida = $this->elegida !== null;
+    }
 
     /** La configuración de la búsqueda que se edita en el panel «Búsqueda». */
     public array $lineas = [];
@@ -134,6 +146,7 @@ final class BandejaConvocatorias extends Page
     /** Flechas ↑ ↓: pasar a la anterior o la siguiente de la lista. */
     public function mover(int $paso, array $ids): void
     {
+        $this->seguirElegida = true;
         $i = array_search($this->elegida, $ids, true);
         $siguiente = $ids[$i === false ? 0 : max(0, min(count($ids) - 1, $i + $paso))] ?? null;
 
@@ -145,11 +158,13 @@ final class BandejaConvocatorias extends Page
     public function ponerVer(?string $ver): void
     {
         $this->ver = $this->ver === $ver ? null : $ver;
+        $this->volverAPagina1();
     }
 
     public function ponerLinea(?int $linea): void
     {
         $this->linea = $linea;
+        $this->volverAPagina1();
     }
 
     public function quitarEtiqueta(string $etiqueta): void
@@ -377,9 +392,17 @@ final class BandejaConvocatorias extends Page
         $lista = $bandeja->lista(['buscar' => $this->buscar, 'todo' => $this->todo, 'linea' => $this->linea, 'ver' => array_key_exists((string) $this->ver, BandejaSeace::VER) ? $this->ver : null,
             'orden' => array_key_exists($this->orden, BandejaSeace::ORDENES) ? $this->orden : 'urgencia', 'region' => $this->region ?: null, 'entidad' => $this->entidad ?: null], $usuario);
         $ids = array_column($lista['filas'], 'id');
+        $lugar = $this->seguirElegida ? array_search($this->elegida, $ids, true) : false;
 
-        if ($this->elegida === null || ! in_array($this->elegida, $ids, true)) {
-            $this->elegida = $ids[0] ?? null;
+        if ($lugar !== false) {
+            $this->pagina = intdiv((int) $lugar, Paginacion::FILAS) + 1;
+        }
+
+        ['items' => $enPagina, 'pie' => $pie] = $this->paginarFilas($lista['filas'], 'convocatorias');
+        $visibles = array_column($enPagina, 'id');
+
+        if ($this->elegida === null || ! in_array($this->elegida, $visibles, true)) {
+            $this->elegida = $visibles[0] ?? null;
         }
 
         if ($this->elegida !== null) {
@@ -390,6 +413,8 @@ final class BandejaConvocatorias extends Page
 
         return [
             ...$lista,
+            'filas' => $enPagina,
+            'pie' => $pie,
             'ids' => $ids,
             'detalle' => $detalle ?? null,
             'lectura' => app(ConvocatoriasSeaceService::class)->estadoLectura(),

@@ -106,7 +106,7 @@ final class ListarRequerimientos extends ListRecords
         $f = ['proyecto' => $this->proyecto, 'estados' => array_values($this->estados), 'avance' => array_values($this->avance), 'proveedor' => $this->proveedor === '' ? null : (int) $this->proveedor,
             'avisos' => array_values($this->avisos), 'anio' => null];
         $lista = $s->filtrarRequerimientos($todos, $f, $this->buscar);
-        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($lista, 6, 'requerimientos');
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($lista, 'requerimientos');
         $op = $s->opcionesRequerimientos($todos, $f, $this->buscar);
         // MV-213: el proyecto con materiales por pedir también sale en el filtro, aunque todavía no tenga requerimientos.
         $op['proyectos'] = $this->conSugerencias($op['proyectos']);

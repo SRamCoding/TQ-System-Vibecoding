@@ -144,7 +144,7 @@ final class PortadaAlmacen extends Page
         $almacenes = $s->almacenes();
         $actual = collect($almacenes)->firstWhere('id', (int) $this->almacen);
 
-        return ['cifras' => $p['cifras'], 'pagina' => $this->paginarTarjetas($lista, 20, 'ítems'), 'cuantos' => count($lista), 'almacenes' => $almacenes, 'actual' => $actual,
+        return ['cifras' => $p['cifras'], 'pagina' => $this->paginarFilas($lista, 'ítems'), 'cuantos' => count($lista), 'almacenes' => $almacenes, 'actual' => $actual,
             'avisos' => array_combine(array_keys(self::AVISOS), $avisos), 'lineas' => $lineas,
             'tipos' => ['serie' => ['etiqueta' => 'Con serie', 'cantidad' => count(array_filter($con('tipos'), fn (array $i): bool => $i['conSerie']))], 'kit' => ['etiqueta' => 'Kits', 'cantidad' => count(array_filter($con('tipos'), fn (array $i): bool => $i['esKit']))]],
             'conFiltros' => $this->aviso !== '' || $this->lineas !== [] || $this->tipos !== [] || $this->buscar !== ''];

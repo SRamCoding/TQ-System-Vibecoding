@@ -259,7 +259,7 @@ final class ListarCampanias extends Page
                 return [
                     'periodo' => $periodo,
                     'retorno' => $retorno,
-                    'pagina' => $retorno === null ? null : $this->paginarTarjetas($filtros['tarjetas'], 9, 'campañas'),
+                    'pagina' => $retorno === null ? null : $this->paginarTarjetas($filtros['tarjetas'], 'campañas'),
                     'filtros' => $filtros,
                     'grupos' => $grupos,
                     'canales' => $canales === null ? null : $s->canales($canales, array_key_exists($this->ordenCanales, CampaniasService::ORDENES_CANALES) ? $this->ordenCanales : 'leads'),

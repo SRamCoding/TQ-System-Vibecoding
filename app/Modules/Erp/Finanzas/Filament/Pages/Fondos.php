@@ -13,6 +13,7 @@ use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
 use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -37,6 +38,7 @@ use Livewire\Attributes\Url;
 final class Fondos extends Base
 {
     use FilaDeArranque;
+    use PaginaDeTarjetas;
     use TieneDeDondeSale;
 
     protected static ?string $slug = 'fondos';
@@ -70,6 +72,7 @@ final class Fondos extends Base
     public function filtrar(string $filtro): void
     {
         $this->filtro = $this->filtro === $filtro ? 'todos' : $filtro;
+        $this->volverAPagina1();
     }
 
     /** @return array<string, mixed> */
@@ -78,7 +81,7 @@ final class Fondos extends Base
         $fondos = app(TesoreriaService::class)->fondos();
 
         return [
-            'fondos' => array_values(array_filter($fondos, fn (array $f): bool => $this->filtro === 'todos' || $f['estado'] === $this->filtro)),
+            'lista' => $this->paginarTarjetas(array_filter($fondos, fn (array $f): bool => $this->filtro === 'todos' || $f['estado'] === $this->filtro), 'fondos'),
             'cuentas' => ['todos' => count($fondos)] + array_map(fn (string $e): int => count(array_filter($fondos, fn (array $f): bool => $f['estado'] === $e)), ['abierto' => 'abierto', 'por_rendir' => 'por_rendir', 'rendido' => 'rendido']),
             'cifras' => app(TesoreriaService::class)->cifrasFondos($fondos),
             'puede' => self::puede(FinanzasService::PERMISO_PAGAR),

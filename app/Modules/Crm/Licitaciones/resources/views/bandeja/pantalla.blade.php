@@ -177,7 +177,7 @@
         {{-- La lista compacta. --}}
         <div class="tq-band-lista">
             <div class="tq-band-lista-cab">
-                {{ count($filas) }} {{ count($filas) === 1 ? 'convocatoria' : 'convocatorias' }}
+                {{ $pie['total'] }} {{ $pie['total'] === 1 ? 'convocatoria' : 'convocatorias' }}
                 {{-- Observación 8.9: Región y Entidad, con buscador y la cantidad de cada opción. --}}
                 @foreach (['region' => ['Región', collect($regiones)->mapWithKeys(fn ($n, $k) => [$k => ['nombre' => \App\Modules\Crm\Licitaciones\Services\FiltroConvocatorias::nombreRegion($k ?: null), 'n' => $n]])->all()], 'entidad' => ['Entidad', $entidades]] as $campo => [$titulo, $opciones])
                     <span class="tq-band-rapido" x-data="{ abierto: false, q: '' }" x-on:click.outside="abierto = false" @if ($loop->first) style="margin-left: auto" @endif>
@@ -229,6 +229,7 @@
                     @endif
                 @endforelse
             </div>
+            <div style="padding: 8px 14px">@include('nucleo::filament.paginacion-tarjetas', ['pie' => $pie])</div>
         </div>
 
         {{-- El detalle de la elegida. --}}

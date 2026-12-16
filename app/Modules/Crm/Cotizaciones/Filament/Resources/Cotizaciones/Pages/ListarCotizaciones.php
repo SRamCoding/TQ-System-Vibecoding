@@ -37,8 +37,6 @@ final class ListarCotizaciones extends Page
     use FilaDeArranque;
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
 
-    private const POR_PAGINA = 8;
-
     protected static string $resource = CotizacionResource::class;
 
     protected static ?string $title = 'Cotizaciones';
@@ -173,7 +171,7 @@ final class ListarCotizaciones extends Page
         $paginadas = $this->paginarSecciones(array_map(fn (array $s): array => [
             'titulo' => $s['titulo'],
             'tarjetas' => array_map(PortadaCotizaciones::tarjeta(...), $s['fichas']),
-        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), self::POR_PAGINA, 'cotizaciones');
+        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), 'cotizaciones');
 
         return [
             'portada' => [

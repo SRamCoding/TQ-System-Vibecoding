@@ -69,8 +69,6 @@ final class TablaDeLaFaja extends Component implements HasActions, HasSchemas, H
             ->records(fn (?string $search, ?string $sortColumn, ?string $sortDirection, int|string $page, int|string $recordsPerPage): LengthAwarePaginator => $this->pagina($lugar, $search, $sortColumn, $sortDirection, (int) $page, (int) $recordsPerPage))
             ->searchable()
             ->searchPlaceholder('Buscar por número o nombre')
-            ->paginated([10, 25, 50])
-            ->defaultPaginationPageOption(10)
             ->columns([...self::columnasComunes(), ...($lugar->esSala() ? self::columnasDeSala($lugar) : self::columnasDeZona())])
             ->recordAction('abrirFila')
             ->emptyStateHeading($lugar->esSala() ? "Sin {$lugar->etiqueta()} en el período" : "Sin oportunidades en {$lugar->etiqueta()}")

@@ -36,9 +36,6 @@ final class LoAprendido extends Page
 {
     use PaginaDeTarjetas;
 
-    /** MV-191: ocho tarjetas por página (cuatro filas de dos). */
-    private const int POR_PAGINA = 8;
-
     protected static ?string $slug = 'lo-aprendido';
 
     protected static ?string $title = 'Lo aprendido';
@@ -145,7 +142,7 @@ final class LoAprendido extends Page
                 $causaNombre = $c['clave'] === $this->causa ? $c['nombre'] : $causaNombre;
             }
         }
-        ['items' => $lecciones, 'pie' => $pie] = $this->paginarTarjetas($s->lista($this->buscar, $causa, $origenes), self::POR_PAGINA, 'lecciones');
+        ['items' => $lecciones, 'pie' => $pie] = $this->paginarTarjetas($s->lista($this->buscar, $causa, $origenes), 'lecciones');
 
         return ['lecciones' => $lecciones, 'pie' => $pie, 'filas' => $filas, 'causaNombre' => $causaNombre,
             'origenes' => LeccionesService::ORIGENES, 'porOrigen' => $porOrigen];

@@ -50,8 +50,6 @@ abstract class TablaHistorial extends Component implements HasActions, HasSchema
     {
         return $table
             ->records(fn (int $page, int $recordsPerPage): LengthAwarePaginator => $this->pagina($page, $recordsPerPage))
-            ->paginated([25, 50, 100])
-            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('cuando')->label('Cuándo')->wrap(false),
                 TextColumn::make('quien')->label('Quién'),

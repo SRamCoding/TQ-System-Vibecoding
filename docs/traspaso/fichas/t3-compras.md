@@ -132,7 +132,7 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   de color y cantidad; por defecto borrador, por aprobar y aprobado), Avance («Con productos sin ordenar», «Completo»),
   Proveedor (lista) y Avisos («Entrega vencida», «Orden con versión por aprobar»); «Limpiar filtros». Al centro el
   buscador (requerimiento, producto u orden), el título del proyecto elegido con «N requerimientos · N productos sin
-  ordenar del todo» y una **carpeta** por requerimiento (6 por página): código · para qué (abre la ficha), estado,
+  ordenar del todo» y una **carpeta** por requerimiento (9 por página): código · para qué (abre la ficha), estado,
   proyecto · pidió · se necesita el; a la derecha «Ordenado N %» y «Recibido N %»; la franja «Sus órdenes» con un chip
   por orden (número, versión, proveedor, estado o «versión 2 por aprobar» en ámbar; abre la orden) y la tabla por
   producto **sumando todas sus órdenes**: pedido (con unidad), ordenado, recibido, falta y barra (ordenado claro,

@@ -96,7 +96,7 @@ final class AcuerdosPrecio extends Page
         $todas = $s->tarjetas();
         $f = $s->filtrar($todas, ['estado' => $this->estado, 'proveedores' => $this->proveedores, 'lineas' => $this->lineas, 'avisos' => $this->avisos, 'buscar' => $this->buscar, 'orden' => $this->orden]);
 
-        return [...$f, 'resumen' => $s->resumen($todas), 'pagina' => $this->paginarTarjetas($f['tarjetas'], 9, 'acuerdos'), 'hay' => $todas !== [],
+        return [...$f, 'resumen' => $s->resumen($todas), 'pagina' => $this->paginarTarjetas($f['tarjetas'], 'acuerdos'), 'hay' => $todas !== [],
             'conFiltros' => $this->estado !== '' || $this->proveedores !== [] || $this->lineas !== [] || $this->avisos !== [] || $this->buscar !== '', 'puede' => Compras::puede(PreciosService::PERMISO_ACUERDOS)];
     }
 

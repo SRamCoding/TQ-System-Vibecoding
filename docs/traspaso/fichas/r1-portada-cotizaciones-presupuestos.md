@@ -16,7 +16,7 @@ vigente) y, al presionar una, un panel lateral con sus versiones, su vínculo y 
 ## Decisiones de Sebastián
 
 - **MV-191** (cruza módulos) · Las portadas de Cotizaciones y Presupuestos se paginan con el pie común de las listas de
-  tarjetas: 8 por página (`?pagina=`); las secciones (al agrupar) cuentan todas sus tarjetas aunque la página muestre
+  tarjetas: 9 por página (`?pagina=`); las secciones (al agrupar) cuentan todas sus tarjetas aunque la página muestre
   solo las suyas; quitar filtros vuelve a la página 1.
 - **MV-177** (ficha) · Cotizaciones y Presupuestos con filtros a la izquierda y tarjetas, como Proyectos: los filtros, la línea de búsqueda, agrupar y ordenar, las tarjetas con su versión vigente y el panel lateral con la línea de tiempo de versiones, el vínculo y los botones; se quitan el árbol de carpetas y las pestañas por estado; `?carpeta=`, `?aviso=` y `?panel=insumos` siguen funcionando.
 

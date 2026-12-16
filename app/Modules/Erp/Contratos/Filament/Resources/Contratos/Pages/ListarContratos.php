@@ -33,8 +33,6 @@ class ListarContratos extends Page
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página (cuatro filas de dos), con el pie común (`?pagina=`).
     use TieneDeDondeSale;
 
-    private const POR_PAGINA = 8;
-
     protected static string $resource = ContratoResource::class;
 
     protected string $view = 'contratos::listado';
@@ -137,7 +135,7 @@ class ListarContratos extends Page
         $todas = array_values(array_filter($conAnulados, fn (array $t): bool => $t['estado'] !== 'anulado'));
         $tarjetas = $tablero->ordenar($tablero->filtrar($conAnulados, $this->filtros(), $this->buscar), $this->orden);
         $grupos = array_count_values(array_column($tarjetas, 'grupo'));
-        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($tarjetas, self::POR_PAGINA, 'contratos');
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($tarjetas, 'contratos');
 
         return [
             'cifras' => $tablero->cifras($todas),

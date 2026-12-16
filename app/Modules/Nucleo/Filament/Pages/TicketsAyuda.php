@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Pages;
 
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\Proceso;
 use App\Modules\Nucleo\Services\NavegacionService;
@@ -20,6 +21,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 
@@ -197,8 +199,7 @@ final class TicketsAyuda extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => $this->tickets())
-            ->paginated(false)
+            ->records(fn (int $page): LengthAwarePaginator => Paginacion::filas($this->tickets(), $page))
             ->columns([
                 TextColumn::make('codigo')->label('Código')->fontFamily('mono')->description(fn (array $record): string => $record['creado']->format('d/m/Y H:i')),
                 TextColumn::make('resumen')->label('Problema')->wrap(),

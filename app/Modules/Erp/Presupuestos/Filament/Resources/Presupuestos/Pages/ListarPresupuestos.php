@@ -35,8 +35,6 @@ final class ListarPresupuestos extends Page
     use FilaDeArranque;
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
 
-    private const POR_PAGINA = 8;
-
     /** Los paneles que se abren encima de la lista. */
     public const array PANELES = ['insumos'];
 
@@ -167,7 +165,7 @@ final class ListarPresupuestos extends Page
         $paginadas = $this->paginarSecciones(array_map(fn (array $s): array => [
             'titulo' => $s['titulo'],
             'tarjetas' => array_map(PortadaPresupuestos::tarjeta(...), $s['fichas']),
-        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), self::POR_PAGINA, 'presupuestos');
+        ], $portada->secciones($filtradas, $this->orden, $this->agrupar)), 'presupuestos');
 
         return [
             'portada' => [

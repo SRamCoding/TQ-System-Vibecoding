@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Postventa\Filament\Pages;
 
 use App\Modules\Erp\Postventa\Services\PostventaService;
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Facades\Filament;
@@ -15,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /** MVP rápido (t6-postventa): las suscripciones que Techquk vende, con su margen por periodo y su disponibilidad. */
@@ -43,10 +45,9 @@ final class Suscripciones extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->records(fn (): array => DB::table('suscripciones as s')->join('cuentas as c', 'c.id', '=', 's.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')->orderBy('s.renovacion')
+            ->records(fn (int $page): LengthAwarePaginator => Paginacion::filas(DB::table('suscripciones as s')->join('cuentas as c', 'c.id', '=', 's.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')->orderBy('s.renovacion')
                 ->get(['s.*', 'p.razon_social as cliente'])->map(fn (object $s): array => ['__key' => (string) $s->id, ...(array) $s,
-                    'margen' => bccomp((string) $s->cobro_mensual, '0', 2) > 0 ? bcmul(bcdiv(bcsub((string) $s->cobro_mensual, (string) $s->costo_mensual, 2), (string) $s->cobro_mensual, 6), '100', 0) : '0'])->all())
-            ->paginated(false)
+                    'margen' => bccomp((string) $s->cobro_mensual, '0', 2) > 0 ? bcmul(bcdiv(bcsub((string) $s->cobro_mensual, (string) $s->costo_mensual, 2), (string) $s->cobro_mensual, 6), '100', 0) : '0'])->all(), $page))
             ->columns([
                 TextColumn::make('servicio')->label('Suscripción')->weight('bold'),
                 TextColumn::make('cliente')->label('Cliente'),

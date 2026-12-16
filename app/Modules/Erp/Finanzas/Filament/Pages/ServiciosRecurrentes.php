@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 final class ServiciosRecurrentes extends Base
 {
     use FilaDeArranque;
+    use PaginaDeTarjetas;
 
     protected static ?string $slug = 'servicios-recurrentes';
 
@@ -41,6 +43,7 @@ final class ServiciosRecurrentes extends Base
     public function filtrar(string $filtro): void
     {
         $this->filtro = $this->filtro === $filtro ? 'todos' : $filtro;
+        $this->volverAPagina1();
     }
 
     /** @return array<string, mixed> */
@@ -50,9 +53,9 @@ final class ServiciosRecurrentes extends Base
         $vencen = fn (array $s): bool => $s['dias'] < TesoreriaService::DIAS_SERVICIO;
 
         return [
-            'servicios' => array_values(array_filter($servicios, fn (array $s): bool => match ($this->filtro) {
+            'lista' => $this->paginarTarjetas(array_filter($servicios, fn (array $s): bool => match ($this->filtro) {
                 'vencen' => $vencen($s), 'este_mes' => $s['este_mes'], default => true
-            })),
+            }), 'servicios'),
             'cuentas' => ['todos' => count($servicios), 'vencen' => count(array_filter($servicios, $vencen)), 'este_mes' => count(array_filter($servicios, fn (array $s): bool => $s['este_mes']))],
             'tipos' => self::TIPOS, 'puede' => self::puede(FinanzasService::PERMISO_PAGAR),
         ];

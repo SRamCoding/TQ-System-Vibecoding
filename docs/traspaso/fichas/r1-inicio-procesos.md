@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v44 (un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v45 (página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-221** (cruza módulos) · Página fija: 9 tarjetas o 20 filas por página en todo el sistema, con el mismo pie;
+  el número vive en un solo lugar.
 - **MV-219** (cruza módulos) · Un solo techo: en portadas y listas, la columna de filtros, el buscador y los botones
   empiezan a la misma altura; los botones a la derecha del buscador, el principal relleno, los demás en contorno y
   el resto en «⋯».
@@ -381,6 +383,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Reglas y números
 
+- **Largo de las listas (v45, MV-221):** tarjetas, 9 por página; filas, 20 (también las tablas, que ya no dejan
+  elegir cuántas). Ejemplo: Oportunidades tiene 143 entre tarjetas por calificar y oportunidades; la página 1
+  muestra «1–9 de 143» y hay 16 páginas; con 3 por calificar, la primera lleva esas 3 y 6 oportunidades. Donde la
+  ficha de otra pantalla diga otro número (4, 6, 8, 12 o 24), manda este.
 - **Gesto entre submódulos** (v42, MV-198): umbral de 120 px horizontales acumulados en el gesto; solo si lo
   horizontal es más del doble de lo vertical; un gesto termina cuando el pad deja de enviar movimiento 220 ms (un solo
   cambio por gesto); la salida dura 140 ms y la entrada 250 ms, deslizándose 64 px; sin animación si la persona pidió
@@ -406,6 +412,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-221, lo que no lleva páginas:** los tableros por columnas (Por pagar, Embudo), la mesa de Conciliación, la
+  planilla del mes y las tablas dentro de una ficha (líneas, partidas, contactos) muestran todo, porque son un
+  documento o un tablero, no una lista. La lista de Convocatorias sí: 20 por página; con las flechas del teclado se
+  pasa sola a la página de la siguiente.
 - **La frase del proceso** («Lo que la obra necesita, a tiempo.») se quedó: va sobre el nombre del proceso, no bajo
   el título de la pantalla, y viene de MV-036. También se quitaron tres textos parecidos que el pedido no nombraba:
   el de Para el contador, el de Salud del sistema y el de la tarjeta de Personal en proyectos.
@@ -479,6 +489,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-221:** casi todas las listas traen todo de la base y cortan la página en memoria; en el repo original la
+  página la corta la consulta.
 - **MV-219:** la barra del buscador se repite en cada pantalla y solo comparte el estilo y los botones; en el repo
   original es un solo componente de «fila de arranque». El buscador de Tickets busca con un `LIKE` sin índice.
 - **(v42, MV-198)** El gesto es una pieza de JavaScript en la cabecera de la página que lee la barra de cajas ya
@@ -514,6 +526,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Dónde está en el código
 
+- Largo de las listas (MV-221): `Nucleo/Filament/Paginacion.php`; las tarjetas lo usan por `PaginaDeTarjetas` y las
+  tablas por `AppServiceProvider` y su pie en `resources/views/vendor/filament/components/pagination/`.
 - Fila de arranque (MV-219): `Nucleo/Filament/Concerns/FilaDeArranque.php` y
   `Nucleo/resources/views/filament/arranque/`; en las tablas la pone un gancho de `AppPanelProvider`.
 `app/Modules/Nucleo/Navegacion/Franja.php` y `Proceso.php` (el mapa), `Services/NavegacionService.php`
@@ -525,6 +539,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v45** (2026-12-16): 9 tarjetas o 20 filas por página en todo el sistema (MV-221).
 - **v44** (2026-12-16): un solo techo en todas las portadas y listas (MV-219) y sin textos bajo el título (MV-220).
 - **v43** (MV-208): el proceso Recursos humanos usa `tq-hombre-mujer` (48 × 48, en el color del lugar; claro y oscuro).
 

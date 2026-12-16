@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Postventa\Filament\Pages;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
+use App\Modules\Nucleo\Filament\Paginacion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -26,6 +27,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -61,15 +63,14 @@ final class Tickets extends Page implements HasTable
 
         return $table
             ->searchable()->searchPlaceholder('Buscar ticket, cliente o equipo')
-            ->records(fn (?array $filters, ?string $search): array => DB::table('tickets_postventa as t')->join('cuentas as c', 'c.id', '=', 't.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')
+            ->records(fn (?array $filters, ?string $search, int $page): LengthAwarePaginator => Paginacion::filas(DB::table('tickets_postventa as t')->join('cuentas as c', 'c.id', '=', 't.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')
                 ->when(($v = $filters['vista']['value'] ?? 'abiertos') === 'abiertos', fn ($q) => $q->whereNotIn('t.estado', ['resuelto', 'cerrado']))
                 ->when($v === 'mios', fn ($q) => $q->where('t.responsable_user_id', auth()->id())->whereNotIn('t.estado', ['resuelto', 'cerrado']))
                 ->when($v === 'por_vencer', fn ($q) => $q->whereNotIn('t.estado', ['resuelto', 'cerrado'])->where('t.vence_at', '<', $ahora->addHours(4)))
                 ->when($v === 'fabricante', fn ($q) => $q->where('t.estado', 'con_fabricante'))
                 ->when($v === 'cerrados', fn ($q) => $q->whereIn('t.estado', ['resuelto', 'cerrado']))
                 ->when(filled($search), fn ($q) => $q->whereRaw("unaccent(t.codigo || ' ' || p.razon_social || ' ' || coalesce(t.equipo, '') || ' ' || coalesce(t.reclamo, '')) ILIKE unaccent(?)", ['%'.trim((string) $search).'%']))
-                ->orderBy('t.vence_at')->get(['t.*', 'p.razon_social as cliente'])->map(fn (object $t): array => ['__key' => (string) $t->id, ...(array) $t])->all())
-            ->paginated(false)
+                ->orderBy('t.vence_at')->get(['t.*', 'p.razon_social as cliente'])->map(fn (object $t): array => ['__key' => (string) $t->id, ...(array) $t])->all(), $page))
             // Observación 10.4: clic en un ticket abre su ficha (soluciones anteriores, RMA, visitas y encuesta).
             ->recordUrl(fn (array $record): string => FichaTicket::getUrl(['ticket' => (int) $record['id']]))
             ->columns([
