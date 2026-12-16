@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Campañas · propuesta</title>
+<title>Marketing · propuesta</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 body{margin:0;background:#F5F6FA}
-a{color:#01006F}a:hover{color:#7C3AB0}
-.op:hover{background:#F4EFF8}
+a{color:#01006F}a:hover{color:#0891B2}
+.op:hover{background:#E0F7FB}
 .card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
 </style>
 </helmet>
@@ -20,13 +20,13 @@ a{color:#01006F}a:hover{color:#7C3AB0}
 
 <div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
 <div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
-<div style="color: #5B6170; font-size: 13px">Inicio › Conseguir negocio › <span style="color: #18181B; font-weight: 500">Campañas</span></div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Conseguir el negocio › <span style="color: #18181B; font-weight: 500">Marketing</span></div>
 </div>
 
 <div style="max-width: 1360px; margin: 0 auto; padding: 20px">
 <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="flex: 1 1 320px">
-<h1 style="margin: 0; font-size: 22px">Campañas</h1>
+<h1 style="margin: 0; font-size: 22px">Marketing</h1>
 <p style="margin: 2px 0 0; color: #5B6170">Qué trajo cada esfuerzo comercial y si valió la pena</p>
 </div>
 <button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Nueva campaña</button>
@@ -115,7 +115,7 @@ a{color:#01006F}a:hover{color:#7C3AB0}
 
 <div>
 <div style="display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: #F1F3F8">
-<span style="width: {{ c.wOpo }}; background: #C9B3DB"></span><span style="width: {{ c.wGan }}; background: #7C3AB0"></span>
+<span style="width: {{ c.wOpo }}; background: #B3E5EE"></span><span style="width: {{ c.wGan }}; background: #0891B2"></span>
 </div>
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #374151; margin-top: 6px"><span><b style="font-weight: 600">{{ c.contactos }}</b> contactos</span><span>→ <b style="font-weight: 600">{{ c.opos }}</b> oportunidades</span><span>→ <b style="font-weight: 600">{{ c.ganadas }}</b> {{ c.ganadasTxt }}</span></div>
 </div>
@@ -140,7 +140,7 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { vista: 'Campañas', periodo: 'Trimestre', estado: null }; }
   renderVals() {
     const st = this.state;
-    const EST = { 'En curso': ['#DCFCE7', '#166534', '#16A34A'], 'Planificada': ['#E8EEFC', '#1E3A8A', '#6B8DE3'], 'Terminada': ['#F1F3F8', '#4B5563', '#9CA3AF'] };
+    const EST = { 'En curso': ['#E0F7FB', '#0E7490', '#0891B2'], 'Planificada': ['#E8EEFC', '#1E3A8A', '#6B8DE3'], 'Terminada': ['#F1F3F8', '#4B5563', '#9CA3AF'] };
     const C = [
       { nombre: 'Expo Seguridad Norte', tipo: 'Feria o evento', fechas: '10 al 12 de octubre', estado: 'Terminada', r: 9.1, contactos: 15, opos: 3, ganadas: 1, inv: '1,800.00', pres: '2,500.00', ganado: 'S/ 48,600.00', aviso: '2 contactos sin atender hace 3 días', tono: 'warn' },
       { nombre: 'Anuncios: videovigilancia para condominios', tipo: 'Anuncios', fechas: 'noviembre', estado: 'Terminada', r: 2.4, contactos: 42, opos: 5, ganadas: 1, inv: '3,200.00', pres: '3,000.00', sePaso: true, ganado: 'S/ 18,900.00' },
@@ -154,8 +154,8 @@ class Component extends DCLogic {
       let ret, frase, verBg, verFg, verTxt;
       if (c.planificada) { ret = '—'; frase = 'Todavía no empieza · presupuesto S/ ' + c.pres; verBg = '#F1F3F8'; verFg = '#6B7280'; verTxt = '#4B5563'; }
       else if (c.r === null) { ret = 'sin gasto'; frase = c.ganadas ? 'No costó nada y ya trajo un proyecto' : 'No costó nada; todavía no hay ganadas'; verBg = '#F1F3F8'; verFg = '#4B5563'; verTxt = '#4B5563'; }
-      else if (c.r >= 1) { ret = c.r.toFixed(1) + '×'; frase = 'Por cada S/ 1, volvieron S/ ' + c.r.toFixed(2) + ' de ganancia'; verBg = '#E7F6EC'; verFg = '#166534'; verTxt = '#14532D'; }
-      else { ret = c.r.toFixed(1) + '×'; frase = 'Todavía no vuelve nada de lo invertido' + (c.esperado ? ' · ' + c.esperado : ''); verBg = '#FDECEA'; verFg = '#B4352B'; verTxt = '#7F1D1D'; }
+      else if (c.r >= 1) { ret = c.r.toFixed(1) + '×'; frase = 'Por cada S/ 1, volvieron S/ ' + c.r.toFixed(2) + ' de ganancia'; verBg = '#F5FBF7'; verFg = '#166534'; verTxt = '#14532D'; }
+      else { ret = c.r.toFixed(1) + '×'; frase = 'Todavía no vuelve nada de lo invertido' + (c.esperado ? ' · ' + c.esperado : ''); verBg = '#FEF7F6'; verFg = '#B4352B'; verTxt = '#7F1D1D'; }
       const wOpo = c.contactos ? Math.round(c.opos * 100 / c.contactos) : 0;
       const wGan = c.contactos ? Math.max(c.ganadas ? 3 : 0, Math.round(c.ganadas * 100 / c.contactos)) : 0;
       return {
@@ -163,22 +163,22 @@ class Component extends DCLogic {
         estBg: EST[c.estado][0], estFg: EST[c.estado][1],
         wOpo: (wOpo - wGan) + '%', wGan: wGan + '%',
         invertido: c.inv ? 'S/ ' + c.inv : (c.planificada ? 'S/ 0.00' : 'sin gasto'),
-        invColor: c.sePaso ? '#B4352B' : '#18181B',
+        invColor: '#18181B',
         aviso: c.aviso || (c.sePaso ? 'Se pasó del presupuesto de S/ ' + c.pres : ''),
         avisoColor: c.tono === 'gris' ? '#6B7280' : (c.sePaso ? '#B4352B' : '#B45309')
       };
     });
-    const marca = (on) => ({ bg: on ? '#F4EFF8' : 'transparent', fg: on ? '#5B2A86' : '#18181B', peso: on ? 600 : 400 });
+    const marca = (on) => ({ bg: on ? '#E0F7FB' : 'transparent', fg: on ? '#0E7490' : '#18181B', peso: on ? 600 : 400 });
     const vistas = [['Campañas', 6, 'iCamp'], ['Canales', 10, 'iCan'], ['Volver a vender', 13, 'iVol']].map(([n, k, ic]) => {
       const on = st.vista === n;
-      return { nombre: n, n: k, ...marca(on), icoBg: on ? '#7C3AB0' : '#F1F3F8', icoFg: on ? '#FFFFFF' : '#5B6170', iCamp: ic === 'iCamp', iCan: ic === 'iCan', iVol: ic === 'iVol', pick: () => this.setState({ vista: n }) };
+      return { nombre: n, n: k, ...marca(on), icoBg: on ? '#0891B2' : '#F1F3F8', icoFg: on ? '#FFFFFF' : '#5B6170', iCamp: ic === 'iCamp', iCan: ic === 'iCan', iVol: ic === 'iVol', pick: () => this.setState({ vista: n }) };
     });
     const periodos = ['Este mes', 'Trimestre', 'Año'].map(n => {
       const on = st.periodo === n;
       return { nombre: n, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#18181B' : '#5B6170', peso: on ? 600 : 500, sombra: on ? '0 1px 2px rgba(9,9,11,.12)' : 'none', pick: () => this.setState({ periodo: n }) };
     });
     const estados = [null, 'En curso', 'Planificada', 'Terminada'].map(e => ({
-      nombre: e || 'Todas', n: e ? C.filter(c => c.estado === e).length : C.length, dot: e ? EST[e][2] : '#5B2A86',
+      nombre: e || 'Todas', n: e ? C.filter(c => c.estado === e).length : C.length, dot: e ? EST[e][2] : '#0E7490',
       ...marca(st.estado === e), pick: () => this.setState({ estado: e })
     }));
     const PT = { 'Este mes': 'Este mes', 'Trimestre': 'Este trimestre', 'Año': 'Este año' };

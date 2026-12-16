@@ -66,3 +66,13 @@ la construcción lo copió.
    el aviso del pie (hoy el mensaje sale tres veces: recuadro, monto en rojo y aviso).
 5. **Arreglo: las tarjetas van de tres en fila** como quedó en 24.1 (en la captura salen siete por fila y los nombres se
    parten en tres o cuatro líneas). Con 25.2, 9 por página: tres filas de tres.
+6. **El nombre de la caja: «Marketing»** (decisión de Sebastián, con la pregunta «el submódulo se llama Campañas y su
+   primera vista también, ¿qué cambiamos?»; eligió la opción recomendada). El submódulo de Conseguir el negocio que hoy
+   se llama «Campañas» pasa a **Marketing**: la caja del inicio y su barra del proceso, el título de la página, la miga
+   (`Inicio › Conseguir el negocio › Marketing`), el título de la pestaña del navegador y los «De dónde sale». Adentro,
+   las tres vistas no cambian: **Campañas · Canales · Volver a vender**. La dirección `/campanias`, el módulo del código
+   (`Crm/Campanias`), los permisos y la palabra «campaña» para cada campaña siguen igual: solo cambia el nombre que se
+   ve de la caja. Avisos y pendientes del Mien que dicen «Campañas» como origen pasan a «Marketing». De paso, la miga
+   dice **«Conseguir el negocio»**, el nombre real del módulo (el lienzo decía «Conseguir negocio»).
+
+Lienzo actualizado: `lienzos/campanias-portada/Campanias.dc.html` (turquesa, veredicto calmado y el nombre Marketing).
