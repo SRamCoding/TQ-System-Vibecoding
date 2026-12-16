@@ -166,7 +166,7 @@ Motivos; se le preguntó y eligió la opción recomendada: **todo en una sola cu
 4. El buscador encuentra cualquier lista, de cualquier grupo, sin acentos ni mayúsculas.
 5. Las listas nuevas de Cobranzas (tipos de gestión y motivos de no pago) nacen aquí, en el grupo que corresponda.
 
-Captura: `capturas-25-7-listas-columna.png`.
+Captura: `capturas-25-7-listas-columna.png`. Lienzo (visto por Sebastián para estar seguro): `lienzos/listas/Listas.dc.html`.
 
 ## 8. Una sola fuente de productos: el catálogo pasa a Almacén › Productos
 
