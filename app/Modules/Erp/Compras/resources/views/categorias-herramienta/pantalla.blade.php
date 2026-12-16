@@ -8,6 +8,7 @@
     $plural = fn (int $n, string $uno, string $varios): string => $n.' '.($n === 1 ? $uno : $varios);
 @endphp
 <div class="tq-ch">
+    @include('nucleo::filament.catalogos.miga', ['aqui' => 'Categorías de herramienta'])
     {!! \App\Modules\Nucleo\Services\LineasSolucionService::estilos() !!}
     <style>
         .tq-ch { display: flex; flex-direction: column; gap: 16px; }

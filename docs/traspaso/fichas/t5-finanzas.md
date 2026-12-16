@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v9 (observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v10 (observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-227** (cruza módulos) · Los tipos de gestión de cobranza y los motivos de no pago son listas de Directorio ›
+  Listas › Cobranza.
 - **MV-190** (ficha) · «Margen por proyecto» con tarjetas livianas en tres columnas (sin barra, sin borde de color, sin la línea vendido/costo) y un detalle que explica dónde se fue el margen: frase, tres cifras y «Del margen presupuestado al real» en puntos de margen, con lo aprendido de casos parecidos y el pie «Abrir proyecto» · «Anotar lo aprendido». Reemplaza las tarjetas y el panel de MV-140.
 - **MV-154** (cruza módulos) · Caja y bancos reemplaza el gráfico del flujo con zoom por la curva de caja de la portada
   Techquk (real, esperado, proyectado; mes actual al centro; clic en un mes, su nube). Una sola proyección para toda la
@@ -184,6 +186,9 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Operaciones
 
+- **Registrar gestión** (v10, MV-227): gestión (de la lista, solo las activas), fecha, **por qué no pagan**
+  (opcional, de la lista), qué pasó y, si es compromiso, fecha y monto. El motivo se lee junto a la gestión: «No
+  paga por: falta la conformidad».
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
 | Facturar valorización | valorización aprobada, emisión | aprobada y sin facturar | factura F001-NNNNNNNN por el neto + IGV 18 %, vence a 30 días, detracción 4 % si el contrato es público; la valorización queda «facturada» |
@@ -200,6 +205,9 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Datos
 
+- **Listas nuevas** (MV-227): `tipos_gestion` (Llamada, Correo, Visita, Nota, Compromiso de pago) y
+  `motivos_no_pago` (6). «Compromiso de pago» y «Llamada» son del sistema: no se desactivan ni se borran. La gestión
+  guarda el código de su tipo y, si lo tiene, el motivo.
 - v6: `comprobantes.orden_pago` (orden en «Por programar»), `.cuenta_pago`, `.operacion`; `fondo_gastos.foto_ruta`;
   tabla `exportaciones_contador` (mes, libro, usuario, cuándo).
 Tablas nuevas `comprobantes` (clase venta o compra, tipo, serie y número, RUC, razón social, emisión, vencimiento,
@@ -266,6 +274,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- **MV-227:** los seis motivos de no pago con que nace la lista los puso el agente: sin presupuesto o calendario de
+  pagos, falta la conformidad, factura o expediente observado, cambio de autoridades, el cliente no tiene liquidez,
+  reclamo por el trabajo. Todavía no hay un resumen de cartera por motivo.
 - (v9, MV-190) Las lecciones del detalle salen de los casos parecidos a la oportunidad del proyecto (mismo cliente,
   tipo de negocio o entidad, sin las del propio proyecto); si no hay, de su presupuesto. «Ver» abre Lo aprendido
   buscando el título de la lección (no hay página propia de una lección). El margen al cierre negativo lleva su valor en
@@ -309,6 +320,8 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Atajos tomados
 
+- **MV-227:** la gestión guarda el código del tipo como texto, sin llave a su lista; borrar un tipo usado no lo
+  impide la base (se lee con su código).
 - **MV-154:** la curva se dibuja en el navegador con SVG hecho a mano (sin librería de gráficos); la proyección se
   calcula al abrir la pantalla, contrato por contrato y orden por orden.
 
@@ -343,6 +356,7 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v10** (2026-12-16): listas de cobranza y motivo de no pago en la gestión (MV-227).
 - **v9** (observaciones-21, punto 13, MV-190): tarjetas de «Margen por proyecto» en tres columnas y livianas; el panel
   pasa a ser el detalle con frase, tres cifras, la cascada en puntos de margen, lo aprendido y el pie fijo. Auditoría: en
   «Se fue en…» el monto ya no se corta con el nombre largo de la partida.

@@ -15,6 +15,7 @@ use App\Modules\Nucleo\Models\FormaPago;
 use App\Modules\Nucleo\Models\FraseSaludo;
 use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Models\Moneda;
+use App\Modules\Nucleo\Models\MotivoNoPago;
 use App\Modules\Nucleo\Models\NivelGobierno;
 use App\Modules\Nucleo\Models\OrigenComercial;
 use App\Modules\Nucleo\Models\RedSocial;
@@ -23,6 +24,7 @@ use App\Modules\Nucleo\Models\Rubro;
 use App\Modules\Nucleo\Models\TipoAdjunto;
 use App\Modules\Nucleo\Models\TipoDocumento;
 use App\Modules\Nucleo\Models\TipoDocumentoIdentidad;
+use App\Modules\Nucleo\Models\TipoGestion;
 use App\Modules\Nucleo\Models\TipoPenalidad;
 use App\Modules\Nucleo\Models\TipoTrabajo;
 use App\Modules\Nucleo\Models\Ubigeo;
@@ -75,6 +77,9 @@ enum Catalogo: string
     /** Observación 9.3: por dónde llega un lead (Página web, WhatsApp, Instagram…), con su ícono. */
     case CanalesLead = 'canales_lead';
     case NivelesGobierno = 'niveles_gobierno';
+    /** MV-227: lo que se anota al cobrar una factura, y por qué no pagan. */
+    case TiposGestion = 'tipos_gestion';
+    case MotivosNoPago = 'motivos_no_pago';
     /** Las 21 secciones de la CIIU Rev. 4: cerrado (plan 2.20a, N2). */
     case Rubros = 'rubros';
 
@@ -104,6 +109,8 @@ enum Catalogo: string
             self::Aplicaciones => Aplicacion::class,
             self::OrigenesComerciales => OrigenComercial::class,
             self::CanalesLead => CanalLead::class,
+            self::TiposGestion => TipoGestion::class,
+            self::MotivosNoPago => MotivoNoPago::class,
             self::NivelesGobierno => NivelGobierno::class,
             self::Rubros => Rubro::class,
         };
@@ -134,6 +141,8 @@ enum Catalogo: string
             self::Aplicaciones => 'aplicaciones del panel',
             self::OrigenesComerciales => 'orígenes comerciales',
             self::CanalesLead => 'canales de los leads',
+            self::TiposGestion => 'tipos de gestión',
+            self::MotivosNoPago => 'motivos de no pago',
             self::NivelesGobierno => 'niveles de gobierno',
             self::Rubros => 'rubros',
         };
@@ -143,6 +152,14 @@ enum Catalogo: string
     public function titulo(): string
     {
         return mb_ucfirst($this->nombre());
+    }
+
+    /** «24 activas» o «6 activos», para la cantidad de su caja (MV-226). */
+    public function activos(int $n): string
+    {
+        $a = in_array($this, [self::Monedas, self::UnidadesMedida, self::FormasPago, self::LineasSolucion, self::CategoriasFrase, self::FrasesSaludo, self::RedesSociales, self::Aplicaciones], true);
+
+        return number_format($n).' '.($a ? ($n === 1 ? 'activa' : 'activas') : ($n === 1 ? 'activo' : 'activos'));
     }
 
     /** Ícono de su caja (plan 1.4j, D2). Ninguno se repite con otro catálogo ni con un módulo o pantalla (prueba). */
@@ -169,6 +186,8 @@ enum Catalogo: string
             self::Aplicaciones => 'heroicon-o-rectangle-group',
             self::OrigenesComerciales => 'heroicon-o-inbox-arrow-down',
             self::CanalesLead => 'heroicon-o-signal',
+            self::TiposGestion => 'heroicon-o-phone',
+            self::MotivosNoPago => 'heroicon-o-question-mark-circle',
             self::NivelesGobierno => 'heroicon-o-globe-americas',
             self::Rubros => 'heroicon-o-view-columns',
         };
@@ -198,6 +217,8 @@ enum Catalogo: string
             self::Aplicaciones => 'Word, Excel, PowerPoint… del panel de aplicaciones de todos',
             self::OrigenesComerciales => 'De dónde llegan las cuentas, los leads y las oportunidades',
             self::CanalesLead => 'Por dónde llega cada lead: página web, WhatsApp, redes, referido…',
+            self::TiposGestion => 'Qué se hizo para cobrar una factura: llamada, correo, visita, compromiso…',
+            self::MotivosNoPago => 'Por qué el cliente todavía no paga: sin presupuesto, conformidad pendiente…',
             self::NivelesGobierno => 'Gobierno local, regional o nacional de una entidad pública',
             self::Rubros => 'A qué se dedica una empresa: secciones de la CIIU Rev. 4 (SUNAT)',
         };
@@ -247,7 +268,7 @@ enum Catalogo: string
             self::RolesParty, self::CategoriasFrase => Campo::texto('codigo', 'Código', maximo: 20)->conReglas('regex:/^[a-z][a-z0-9_]*$/'),
             self::FrasesSaludo => Campo::texto('codigo', 'Código', maximo: 40)->conReglas('regex:/^[a-z0-9][a-z0-9-]*$/'),
             self::Feriados => Campo::texto('codigo', 'Fecha (AAAA-MM-DD)', maximo: 10)->conReglas('regex:/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/'),
-            self::TiposAdjunto, self::RedesSociales, self::Aplicaciones, self::CanalesLead => Campo::texto('codigo', 'Código', maximo: 20)->conReglas('regex:/^[a-z][a-z0-9_]*$/'),
+            self::TiposAdjunto, self::RedesSociales, self::Aplicaciones, self::CanalesLead, self::TiposGestion, self::MotivosNoPago => Campo::texto('codigo', 'Código', maximo: 20)->conReglas('regex:/^[a-z][a-z0-9_]*$/'),
             self::CentrosCosto => Campo::texto('codigo', 'Código (mayúsculas, como ADM)', maximo: 20)->conReglas('regex:/^[A-Z][A-Z0-9]*$/'),
             self::OrigenesComerciales, self::NivelesGobierno => Campo::texto('codigo', 'Código (mayúsculas, como FERIA)', maximo: 20)->conReglas('regex:/^[A-Z][A-Z0-9_]*$/'),
             self::Rubros => Campo::texto('codigo', 'Sección CIIU (A a U)', maximo: 1)->conReglas('regex:/^[A-U]$/'),
@@ -285,7 +306,7 @@ enum Catalogo: string
             self::Monedas, self::UnidadesMedida, self::Ubigeos, self::TiposDocumento, self::Cubso,
             self::TiposDocumentoIdentidad, self::Feriados, self::Rubros => null,
             self::CentrosCosto => strtoupper(str_replace(' ', '', $palabras)),
-            self::RolesParty, self::CategoriasFrase, self::TiposAdjunto, self::RedesSociales, self::Aplicaciones, self::CanalesLead => str_replace(' ', '_', $palabras),
+            self::RolesParty, self::CategoriasFrase, self::TiposAdjunto, self::RedesSociales, self::Aplicaciones, self::CanalesLead, self::TiposGestion, self::MotivosNoPago => str_replace(' ', '_', $palabras),
             self::FrasesSaludo => str_replace(' ', '-', $palabras),
             default => strtoupper(str_replace(' ', '_', $palabras)),
         };
@@ -358,7 +379,7 @@ enum Catalogo: string
                 Campo::texto('nombre', 'Nombre', maximo: 60),
                 Campo::texto('descripcion', 'Descripción', maximo: 255)->opcional(),
             ],
-            self::CategoriasFrase => [
+            self::CategoriasFrase, self::TiposGestion, self::MotivosNoPago => [
                 Campo::texto('nombre', 'Nombre', maximo: 60),
             ],
             // Lo que no puede ir junto (un saludo con categoría, un saludo sin {nombre}) lo rechaza la base.
@@ -466,6 +487,8 @@ enum Catalogo: string
             self::TiposAdjunto => ['icono_aplicacion'],
             // Observación 22.3 (MV-195): la línea genérica «Otra» siempre existe.
             self::LineasSolucion => ['OTRA'],
+            // MV-227: el compromiso pide fecha y monto; la llamada es la que se propone.
+            self::TiposGestion => ['compromiso', 'llamada'],
             // Plan 2.20a, N3: las 21 secciones de la CIIU.
             self::Rubros => self::seccionesCiiu(),
             default => [],

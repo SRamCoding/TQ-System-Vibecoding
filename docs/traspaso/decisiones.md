@@ -3117,3 +3117,41 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.3: Campañas pasa a llamarse Marketing, en turquesa y con la paleta más calmada
   (MV-223 y MV-224)»
+
+### MV-225 · 2026-12-16 · Las líneas de solución, en un solo lugar de Listas
+
+- **Ficha:** `fichas/r1-lineas-solucion.md`
+- **Dijo Sebastián:** (observaciones-25, punto 6) «las líneas de solución aparecen dos veces en Directorio… eso no
+  debe ser así»; preguntado dónde deben ir, eligió «Listas › pestaña Catálogos».
+- **Decisión:** Se quita su pestaña aparte: las líneas son una caja más de Listas, en «Proyectos y obras», que abre
+  su pantalla de tarjetas con ícono. Categorías de herramienta, igual. Cambia en parte MV-195 y MV-204 (dónde se
+  entra, no la pantalla).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 25.6 y 25.7: Listas en una sola cuadrícula, con motivos y líneas de solución como
+  cajas (MV-225 a MV-227)»
+
+### MV-226 · 2026-12-16 · Listas en una sola cuadrícula, sin columna izquierda
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 7, con una captura) ese menú «debería ir horizontal arriba, porque
+  son dos»; preguntado, eligió la opción recomendada: todo en una sola cuadrícula.
+- **Decisión:** Directorio › Listas es una sola pantalla: el buscador y todas las cajas por tema con su cantidad.
+  Los motivos son un grupo con una caja por cada lista que declara el código; su tabla se abre en el panel con las
+  mismas operaciones y «Otro» no se desactiva. El buscador encuentra cualquier lista sin acentos ni mayúsculas.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 25.6 y 25.7: Listas en una sola cuadrícula, con motivos y líneas de solución como
+  cajas (MV-225 a MV-227)»
+
+### MV-227 · 2026-12-16 · Las listas de Cobranza nacen en Listas
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 7, y el lienzo que vio) «Las listas nuevas de Cobranzas (tipos de
+  gestión y motivos de no pago) nacen aquí, en el grupo que corresponda».
+- **Decisión:** Tipos de gestión y Motivos de no pago son dos listas del grupo «Cobranza» de Directorio › Listas. La
+  gestión de una factura toma su tipo de la primera y puede decir por qué no pagan con la segunda.
+- **Alcance:** cruza módulos (Finanzas usa listas del núcleo)
+- **Estado:** vigente
+- **Commit:** el de «Observaciones 25.6 y 25.7: Listas en una sola cuadrícula, con motivos y líneas de solución como
+  cajas (MV-225 a MV-227)»

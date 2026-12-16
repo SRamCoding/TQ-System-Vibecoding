@@ -415,6 +415,7 @@ final class NucleoServiceProvider extends ServiceProvider
         $this->app->bind(FuentePadronContribuyentes::class, SinPadron::class);
         $this->app->singleton(RegistroModulos::class);
         $this->app->singleton(RegistroImagenes::class);
+        $this->app->singleton(Listas\RegistroListas::class);
         // Plan 2.0, D5: quién guarda detalles de «Otro» de cada catálogo.
         $this->app->singleton(RegistroOtrosDeCatalogo::class);
         // Observación 9.5 (2): quién más puede firmar una transición, por permiso.
@@ -715,7 +716,7 @@ final class NucleoServiceProvider extends ServiceProvider
         ));
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(
             'listas', 'Listas', '/listas', permiso: 'catalogos.ver', area: AreaModulo::Nucleo,
-            icono: 'heroicon-o-list-bullet', descripcion: 'Catálogos y motivos',
+            icono: 'heroicon-o-list-bullet', descripcion: 'Catálogos, líneas de solución, categorías y motivos',
             preguntas: ['¿Qué monedas, unidades y catálogos usamos?', '¿Qué motivos hay para anular o rechazar?'],
         ));
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(

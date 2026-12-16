@@ -7,6 +7,7 @@
     $requisitos = $svc->requisitos($c->id);
     $d = $svc->desglose($c);
     $gestiones = $svc->gestiones($c->id);
+    $tiposGestion = $svc->tiposDeGestion();
     $notas = \Illuminate\Support\Facades\DB::table('comprobantes')->where('referencia_id', $c->id)->orderBy('emision')->get();
     $cesion = \Illuminate\Support\Facades\DB::table('factorings')->where('comprobante_id', $c->id)->first();
     $soles = fn ($m) => 'S/ '.number_format((float) $m, 2);
@@ -126,9 +127,9 @@
                             <b>Compromiso de pago:</b> {{ $soles($g['compromiso_monto']) }} el {{ $fecha($g['compromiso_fecha']) }}
                             <span style="font-size: 12px; font-weight: 600; color: {{ ['pendiente' => \Carbon\CarbonImmutable::parse($g['compromiso_fecha'])->lt(\Carbon\CarbonImmutable::parse(\App\Modules\Nucleo\Tiempo\Calendario::hoy())) ? $coral : $tono('#9A6A0E'), 'cumplido' => $tono('#17785A'), 'incumplido' => $coral][$g['compromiso_estado']] ?? 'inherit' }}">
                                 · {{ $g['compromiso_estado'] === 'pendiente' && \Carbon\CarbonImmutable::parse($g['compromiso_fecha'])->lt(\Carbon\CarbonImmutable::parse(\App\Modules\Nucleo\Tiempo\Calendario::hoy())) ? 'venció sin pago' : $g['compromiso_estado'] }}</span>
-                            <span class="tq-ff-sub" style="display: block">{{ $g['nota'] }}</span>
+                            <span class="tq-ff-sub" style="display: block">{{ $g['nota'] }}{{ $g['motivo'] ? ' · No paga por: '.mb_lcfirst($g['motivo']) : '' }}</span>
                         @else
-                            <b>{{ \App\Modules\Erp\Finanzas\Services\CobranzaService::GESTIONES[$g['tipo']] ?? ucfirst($g['tipo']) }}:</b> {{ $g['nota'] }} <span class="tq-ff-sub">· {{ $g['name'] }}</span>
+                            <b>{{ $tiposGestion[$g['tipo']] ?? ucfirst($g['tipo']) }}:</b> {{ $g['nota'] }}@if ($g['motivo']) <span class="tq-ff-sub">· No paga por: {{ mb_lcfirst($g['motivo']) }}</span>@endif <span class="tq-ff-sub">· {{ $g['name'] }}</span>
                         @endif
                     </span>
                 </div>

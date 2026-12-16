@@ -16,6 +16,7 @@ use App\Modules\Nucleo\Models\CentroCosto;
 use App\Modules\Nucleo\Models\FormaPago;
 use App\Modules\Nucleo\Models\LineaSolucion;
 use App\Modules\Nucleo\Models\Moneda;
+use App\Modules\Nucleo\Models\MotivoNoPago;
 use App\Modules\Nucleo\Models\NivelGobierno;
 use App\Modules\Nucleo\Models\OrigenComercial;
 use App\Modules\Nucleo\Models\RedSocial;
@@ -24,6 +25,7 @@ use App\Modules\Nucleo\Models\Rubro;
 use App\Modules\Nucleo\Models\TipoAdjunto;
 use App\Modules\Nucleo\Models\TipoDocumento;
 use App\Modules\Nucleo\Models\TipoDocumentoIdentidad;
+use App\Modules\Nucleo\Models\TipoGestion;
 use App\Modules\Nucleo\Models\TipoPenalidad;
 use App\Modules\Nucleo\Models\TipoTrabajo;
 use App\Modules\Nucleo\Models\Ubigeo;
@@ -120,6 +122,11 @@ final class CatalogosSeeder extends Seeder
                 'sitio_web' => 'Página web', 'whatsapp' => 'WhatsApp', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'linkedin' => 'LinkedIn',
                 'referido' => 'Referido', 'feria' => 'Feria o evento', 'llamada' => 'Llamada', 'correo' => 'Correo', 'otro' => 'Otro',
             ]), array_values($c)]));
+
+            // MV-227: lo que se anota al cobrar.
+            foreach ([TipoGestion::class => TipoGestion::INICIALES, MotivoNoPago::class => MotivoNoPago::INICIALES] as $modelo => $iniciales) {
+                $this->crearFaltantes($modelo, array_map(fn (string $c, string $n): array => ['codigo' => $c, 'nombre' => $n], array_keys($iniciales), array_values($iniciales)));
+            }
 
             $this->crearFaltantes(NivelGobierno::class, [
                 ['codigo' => 'LOCAL', 'nombre' => 'Gobierno local'],

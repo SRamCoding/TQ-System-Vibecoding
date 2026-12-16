@@ -13,6 +13,8 @@ enum GrupoCatalogo: string
     case ComercioYPagos = 'comercio_y_pagos';
     case PersonasYLugares = 'personas_y_lugares';
     case ProyectosYObras = 'proyectos_y_obras';
+    case Abastecer = 'abastecer';
+    case Cobranza = 'cobranza';
     case DocumentosYArchivos = 'documentos_y_archivos';
     case CalendarioYSaludo = 'calendario_y_saludo';
 
@@ -22,6 +24,8 @@ enum GrupoCatalogo: string
             self::ComercioYPagos => 'Comercio y pagos',
             self::PersonasYLugares => 'Personas y lugares',
             self::ProyectosYObras => 'Proyectos y obras',
+            self::Abastecer => 'Abastecer',
+            self::Cobranza => 'Cobranza',
             self::DocumentosYArchivos => 'Documentos y archivos',
             self::CalendarioYSaludo => 'Calendario y saludo',
         };
@@ -38,6 +42,9 @@ enum GrupoCatalogo: string
             self::ComercioYPagos => [Catalogo::Monedas, Catalogo::FormasPago, Catalogo::TiposDocumento, Catalogo::CentrosCosto, Catalogo::OrigenesComerciales, Catalogo::CanalesLead],
             self::PersonasYLugares => [Catalogo::TiposDocumentoIdentidad, Catalogo::RolesParty, Catalogo::Rubros, Catalogo::NivelesGobierno, Catalogo::RedesSociales, Catalogo::Ubigeos],
             self::ProyectosYObras => [Catalogo::LineasSolucion, Catalogo::Cubso, Catalogo::UnidadesMedida, Catalogo::TiposTrabajo, Catalogo::TiposPenalidad],
+            // Sus cajas las registra Compras (RegistroListas).
+            self::Abastecer => [],
+            self::Cobranza => [Catalogo::TiposGestion, Catalogo::MotivosNoPago],
             self::DocumentosYArchivos => [Catalogo::TiposAdjunto, Catalogo::Aplicaciones],
             self::CalendarioYSaludo => [Catalogo::Feriados, Catalogo::FrasesSaludo, Catalogo::CategoriasFrase],
         };

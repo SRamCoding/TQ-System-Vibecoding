@@ -49,6 +49,17 @@ final class CategoriasHerramienta extends Page
     #[Url]
     public string $filtro = 'activas';
 
+    /** MV-226: Listas no lleva columna izquierda; se vuelve por la miga. */
+    public function getSubNavigation(): array
+    {
+        return [];
+    }
+
+    public function getHeading(): string
+    {
+        return '';
+    }
+
     public static function canAccess(): bool
     {
         $usuario = Filament::auth()->user();

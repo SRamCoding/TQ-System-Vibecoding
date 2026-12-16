@@ -24,6 +24,16 @@ final class CobranzaCasosSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->casos();
+
+        // MV-227: por qué no pagan, en las gestiones que lo dicen (también en una base que ya tenía los casos).
+        foreach (['falta el panel fotográfico' => 'observada', 'el informe vuelve observado' => 'observada', 'promete conformidad' => 'falta_conformidad', 'pagará en dos partes' => 'sin_liquidez'] as $nota => $motivo) {
+            DB::table('cobranza_gestiones')->whereNull('motivo_no_pago_id')->where('nota', 'like', "%{$nota}%")->update(['motivo_no_pago_id' => DB::table('motivos_no_pago')->where('codigo', $motivo)->value('id')]);
+        }
+    }
+
+    private function casos(): void
+    {
         if (DB::table('siaf_fases')->exists() || ! DB::table('contratos')->where('codigo', 'CONTR-2026-0001')->exists()) {
             return;
         }

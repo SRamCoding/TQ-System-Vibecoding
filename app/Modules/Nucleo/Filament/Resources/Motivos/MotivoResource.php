@@ -9,25 +9,23 @@ use App\Modules\Nucleo\Filament\Clusters\Listas;
 use App\Modules\Nucleo\Filament\EtiquetasEnEspanol;
 use App\Modules\Nucleo\Filament\Resources\Motivos\Pages\ListarMotivos;
 use App\Modules\Nucleo\Models\Motivo;
-use App\Modules\Nucleo\Models\TipoMotivo;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Field;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Livewire;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Motivos (plan 1.5, D9 y D10): las listas de motivos de cada transición, con agregar, renombrar, desactivar y
- * activar por las acciones registradas. Las listas las declara el código. «Otro» no tiene desactivar.
+ * activar por las acciones registradas. Las listas las declara el código. MV-226: se ven en Directorio › Listas, grupo
+ * «Motivos», una caja por lista; `/listas/motivos` lleva ahí. «Otro» no tiene desactivar.
  */
 final class MotivoResource extends Resource
 {
@@ -87,9 +85,6 @@ final class MotivoResource extends Resource
                 IconColumn::make('es_otro')->label('Otro')->boolean(),
                 IconColumn::make('es_activo')->label('Activo')->boolean(),
             ])
-            ->filters([
-                SelectFilter::make('tipo_motivo_id')->label('Lista')->options(fn (): array => self::listas()),
-            ])
             ->recordActions([
                 AccionFilament::desde('nucleo.motivos.cambiar', fn (Motivo $record): array => ['motivo_id' => $record->id], self::avisar(...))
                     ->label('Renombrar')
@@ -107,15 +102,34 @@ final class MotivoResource extends Resource
             ]);
     }
 
-    public static function accionAgregar(): Action
+    /** MV-226: la tabla de una sola lista, en el panel de Directorio › Listas, con las mismas operaciones. */
+    public static function tablaDe(Table $table, int $tipo): Table
     {
-        return AccionFilament::desde(
-            'nucleo.motivos.agregar',
-            alTerminar: self::avisar(...),
-            controles: ['tipo_motivo_id' => fn (): Field => Select::make('tipo_motivo_id')->options(self::listas())->searchable()],
-        )
-            ->label('Agregar motivo')
-            ->icon('heroicon-o-plus');
+        return self::table($table)
+            ->query(fn (): Builder => Motivo::query()->where('tipo_motivo_id', $tipo))
+            ->columns([
+                TextColumn::make('nombre')->label('Motivo')->searchable()->wrap(),
+                IconColumn::make('es_activo')->label('Activo')->boolean(),
+            ])
+            ->filters([])
+            ->headerActions([self::agregarEn($tipo), self::accionLoMasEscrito()])
+            ->emptyStateHeading('Sin motivos');
+    }
+
+    private static function agregarEn(int $tipo): Action
+    {
+        return AccionFilament::desde('nucleo.motivos.agregar', fn (): array => ['tipo_motivo_id' => $tipo], self::avisar(...))->label('Agregar')->icon('heroicon-o-plus');
+    }
+
+    /** Plan 2.0, D3: lo que se escribe en «Otro», para sumar a la lista lo que se repite. */
+    private static function accionLoMasEscrito(): Action
+    {
+        return Action::make('loMasEscritoEnOtro')->label('Lo más escrito en «Otro»')->icon('heroicon-o-chat-bubble-left-ellipsis')->color('gray')
+            ->slideOver()
+            ->modalHeading('Lo más escrito en «Otro»')
+            ->schema([Livewire::make(LoMasEscritoEnOtro::class)->key('lo-mas-escrito-en-otro')])
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Cerrar');
     }
 
     private static function alternar(string $clave): Action
@@ -127,14 +141,6 @@ final class MotivoResource extends Resource
     private static function avisar(): void
     {
         Notification::make()->success()->title('Guardado.')->send();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function listas(): array
-    {
-        return TipoMotivo::query()->orderBy('nombre')->pluck('nombre', 'id')->all();
     }
 
     public static function getPages(): array

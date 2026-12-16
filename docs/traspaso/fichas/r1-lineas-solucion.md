@@ -1,7 +1,7 @@
 # Ficha · Líneas de solución con su ícono
 
 - **Estado:** en curso
-- **Versión:** v2 (2026-12-15, observaciones-23, punto 1: margen propio por línea; v1, observaciones-22)
+- **Versión:** v3 (2026-12-16, observaciones-25, punto 6: una sola entrada en Listas, MV-225; v2: 2026-12-15, observaciones-23, punto 1: margen propio por línea; v1, observaciones-22)
 - **Tramo de la ruta:** ronda de cambios (observaciones-22)
 - **Aprobada:** —
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-22.md` (punto 3); lienzos `docs/vibe/pedidos/lienzos/contratos-cintas/`
@@ -18,12 +18,17 @@ franja de Contratos y Subcontratos. Siempre existe «Otra», para lo que no enca
 
 ## Decisiones de Sebastián
 
+- **MV-225** (ficha) · Las líneas de solución están en un solo lugar: una caja de Directorio › Listas, en «Proyectos
+  y obras», que abre esta pantalla. Igual las categorías de herramienta.
 - **MV-195** (cruza módulos: catálogo de la plataforma que usan Oportunidades, Proyectos, Contratos, Subcontratos,
   Metas del año y el Catálogo de productos) · Catálogo amplio de líneas, activables, con «Otra» siempre; cada una con
   su ícono SVG subido (solo SVG, hasta 100 KB, en un solo color, con vista previa al instante y aviso si trae colores).
 
 ## Pantallas y navegación
 
+- **Cómo se entra** (v3, MV-225): Directorio › Listas › caja «Líneas de solución» (ya no hay pestaña aparte).
+  Arriba, la ruta «Directorio › Listas › Líneas de solución». El enlace «¿No está la línea?» abre esta misma
+  pantalla. La dirección no cambió.
 - **Entrada:** Inicio › Directorio y catálogos › Listas › «Líneas de solución» (en el menú de Listas, debajo de
   Catálogos). La caja «Líneas de solución» de Catálogos lleva a esta misma pantalla (`/listas/lineas-de-solucion`).
 - **Arriba:** chips «Activas · 7», «Desactivadas · 7», «Todas · 14» (filtran; se abre en Activas) y el botón
@@ -86,6 +91,8 @@ Permisos: ver con `catalogos.ver`, crear y editar con `catalogos.editar`.
 
 ## Supuestos sin confirmar
 
+- **Categorías de herramienta** (MV-225) dejó también de ser pestaña: es la caja del grupo «Abastecer» de Listas,
+  como suponía el pedido.
 - Qué líneas quedan activas en la demo: las seis que usa la cartera más «Otra»; «Domótica» se agrega desactivada y sin
   ícono solo para que se vea ese caso, como en el lienzo.
 - Los colores del recuadro en claro (`#cff4f7` / `#0e7490`): el lienzo solo trae el oscuro.
@@ -114,6 +121,7 @@ vista previa), migración `2026_12_15_100001_icono_de_las_lineas_de_solucion.php
 
 ## Cambios desde la versión anterior
 
+- **v3** (2026-12-16): una sola entrada, como caja de Listas (MV-225).
 - **v1** (observaciones-22, MV-195): primera versión.
 - **v2** (observaciones-23, punto 1, MV-200): la ventana de la línea suma «Margen objetivo (%)» y «Margen mínimo
   (%)», opcionales (0 a 99.99; el mínimo no puede pasar al objetivo; vacíos muestran «global 25 %» y «global 22 %»).

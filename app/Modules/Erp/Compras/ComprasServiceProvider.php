@@ -14,10 +14,13 @@ use App\Modules\Erp\Compras\Models\Requerimiento;
 use App\Modules\Erp\Compras\Models\RequerimientoLinea;
 use App\Modules\Erp\Compras\Reglas\ReglasCompras;
 use App\Modules\Erp\Compras\Services\AbastecerService;
+use App\Modules\Erp\Compras\Services\CategoriasHerramientaService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\PreciosService;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
+use App\Modules\Nucleo\Enums\GrupoCatalogo;
 use App\Modules\Nucleo\Enums\TipoParametro;
+use App\Modules\Nucleo\Listas\RegistroListas;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Navegacion\AreaModulo;
@@ -43,6 +46,9 @@ final class ComprasServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\Herramientas::class, Filament\Pages\CategoriasHerramienta::class, Filament\Pages\PlanCompras::class, Filament\Pages\AcuerdosPrecio::class], recursos: [RequerimientoResource::class, OrdenResource::class]);
+        // MV-226: su caja en Directorio › Listas.
+        $this->app->make(RegistroListas::class)->registrar(GrupoCatalogo::Abastecer, 'categorias_herramienta', 'Categorías de herramienta', 'Las familias de herramientas, cada una con su ícono', 'heroicon-o-wrench',
+            fn (): string => Filament\Pages\CategoriasHerramienta::getUrl(), fn (): string => ($n = app(CategoriasHerramientaService::class)->cuentas()['activas']).' '.($n === 1 ? 'activa' : 'activas'));
     }
 
     public function boot(): void

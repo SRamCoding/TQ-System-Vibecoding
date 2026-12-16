@@ -30,8 +30,6 @@ final class CobranzaService
 {
     public const array FASES = ['conformidad' => 'Conformidad', 'entregada' => 'Factura entregada', 'devengado' => 'Devengado', 'girado' => 'Girado', 'pagado' => 'Pagado'];
 
-    public const array GESTIONES = ['llamada' => 'Llamada', 'correo' => 'Correo', 'visita' => 'Visita', 'nota' => 'Nota', 'compromiso' => 'Compromiso de pago'];
-
     public const array MOTIVOS_NOTA = ['anulacion' => 'Anulación', 'descuento' => 'Descuento', 'devolucion' => 'Devolución', 'correccion' => 'Corrección'];
 
     public const array REQUISITOS_BASE = ['Acta de conformidad', 'Informe de valorización', 'Guías de remisión', 'Panel fotográfico', 'Constancia de no adeudo (CCI)'];
@@ -309,9 +307,25 @@ final class CobranzaService
 
     // ── Gestión de cobranza ─────────────────────────────────────────────────────────────────────────────────────
 
-    public function gestionar(int $comprobanteId, string $tipo, string $nota, CarbonImmutable $fecha, ?CarbonImmutable $compromiso = null, ?string $monto = null): void
+    /**
+     * MV-227: los tipos de gestión de Listas › Cobranza (todos, para leer las de antes; activos, para elegir).
+     *
+     * @return array<string, string>
+     */
+    public function tiposDeGestion(bool $soloActivos = false): array
     {
-        if (! isset(self::GESTIONES[$tipo]) && $tipo !== 'recordatorio') {
+        return DB::table('tipos_gestion')->when($soloActivos, fn ($q) => $q->where('es_activo', true))->orderBy('id')->pluck('nombre', 'codigo')->all();
+    }
+
+    /** @return array<int, string> */
+    public function motivosDeNoPago(): array
+    {
+        return DB::table('motivos_no_pago')->where('es_activo', true)->orderBy('nombre')->pluck('nombre', 'id')->all();
+    }
+
+    public function gestionar(int $comprobanteId, string $tipo, string $nota, CarbonImmutable $fecha, ?CarbonImmutable $compromiso = null, ?string $monto = null, ?int $motivo = null): void
+    {
+        if ($tipo !== 'recordatorio' && ! array_key_exists($tipo, $this->tiposDeGestion())) {
             throw new RuntimeException('Tipo de gestión desconocido.');
         }
 
@@ -324,14 +338,14 @@ final class CobranzaService
         }
 
         DB::table('cobranza_gestiones')->insert(['comprobante_id' => $comprobanteId, 'fecha' => $fecha->toDateString(), 'tipo' => $tipo, 'nota' => mb_substr(trim($nota), 0, 300),
-            'compromiso_fecha' => $compromiso?->toDateString(), 'compromiso_monto' => $tipo === 'compromiso' ? $monto : null, 'compromiso_estado' => $tipo === 'compromiso' ? 'pendiente' : null,
+            'compromiso_fecha' => $compromiso?->toDateString(), 'compromiso_monto' => $tipo === 'compromiso' ? $monto : null, 'compromiso_estado' => $tipo === 'compromiso' ? 'pendiente' : null, 'motivo_no_pago_id' => $motivo,
             'created_by' => auth()->id(), 'created_at' => now()]);
     }
 
     public function gestiones(int $comprobanteId): array
     {
-        return DB::table('cobranza_gestiones as g')->leftJoin('users as u', 'u.id', '=', 'g.created_by')->where('g.comprobante_id', $comprobanteId)->orderByDesc('g.fecha')->orderByDesc('g.id')
-            ->get(['g.*', 'u.name'])->map(fn (object $g): array => (array) $g)->all();
+        return DB::table('cobranza_gestiones as g')->leftJoin('users as u', 'u.id', '=', 'g.created_by')->leftJoin('motivos_no_pago as m', 'm.id', '=', 'g.motivo_no_pago_id')->where('g.comprobante_id', $comprobanteId)->orderByDesc('g.fecha')->orderByDesc('g.id')
+            ->get(['g.*', 'u.name', 'm.nombre as motivo'])->map(fn (object $g): array => (array) $g)->all();
     }
 
     /** Compromisos de pago que llegaron a su fecha sin cobro (aviso en Mien). */

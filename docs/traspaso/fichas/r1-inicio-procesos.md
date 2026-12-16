@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v46 (la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v47 (Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-226** (ficha) · Directorio › Listas en una sola pantalla: buscador y todas las cajas por tema con su
+  cantidad, motivos incluidos; sin columna izquierda.
 - **MV-222** (cruza módulos) · Al bajar, las mismas cajas del proceso se encogen y quedan pegadas bajo la barra de
   arriba, solo con el nombre y con la actual resaltada; al subir vuelven a su tamaño.
 - **MV-221** (cruza módulos) · Página fija: 9 tarjetas o 20 filas por página en todo el sistema, con el mismo pie;
@@ -104,6 +106,13 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Listas** (v47, MV-226) `/listas`: buscador al centro (560 px) y, debajo, las cajas por grupo: Comercio y pagos ·
+  Personas y lugares · Proyectos y obras · Abastecer · Cobranza · Documentos y archivos · Calendario y saludo ·
+  Motivos. Cada caja: ícono, nombre y cantidad («24 activas», «4 motivos»). Al presionar una, su tabla se abre en el
+  panel; las de Líneas de solución y Categorías de herramienta abren su pantalla de tarjetas, con la ruta
+  «Directorio › Listas › Líneas de solución» arriba para volver. Motivos: una caja por lista (el verbo en negrita y
+  debajo a qué documento: «Anular» / «Cotización»); en el panel, Agregar, Renombrar, Desactivar, Activar y «Lo más
+  escrito en «Otro»». `/listas/motivos` lleva a la misma pantalla.
 - **Barra encogida** (v46, MV-222): cuando de las cajas grandes solo queda a la vista su último tramo, las mismas
   cajas pasan a 42 px de alto y se fijan bajo la barra superior, con una sombra suave. Mismo ancho y mismo lugar; el
   nombre se desliza a su sitio en 0,2 s y nunca se corta (dos líneas si hace falta). La actual va rellena con el
@@ -420,6 +429,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-226:** la ruta de las pantallas propias dice «Directorio › Listas › …», sin «Catálogos» en medio (el punto 6
+  lo pedía, pero con el punto 7 ya no existe una pestaña Catálogos). Los nombres de las listas de motivos son los
+  que ya tenía el sistema, no los del lienzo («Para anular un documento»), porque hay una por documento.
 - **MV-222, color de la encogida:** el pedido dice «azul, texto blanco» como el lienzo, pero desde MV-160 cada
   proceso se resalta con el color de su franja. Se dejó rellena con ese color (turquesa en Abastecer, morado en
   Finanzas, azul en Techquk) y el texto blanco; en oscuro, el texto es oscuro porque el color de la franja es claro.
@@ -550,6 +562,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v47** (2026-12-16): Listas en una sola cuadrícula (MV-226).
 - **v46** (2026-12-16): la barra del proceso se encoge al bajar (MV-222).
 - **v45** (2026-12-16): 9 tarjetas o 20 filas por página en todo el sistema (MV-221).
 - **v44** (2026-12-16): un solo techo en todas las portadas y listas (MV-219) y sin textos bajo el título (MV-220).

@@ -289,9 +289,10 @@ final class FichaFactura extends Page
             ->fillForm(fn (array $arguments): array => ['tipo' => $arguments['tipo'] ?? 'llamada', 'fecha' => Calendario::hoy(), 'monto' => (string) $this->c()->saldo])
             ->schema([
                 Grid::make(2)->schema([
-                    Select::make('tipo')->label('Gestión')->options(CobranzaService::GESTIONES)->required()->live(),
+                    Select::make('tipo')->label('Gestión')->options(fn (): array => app(CobranzaService::class)->tiposDeGestion(soloActivos: true))->required()->live(),
                     DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
                 ]),
+                Select::make('motivo')->label('Por qué no pagan')->options(fn (): array => app(CobranzaService::class)->motivosDeNoPago())->placeholder('Sin motivo'),
                 Textarea::make('nota')->label('Qué pasó')->required()->rows(2)->placeholder('Llamada a Tesorería: «lo giran esta semana»'),
                 Grid::make(2)->visible(fn (Get $get): bool => $get('tipo') === 'compromiso')->schema([
                     DatePicker::make('compromiso')->label('Pagará el')->format('Y-m-d')->required(fn (Get $get): bool => $get('tipo') === 'compromiso'),
@@ -299,6 +300,6 @@ final class FichaFactura extends Page
                 ]),
             ])
             ->action(fn (array $data) => $this->hacer(fn () => app(CobranzaService::class)->gestionar($this->comprobante, $data['tipo'], $data['nota'], CarbonImmutable::parse($data['fecha']),
-                filled($data['compromiso'] ?? null) ? CarbonImmutable::parse($data['compromiso']) : null, filled($data['monto'] ?? null) ? (string) $data['monto'] : null), 'Gestión registrada.'));
+                filled($data['compromiso'] ?? null) ? CarbonImmutable::parse($data['compromiso']) : null, filled($data['monto'] ?? null) ? (string) $data['monto'] : null, filled($data['motivo'] ?? null) ? (int) $data['motivo'] : null), 'Gestión registrada.'));
     }
 }

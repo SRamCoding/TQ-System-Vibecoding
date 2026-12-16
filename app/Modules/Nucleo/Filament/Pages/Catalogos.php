@@ -10,9 +10,12 @@ use App\Modules\Nucleo\Enums\GrupoCatalogo;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Filament\Clusters\Listas;
+use App\Modules\Nucleo\Filament\Resources\Motivos\MotivoResource;
+use App\Modules\Nucleo\Listas\RegistroListas;
 use App\Modules\Nucleo\Models\Concerns\BusquedaSinAcentos;
 use App\Modules\Nucleo\Models\Concerns\ElementoCatalogo;
 use App\Modules\Nucleo\Models\RedSocial;
+use App\Modules\Nucleo\Models\TipoMotivo;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Services\EdicionCatalogosService;
 use App\Modules\Nucleo\Services\UbigeosService;
@@ -53,7 +56,7 @@ final class Catalogos extends Page implements HasTable
 
     protected static ?string $navigationLabel = 'Catálogos';
 
-    protected static ?string $title = 'Catálogos';
+    protected static ?string $title = 'Listas';
 
     protected static ?string $slug = 'catalogos';
 
@@ -62,6 +65,16 @@ final class Catalogos extends Page implements HasTable
     /** El catálogo abierto en el panel, o null: las cajas. */
     #[Url]
     public ?string $catalogo = null;
+
+    /** MV-226: la lista de motivos abierta en el panel (el id de su tipo), o null. */
+    #[Url]
+    public ?int $motivos = null;
+
+    /** MV-226: Listas es una sola pantalla, sin columna izquierda. */
+    public function getSubNavigation(): array
+    {
+        return [];
+    }
 
     public static function canAccess(): bool
     {
@@ -87,7 +100,21 @@ final class Catalogos extends Page implements HasTable
             return;
         }
 
+        $this->motivos = null;
         $this->catalogo = $catalogo;
+        $this->tableSearch = '';
+        $this->resetTable();
+    }
+
+    /** MV-226: lo mismo con una lista de motivos. */
+    public function abrirMotivos(int $tipo): void
+    {
+        if (TipoMotivo::query()->whereKey($tipo)->doesntExist()) {
+            return;
+        }
+
+        $this->catalogo = null;
+        $this->motivos = $tipo;
         $this->tableSearch = '';
         $this->resetTable();
     }
@@ -102,13 +129,14 @@ final class Catalogos extends Page implements HasTable
     /** Cierra el panel (la vista ya lo deslizó afuera) y devuelve el foco a la caja del catálogo que estaba abierto. */
     public function cerrar(): void
     {
-        $anterior = $this->abierto();
+        $anterior = $this->abierto()?->value ?? ($this->motivos === null ? null : 'motivos-'.$this->motivos);
         $this->catalogo = null;
+        $this->motivos = null;
         $this->tableSearch = '';
         $this->resetTable();
 
         if ($anterior !== null) {
-            $this->js('document.querySelector('.json_encode('[data-catalogo="'.$anterior->value.'"]').')?.focus()');
+            $this->js('document.querySelector('.json_encode('[data-catalogo="'.$anterior.'"]').')?.focus()');
         }
     }
 
@@ -128,10 +156,78 @@ final class Catalogos extends Page implements HasTable
     {
         return $schema->components([
             View::make('nucleo::filament.catalogos.pantalla')->viewData(fn (): array => [
-                'grupos' => GrupoCatalogo::cases(),
-                'abierto' => $this->abierto(),
+                'grupos' => $this->grupos(),
+                'abierto' => $this->panel(),
             ]),
         ]);
+    }
+
+    /**
+     * MV-226: todas las listas en una sola cuadrícula, por tema: los catálogos (se abren en el panel), las que tienen
+     * pantalla propia (líneas de solución, categorías de herramienta) y una caja por lista de motivos.
+     *
+     * @return list<array{clave: string, nombre: string, cajas: list<array{clave: string, titulo: string, detalle: ?string, cantidad: string, descripcion: string, icono: string, url: string, abre: ?string}>}>
+     */
+    private function grupos(): array
+    {
+        $grupos = [];
+
+        foreach (GrupoCatalogo::cases() as $grupo) {
+            $cajas = array_map(function (Catalogo $c): array {
+                $modelo = $c->modelo();
+                $propia = $c === Catalogo::LineasSolucion;
+
+                return ['clave' => $c->value, 'titulo' => $c->titulo(), 'detalle' => null, 'cantidad' => $c->activos($modelo::query()->where($modelo::columnaActivo(), true)->count()), 'descripcion' => $c->descripcion(), 'icono' => $c->icono(),
+                    'url' => $propia ? LineasDeSolucion::getUrl() : self::getUrl(['catalogo' => $c->value]), 'abre' => $propia ? null : 'abrir('.json_encode($c->value).')'];
+            }, $grupo->catalogos());
+
+            foreach (app(RegistroListas::class)->delGrupo($grupo) as $l) {
+                $cajas[] = ['clave' => $l['clave'], 'titulo' => $l['titulo'], 'detalle' => null, 'cantidad' => ($l['cantidad'])(), 'descripcion' => $l['descripcion'], 'icono' => $l['icono'], 'url' => ($l['url'])(), 'abre' => null];
+            }
+
+            $grupos[] = ['clave' => $grupo->value, 'nombre' => $grupo->etiqueta(), 'cajas' => $cajas];
+        }
+
+        $grupos[] = ['clave' => 'motivos', 'nombre' => 'Motivos', 'cajas' => TipoMotivo::query()->withCount(['motivos as activos' => fn (Builder $query) => $query->where('es_activo', true)])->orderBy('nombre')->get()
+            ->map(function (TipoMotivo $t): array {
+                [$titulo, $detalle] = [...explode(' · ', $t->nombre, 2), null];
+                $n = (int) $t->getAttribute('activos');
+
+                return ['clave' => 'motivos-'.$t->id, 'titulo' => $titulo, 'detalle' => $detalle === null ? null : mb_ucfirst($detalle), 'cantidad' => $n.($n === 1 ? ' motivo' : ' motivos'), 'descripcion' => 'Los motivos que se piden en: '.$t->nombre,
+                    'icono' => self::iconoDeMotivos($t->nombre), 'url' => self::getUrl(['motivos' => $t->id]), 'abre' => "abrirMotivos({$t->id})"];
+            })->all()];
+
+        return $grupos;
+    }
+
+    private static function iconoDeMotivos(string $nombre): string
+    {
+        return match (true) {
+            str_starts_with($nombre, 'Anular') => 'heroicon-o-no-symbol',
+            str_starts_with($nombre, 'Causas') => 'heroicon-o-light-bulb',
+            str_starts_with($nombre, 'Desactivar') => 'heroicon-o-eye-slash',
+            str_starts_with($nombre, 'Rechazo'), str_starts_with($nombre, 'Perder') => 'heroicon-o-hand-thumb-down',
+            str_starts_with($nombre, 'Retroceder'), str_starts_with($nombre, 'Volver') => 'heroicon-o-arrow-uturn-left',
+            str_starts_with($nombre, 'Versión') => 'heroicon-o-document-duplicate',
+            str_contains($nombre, 'partida'), str_contains($nombre, 'presupuestado') => 'heroicon-o-calculator',
+            default => 'heroicon-o-chat-bubble-bottom-center-text',
+        };
+    }
+
+    /**
+     * Lo abierto en el panel: un catálogo o una lista de motivos.
+     *
+     * @return array{clave: string, titulo: string, icono: string}|null
+     */
+    private function panel(): ?array
+    {
+        if ($this->motivos !== null && ($t = TipoMotivo::query()->find($this->motivos)) !== null) {
+            return ['clave' => 'motivos-'.$t->id, 'titulo' => $t->nombre, 'icono' => self::iconoDeMotivos($t->nombre)];
+        }
+
+        $c = $this->abierto();
+
+        return $c === null ? null : ['clave' => $c->value, 'titulo' => $c->titulo(), 'icono' => $c->icono()];
     }
 
     /**
@@ -140,13 +236,17 @@ final class Catalogos extends Page implements HasTable
      */
     public function getBreadcrumbs(): array
     {
-        $migas = [...Listas::unshiftClusterBreadcrumbs([]), self::getUrl() => 'Catálogos'];
+        $migas = Listas::unshiftClusterBreadcrumbs([]);
 
-        return [...$migas, $this->abierto()?->titulo() ?? 'Listado'];
+        return [...$migas, $this->panel()['titulo'] ?? 'Todas'];
     }
 
     public function table(Table $table): Table
     {
+        if ($this->motivos !== null) {
+            return MotivoResource::tablaDe($table, $this->motivos);
+        }
+
         $catalogo = $this->actual();
         $modelo = $catalogo->modelo();
 

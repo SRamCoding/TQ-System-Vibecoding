@@ -170,8 +170,9 @@ enum Proceso: string
     {
         // El tareo es la segunda pestaña de «Personal en proyectos»: dentro de él se ve la barra de Gerencia de proyectos.
         // MV-124: la planilla es la segunda pestaña de «Fichas laborales».
+        // MV-226: Listas es una sola pantalla (`/listas` lleva a ella).
         // MV-217: el plan de compras se abre desde Requerimientos y cuenta como suyo.
-        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion', '/plan-compras' => 'requerimientos'];
+        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion', '/plan-compras' => 'requerimientos', '/listas/catalogos' => 'listas'];
     }
 
     public function url(): string
