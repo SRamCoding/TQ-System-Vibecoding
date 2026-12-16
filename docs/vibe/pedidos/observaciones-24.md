@@ -33,3 +33,21 @@ la forma.
 5. **Canales y Volver a vender** toman la misma forma (la columna izquierda común, una franja de resumen arriba y su
    contenido de hoy debajo con este estilo). Solo se dibujó la vista Campañas: el agente aplica el mismo estilo a las
    otras dos sin rediseñarlas.
+
+## 2. El ícono de Recursos humanos: un hombre y una mujer, uno al lado del otro
+
+Sebastián: «el icono de recursos humanos que sea un hombre y una mujer uno al lado del otro». De las propuestas, primero
+eligió la de bustos («la primera pero con más estilo, parece dibujo de niño»), después pidió «algo más de realismo», y
+eligió **«la R1»**: **línea con detalle**. Lienzo: `lienzos/icono-recursos-humanos/IconoRRHH.dc.html` (la R1 está en
+«Con más realismo»); el dibujo, listo para usar: `lienzos/icono-recursos-humanos/hombre-mujer.svg`.
+
+1. **El dibujo (R1):** él delante y ella un paso atrás, como en una foto de equipo; rostro con mentón y cuello; él con
+   peinado de lado (relleno), saco con solapas y corbata; ella con melena, flequillo y el cuerpo que se corta donde
+   empieza el de él. Solo línea (con el peinado y la corbata rellenos), en `currentColor`, para que tome el color de
+   cada lugar y funcione en modo oscuro.
+2. **Dónde va:** reemplaza la carita sonriente (`heroicon-o-face-smile`) del proceso **Recursos humanos** en el inicio
+   (`Proceso::Personas`) y en todo lugar donde ese proceso muestre su ícono. Se agrega como ícono propio del sistema
+   (`tq-hombre-mujer`, junto a los demás de `Nucleo/resources/svg`, con su nota en `LICENCIAS.md`: dibujo propio). Está
+   dibujado en una cuadrícula de 48 × 48: se usa tal cual (`viewBox` 0 0 48 48), no hace falta redibujarlo a 24.
+3. **Un ícono no significa dos cosas:** si otra pantalla usa el mismo dibujo para otra cosa, se avisa (la regla de los
+   íconos únicos).
