@@ -37,3 +37,5 @@ corría un poco el de PowerPoint en la pantalla; la 1.4z lo quitó: el descentra
 
 - `red-whatsapp.svg`: dibujo propio (globo de conversación con auricular), sin marca registrada copiada; observación 9.3.
 - `hombre-mujer.svg`: dibujo propio (un hombre y una mujer, uno al lado del otro; opción R1), en cuadrícula de 48 × 48; proceso Recursos humanos, observación 24.2.
+- `etiqueta-check.svg`: dibujo propio (la etiqueta de precio con un check); Acuerdos de precio, observación 24.4.
+- `hoja-tachuela.svg`: dibujo propio (la hoja con tres esquinas dobladas y su tachuela); Subcontratos, observación 24.4.

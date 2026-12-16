@@ -65,7 +65,7 @@ final class ValorizacionesServiceProvider extends ServiceProvider
         $m = $this->app->make(RegistroModulos::class);
         $m->registrar(new CajaModulo('valorizaciones', 'Valorizaciones', '/valorizaciones', permiso: ValorizacionesService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-chart-bar-square',
             descripcion: 'El avance de cada periodo con su reajuste, amortizaciones y retención: lo que se factura', preguntas: ['¿Cuánto facturamos este mes?', '¿Cuánto falta amortizar del adelanto?']));
-        $m->registrar(new CajaModulo('subcontratos', 'Subcontratos', '/subcontratos', permiso: ValorizacionesService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-wrench-screwdriver',
+        $m->registrar(new CajaModulo('subcontratos', 'Subcontratos', '/subcontratos', permiso: ValorizacionesService::PERMISO_VER, area: AreaModulo::Erp, icono: 'tq-hoja-tachuela',
             descripcion: 'Lo que valorizan los subcontratistas, sus adelantos y su retención', preguntas: ['¿Cuánto le debemos al subcontratista?', '¿Cuánto le retenemos?']));
     }
 

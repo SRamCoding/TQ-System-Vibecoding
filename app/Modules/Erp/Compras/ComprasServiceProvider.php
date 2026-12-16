@@ -125,7 +125,7 @@ final class ComprasServiceProvider extends ServiceProvider
         // MV-028 y observación 23.4 (MV-203): las herramientas ya no tienen caja propia; son una pestaña de Almacén.
         $modulos->registrar(new CajaModulo('plan-compras', 'Plan de compras', '/plan-compras', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-calendar-days',
             descripcion: 'Qué comprar y en qué semana, desde el presupuesto y el inicio de cada partida', preguntas: ['¿Qué hay que pedir esta semana?', '¿Llegamos a tiempo con las cámaras?']));
-        $modulos->registrar(new CajaModulo('acuerdos-precio', 'Acuerdos de precio', '/acuerdos-precio', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-document-check',
+        $modulos->registrar(new CajaModulo('acuerdos-precio', 'Acuerdos de precio', '/acuerdos-precio', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'tq-etiqueta-check',
             descripcion: 'Precios fijos por ítem con un proveedor hasta una fecha; se aplican solos en la orden', preguntas: ['¿Qué acuerdos vencen pronto?', '¿Con quién tenemos precio fijo de cable?']));
     }
 }

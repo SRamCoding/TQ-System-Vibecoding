@@ -50,7 +50,7 @@ class Subcontratos extends Page
 
     protected static ?string $title = 'Subcontratos';
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-wrench-screwdriver';
+    protected static string|BackedEnum|null $navigationIcon = 'tq-hoja-tachuela';
 
     protected string $view = 'valorizaciones::subcontratos.pantalla';
 

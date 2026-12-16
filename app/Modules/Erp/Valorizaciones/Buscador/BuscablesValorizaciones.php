@@ -15,7 +15,7 @@ final class BuscablesValorizaciones
 {
     public static function declarar(RegistroBuscador $r): void
     {
-        $r->tipo(new TipoBuscable('subcontratos', 'Subcontratos', 'heroicon-o-wrench-screwdriver',
+        $r->tipo(new TipoBuscable('subcontratos', 'Subcontratos', 'tq-hoja-tachuela',
             fn (): bool => Subcontratos::canAccess(),
             fn (string $q, int $n): array => RegistroBuscador::coincide(DB::table('subcontratos')->leftJoin('proyectos', 'proyectos.id', '=', 'subcontratos.proyecto_id'), ['subcontratos.codigo', 'subcontratos.subcontratista', 'subcontratos.objeto', 'proyectos.codigo'], $q)->limit($n)
                 ->get(['subcontratos.id', 'subcontratos.codigo', 'subcontratos.subcontratista', 'subcontratos.objeto', 'proyectos.codigo as proyecto'])

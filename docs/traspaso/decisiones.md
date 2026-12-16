@@ -2910,3 +2910,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.3: Acuerdos de precio con filtros a la izquierda, franja de resumen y tarjetas con
   Renovar y Terminar (MV-209)»
+
+### MV-210 · 2026-12-16 · Íconos propios para Acuerdos de precio y Subcontratos; Contratos se queda
+
+- **Ficha:** `fichas/t3-compras.md` y `fichas/t4-valorizaciones.md`
+- **Dijo Sebastián:** (observaciones-24, punto 4) «el icono de acuerdos de precios con contratos es el mismo»; primero
+  «debemos cambiar el de contratos», luego «mejor cambiemos el de acuerdos de precio»; «ya usa ese ícono» (la P1). Y
+  «para subcontratos utiliza otro, tipo una carta con los 3 dobleces en las esquinas y su pin en la izquierda arriba»;
+  «la s2».
+- **Decisión:** Acuerdos de precio usa `tq-etiqueta-check` (P1: la etiqueta de precio con un check) y Subcontratos
+  `tq-hoja-tachuela` (S2: la hoja con tres esquinas dobladas, dos líneas de texto y una tachuela inclinada arriba a la
+  izquierda), en su caja, su pantalla y el buscador. Contratos conserva el documento con check. Son dibujos propios en
+  `currentColor`.
+- **Alcance:** cruza módulos (Compras y Valorizaciones)
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.4: íconos propios para Acuerdos de precio y Subcontratos (MV-210)»

@@ -1,7 +1,7 @@
 # Ficha · Valorizaciones y subcontratos (flujo 10)
 
-- **Estado:** en curso (v3, observaciones-22; la v1 quedó aprobada)
-- **Versión:** v3
+- **Estado:** en curso (v4, observaciones-22; la v1 quedó aprobada)
+- **Versión:** v4
 - **Tramo de la ruta:** T4
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t4-valorizaciones-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-10.md` (pasos 1 a 3); `parte-8-criterios-aceptacion.md` (F10).
@@ -17,6 +17,8 @@ subcontratista valoriza su avance, se le amortiza el adelanto y se le retiene la
 pasa a ejecutado en las partidas del alcance.
 
 ## Decisiones de Sebastián
+
+- **MV-210** (cruza módulos) · Subcontratos con su ícono propio: la hoja con tres esquinas dobladas y su tachuela (`tq-hoja-tachuela`), en lugar de la llave con el destornillador.
 
 - **MV-194** (cruza módulos: Contratos, Subcontratos y la pieza de cintas) · Subcontratos como «la hoja engrapada a su contrato»: tres esquinas dobladas, gancho con «Depende de CONTR-… ›», membrete con cintas, recuadro «% PAGADO», barra en capas, filtros a la izquierda y la ficha completa en una ventana al centro (`/subcontratos/{id}`). Reemplaza la tarjeta, el panel deslizante y la ficha aparte de MV-072.
 - **MV-197** (ficha; toca Presupuestos por lo comprometido) · Un subcontrato se corrige con «Editar» mientras no tenga valorizaciones; con ellas, cambia por adenda; se anula sin valorizaciones y se culmina con el 100 % aprobado. Acciones registradas con su permiso, en el menú ⋯ de la ficha.
@@ -186,6 +188,8 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 `2026_12_15_110001_subcontratos_hoja_y_adendas`. Se quitaron `FichaSubcontrato` y el panel.
 
 ## Cambios desde la versión anterior
+
+- **v4** (MV-210): ícono propio de Subcontratos en su caja, su pantalla y el buscador.
 
 - **v2** (observaciones-6, MV-072): `/subcontratos` pasa de tabla a bandeja + tarjetas con barra apilada, alarma de
   pagar de más, cinco cifras, chips, ficha, panel y avisos en Mien; nueva operación Liberar retención. El acumulado al

@@ -20,6 +20,8 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Decisiones de Sebastián
 
+- **MV-210** (cruza módulos) · Acuerdos de precio con su ícono propio: la etiqueta de precio con un check (`tq-etiqueta-check`).
+
 - **MV-209** (ficha) · Acuerdos de precio como portada: filtros a la izquierda, franja de resumen y una tarjeta por acuerdo con su vigencia, Renovar y Terminar. Reemplaza la tabla de MV-109; lo que hace un acuerdo no cambia.
 
 - **MV-027** (cruza módulos) · «Oferta de proveedor» (OFP-001); «cotización» solo para lo que Techquk ofrece a sus clientes.
@@ -446,6 +448,8 @@ Portadas y ficha del requerimiento (MV-206): `Compras/Services/TableroAbastecerS
 `resources/views/abastecer/{requerimientos,requerimiento-ficha,ordenes,proyectos,estilos}.blade.php`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (MV-210): ícono propio de Acuerdos de precio.
 
 - **v5** (vigésima cuarta tanda): Acuerdos de precio como portada con tarjetas (MV-209).
 

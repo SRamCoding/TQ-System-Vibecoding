@@ -41,7 +41,7 @@ final class AcuerdosPrecio extends Page
 
     protected static ?string $title = 'Acuerdos de precio';
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-check';
+    protected static string|BackedEnum|null $navigationIcon = 'tq-etiqueta-check';
 
     protected string $view = 'compras::acuerdos';
 
