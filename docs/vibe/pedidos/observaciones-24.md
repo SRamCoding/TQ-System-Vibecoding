@@ -139,3 +139,28 @@ opciones —seguir así, o que un requerimiento pida para varias obras con el pr
    de **cada proyecto que toca**. La línea que excede su partida sigue pidiendo motivo.
 7. Los requerimientos que ya existen en la demo conservan su proyecto (pasa a sus líneas). Se suma al menos uno de
    varios proyectos a la demo.
+
+## 7. El sistema sugiere los requerimientos, donde se piden
+
+Sebastián: «quiero que el sistema recomiende los requerimientos». El cálculo ya existe en **Plan de compras** (MV-109:
+qué falta pedir según el presupuesto vigente, en qué semana según el inicio de la partida y el plazo del proveedor, si
+ya hay en almacén o ya va tarde), pero vive en una pantalla aparte. Vista la propuesta: «ya, sí me vacila». Lienzo:
+`lienzos/abastecer-herramientas-ordenes/RequerimientosSugeridos.dc.html` (datos inventados).
+
+1. **En la portada de Requerimientos (23.7), al elegir un proyecto**, arriba de sus requerimientos, una franja
+   «**El sistema sugiere pedir · esta semana y la próxima**» con la explicación «Sale del presupuesto vigente, del
+   inicio de cada partida y de lo que tarda cada proveedor. Tú eliges qué entra.» y el enlace «Ver el plan de compras
+   completo ›».
+2. **Una fila por material** que está en el presupuesto y en ningún requerimiento (el mismo cálculo del plan de
+   compras, sin repetir lo ya pedido): nombre y cantidad; partida y de dónde sale; y el motivo a la derecha:
+   - turquesa: «Pedir antes del 27/12: la partida empieza el 06/01 y el proveedor tarda 10 días» o «Pedir la próxima
+     semana, antes del 03/01»;
+   - **ámbar y fondo suave: «Ya va tarde: la partida empezó el 14/12»**;
+   - **gris y sin casilla: «Hay 60 en el Almacén Central: se despacha, no se compra»**, con el botón **Despachar**.
+3. **Casilla por material para comprar** (marcadas por defecto) y al pie: «N de M por comprar elegidos», **«Ahora no»**
+   (oculta la franja hasta la semana siguiente o hasta que cambie algo) y **«Crear requerimiento con estos (N)»**, que
+   abre «Nuevo requerimiento» con esas líneas, su partida y cantidad ya puestas, para revisarlo y enviarlo. **El
+   sistema sugiere y una persona arma y envía** (nunca se crea ni se envía solo).
+4. **Mien:** el especialista o responsable de cada proyecto ve «N materiales por pedir esta semana» (y los que van
+   tarde), con enlace a esta franja.
+5. Si no hay nada que sugerir, la franja no aparece.
