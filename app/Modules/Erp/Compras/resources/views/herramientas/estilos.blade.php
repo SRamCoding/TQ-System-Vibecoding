@@ -11,6 +11,7 @@
     .tq-hr-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.1rem; }
     .tq-hr-grupo h3 { margin-bottom: .4rem; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-500); }
     .tq-hr-op { display: flex; align-items: center; gap: .5rem; padding: .2rem 0; font-size: .875rem; cursor: pointer; min-width: 0; }
+    .tq-hr-op > input { flex: none; }
     .tq-hr-op > .tq-hr-corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tq-hr-op.tq-cero { color: var(--gray-400); }
     .tq-hr-op .tq-n { margin-inline-start: auto; font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--gray-500); }
@@ -29,7 +30,16 @@
     .tq-hr-punto[data-estado="baja"] { background: #9CA3AF; }
     .tq-hr-barra-arriba { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .6rem; }
     .tq-hr-barra-arriba > :first-child { flex: 1 1 16rem; }
-    .tq-hr-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; align-items: start; }
+    /* Observación 24.5 (MV-211): cada fila centra sus tarjetas, en vertical (las bajas frente a la de foto) y en horizontal
+       (la fila que no se llena). No se estiran: el ancho es el de la columna, de 230 px o más según cuántas entren. */
+    .tq-hr-marco { container-type: inline-size; }
+    .tq-hr-grilla { --n: 1; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center; }
+    .tq-hr-grilla > .tq-hr-tarjeta { flex: none; width: calc((100% - (var(--n) - 1) * 16px) / var(--n) - .02px); }
+    @container (min-width: 476px) { .tq-hr-grilla { --n: 2; } }
+    @container (min-width: 722px) { .tq-hr-grilla { --n: 3; } }
+    @container (min-width: 968px) { .tq-hr-grilla { --n: 4; } }
+    @container (min-width: 1214px) { .tq-hr-grilla { --n: 5; } }
+    @container (min-width: 1460px) { .tq-hr-grilla { --n: 6; } }
     .tq-hr-tarjeta { position: relative; background: var(--tq-hr-sup); border: 1px solid var(--tq-hr-borde); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgb(9 9 11 / .05);
         transition: transform .15s, box-shadow .15s; cursor: pointer; }
     .tq-hr-tarjeta:hover { box-shadow: 0 8px 24px color-mix(in oklab, var(--primary-600) 14%, transparent); transform: translateY(-2px); }

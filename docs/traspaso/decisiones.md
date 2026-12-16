@@ -2925,3 +2925,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Compras y Valorizaciones)
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.4: íconos propios para Acuerdos de precio y Subcontratos (MV-210)»
+
+### MV-211 · 2026-12-16 · Herramientas: las tarjetas se centran en su fila, en vertical y en horizontal
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 5) «para este caso haz que las tarjetas más angostas se coloquen en
+  medio»; al confirmar: «claro, porque manejas tipo filas y columnas, que se centren en forma vertical y horizontal,
+  eso».
+- **Decisión:** en cada fila de Almacén › Herramientas las tarjetas más bajas se centran en vertical frente a la más
+  alta (la de foto), y la fila que no se llena queda centrada en el ancho. No se estiran: conservan su alto natural y
+  el ancho de su columna.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.5: en Herramientas cada fila centra sus tarjetas, en vertical y en horizontal
+  (MV-211)»

@@ -23,6 +23,7 @@
     .tq-pf-op[aria-pressed="true"], .tq-pf-op[aria-selected="true"] { background: color-mix(in oklab, var(--pf-acento) 12%, transparent); color: var(--pf-acento-texto); font-weight: 600; }
     .tq-pf-op:focus-visible { outline: 2px solid var(--pf-acento); outline-offset: 1px; }
     .tq-pf-op.tq-cero { color: var(--gray-400); }
+    .tq-pf-op > input { flex: none; }
     .tq-pf-op .t { min-width: 0; flex: 1; overflow-wrap: anywhere; }
     .tq-pf-op .t small { display: block; font-size: 12px; font-weight: 400; color: var(--pf-suave); font-variant-numeric: tabular-nums; }
     .tq-pf-op .n { margin-inline-start: auto; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--pf-suave); }

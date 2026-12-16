@@ -20,6 +20,8 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Decisiones de Sebastián
 
+- **MV-211** (ficha) · En Herramientas, cada fila centra sus tarjetas en vertical (las bajas frente a la de foto) y en horizontal (la fila que no se llena); no se estiran.
+
 - **MV-210** (cruza módulos) · Acuerdos de precio con su ícono propio: la etiqueta de precio con un check (`tq-etiqueta-check`).
 
 - **MV-209** (ficha) · Acuerdos de precio como portada: filtros a la izquierda, franja de resumen y una tarjeta por acuerdo con su vigencia, Renovar y Terminar. Reemplaza la tabla de MV-109; lo que hace un acuerdo no cambia.
@@ -46,6 +48,8 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Herramientas, la cuadrícula** (v5, MV-211): columnas de 230 px o más (hasta seis según el ancho), filas centradas en los dos sentidos; una sola herramienta tras un filtro queda al medio con su ancho de columna.
 
 - **Acuerdos de precio** (v5, MV-209, `/acuerdos-precio`, lienzo `acuerdos-precio/AcuerdosPrecio.dc.html`; reemplaza la
   tabla descrita abajo): a la izquierda, Estado (Todos, Vigente, Vence pronto, Por empezar —solo si hay—, Vencido,
@@ -448,6 +452,8 @@ Portadas y ficha del requerimiento (MV-206): `Compras/Services/TableroAbastecerS
 `resources/views/abastecer/{requerimientos,requerimiento-ficha,ordenes,proyectos,estilos}.blade.php`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (MV-211): tarjetas de Herramientas centradas en su fila.
 
 - **v5** (MV-210): ícono propio de Acuerdos de precio.
 

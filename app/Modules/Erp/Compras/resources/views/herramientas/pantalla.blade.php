@@ -66,13 +66,13 @@
                     </x-filament::input.wrapper>
                 </div>
                 <p class="tq-hr-suave" style="font-size: 12px; margin-bottom: 10px">{{ $d['total'] }} {{ $d['total'] === 1 ? 'herramienta' : 'herramientas' }} · {{ $d['conFoto'] }} con foto</p>
-                <div class="tq-hr-grilla">
+                <div class="tq-hr-marco"><div class="tq-hr-grilla">
                     @forelse ($d['tarjetas'] as $h)
                         @include('compras::herramientas.tarjeta', ['h' => $h, 'puedeMover' => $puedeMover])
                     @empty
                         <p class="tq-hr-suave" style="font-size: 14px">Ninguna herramienta con estos filtros.</p>
                     @endforelse
-                </div>
+                </div></div>
                 <div style="margin-top: 18px">@include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pie']])</div>
             </section>
         </div>
