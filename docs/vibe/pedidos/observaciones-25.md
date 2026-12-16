@@ -88,8 +88,10 @@ Hoy la frase de la pantalla («Qué pidió cada obra, con qué órdenes se está
 1. **Una sola fila de arranque**: la caja de filtros de la izquierda, el buscador y el botón principal empiezan a la
    **misma altura** (el mismo borde de arriba). El botón va a la derecha del buscador, con la misma altura que él
    (44 px), y el buscador se angosta lo que haga falta.
-2. **La frase de la pantalla** queda como texto chico encima de todo, sin botones a su lado; no forma una fila con
-   acciones. (Supuesto: si Sebastián prefiere quitarla, se quita.)
+2. **Sin frase de la pantalla.** Sebastián: «y quita esos textos que pusiste, eso no». Se quitan las frases de
+   descripción que van bajo el título de cada pantalla («Qué pidió cada obra, con qué órdenes se está comprando y
+   cuánto falta» y las demás: hoy son unas 27, todas las que usan `getSubheading`). La pantalla arranca directo con la
+   fila de filtros, buscador y botón.
 3. **Si la pantalla tiene más de un botón** (por ejemplo «Nuevo» y «Exportar»), todos van en esa misma fila, a la
    derecha del buscador: el principal relleno y los demás en contorno; si no caben, los secundarios van a un menú «⋯».
 4. **Para todo el sistema**: toda portada o lista con columna de filtros y buscador (Oportunidades, Proyectos,
