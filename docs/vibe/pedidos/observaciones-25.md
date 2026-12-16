@@ -132,16 +132,20 @@ cosas, que elija hasta cuándo el sistema lo considera urgente (el plazo máximo
 
 Siguiente: propuesta visual (la pantalla del celular y cómo se ve en Mien) antes de construir.
 
-## 6. Líneas de solución en un solo lugar dentro de Listas
+## 6. Líneas de solución en un solo lugar: como fila de Listas › Catálogos
 
 Sebastián: «las líneas de solución aparecen dos veces en Directorio… eso no debe ser así». Hoy Directorio › Listas
 tiene tres pestañas: **Catálogos**, **Líneas de solución** y **Categorías de herramienta**. Dentro de Catálogos, el
-grupo «Proyectos y obras» todavía trae una fila «Líneas de solución» que solo redirige a su pestaña (quedó así desde
-MV-195), así que se ve dos veces.
+grupo «Proyectos y obras» trae además una fila «Líneas de solución» que redirige a su pestaña (quedó así desde
+MV-195), así que se ve dos veces. Se le preguntó dónde debe ir; eligió **«Listas › pestaña Catálogos»** (la otra
+opción era el catálogo de productos, como primer nivel del árbol).
 
-1. **Se quita la fila de Líneas de solución de la pestaña Catálogos** (y su cantidad del grupo): las líneas se
-   administran solo en su pestaña, con sus tarjetas e íconos. Lo mismo vale para Categorías de herramienta si alguna
-   vez aparece también como fila.
-2. Regla para lo que venga: una lista que tiene pantalla propia (tarjetas con ícono) no se repite como fila en
-   Catálogos. El catálogo sigue existiendo para los selectores de las demás pantallas: no cambia nada de datos.
-3. El enlace «¿No está la línea?» del catálogo de productos sigue llevando a la pestaña Líneas de solución.
+1. **Se quita la pestaña aparte «Líneas de solución»** de Listas. Las líneas quedan como **una fila más** en
+   Catálogos, en su grupo, con su cantidad, como las demás listas.
+2. **Al tocar la fila se abre su pantalla de tarjetas con ícono** (la de MV-195, sin cambios), con la miga
+   «Directorio › Listas › Catálogos › Líneas de solución» y la pestaña Catálogos marcada, para que se sienta dentro de
+   Catálogos y no como otro lugar.
+3. **Supuesto:** lo mismo para **Categorías de herramienta** (MV-204), que hoy también es una pestaña aparte: pasa a ser
+   una fila de Catálogos que abre sus tarjetas. Así Listas queda con una sola pestaña y una sola forma de encontrar una
+   lista. Si Sebastián prefiere dejarla como pestaña, se deja.
+4. El enlace «¿No está la línea?» del catálogo de productos lleva a esa misma pantalla. Los datos no cambian.
