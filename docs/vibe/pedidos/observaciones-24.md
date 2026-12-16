@@ -164,3 +164,31 @@ ya hay en almacén o ya va tarde), pero vive en una pantalla aparte. Vista la pr
 4. **Mien:** el especialista o responsable de cada proyecto ve «N materiales por pedir esta semana» (y los que van
    tarde), con enlace a esta franja.
 5. Si no hay nada que sugerir, la franja no aparece.
+6. **Plan de compras — por confirmar.** Recomendado: **sigue**, porque su cálculo alimenta esta franja y su pantalla
+   muestra el proyecto semana a semana (8+ semanas), útil para logística; pero **sin caja propia en el inicio**: se abre
+   desde «Ver el plan de compras completo ›» de la franja y desde la ficha del proyecto (Más › Plan de compras, como
+   hoy). La otra opción es eliminarlo y dejar solo la franja (más simple, se pierde la vista de varias semanas).
+
+## 8. Almacén › Stock con el mismo armazón que Herramientas, en lista
+
+Sebastián: «ahora el submódulo almacén, hay que darle estilo, ¿será copiar alguno de los ya hechos? me refiero a la
+vista stock». Vista la propuesta: «me gusta». Lienzo: `lienzos/abastecer-herramientas-ordenes/AlmacenStock.dc.html`
+(datos inventados). Ficha: `t3-compras` (hoy `/almacen`: fichas por almacén arriba, cinco cifras, nueve botones y una
+tabla). Las operaciones no cambian; cambia cómo se ve.
+
+1. **Mismo armazón que Almacén › Herramientas (23.4):** cabecera «Almacén» con las pestañas **Stock** · Herramientas ·
+   Movimientos (Stock abierta por defecto) y la columna de filtros a la izquierda.
+2. **Filtros a la izquierda:** **Almacén** primero (Almacén Central y uno por obra, cada uno con su valor y cantidad de
+   ítems; reemplaza las fichas de almacén de arriba), con «+ Almacén de obra» debajo; **Avisos** (Todos, Bajo el
+   mínimo, Contar este mes, Con dañados, con su cantidad); Línea de solución; Tipo (Con serie, Kits). Arriba de la
+   lista, buscador (código, ítem o serie) y orden (Más valor primero, Menos disponible, Nombre).
+3. **Botones arriba a la derecha:** **Recibir** (principal; lleva a Órdenes, como hoy), **Despachar a obra** y
+   **«Más acciones ▾»** con el resto (Devolución de obra, Transferir, Consumir en obra —solo en almacén de obra—,
+   Contar inventario, Armar kit, Devolver al proveedor, Vender material), en vez de nueve botones sueltos.
+4. **Franja de resumen** (del almacén elegido): Valor del stock (al costo promedio), Reservado para obras (en N
+   requerimientos), Bajo el mínimo (en ámbar, «N con reposición en camino»), Devoluciones de obra del mes (en verde,
+   «bajaron el costo de N proyectos») y Último conteo con su diferencia.
+5. **Lista, no tarjetas** (son cientos de ítems): una fila por ítem con un cuadrito con sus siglas, el nombre y debajo
+   código · línea con sus etiquetas («Bajo el mínimo», «Contar este mes», «N dañados», «Con serie», «Kit»); stock con
+   unidad; **una barra de libre (turquesa fuerte) y reservado (turquesa claro)** con «N libres · N reservados»; costo
+   promedio y valor. Clic en la fila: la ficha del ítem con su kardex (como hoy). Leyenda de la barra al pie.
