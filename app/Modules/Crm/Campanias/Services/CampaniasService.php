@@ -54,17 +54,33 @@ final readonly class CampaniasService
     public const array GRUPOS = [
         'garantia' => ['Garantía por vencer en 90 días', 'Ofrecer mantenimiento preventivo', 'mantenimiento preventivo'],
         'renovacion' => ['Instalado hace 3 años o más', 'Ofrecer renovación de equipos', 'la renovación de sus equipos'],
-        'una_linea' => ['Solo tienen una línea', 'Ofrecer otra línea (red, software o videovigilancia)', 'una solución de otra línea'],
+        'una_linea' => ['Solo nos compraron de una línea', 'Ofrecer otra línea', 'una solución de otra línea'],
     ];
 
+    /** Observación 23.3 (MV-202): dónde empieza el periodo común de la caja (este mes, el trimestre o el año, hasta hoy). */
+    public static function inicioDe(string $periodo): CarbonImmutable
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+
+        return match ($periodo) {
+            'mes' => $hoy->startOfMonth(),
+            'anio' => $hoy->startOfYear(),
+            default => $hoy->startOfQuarter(),
+        };
+    }
+
     /**
-     * Las cinco cifras del año y una tarjeta por campaña (las activas o con movimiento en el año).
+     * Las cinco cifras del periodo y una tarjeta por campaña. Observación 23.3 (MV-202): las campañas del periodo son
+     * las que siguen vivas desde su inicio (sin fin o que terminan después), las planificadas incluidas (al final); las
+     * cifras suman esas mismas tarjetas.
      *
      * @return array{cifras: array<string, mixed>, tarjetas: list<array<string, mixed>>}
      */
-    public function retorno(int $anio): array
+    public function retorno(string $periodo = 'anio'): array
     {
-        $tarjetas = Campania::query()->orderByDesc('desde')->get()->map(fn (Campania $c): array => $this->tarjeta($c))->values()->all();
+        $inicio = self::inicioDe($periodo)->toDateString();
+        $tarjetas = Campania::query()->where(fn ($q) => $q->whereNull('hasta')->orWhere('hasta', '>=', $inicio))->orderByDesc('desde')->get()
+            ->map(fn (Campania $c): array => $this->tarjeta($c))->sortBy(fn (array $t): int => $t['estado'] === 'planificada' ? 1 : 0)->values()->all();
         $suma = fn (string $k): string => array_reduce($tarjetas, fn (string $t, array $x): string => bcadd($t, (string) $x[$k], 2), '0.00');
         $contactos = array_sum(array_column($tarjetas, 'contactos'));
         $oportunidades = array_sum(array_column($tarjetas, 'oportunidades'));
@@ -76,7 +92,7 @@ final readonly class CampaniasService
             'porContacto' => $contactos === 0 ? null : bcdiv($gastado, (string) $contactos, 2),
             'oportunidades' => $oportunidades, 'tasa' => $contactos === 0 ? '0' : number_format($oportunidades * 100 / $contactos, 0),
             'ganado' => $suma('ganado'), 'proyectos' => array_sum(array_column($tarjetas, 'ganadas')), 'margen' => $margen,
-            'retorno' => bccomp($gastado, '0', 2) > 0 ? number_format((float) $margen / (float) $gastado, 1, '.', '') : null, 'anio' => $anio,
+            'retorno' => bccomp($gastado, '0', 2) > 0 ? number_format((float) $margen / (float) $gastado, 1, '.', '') : null, 'periodo' => $periodo, 'campanias' => count($tarjetas),
             // Observación 9.11: lo esperado de todas las abiertas de las campañas.
             'esperado' => bccomp($gastado, '0', 2) > 0 ? number_format((float) $suma('esperadoAporte') / (float) $gastado, 1, '.', '') : null,
             'ganadas' => array_sum(array_column($tarjetas, 'ganadas')), 'abiertas' => array_sum(array_map(fn (array $t): int => count($t['esperadoDetalle']), $tarjetas)),
@@ -358,6 +374,9 @@ final readonly class CampaniasService
             ->get(['p.id', 'p.codigo', 'p.nombre', 'p.party_id', 'p.fecha_fin_prevista', 'p.oportunidad_id', 'e.codigo as estado']);
         $cuentaDe = DB::table('cuentas')->pluck('id', 'party_id');
         $nombreDe = DB::table('parties')->pluck('razon_social', 'id');
+        // Observación 23.3 (MV-202): la línea de cada proyecto, para el motivo de cada cliente («Videovigilancia · garantía vence el 28/01/2027»).
+        $lineaDe = DB::table('oportunidades as o')->join('lineas_solucion as l', 'l.id', '=', 'o.linea_solucion_id')->pluck('l.nombre', 'o.id');
+        $linea = fn ($p): string => (string) ($lineaDe[$p->oportunidad_id ?? 0] ?? $p->nombre);
         $grupos = [];
 
         // Garantía por vencer: series instaladas con la garantía en los próximos 90 días.
@@ -366,25 +385,31 @@ final readonly class CampaniasService
         $grupos['garantia'] = $proyectos->filter(fn ($p): bool => isset($garantias[$p->id]))->map(fn ($p): array => [
             'cuenta' => $cuentaDe[$p->party_id] ?? null, 'cliente' => $nombreDe[$p->party_id] ?? '—', 'proyecto' => "{$p->nombre} · {$p->codigo}", 'proyectoId' => $p->id,
             'dato' => 'vence en '.(int) $hoy->diffInDays(CarbonImmutable::parse($garantias[$p->id])).' días',
+            'motivo' => $linea($p).' · garantía vence el '.CarbonImmutable::parse($garantias[$p->id])->format('d/m/Y'), 'vence' => (string) $garantias[$p->id],
             'estimado' => ($v = $venta($p->id)) === null ? '8400.00' : bcmul($v, self::ESTIMADOS['mantenimiento'], 2),
-        ])->sortBy('dato', SORT_NATURAL)->values()->all();
+        ])->sortBy('vence')->values()->all();
 
         // Instalado hace 3 años o más: proyectos cerrados que terminaron hace 3 años o más.
         $grupos['renovacion'] = $proyectos->filter(fn ($p): bool => $p->estado === 'cerrado' && $p->fecha_fin_prevista !== null && CarbonImmutable::parse($p->fecha_fin_prevista)->lte($hoy->subYears(self::ANIOS_RENOVACION)))
             ->map(fn ($p): array => [
                 'cuenta' => $cuentaDe[$p->party_id] ?? null, 'cliente' => $nombreDe[$p->party_id] ?? '—', 'proyecto' => "{$p->nombre} · {$p->codigo}", 'proyectoId' => $p->id,
                 'dato' => 'instalado en '.substr((string) $p->fecha_fin_prevista, 0, 4),
+                'motivo' => $linea($p).' · instalado en '.substr((string) $p->fecha_fin_prevista, 0, 4),
                 'estimado' => ($v = $venta($p->id)) === null ? self::ESTIMADOS['sin_venta'] : bcmul($v, self::ESTIMADOS['renovacion'], 2),
-            ])->values()->all();
+            ])->sortByDesc(fn (array $c): float => (float) $c['estimado'])->values()->all();
 
         // Solo una línea: clientes cuyas oportunidades ganadas son todas de la misma línea de solución.
         $lineas = DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->join('lineas_solucion as l', 'l.id', '=', 'o.linea_solucion_id')
             ->where('e.codigo', 'ganada')->get(['o.cuenta_id', 'l.nombre'])->groupBy('cuenta_id');
         $partyDe = DB::table('cuentas')->pluck('party_id', 'id');
+        // Lo que se le ofrece: la línea que más se vende y que el cliente todavía no tiene.
+        $masVendidas = $lineas->flatten(1)->countBy('nombre')->sortDesc()->keys()->all();
+        $otra = fn (string $suya): string => collect($masVendidas)->first(fn (string $l): bool => $l !== $suya) ?? 'otra línea';
         $grupos['una_linea'] = $lineas->filter(fn ($ls): bool => $ls->pluck('nombre')->unique()->count() === 1)->map(fn ($ls, $cuenta): array => [
             'cuenta' => (int) $cuenta, 'cliente' => $nombreDe[$partyDe[$cuenta] ?? 0] ?? '—', 'proyecto' => $ls->count().($ls->count() === 1 ? ' proyecto' : ' proyectos'), 'proyectoId' => null,
             'dato' => 'solo '.mb_strtolower((string) $ls->first()->nombre), 'estimado' => self::ESTIMADOS['otra_linea'],
-        ])->values()->all();
+            'motivo' => 'Solo '.$ls->first()->nombre.' · ofrecer '.$otra((string) $ls->first()->nombre),
+        ])->sortBy('cliente')->values()->all();
 
         $resultado = [];
 
@@ -467,28 +492,64 @@ final readonly class CampaniasService
         return strtr($texto, ['{cliente}' => $cliente, '{oferta}' => $oferta, '{proyecto}' => $proyecto]);
     }
 
-    /** Observación 9.4: los periodos de la vista Canales. */
+    /** Observación 9.4: los periodos de la vista Canales; desde la 23.3 (MV-202), el periodo común de las tres vistas. */
     public const array PERIODOS = ['mes' => 'Este mes', 'trimestre' => 'Trimestre', 'anio' => 'Año'];
+
+    /** Observación 23.3 (MV-202): el periodo en palabras, para los títulos («Contactos del trimestre»). */
+    public const array TEXTO_PERIODO = ['mes' => 'del mes', 'trimestre' => 'del trimestre', 'anio' => 'del año'];
 
     /** Observación 9.4: cómo se ordenan las tarjetas de Canales. */
     public const array ORDENES_CANALES = ['leads' => 'leads', 'ganado' => 'ganado', 'retorno' => 'retorno'];
+
+    /** Observación 23.3 (MV-202): la nota de cada canal en la lista de Canales (la feria usa el nombre de su campaña). */
+    public const array NOTAS_CANAL = ['sitio_web' => 'formulario de contacto', 'whatsapp' => 'mensajes directos', 'instagram' => 'publicaciones y anuncios',
+        'facebook' => 'anuncios', 'tiktok' => 'videos cortos', 'linkedin' => 'publicaciones', 'referido' => 'clientes que recomiendan', 'feria' => 'la feria',
+        'llamada' => 'llamadas entrantes', 'correo' => 'correos', 'otro' => 'otros medios'];
+
+    /**
+     * Observación 23.3 (MV-202): Canales nunca queda vacía. Si en el periodo pedido no llegó ningún contacto por ningún
+     * canal, el siguiente más amplio que sí tenga (mes → trimestre → año); si ninguno tiene, el pedido.
+     */
+    public function periodoConContactos(string $periodo): string
+    {
+        $orden = array_keys(self::PERIODOS);
+
+        foreach (array_slice($orden, (int) array_search($periodo, $orden, true)) as $p) {
+            if ($this->cuantosCanales($p) > 0) {
+                return $p;
+            }
+        }
+
+        return $periodo;
+    }
+
+    /** Observación 23.3 (MV-202): cuántos canales trajeron contactos en el periodo (la cantidad de la cabecera). */
+    public function cuantosCanales(string $periodo): int
+    {
+        return Lead::query()->whereNotNull('canal_lead_id')->where('created_at', '>=', self::inicioDe($periodo))->distinct()->count('canal_lead_id');
+    }
+
+    /** Observación 23.3 (MV-202): cuántas campañas tiene el periodo (las mismas de `retorno`). */
+    public function cuantasCampanias(string $periodo): int
+    {
+        $inicio = self::inicioDe($periodo)->toDateString();
+
+        return Campania::query()->where(fn ($q) => $q->whereNull('hasta')->orWhere('hasta', '>=', $inicio))->count();
+    }
 
     /**
      * Observación 9.4: cómo rinde cada canal en el periodo (desde el inicio del mes, trimestre o año hasta hoy): leads,
      * calificados (los que pasaron a oportunidad), ganados con su monto y margen (el mismo cálculo de Campañas), lo
      * gastado (el costo por contacto de la campaña de cada lead), costo por lead y retorno. Solo los canales con leads.
+     * Observación 23.3 (MV-202): se cuenta en contactos (nuevos y ya registrados), con el costo por contacto, la nota del
+     * canal y los canales activos que no trajeron a nadie en el periodo.
      *
-     * @return array{cifras: array<string, mixed>, tarjetas: list<array<string, mixed>>, desde: CarbonImmutable}
+     * @return array{cifras: array<string, mixed>, tarjetas: list<array<string, mixed>>, desde: CarbonImmutable, sinContactos: list<string>}
      */
-    public function canales(string $periodo = 'mes', string $orden = 'leads'): array
+    public function canales(string $periodo = 'trimestre', string $orden = 'leads'): array
     {
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $desde = match ($periodo) {
-            'trimestre' => $hoy->startOfQuarter(),
-            'anio' => $hoy->startOfYear(),
-            default => $hoy->startOfMonth(),
-        };
-        $hasta = $hoy->endOfDay();
+        $desde = self::inicioDe($periodo);
+        $hasta = CarbonImmutable::parse(Calendario::hoy())->endOfDay();
         $leads = Lead::query()->whereNotNull('canal_lead_id')->whereBetween('created_at', [$desde, $hasta])->get(['id', 'canal_lead_id', 'oportunidad_id', 'campania_id']);
         $ganadas = DB::table('oportunidades as o')->join('estados as e', 'e.id', '=', 'o.estado_id')->where('e.codigo', 'ganada')
             ->whereIn('o.id', $leads->pluck('oportunidad_id')->filter()->all() ?: [0])->pluck('o.monto_estimado', 'o.id');
@@ -528,8 +589,11 @@ final readonly class CampaniasService
             $conGasto = bccomp($gastado, '0', 2) > 0;
             $contactos = $this->contactosDe(['canal_lead_id' => $id], $desde, $hasta);
             $esperado = $this->esperado($suyos->pluck('oportunidad_id')->filter()->unique()->values()->all(), $gastado);
+            $feria = $canal['codigo'] === 'feria' ? Campania::query()->whereIn('id', $suyos->pluck('campania_id')->filter()->unique()->all() ?: [0])->orderByDesc('desde')->value('nombre') : null;
             $tarjetas[] = [
                 'id' => $id, 'codigo' => $canal['codigo'], 'nombre' => $canal['nombre'], 'icono' => $canal['icono'],
+                'nota' => $feria ?? (self::NOTAS_CANAL[$canal['codigo']] ?? null),
+                'porContacto' => $conGasto && $contactos['total'] > 0 ? bcdiv($gastado, (string) $contactos['total'], 2) : null,
                 'contactos' => $contactos['total'], 'nuevos' => $contactos['nuevos'], 'yaRegistrados' => $contactos['ya'], 'listaRegistrados' => $contactos['lista'],
                 'leads' => $suyos->count(), 'calificados' => $calificados, 'tasa' => (int) round($calificados * 100 / $suyos->count()),
                 'ganadas' => $nGanadas, 'ganado' => $ganado, 'margen' => $margen, 'margenPrevisto' => $previsto,
@@ -543,19 +607,21 @@ final readonly class CampaniasService
         usort($tarjetas, fn (array $a, array $b): int => match ($orden) {
             'ganado' => bccomp($b['ganado'], $a['ganado'], 2),
             'retorno' => [(float) ($b['retorno'] ?? -1), $b['leads']] <=> [(float) ($a['retorno'] ?? -1), $a['leads']],
-            default => [$b['leads'], $b['calificados']] <=> [$a['leads'], $a['calificados']],
+            default => [$b['contactos'], $b['calificados']] <=> [$a['contactos'], $a['calificados']],
         });
 
         $total = array_sum(array_column($tarjetas, 'leads'));
         $calificados = array_sum(array_column($tarjetas, 'calificados'));
-        $masLeads = $tarjetas === [] ? null : array_reduce($tarjetas, fn (?array $m, array $t): array => $m === null || $t['leads'] > $m['leads'] ? $t : $m);
+        $masLeads = $tarjetas === [] ? null : array_reduce($tarjetas, fn (?array $m, array $t): array => $m === null || $t['contactos'] > $m['contactos'] ? $t : $m);
         $conRetorno = array_values(array_filter($tarjetas, fn (array $t): bool => $t['retorno'] !== null));
         $rinde = $conRetorno === [] ? null : array_reduce($conRetorno, fn (?array $m, array $t): array => $m === null || (float) $t['retorno'] > (float) $m['retorno'] ? $t : $m);
 
         return ['cifras' => [
-            'leads' => $total, 'canales' => count($tarjetas), 'calificados' => $calificados, 'tasa' => $total === 0 ? 0 : (int) round($calificados * 100 / $total),
-            'masLeads' => $masLeads, 'rinde' => $rinde,
-        ], 'tarjetas' => $tarjetas, 'desde' => $desde];
+            'leads' => $total, 'canales' => count($tarjetas), 'calificados' => $calificados,
+            'tasa' => ($n = array_sum(array_column($tarjetas, 'contactos'))) === 0 ? 0 : (int) round($calificados * 100 / $n),
+            'masLeads' => $masLeads, 'rinde' => $rinde, 'contactos' => array_sum(array_column($tarjetas, 'contactos')),
+        ], 'tarjetas' => $tarjetas, 'desde' => $desde,
+            'sinContactos' => array_values(array_map(fn (array $c): string => $c['nombre'], array_filter(app(LeadsService::class)->canales(soloActivos: true), fn (array $c, int $id): bool => ! in_array($id, array_column($tarjetas, 'id'), true), ARRAY_FILTER_USE_BOTH)))];
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Modules\Nucleo\Tiempo\Calendario;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -37,7 +39,7 @@ final class ContactosRegistradosSeeder extends Seeder
 
             foreach ($abiertas as $i => $o) {
                 DB::table('lead_llegadas')->insert(['oportunidad_id' => $o->id, 'cuenta_id' => $o->cuenta_id, 'campania_id' => $feria->id, 'canal_lead_id' => $feria->canal_lead_id,
-                    'nombre' => ['Mónica Paredes', 'Ricardo Alfaro', 'Teresa Huanca'][$i], 'organizacion' => $o->razon_social, 'registrado_como' => 'oportunidad', 'created_at' => now()->subDays(12 + $i)]);
+                    'nombre' => ['Mónica Paredes', 'Ricardo Alfaro', 'Teresa Huanca'][$i], 'organizacion' => $o->razon_social, 'registrado_como' => 'oportunidad', 'created_at' => CarbonImmutable::parse(Calendario::hoy())->startOfMonth()->subDays(12 + $i)]);
             }
         }
 

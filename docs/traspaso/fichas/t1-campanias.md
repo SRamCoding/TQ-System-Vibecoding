@@ -1,7 +1,7 @@
 # Ficha · Campañas y leads (CRM-07)
 
-- **Estado:** en curso (v10, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v10
+- **Estado:** en curso (v11, ronda de cambios; la v1 quedó aprobada)
+- **Versión:** v11
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-campanias-v1`
 - **Fuentes del diseño (v3):** `docs/vibe/pedidos/observaciones-7.md` (punto 6) y `lienzos/campanias/` (`Main.dc.html`,
@@ -19,6 +19,8 @@ sus oportunidades y cuánto costó cada lead. Como dice el v4, en Techquk el neg
 módulo es el último del CRM.
 
 ## Decisiones de Sebastián
+
+- **MV-202** (ficha) · Cabecera común de Campañas · Canales · Volver a vender: cambio de vista con su cantidad, un solo periodo «Este mes · Trimestre · Año» para las tres (por defecto Trimestre, en la dirección) y «+ Nueva campaña». Campañas: cinco cifras del periodo y tarjetas en dos columnas, cuatro por página. Canales en lista (no tarjetas) que nunca queda vacía: si el periodo no tiene contactos, muestra el siguiente más amplio con una franja que lo dice y «Ver solo este mes». Volver a vender: tres tarjetas con oferta, cantidad, «podrían ser S/ …», tres clientes con su motivo y monto, «Ver los N ›» al centro y «Crear campaña con estos». Reemplaza de MV-098 la tarjeta por canal y su periodo propio.
 
 - **MV-201** (ficha) · La tarjeta de cada campaña dice primero si valió la pena: cabecera (nombre; tipo · fechas; estado en pastilla), el veredicto en un recuadro de color (retorno en grande y su frase; debajo, lo esperado), el embudo dibujado como embudo, la plata en una línea y los avisos al pie. Mismo contenido, otro orden y estilo.
 
@@ -43,6 +45,33 @@ módulo es el último del CRM.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 
 ## Pantallas y navegación
+
+- **Cabecera común** (v11, MV-202, lienzo `campanias-tarjetas/Cabecera.dc.html`): a la izquierda el cambio de vista
+  segmentado «Campañas · 9 · Canales · 10 · Volver a vender · 13» (campañas del periodo, canales con contactos en lo que
+  muestra Canales, clientes de los tres grupos); a la derecha el periodo «Este mes · Trimestre · Año» (vale para las
+  tres; por defecto Trimestre; queda en la dirección como `periodo`, la vista como `seccion`) y «+ Nueva campaña»
+  (panel lateral, como antes). Cambiar de periodo vuelve a la ampliación automática de Canales.
+- **Vista Campañas** (v11, lienzo `Campanias.dc.html`): cinco cifras del periodo (Invertido «de S/ … presupuestado»;
+  Contactos «S/ … por contacto»; Oportunidades «N % de los contactos»; Ganado «en N proyectos»; Retorno en verde o coral
+  con «+ N× esperado»), cada una con su «De dónde sale». Debajo las tarjetas (MV-201) en dos columnas, cuatro por página
+  con el pie común de páginas (MV-191). La planificada va al final y dice «sin gasto · todavía no empieza» con su
+  presupuesto y fecha de inicio.
+- **Vista Canales** (v11, lienzo `Canales.dc.html`), en lista: cuatro cifras (Contactos del periodo «por N canales»;
+  Calificados «N % de los contactos»; El que trae más «84 contactos · 1 ganado»; El que rinde más, en verde, «38.7× de
+  retorno»). Encima de la lista, «Probar la entrada de la página web» y el orden (contactos, ganado, retorno; por defecto
+  contactos). Una fila por canal con contactos: ícono, nombre y nota (anuncios, formulario de contacto, el nombre de la
+  feria…); barra en capas contactos → calificados → ganados en tres turquesas y el texto «42 contactos → 5 calificados →
+  0 ganados»; ganado; gastado con «S/ … por contacto» o «sin gasto»; retorno en pastilla verde (1× o más), coral (menos)
+  o gris «sin gasto». Clic en la fila: Mis oportunidades filtrado por ese canal. Al pie, en gris: «Sin contactos en el
+  trimestre: Otro». Si el periodo elegido no tiene ningún contacto, se muestra el siguiente más amplio que sí tenga (mes
+  → trimestre → año) con la franja turquesa «Este mes todavía no entró nadie por ningún canal, así que se muestra el
+  trimestre» y «Ver solo este mes», que muestra el vacío con ese mismo texto y un enlace para volver al más amplio.
+- **Vista Volver a vender** (v11, lienzo `Volver.dc.html`): tres tarjetas en fila (Garantía por vencer en 90 días,
+  Instalado hace 3 años o más, Solo nos compraron de una línea), cada una con la oferta en mayúsculas chicas, el título,
+  un recuadro con la cantidad en grande y «clientes · podrían ser S/ …» (estimado de hoy; la cuenta al pasar el puntero),
+  los tres primeros clientes con su motivo («Redes y cableado · garantía vence el 10/01/2027», «Videovigilancia ·
+  instalado en 2023», «Solo Videovigilancia · ofrecer Redes y cableado») y su monto, «Ver los N ›» (ventana al centro con
+  todos, marcados, y «Crear campaña con estos») y el botón «Crear campaña con estos» (como antes).
 
 - **Tarjeta de campaña** (v10, MV-201, lienzo `campanias-tarjetas/Main.dc.html`, columna A), de arriba hacia abajo:
   - **Cabecera:** nombre; debajo «tipo · fechas» («Feria o evento · 10 al 12 de octubre»; el mes entero, «noviembre»; del 1 de enero al 31 de diciembre, «todo el año»; sin fin, «desde el 1 de octubre»). A la derecha, el estado en pastilla sin cortarse (Planificada en azul suave, En curso en verde, Terminada en gris) y el botón «⋯» con los atajos de siempre: Formulario y QR, Registrar gasto (con permiso) y Ver contactos.
@@ -122,6 +151,14 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Reglas y números
 
+- **Periodo común** (v11, MV-202): desde el 1 del mes, del trimestre o del año en curso hasta hoy. Campañas del periodo:
+  las que siguen vivas desde ese inicio (sin fecha de fin o que terminan después), las planificadas incluidas; las cinco
+  cifras suman esas tarjetas. Canales: contactos llegados en el periodo (nuevos y ya registrados); costo por contacto =
+  gastado ÷ contactos; % calificados sobre contactos. Si en el periodo no llegó nadie por ningún canal, se usa el
+  siguiente que tenga (mes → trimestre → año); si ninguno tiene, el elegido vacío.
+- **Volver a vender** (v11): garantía ordenada por fecha de vencimiento; renovación, por monto estimado de mayor a menor;
+  una línea, por nombre. El motivo de «una línea» ofrece la línea más vendida que el cliente no tiene.
+
 - **Retorno** (v8, MV-105): real = margen de las ganadas ÷ gastado (margen real del cierre; en ejecución, el margen proyectado del proyecto: venta − lo proyectado; sin proyecto, sin margen). Esperado = Σ (margen previsto de la cotización vigente, o monto × `crm.cotizacion_margen_minimo` sin cotización) × probabilidad de la etapa ÷ gastado, de las oportunidades abiertas nacidas de la campaña (o, en Canales, de los leads del canal en el periodo). Sin gasto: «sin gasto». Sin ganadas ni abiertas: 0×.
 
 - **Ya registrado** (v6, MV-103): mismo RUC de una cuenta (cliente), mismo correo o teléfono (últimos 9 dígitos) de un contacto de un cliente o de un lead anterior. Si tiene un lead abierto (nuevo o contactado) o una oportunidad abierta de su cuenta, no se crea nada: queda la llegada (`lead_llegadas`) y, con oportunidad, una actividad hecha «X llegó también por la campaña…». Si no, el lead se crea marcado ya registrado y unido a su cuenta. Vale para el formulario de la campaña, la landing y «+ Nuevo». Costo por contacto nuevo = gastado ÷ nuevos.
@@ -155,6 +192,14 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
   oportunidad, dos apuntan a oportunidades que ya existían—, 2 descartados y 1 nuevo de hoy).
 
 ## Supuestos sin confirmar
+
+- **v11 · Qué campañas son «del periodo»:** las vivas desde su inicio (incluye planificadas y las que siguen en curso
+  aunque empezaron antes); la planificada va al final de la lista.
+- **v11 · Notas de cada canal** son fijas por tipo de canal (anuncios, formulario de contacto, mensajes directos…), salvo
+  la feria, que toma el nombre de su campaña más reciente.
+- **v11 · La cantidad de la cabecera** cuenta campañas del periodo, canales con contactos en lo que muestra Canales y
+  clientes de los tres grupos sumados (un cliente en dos grupos cuenta dos veces).
+- **v11 · La línea que se ofrece** a quien compró de una sola es la más vendida que no tiene.
 
 - **v10 · Atajos de la tarjeta en un menú «⋯»** junto al estado (y no en una fila al pie), para que no compitan con el veredicto (a confirmar por Sebastián).
 - **v10 · «N clientes en el seguimiento»** de las campañas a clientes va al pie en gris, no en ámbar (no es un aviso).
@@ -193,6 +238,11 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Atajos tomados
 
+- **v11 · La ampliación de periodo de Canales** se decide en la pantalla consultando contactos periodo por periodo; la
+  cantidad de canales del cambio de vista hace otra consulta aparte.
+- **v11 · Demo:** los contactos de Canales y de las campañas se siembran el mes pasado (dentro del trimestre) y ninguno
+  en el mes en curso, para que se vea la franja.
+
 - **v10 · Demo:** las cinco oportunidades de «cámaras para negocios» se insertan directo en la base (con su número de la serie), sin pasar por «Calificar».
 
 - **v7 · Comprobante** guardado en el disco público (`campanias/comprobantes`) con su ruta en `campania_gastos`, sin pasar por los adjuntos del núcleo.
@@ -220,6 +270,10 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Cambios desde la versión anterior
 
+- **v11** (MV-202): cabecera común con un solo periodo (por defecto Trimestre) para las tres vistas; Campañas con cinco
+  cifras del periodo y tarjetas en dos columnas paginadas; Canales pasa de tarjetas a lista, con nota por canal, barra en
+  capas, costo por contacto, canales sin contactos al pie y la ampliación automática del periodo; Volver a vender con
+  tres tarjetas, motivo por cliente y la lista completa en ventana al centro.
 - **v10** (MV-201): la tarjeta de campaña con el veredicto arriba (recuadro de color con la frase), el embudo dibujado como embudo, la plata en una línea, avisos al pie y los atajos en el menú «⋯». El margen de lo ganado deja de ser un renglón: va al pasar el puntero por el veredicto.
 
 - **v9** (MV-106): «Mis clientes» → «Volver a vender».

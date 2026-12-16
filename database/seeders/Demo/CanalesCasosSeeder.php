@@ -47,7 +47,9 @@ final class CanalesCasosSeeder extends Seeder
         auth()->setUser($usuario);
         $s = app(CampaniasService::class);
         $sede = (int) DB::table('party_sedes')->where('party_id', app(EmpresaService::class)->ficha()?->id ?? 0)->orderBy('id')->value('id') ?: null;
-        $inicio = $hoy->startOfMonth();
+        // Observación 23.3 (MV-202): los contactos de la demo llegan el mes pasado (dentro del trimestre) y ninguno en el
+        // mes en curso, para que Canales muestre su franja «Este mes todavía no entró nadie…».
+        $inicio = $hoy->startOfMonth()->subMonth();
 
         $instagram = Campania::query()->create(['nombre' => 'Instagram · colegios y academias', 'tipo' => 'redes', 'canal_lead_id' => $canal['instagram'], 'desde' => $inicio->toDateString(),
             'hasta' => $inicio->endOfMonth()->toDateString(), 'presupuesto' => '1500.00', 'objetivo' => 'Anuncios para colegios y academias: cámaras y wifi.', 'es_activa' => true]);
@@ -100,10 +102,10 @@ final class CanalesCasosSeeder extends Seeder
             }
         }
 
-        // Ayer, desde la página web: el aviso «Nuevo contacto desde la página web» en Mien.
+        // A fin del mes pasado, desde la página web (sin atender): el aviso «Nuevo contacto desde la página web» en Mien.
         $web = $this->lead($canal['sitio_web'], null, $n, $inicio, $hoy, ['estado' => 'nuevo', 'nombre_contacto' => 'Gabriela Montes Ríos', 'organizacion' => 'Clínica Santa Lucía del Norte S.A.C.',
             'email' => 'gmontes@ejemplo.pe', 'mensaje' => 'Queremos renovar el cableado y las cámaras de la clínica. ¿Pueden visitarnos?']);
-        DB::table('leads')->where('id', $web->id)->update(['created_at' => $hoy->subDay()->setTime(16, 40)]);
+        DB::table('leads')->where('id', $web->id)->update(['created_at' => $inicio->endOfMonth()->setTime(16, 40)]);
     }
 
     /** Observación 9.3: las campañas y leads sembrados antes del canal lo toman de su tipo, su campaña o su origen. */
@@ -140,7 +142,7 @@ final class CanalesCasosSeeder extends Seeder
         $origen = match (DB::table('canales_lead')->where('id', $canalId)->value('codigo')) {
             'feria' => 'FERIA', 'referido' => 'REFERENCIA', 'llamada' => 'VISITA_FRIO', default => 'SITIO_WEB',
         };
-        $dias = max(1, $hoy->day - 1);
+        $dias = max(1, $inicio->daysInMonth - 1);
         $l = Lead::query()->create([
             'campania_id' => $campania?->id, 'canal_lead_id' => $canalId, 'origen_comercial_id' => (int) DB::table('origenes_comerciales')->where('codigo', $origen)->value('id'),
             'nombre_contacto' => $nombres[$i % 20], 'organizacion' => $orgs[$i % 10], 'telefono' => '9'.str_pad((string) (61000000 + $i * 977), 8, '0', STR_PAD_LEFT),

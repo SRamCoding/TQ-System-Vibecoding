@@ -1,7 +1,8 @@
 {{--
     MV-079 (observación 7.6): la caja Campañas como los lienzos `campanias/Main.dc.html` (campañas con su retorno) y
     `Clientes.dc.html` (Volver a vender, observación 9.12). Chips arriba: Campañas · Canales · Volver a vender (el Radar del PAC espera decisión; el
-    calendario, más adelante). Recibe `$retorno`, `$grupos` y `$puede` de `ListarCampanias`.
+    calendario, más adelante). Recibe `$periodo`, `$retorno`, `$pagina`, `$grupos`, `$canales`, `$periodoCanales`, `$cuantos` y `$puede` de `ListarCampanias`.
+    Observación 23.3 (MV-202): cabecera común (vista con su cantidad, un solo periodo y «+ Nueva campaña»).
 --}}
 @php
     $soles = fn ($m) => 'S/ '.number_format((float) $m, 2);
@@ -81,61 +82,103 @@
         .tq-ct-avisos { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-top: -4px; }
         .tq-ct-aviso { color: var(--tq-ambar, #B7791F); }
         .tq-ct-clientes { color: var(--c-suave); }
+        /* Observación 23.3 (MV-202): la cabecera común de las tres vistas. */
+        .tq-camp-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--c-linea); }
+        .tq-camp-seg { display: inline-flex; background: var(--c-gris-fondo); border-radius: 10px; padding: 3px; gap: 2px; }
+        .tq-camp-seg button { border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--c-suave); padding: 6px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+        .tq-camp-seg button:hover { color: var(--tq-texto, inherit); }
+        .tq-camp-seg button:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 1px; }
+        .tq-camp-seg.vistas button[aria-selected="true"] { background: color-mix(in oklab, var(--primary-600) 13%, var(--c-sup)); color: var(--primary-700); font-weight: 600; }
+        .dark .tq-camp-seg.vistas button[aria-selected="true"] { background: color-mix(in oklab, var(--primary-400) 18%, var(--c-sup)); color: var(--primary-300); }
+        .tq-camp-seg.periodos button[aria-checked="true"] { background: var(--c-sup); color: var(--tq-texto, inherit); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+        .tq-camp-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 900px) { .tq-camp-dos { grid-template-columns: 1fr; } }
+        .tq-camp-cinco { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 1100px) { .tq-camp-cinco { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
+        /* Volver a vender. */
+        .tq-vv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        @media (max-width: 1100px) { .tq-vv { grid-template-columns: 1fr; } }
+        .tq-vv-g { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+        .tq-vv-of { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-suave); font-weight: 600; }
+        .tq-vv-tit { font-size: 16px; font-weight: 650; margin-top: -6px; }
+        .tq-vv-caja { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border-radius: 12px; padding: 12px 14px; background: color-mix(in oklab, var(--c-turquesa) 8%, var(--c-sup)); }
+        .tq-vv-caja .n { font-size: 30px; font-weight: 700; line-height: 1; color: var(--c-turquesa); font-variant-numeric: tabular-nums; }
+        .tq-vv-caja .t { font-size: 13px; color: var(--c-suave); }
+        .tq-vv-caja .t b { color: var(--tq-texto, inherit); }
+        .tq-vv-cl { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c-linea); font-size: 13px; }
+        .tq-vv-cl .m { font-size: 12px; color: var(--c-suave); display: block; }
+        .tq-vv-cl .s { font-variant-numeric: tabular-nums; color: var(--c-suave); white-space: nowrap; }
+        .tq-vv-ver { border: 0; background: none; padding: 4px 0 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-turquesa); cursor: pointer; text-align: left; }
+        .tq-vv-ver:hover, .tq-vv-ver:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
     </style>
 
-    <div class="tq-camp-chips">
-        <button type="button" class="tq-camp-chip" aria-pressed="{{ $this->seccion === 'campanias' ? 'true' : 'false' }}" wire:click="$set('seccion', 'campanias')">Campañas</button>
-        <button type="button" class="tq-camp-chip" aria-pressed="{{ $this->seccion === 'canales' ? 'true' : 'false' }}" wire:click="$set('seccion', 'canales')">Canales</button>
-        <button type="button" class="tq-camp-chip" aria-pressed="{{ $this->seccion === 'volver-a-vender' ? 'true' : 'false' }}" wire:click="$set('seccion', 'volver-a-vender')">Volver a vender <span class="n">{{ count(array_filter($grupos, fn ($g) => $g['clientes'] !== [])) }}</span></button>
+    {{-- Observación 23.3 (MV-202, lienzo `campanias-tarjetas/Cabecera.dc.html`): la cabecera común de las tres vistas. --}}
+    <div class="tq-camp-cab">
+        <span class="tq-camp-seg vistas" role="tablist" aria-label="Vista">
+            @foreach (['campanias' => 'Campañas', 'canales' => 'Canales', 'volver-a-vender' => 'Volver a vender'] as $clave => $nombre)
+                <button type="button" role="tab" aria-selected="{{ $this->seccion === $clave ? 'true' : 'false' }}" wire:click="$set('seccion', '{{ $clave }}')">{{ $nombre }} · {{ $cuantos[$clave === 'volver-a-vender' ? 'volver' : $clave] }}</button>
+            @endforeach
+        </span>
+        <span style="flex: 1"></span>
+        <span class="tq-camp-seg periodos" role="radiogroup" aria-label="Periodo">
+            @foreach (\App\Modules\Crm\Campanias\Services\CampaniasService::PERIODOS as $clave => $nombre)
+                <button type="button" role="radio" aria-checked="{{ $periodo === $clave ? 'true' : 'false' }}" wire:click="$set('periodo', '{{ $clave }}')">{{ $nombre }}</button>
+            @endforeach
+        </span>
+        @if ($puede)<x-filament::button size="sm" icon="heroicon-o-plus" wire:click="mountAction('nueva')">Nueva campaña</x-filament::button>@endif
     </div>
 
     @if ($this->seccion === 'campanias' && $retorno !== null)
-        @php $c = $retorno['cifras']; @endphp
-        <section class="tq-camp-cifras" aria-label="Resumen del año">
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><div class="t">Invertido en {{ $c['anio'] }}</div><div class="v">{{ $soles($c['gastado']) }}</div><div class="d">de {{ $soles($c['presupuesto']) }} presupuestado</div></button>
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><div class="t">Contactos</div><div class="v">{{ $c['contactos'] }}</div><div class="d">{{ $c['porContacto'] === null ? '—' : $soles($c['porContacto']).' por contacto' }}</div></button>
+        @php $c = $retorno['cifras']; $tp = \App\Modules\Crm\Campanias\Services\CampaniasService::TEXTO_PERIODO[$periodo]; @endphp
+        {{-- Observación 23.3 (MV-202, lienzo `Campanias.dc.html`): cinco cifras del periodo y las tarjetas en dos columnas, cuatro por página. --}}
+        <section class="tq-camp-cinco" aria-label="Resumen {{ $tp }}">
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><div class="t">Invertido</div><div class="v">{{ $soles($c['gastado']) }}</div><div class="d">de {{ $soles($c['presupuesto']) }} presupuestado</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><div class="t">Contactos</div><div class="v">{{ $c['contactos'] }}</div><div class="d">{{ $c['porContacto'] === null ? 'sin gasto todavía' : $soles($c['porContacto']).' por contacto' }}</div></button>
             <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'oportunidades' })"><div class="t">Oportunidades</div><div class="v">{{ $c['oportunidades'] }}</div><div class="d">{{ $c['tasa'] }} % de los contactos</div></button>
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><div class="t">Ganado</div><div class="v">{{ $soles($c['ganado']) }}</div><div class="d">{{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></button>
+            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><div class="t">Ganado</div><div class="v">{{ $soles($c['ganado']) }}</div><div class="d">en {{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></button>
             {{-- Observación 23.2 (MV-201): la cifra de arriba con el mismo estilo del veredicto: verde desde 1×, coral si menos. --}}
             <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'retorno' })" title="{{ $c['retorno'] === null ? 'Sin gasto todavía' : 'Por cada S/ 1 invertido volvieron S/ '.number_format((float) $c['retorno'], 2).' de ganancia: '.$soles($c['margen']).' de margen ÷ '.$soles($c['gastado']) }}"><div class="t">Retorno</div><div class="v" style="color: {{ $c['retorno'] === null ? 'var(--c-suave)' : ((float) $c['retorno'] >= 1 ? 'var(--c-verde)' : 'var(--c-coral)') }}">{{ $c['retorno'] === null ? 'sin gasto' : $veces($c['retorno']) }}</div><div class="d">{{ $c['esperado'] === null ? $soles($c['margen']).' de margen' : '+ '.$veces($c['esperado']).' esperado' }}</div></button>
         </section>
 
         {{-- Observación 23.2 (MV-201): cada tarjeta con el veredicto arriba (campanias::tarjeta). --}}
-        <div class="tq-camp-grid">
-            @foreach ($retorno['tarjetas'] as $t)
-                @include('campanias::tarjeta', ['t' => $t])
-            @endforeach
-        </div>
+        @if ($pagina['items'] === [])
+            <div class="tq-camp-card" style="padding: 2rem; text-align: center; color: var(--c-suave)">Ninguna campaña {{ $tp }}.</div>
+        @else
+            <div class="tq-camp-dos">
+                @foreach ($pagina['items'] as $t)
+                    @include('campanias::tarjeta', ['t' => $t])
+                @endforeach
+            </div>
+        @endif
+        @include('nucleo::filament.paginacion-tarjetas', ['pie' => $pagina['pie']])
     @elseif ($this->seccion === 'canales' && $canales !== null)
-        @include('campanias::canales', ['canales' => $canales, 'soles' => $soles, 'veces' => $veces])
+        @include('campanias::canales', ['canales' => $canales, 'soles' => $soles, 'veces' => $veces, 'periodo' => $periodo, 'mostrado' => $periodoCanales])
     @else
-        {{-- Observación 9.12: «Volver a vender» (antes «Mis clientes»): venderle de nuevo a quien ya compró. --}}
-        <div style="font-size: 14px; color: var(--c-suave)">Volver a vender: venderle de nuevo a quien ya nos compró. El sistema arma los grupos solo; cada uno se vuelve una campaña a clientes.</div>
-        <div class="tq-camp-grid" style="grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr))">
+        {{-- Observación 23.3 (MV-202, lienzo `Volver.dc.html`): venderle de nuevo a quien ya nos compró; tres grupos que arma el sistema. --}}
+        <div class="tq-vv">
             @foreach ($grupos as $clave => $g)
-                <article class="tq-camp-card tq-camp-grupo" wire:key="grupo-{{ $clave }}" @if ($this->grupo === $clave) style="border-color: var(--c-azul-borde); box-shadow: inset 0 0 0 1px var(--c-azul-borde)" @endif>
-                    <div style="font-weight: 700; font-size: 16px">{{ $g['titulo'] }}</div>
-                    <div style="font-size: 13px; color: var(--c-suave)">{{ $g['oferta'] }}</div>
-                    <div style="font-size: 14px">{{ count($g['clientes']) }} {{ count($g['clientes']) === 1 ? 'cliente' : 'clientes' }} · {{ $soles($g['estimado']) }} estimado</div>
-                    <div style="display: flex; gap: 8px; margin-top: auto">
-                        <x-filament::button size="sm" color="gray" wire:click="verLista('{{ $clave }}')" :disabled="$g['clientes'] === []">{{ $this->grupo === $clave ? 'Ocultar la lista' : 'Ver la lista' }}</x-filament::button>
-                        @if ($puede)<x-filament::button size="sm" wire:click="crearDesde('{{ $clave }}')" :disabled="$g['clientes'] === []">Crear campaña</x-filament::button>@endif
+                @php $n = count($g['clientes']); @endphp
+                <article class="tq-camp-card tq-vv-g" wire:key="grupo-{{ $clave }}">
+                    <div class="tq-vv-of">{{ $g['oferta'] }}</div>
+                    <div class="tq-vv-tit">{{ $g['titulo'] }}</div>
+                    <div class="tq-vv-caja" title="Estimado de hoy: {{ ['garantia' => 'mantenimiento = 10 % de lo vendido en el proyecto', 'renovacion' => 'renovación = 60 % de lo vendido', 'una_linea' => 'S/ 40,000.00 por cliente en otra línea'][$clave] ?? '' }}">
+                        <span class="n">{{ $n }}</span>
+                        <span class="t">{{ $n === 1 ? 'cliente' : 'clientes' }} · podrían ser <b>{{ $soles($g['estimado']) }}</b></span>
                     </div>
+                    <div>
+                        @forelse (array_slice($g['clientes'], 0, 3) as $cl)
+                            <div class="tq-vv-cl"><span style="min-width: 0"><b style="font-weight: 600">{{ $cl['cliente'] }}</b><span class="m">{{ $cl['motivo'] }}</span></span><span class="s">{{ $soles($cl['estimado']) }}</span></div>
+                        @empty
+                            <div style="font-size: 13px; color: var(--c-suave); padding: 8px 0">Por ahora ningún cliente en este grupo.</div>
+                        @endforelse
+                        @if ($n > 0)<button type="button" class="tq-vv-ver" wire:click="mountAction('verGrupo', { grupo: '{{ $clave }}' })">Ver los {{ $n }} ›</button>@endif
+                    </div>
+                    @if ($puede && $n > 0)
+                        <div style="margin-top: auto"><x-filament::button size="sm" wire:click="crearDesde('{{ $clave }}')">Crear campaña con estos</x-filament::button></div>
+                    @endif
                 </article>
             @endforeach
         </div>
-        @if ($this->grupo !== null && isset($grupos[$this->grupo]))
-            <section class="tq-camp-card tq-camp-lista">
-                <div style="padding: 8px 16px 10px; font-weight: 700">{{ $grupos[$this->grupo]['titulo'] }}</div>
-                @foreach ($grupos[$this->grupo]['clientes'] as $cl)
-                    <label wire:key="cl-{{ $this->grupo }}-{{ $cl['cuenta'] }}">
-                        <x-filament::input.checkbox wire:model.live="incluidos.{{ $cl['cuenta'] }}" />
-                        <span style="flex: 1; min-width: 0"><b>{{ $cl['cliente'] }}</b><span style="display: block; font-size: 12px; color: var(--c-suave)">{{ $cl['proyecto'] }}</span></span>
-                        <span style="font-size: 13px; color: {{ str_starts_with($cl['dato'], 'vence') && (int) filter_var($cl['dato'], FILTER_SANITIZE_NUMBER_INT) < 30 ? 'var(--c-coral)' : 'var(--c-suave)' }}">{{ $cl['dato'] }}</span>
-                    </label>
-                @endforeach
-            </section>
-        @endif
     @endif
     @include('campanias::atajo', ['atajo' => $atajo])
 </div>

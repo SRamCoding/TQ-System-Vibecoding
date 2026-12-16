@@ -2785,3 +2785,30 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.6: órdenes de compra con versiones (MV-205)»
+
+### MV-202 · 2026-12-15 · Campañas con periodo común, Canales que nunca queda vacía y Volver a vender con sus clientes
+
+- **Ficha:** `fichas/t1-campanias.md`
+- **Dijo Sebastián:** (observaciones-23, punto 3) en Canales «no ve nada»; «un solo selector de periodo "Este mes ·
+  Trimestre · Año" que vale para las tres (por defecto Trimestre; queda en la dirección)»; Canales «en lista para
+  comparar (no tarjetas)» y «nunca queda vacía»; Volver a vender con «tres tarjetas».
+- **Decisión:** cabecera común de las tres vistas: cambio de vista segmentado con su cantidad, un solo periodo (por
+  defecto Trimestre, en la dirección) y «+ Nueva campaña». Campañas: cinco cifras del periodo (invertido contra
+  presupuestado, contactos y costo por contacto, oportunidades y %, ganado y en cuántos proyectos, retorno con lo
+  esperado) y las tarjetas de MV-201 en dos columnas, cuatro por página (MV-191); la planificada dice «sin gasto ·
+  todavía no empieza». Canales en lista: cuatro cifras (contactos y canales, calificados y %, el que trae más con sus
+  ganados, el que rinde más en verde); una fila por canal con ícono, nombre y nota, barra en capas contactos →
+  calificados → ganados en tres turquesas, ganado, gastado y costo por contacto, retorno en pastilla verde, coral o gris
+  «sin gasto»; orden por contactos (se mantiene el selector); clic, Mis oportunidades con ese canal; al pie «Sin
+  contactos en el trimestre: …». Si el periodo no tiene contactos se muestra el siguiente más amplio que tenga (mes →
+  trimestre → año) con la franja «Este mes todavía no entró nadie por ningún canal, así que se muestra el trimestre» y
+  «Ver solo este mes». Volver a vender: tres tarjetas con la oferta, el título, la cantidad y «podrían ser S/ …», los
+  tres primeros clientes con su motivo y monto, «Ver los N ›» (ventana al centro) y «Crear campaña con estos».
+  Causa verificada de Canales vacío: la vista arrancaba en «Este mes» y la demo había sembrado todos sus contactos en
+  noviembre (el seeder los ponía «desde el 1 del mes en curso» al correr); en diciembre el mes no tenía ninguno y la
+  pantalla quedaba vacía sin decir por qué. Ahora el periodo por defecto es el trimestre, la vista se amplía sola y la
+  demo deja los contactos el mes pasado y ninguno en el mes en curso. Reemplaza de MV-098 la tarjeta por canal y su
+  periodo propio por defecto «mes» (lo demás de MV-098 sigue).
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.3: cabecera común con periodo, Canales en lista que nunca queda vacía y Volver a vender con sus clientes (MV-202)»

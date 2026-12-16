@@ -11,6 +11,7 @@ use App\Modules\Crm\Campanias\Models\Campania;
 use App\Modules\Crm\Campanias\Services\CampaniasService;
 use App\Modules\Crm\Campanias\Services\DesgloseCifrasCampanias;
 use App\Modules\Crm\Campanias\Services\LeadsService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -40,6 +41,7 @@ use RuntimeException;
 final class ListarCampanias extends Page
 {
     use AtajosDeCampania;
+    use PaginaDeTarjetas; // MV-191: cuatro tarjetas de campaña por página (dos filas de dos), con el pie común.
     use TieneDeDondeSale;
 
     /** Observación 19.3 (MV-173): cada cifra de arriba (Campañas o Canales) abre su «De dónde sale». */
@@ -47,11 +49,11 @@ final class ListarCampanias extends Page
     {
         $clave = (string) ($arguments['clave'] ?? '');
         $s = app(DesgloseCifrasCampanias::class);
-        $periodo = array_key_exists($this->periodo, CampaniasService::PERIODOS) ? $this->periodo : 'mes';
+        $periodo = str_starts_with($clave, 'canal-') ? $this->periodoDeCanales() : $this->periodoComun();
 
         return str_starts_with($clave, 'canal-')
-            ? $s->deCanales(substr($clave, 6), $periodo, ['mes' => 'del mes', 'trimestre' => 'del trimestre', 'anio' => 'del año'][$periodo])
-            : $s->delAnio($clave, CarbonImmutable::parse(Calendario::hoy())->year);
+            ? $s->deCanales(substr($clave, 6), $periodo, CampaniasService::TEXTO_PERIODO[$periodo])
+            : $s->delPeriodo($clave, $periodo);
     }
 
     protected static string $resource = CampaniaResource::class;
@@ -61,9 +63,13 @@ final class ListarCampanias extends Page
     #[Url(as: 'seccion', except: 'campanias')]
     public string $seccion = 'campanias';
 
-    /** Observación 9.4: el periodo y el orden de la vista Canales. */
-    #[Url(as: 'periodo', except: 'mes')]
-    public string $periodo = 'mes';
+    /** Observación 23.3 (MV-202): un solo periodo para las tres vistas (por defecto el trimestre), en la dirección. */
+    #[Url(as: 'periodo', except: 'trimestre')]
+    public string $periodo = 'trimestre';
+
+    /** Observación 23.3 (MV-202): «Ver solo este mes»: Canales no se amplía aunque el periodo no tenga contactos. */
+    #[Url(as: 'solo', except: false)]
+    public bool $soloPeriodo = false;
 
     #[Url(as: 'orden', except: 'leads')]
     public string $ordenCanales = 'leads';
@@ -104,6 +110,44 @@ final class ListarCampanias extends Page
         }
     }
 
+    public function updatedPeriodo(): void
+    {
+        $this->soloPeriodo = false;
+    }
+
+    public function updatedSeccion(): void
+    {
+        $this->pagina = 1;
+    }
+
+    private function periodoComun(): string
+    {
+        return array_key_exists($this->periodo, CampaniasService::PERIODOS) ? $this->periodo : 'trimestre';
+    }
+
+    /** Observación 23.3 (MV-202): el periodo que Canales muestra: el elegido o, si no entró nadie, el siguiente más amplio. */
+    private function periodoDeCanales(): string
+    {
+        return $this->soloPeriodo ? $this->periodoComun() : app(CampaniasService::class)->periodoConContactos($this->periodoComun());
+    }
+
+    /** Observación 23.3 (MV-202): «Ver los N ›» abre la lista del grupo en una ventana al medio, con los clientes marcados. */
+    public function verGrupoAction(): Action
+    {
+        return Action::make('verGrupo')->modalWidth(Width::TwoExtraLarge)
+            ->mountUsing(function (array $arguments): void {
+                $this->grupo = null;
+                $this->verLista((string) ($arguments['grupo'] ?? ''));
+            })
+            ->modalHeading(fn (): string => CampaniasService::GRUPOS[$this->grupo ?? ''][0] ?? 'Clientes')
+            ->modalDescription(fn (): string => CampaniasService::GRUPOS[$this->grupo ?? ''][1] ?? '')
+            ->modalContent(fn () => view('campanias::grupo-lista', ['grupo' => app(CampaniasService::class)->grupos()[$this->grupo ?? ''] ?? null]))
+            ->modalSubmitAction(false)->modalCancelActionLabel('Cerrar')
+            ->extraModalFooterActions(fn (): array => self::puede() ? [
+                Action::make('crearDesdeLista')->label('Crear campaña con estos')->action(fn () => $this->replaceMountedAction('crearCampania')),
+            ] : []);
+    }
+
     public function verLista(string $grupo): void
     {
         $this->grupo = $this->grupo === $grupo ? null : $grupo;
@@ -123,23 +167,22 @@ final class ListarCampanias extends Page
         $this->mountAction('crearCampania');
     }
 
-    protected function getHeaderActions(): array
+    /** Observación 23.3 (MV-202): «+ Nueva campaña» va en la cabecera común de las tres vistas, a la derecha del periodo. */
+    public function nuevaAction(): Action
     {
-        return [
-            Action::make('nueva')->label('Nueva campaña')->icon('heroicon-o-plus')->slideOver()->visible(self::puede(...))
-                ->schema([
-                    TextInput::make('nombre')->label('Nombre')->required()->maxLength(150),
-                    Select::make('tipo')->label('Tipo')->required()->options(Campania::TIPOS),
-                    // Observación 9.3: el canal de la campaña; sus contactos llegan con ese canal.
-                    Select::make('canal_lead_id')->label('Canal')->required()
-                        ->options(fn (): array => array_map(fn (array $c): string => $c['nombre'], app(LeadsService::class)->canales(soloActivos: true))),
-                    DatePicker::make('desde')->label('Desde')->required(),
-                    DatePicker::make('hasta')->label('Hasta'),
-                    TextInput::make('presupuesto')->label('Presupuesto (S/)')->numeric()->minValue(0),
-                    Textarea::make('objetivo')->label('Objetivo')->rows(3),
-                ])
-                ->action(fn (array $data) => $this->redirect(VerCampania::getUrl(['record' => Campania::query()->create([...$data, 'es_activa' => true])]))),
-        ];
+        return Action::make('nueva')->label('Nueva campaña')->icon('heroicon-o-plus')->slideOver()->visible(self::puede(...))
+            ->schema([
+                TextInput::make('nombre')->label('Nombre')->required()->maxLength(150),
+                Select::make('tipo')->label('Tipo')->required()->options(Campania::TIPOS),
+                // Observación 9.3: el canal de la campaña; sus contactos llegan con ese canal.
+                Select::make('canal_lead_id')->label('Canal')->required()
+                    ->options(fn (): array => array_map(fn (array $c): string => $c['nombre'], app(LeadsService::class)->canales(soloActivos: true))),
+                DatePicker::make('desde')->label('Desde')->required(),
+                DatePicker::make('hasta')->label('Hasta'),
+                TextInput::make('presupuesto')->label('Presupuesto (S/)')->numeric()->minValue(0),
+                Textarea::make('objetivo')->label('Objetivo')->rows(3),
+            ])
+            ->action(fn (array $data) => $this->redirect(VerCampania::getUrl(['record' => Campania::query()->create([...$data, 'es_activa' => true])])));
     }
 
     /** «Crear campaña» desde un grupo de Volver a vender: con los marcados y el seguimiento editable. */
@@ -181,16 +224,28 @@ final class ListarCampanias extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
-            View::make('campanias::pantalla')->viewData(fn (): array => [
-                'retorno' => $this->seccion === 'campanias' ? app(CampaniasService::class)->retorno(CarbonImmutable::parse(Calendario::hoy())->year) : null,
-                'grupos' => app(CampaniasService::class)->grupos(),
-                'canales' => $this->seccion === 'canales' ? app(CampaniasService::class)->canales(
-                    array_key_exists($this->periodo, CampaniasService::PERIODOS) ? $this->periodo : 'mes',
-                    array_key_exists($this->ordenCanales, CampaniasService::ORDENES_CANALES) ? $this->ordenCanales : 'leads',
-                ) : null,
-                'puede' => self::puede(),
-                'atajo' => $this->datosAtajo(),
-            ]),
+            View::make('campanias::pantalla')->viewData(function (): array {
+                $s = app(CampaniasService::class);
+                $periodo = $this->periodoComun();
+                $canales = $this->seccion === 'canales' ? $this->periodoDeCanales() : null;
+                $retorno = $this->seccion === 'campanias' ? $s->retorno($periodo) : null;
+                $grupos = $s->grupos();
+
+                return [
+                    'periodo' => $periodo,
+                    'retorno' => $retorno,
+                    'pagina' => $retorno === null ? null : $this->paginarTarjetas($retorno['tarjetas'], 4, 'campañas'),
+                    'grupos' => $grupos,
+                    'canales' => $canales === null ? null : $s->canales($canales, array_key_exists($this->ordenCanales, CampaniasService::ORDENES_CANALES) ? $this->ordenCanales : 'leads'),
+                    'periodoCanales' => $canales,
+                    // Las cantidades del cambio de vista: campañas del periodo, canales con contactos en lo que muestra Canales y clientes para volver a vender.
+                    'cuantos' => ['campanias' => $retorno === null ? $s->cuantasCampanias($periodo) : count($retorno['tarjetas']),
+                        'canales' => $s->cuantosCanales($canales ?? ($this->soloPeriodo ? $periodo : $s->periodoConContactos($periodo))),
+                        'volver' => array_sum(array_map(fn (array $g): int => count($g['clientes']), $grupos))],
+                    'puede' => self::puede(),
+                    'atajo' => $this->datosAtajo(),
+                ];
+            }),
         ]);
     }
 }

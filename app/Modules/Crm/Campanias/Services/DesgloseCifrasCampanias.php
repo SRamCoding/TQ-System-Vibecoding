@@ -18,16 +18,18 @@ final readonly class DesgloseCifrasCampanias
     public function __construct(private CampaniasService $campanias) {}
 
     /** @return array<string, mixed>|null */
-    public function delAnio(string $clave, int $anio): ?array
+    public function delPeriodo(string $clave, string $periodo): ?array
     {
-        $r = $this->campanias->retorno($anio);
+        // Observación 23.3 (MV-202): las cinco cifras son del periodo común (este mes, el trimestre o el año).
+        $r = $this->campanias->retorno($periodo);
+        $texto = CampaniasService::TEXTO_PERIODO[$periodo] ?? '';
         $c = $r['cifras'];
         $t = $r['tarjetas'];
         $url = fn (array $x): string => VerCampania::getUrl(['record' => $x['id']]);
         $s = fn (string|float|null $v): string => 'S/ '.Desglose::n($v);
 
         $d = match ($clave) {
-            'invertido' => Desglose::de('Invertido en '.$anio, $s($c['gastado']))
+            'invertido' => Desglose::de('Invertido '.$texto, $s($c['gastado']))
                 ->cuenta('Σ gastos de '.count($t).' campañas = '.$s($c['gastado']).' · presupuestado '.$s($c['presupuesto']))
                 ->porque('La suma de los gastos registrados en cada campaña (cada uno con su centro de costo), contra la suma de sus presupuestos.')
                 ->filas(['Campaña', 'Gastado', 'Presupuesto'], $this->orden(array_map(fn (array $x): array => ['n' => (float) $x['gastado'], 'url' => $url($x), 'accion' => 'Ver ficha',
@@ -51,7 +53,7 @@ final readonly class DesgloseCifrasCampanias
             default => null,
         };
 
-        return $d?->alcance('todas las campañas', 'montos en soles')->arreglo();
+        return $d?->alcance('las campañas '.$texto.' (vivas desde su inicio, las planificadas incluidas)', 'montos en soles')->arreglo();
     }
 
     /** @return array<string, mixed>|null */
@@ -63,22 +65,22 @@ final readonly class DesgloseCifrasCampanias
             'retorno' => $x['retorno'] ?? -1, 'calificados' => $x['calificados'], default => $x['leads']
         },
             'tono' => ($orden === 'leads' && $x['id'] === ($c['masLeads']['id'] ?? null)) || ($orden === 'retorno' && $x['id'] === ($c['rinde']['id'] ?? null)) ? 'ambar' : '',
-            'celdas' => [$x['nombre'], (string) $x['leads'], $x['calificados'].' ('.$x['tasa'].' %)', Desglose::n($x['gastado']), $x['retorno'] === null ? 'sin gasto' : $x['retorno'].'×']], $r['tarjetas']));
-        $cab = ['Canal', 'Leads', 'Calificados', 'Gastado', 'Retorno'];
+            'celdas' => [$x['nombre'], (string) $x['contactos'], (string) $x['calificados'], (string) $x['ganadas'], Desglose::n($x['gastado']), $x['retorno'] === null ? 'sin gasto' : $x['retorno'].'×']], $r['tarjetas']));
+        $cab = ['Canal', 'Contactos', 'Calificados', 'Ganados', 'Gastado', 'Retorno'];
 
         $d = match ($clave) {
-            'leads' => Desglose::de('Leads '.$textoPeriodo, (string) $c['leads'])->cuenta('Σ leads de '.$c['canales'].' canales = '.$c['leads'])
-                ->porque('Los contactos que entraron por cada canal desde el inicio del periodo hasta hoy.')->filas($cab, $filas('leads')),
-            'calificados' => Desglose::de('Calificados', (string) $c['calificados'])->cuenta($c['calificados'].' de '.$c['leads'].' leads = '.$c['tasa'].' %')
-                ->porque('Los leads del periodo que pasaron a ser oportunidad.')->filas($cab, $filas('calificados')),
-            'mas-leads' => Desglose::de('Trae más', $c['masLeads']['nombre'] ?? '—')->cuenta($c['masLeads'] === null ? 'Sin leads en el periodo' : $c['masLeads']['nombre'].' · '.$c['masLeads']['leads'].' de '.$c['leads'].' leads')
-                ->porque('El canal con más leads en el periodo.')->filas($cab, $filas('leads')),
-            'rinde' => Desglose::de('Rinde más', $c['rinde']['nombre'] ?? '—')->cuenta($c['rinde'] === null ? 'Ningún canal con gasto' : $c['rinde']['nombre'].' · '.$c['rinde']['retorno'].'× de retorno')
+            'leads' => Desglose::de('Contactos '.$textoPeriodo, (string) $c['contactos'])->cuenta('Σ contactos de '.$c['canales'].' canales = '.$c['contactos'])
+                ->porque('Las personas que entraron por cada canal desde el inicio del periodo hasta hoy, nuevas o que ya estaban registradas.')->filas($cab, $filas('leads')),
+            'calificados' => Desglose::de('Calificados', (string) $c['calificados'])->cuenta($c['calificados'].' de '.$c['contactos'].' contactos = '.$c['tasa'].' %')
+                ->porque('Los contactos del periodo que pasaron a ser oportunidad.')->filas($cab, $filas('calificados')),
+            'mas-leads' => Desglose::de('El que trae más', $c['masLeads']['nombre'] ?? '—')->cuenta($c['masLeads'] === null ? 'Sin contactos en el periodo' : $c['masLeads']['nombre'].' · '.$c['masLeads']['contactos'].' de '.$c['contactos'].' contactos · '.$c['masLeads']['ganadas'].' ganados')
+                ->porque('El canal por el que entró más gente en el periodo.')->filas($cab, $filas('leads')),
+            'rinde' => Desglose::de('El que rinde más', $c['rinde']['nombre'] ?? '—')->cuenta($c['rinde'] === null ? 'Ningún canal con gasto' : $c['rinde']['nombre'].' · '.$c['rinde']['retorno'].'× de retorno')
                 ->porque('El canal con más retorno: margen de lo ganado entre lo gastado. Lo gastado de un canal es el costo por contacto de la campaña de cada lead.')->filas($cab, $filas('retorno')),
             default => null,
         };
 
-        return $d?->alcance('solo canales con leads en el periodo')->arreglo();
+        return $d?->alcance('solo canales con contactos en el periodo')->arreglo();
     }
 
     /** @return array<string, mixed>|null */

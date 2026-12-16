@@ -106,7 +106,7 @@ final class CampaniasCasosSeeder extends Seeder
             $l = Lead::query()->create(['campania_id' => $c->id, 'origen_comercial_id' => $origen, 'nombre_contacto' => $nombres[$i % 10], 'organizacion' => $c->tipo === 'redes' ? 'Colegio '.['San Martín', 'Los Pinos', 'Santa Ana', 'El Buen Pastor', 'Nuevo Horizonte', 'La Alborada'][$i % 6] : null,
                 'telefono' => '9'.str_pad((string) (87000000 + $i * 731), 8, '0', STR_PAD_LEFT), 'estado' => $estado, 'motivo_descarte' => $estado === 'descartado' ? 'Solo pedía información' : null,
                 'mensaje' => 'Quiero una cotización.']);
-            DB::table('leads')->where('id', $l->id)->update(['created_at' => $hoy->subDays(5 + $i % 20)]);
+            DB::table('leads')->where('id', $l->id)->update(['created_at' => $hoy->startOfMonth()->subDays(5 + $i % 20)]);
         }
     }
 
