@@ -106,7 +106,8 @@ final class RequerimientoResource extends Resource
                 TextEntry::make('reposicion')->hiddenLabel()->state(fn (Requerimiento $record): string => $record->descripcion.'. Se armó solo para el Almacén Central (cantidad para volver al máximo, o al mínimo por '
                     .app(ParametrosService::class)->entero(AbastecerService::PARAMETRO_REPOSICION).' si no tiene máximo). Revísalo y envíalo a aprobación.'),
             ])->visible(fn (Requerimiento $record): bool => $record->origen === 'reposicion' && $record->estado === 'borrador'),
-            Section::make('Líneas')->columnSpanFull()
+            // Observación 23.7 (MV-206): los productos van arriba en la ficha; aquí quedan los precios de cada línea.
+            Section::make('Precios de cada línea')->columnSpanFull()->collapsible()->collapsed()
                 ->schema([
                     RepeatableEntry::make('lineas')->hiddenLabel()->columns(8)->schema([
                         TextEntry::make('descripcion')->label('Ítem')->columnSpan(2),
@@ -136,7 +137,7 @@ final class RequerimientoResource extends Resource
                         TextEntry::make('porcentaje')->label('Quedaría al')->formatStateUsing(fn ($state): string => $state === null ? '—' : "{$state} %")
                             ->color(fn ($state): ?string => $state !== null && (int) $state > 100 ? 'danger' : ($state !== null && (int) $state >= 90 ? 'warning' : null)),
                     ]),
-            ])->visible(fn (Requerimiento $record): bool => in_array($record->estado, ['borrador', 'por_aprobar', 'rechazado'], true)),
+            ])->hidden(), // Observación 23.7 (MV-206): «Cómo queda cada partida» va en la columna derecha de la ficha.
             Section::make('Juntar con otras obras')->columnSpanFull()->schema([
                 View::make('compras::juntar')->viewData(fn (Requerimiento $record): array => ['grupos' => app(AbastecerService::class)->juntables($record->id)]),
             ])->visible(fn (Requerimiento $record): bool => app(AbastecerService::class)->juntables($record->id) !== []),

@@ -9,6 +9,8 @@ use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
 use App\Modules\Erp\Compras\Models\TipoCompra;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\TableroAbastecerService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -20,13 +22,97 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 use RuntimeException;
 
-/** MVP rápido (t3-compras): la lista, con «Nuevo requerimiento» desde un proyecto. */
+/**
+ * MVP rápido (t3-compras): la lista, con «Nuevo requerimiento» desde un proyecto.
+ *
+ * Observación 23.7 (MV-206, lienzo `abastecer-herramientas-ordenes/Requerimientos.dc.html`): «qué pidió la obra y cuánto
+ * falta». Filtros a la izquierda (Proyecto con «Gasto directo», estado, avance, proveedor, avisos); al centro cada
+ * requerimiento como una carpeta con sus órdenes en chips (verlas juntas, no fusionarlas) y el resumen por producto
+ * sumando todas ellas: pedido, ordenado, recibido, falta, la barra y los avisos de cada línea.
+ */
 final class ListarRequerimientos extends ListRecords
 {
+    use PaginaDeTarjetas;
+
     protected static string $resource = RequerimientoResource::class;
+
+    protected string $view = 'compras::abastecer.requerimientos';
+
+    #[Url(except: 'todos')]
+    public string $proyecto = 'todos';
+
+    /** @var list<string> */
+    #[Url]
+    public array $estados = TableroAbastecerService::ESTADOS_REQ_POR_DEFECTO;
+
+    /** @var list<string> */
+    #[Url]
+    public array $avance = [];
+
+    #[Url(except: '')]
+    public string $proveedor = '';
+
+    /** @var list<string> */
+    #[Url]
+    public array $avisos = [];
+
+    #[Url(as: 'q', except: '')]
+    public string $buscar = '';
+
+    public function getTitle(): string
+    {
+        return 'Requerimientos';
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Qué pidió cada obra, con qué órdenes se está comprando y cuánto falta';
+    }
+
+    public function getMaxContentWidth(): Width
+    {
+        return Width::SevenExtraLarge;
+    }
+
+    public function elegirProyecto(string $clave): void
+    {
+        $this->proyecto = $clave;
+        $this->volverAPagina1();
+    }
+
+    public function limpiar(): void
+    {
+        $this->proyecto = 'todos';
+        $this->estados = TableroAbastecerService::ESTADOS_REQ_POR_DEFECTO;
+        $this->avance = $this->avisos = [];
+        $this->proveedor = $this->buscar = '';
+        $this->volverAPagina1();
+    }
+
+    /** @return array<string, mixed> */
+    public function datos(): array
+    {
+        $s = app(TableroAbastecerService::class);
+        $todos = $s->requerimientos();
+        $f = ['proyecto' => $this->proyecto, 'estados' => array_values($this->estados), 'avance' => array_values($this->avance), 'proveedor' => $this->proveedor === '' ? null : (int) $this->proveedor,
+            'avisos' => array_values($this->avisos), 'anio' => null];
+        $lista = $s->filtrarRequerimientos($todos, $f, $this->buscar);
+        ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($lista, 6, 'requerimientos');
+        $op = $s->opcionesRequerimientos($todos, $f, $this->buscar);
+        $elegido = collect($op['proyectos'])->firstWhere('clave', $this->proyecto);
+
+        return ['lista' => $pagina, 'pie' => $pie, 'op' => $op, 'cuantos' => count($lista),
+            'titulo' => match ($this->proyecto) {
+                'todos' => 'Todos los proyectos', 'directo' => 'Gasto directo', default => $elegido === null ? 'Proyecto' : $elegido['codigo'].' · '.$elegido['nombre']
+            },
+            'porOrdenar' => array_sum(array_map(fn (array $x): int => $x['r']->estado === 'aprobado' ? $x['porOrdenar'] : 0, $lista)),
+            'conFiltros' => $this->proyecto !== 'todos' || $this->estados !== TableroAbastecerService::ESTADOS_REQ_POR_DEFECTO || $this->avance !== [] || $this->proveedor !== '' || $this->avisos !== [] || $this->buscar !== ''];
+    }
 
     protected function getHeaderActions(): array
     {

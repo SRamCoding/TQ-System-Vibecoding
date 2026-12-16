@@ -2839,3 +2839,24 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (Catálogo, Listas/Núcleo, Cotizaciones, Oportunidades por la línea, Así va Techquk; costura C4)
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.1: catálogo en un solo árbol Línea › Familia › Subfamilia, con la línea en cada renglón de la cotización (MV-200)»
+
+### MV-206 · 2026-12-15 · Requerimientos y Órdenes: dos portadas con filtros a la izquierda y la ficha del requerimiento
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-23, punto 7) «los requerimientos pertenecen a un cierto proyecto generalmente… un
+  requerimiento involucre varios productos o cosas pero se haga poco a poco, al final quedarían varios [órdenes], pero
+  que se puedan unir»; eligió **verlas juntas** (no fusionarlas) y «que haya filtros… en la izquierda vertical…
+  enlazados a un proyecto». Regla: cosas físicas con tarjetas y foto; documentos con versiones con carpetas y versiones.
+- **Decisión:** dos portadas, cada una con su pregunta. **Requerimientos** (qué pidió la obra y cuánto falta): filtros
+  a la izquierda (Proyecto primero, con «Gasto directo»; estado; avance; proveedor; avisos), y cada requerimiento como
+  carpeta con sus órdenes en chips (número, versión, proveedor, estado; abren la orden) y el resumen por producto
+  sumando todas sus órdenes (pedido, ordenado, recibido, falta, barra) con avisos por línea («Sin orden todavía»,
+  «Faltan ordenar N», «Subió de 20 a 24 en la versión 2», entrega vencida). **Ficha del requerimiento**: cabecera con
+  proyecto, quién pidió, para cuándo, quién aprobó y cuatro cifras (ordenado %, recibido %, órdenes, estimado frente a
+  ordenado); «Despachar a obra» y «Ordenar lo que falta (N)»; Productos; Sus órdenes; a la derecha «Cómo queda cada
+  partida», cuadros comparativos e historia. **Órdenes** (qué le pedimos a cada proveedor y en qué va): filtros
+  (Proyecto, Estado con su cantidad, Proveedor, avisos, «Solo mías»), buscador y lista con orden y versión, proveedor y
+  requerimiento, estado, total, entrega (vencida en ámbar) y recibido. La ficha de la versión es la de MV-205.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.7: Requerimientos y Órdenes como portadas con filtros y la ficha del requerimiento (MV-206)»

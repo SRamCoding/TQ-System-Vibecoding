@@ -14,6 +14,7 @@ use App\Modules\Erp\Compras\Models\RequerimientoLinea;
 use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\SolicitudesOfertaService;
+use App\Modules\Erp\Compras\Services\TableroAbastecerService;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
@@ -28,13 +29,75 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/** MVP rápido (t3-compras): la ficha del requerimiento con su recorrido. */
+/**
+ * MVP rápido (t3-compras): la ficha del requerimiento con su recorrido.
+ *
+ * Observación 23.7 (MV-206, lienzo `abastecer-herramientas-ordenes/RequerimientoFicha.dc.html`): cabecera con proyecto,
+ * quién pidió, para cuándo, quién aprobó y cuatro cifras (ordenado %, recibido %, órdenes, estimado frente a ordenado);
+ * «Despachar a obra» y «Ordenar lo que falta (N)»; Productos; Sus órdenes (una tarjeta por orden, abre la orden); a la
+ * derecha «Cómo queda cada partida», los cuadros comparativos y la historia. Debajo, lo de siempre (precios, cuadro con
+ * sus ofertas, juntar con otras obras).
+ */
 final class VerRequerimiento extends ViewRecord
 {
     protected static string $resource = RequerimientoResource::class;
+
+    protected string $view = 'compras::abastecer.requerimiento-ficha';
+
+    /** @var array<string, mixed>|null */
+    private ?array $resumen = null;
+
+    public function getMaxContentWidth(): Width
+    {
+        return Width::SevenExtraLarge;
+    }
+
+    /** MV-206: el requerimiento con sus órdenes y su resumen por producto (el mismo cálculo que la portada). */
+    public function resumen(): array
+    {
+        return $this->resumen ??= app(TableroAbastecerService::class)->resumen($this->req());
+    }
+
+    /** @return array<string, mixed> */
+    public function datos(): array
+    {
+        $r = $this->req();
+        $x = $this->resumen();
+        $ordenes = app(TableroAbastecerService::class)->ordenesDe($r);
+        $abierto = in_array($r->estado, ['borrador', 'por_aprobar', 'rechazado'], true);
+        $partidas = [];
+
+        foreach (app(ComprasService::class)->vistaPrevia($r) as $p) {
+            // Antes de aprobarse, cómo quedaría con este requerimiento; después, cómo quedó (ya está en lo comprometido).
+            $usado = $abierto ? bcadd($p['comprometido'], $p['este'], 2) : $p['comprometido'];
+            $pct = bccomp($p['presupuestado'], '0', 2) > 0 ? (int) round((float) bcdiv($usado, $p['presupuestado'], 4) * 100) : null;
+            $partidas[] = $p + ['pct' => $pct, 'usado' => $usado];
+        }
+
+        $cuadros = DB::table('cuadros_comparativos')->where('requerimiento_id', $r->id)->orWhereIn('id', $r->lineas->pluck('cuadro_id')->filter()->unique()->all() ?: [0])->orderBy('id')
+            ->get(['id', 'codigo', 'estado'])->map(fn (object $c): array => ['codigo' => $c->codigo, 'estado' => $c->estado,
+                'ofertas' => DB::table('cuadro_cotizaciones')->where('cuadro_id', $c->id)->count(),
+                'que' => DB::table('requerimiento_lineas')->where('cuadro_id', $c->id)->pluck('descripcion')->take(2)->implode(', ')])->all();
+        $central = app(AlmacenService::class)->central();
+        $stock = fn (?int $producto): ?string => $producto === null ? null : app(ComprasService::class)->stockDisponible($producto);
+        $necesita = $r->fecha_necesidad;
+
+        return ['r' => $r, 'x' => $x, 'partidas' => $partidas, 'cuadros' => $cuadros, 'historia' => app(TableroAbastecerService::class)->historia($r, $ordenes),
+            'stock' => collect($x['lineas'])->mapWithKeys(fn (array $l): array => [$l['id'] => $stock($l['producto_id'])])->all(), 'central' => $central,
+            'proyecto' => $r->proyecto_id === null ? null : DB::table('proyectos')->where('id', $r->proyecto_id)->first(['codigo', 'nombre']),
+            'aprobo' => $r->aprobado_por === null ? null : DB::table('users')->where('id', $r->aprobado_por)->value('name'),
+            'faltan' => $necesita === null ? null : (int) CarbonImmutable::parse(Calendario::hoy())->diffInDays($necesita, false)];
+    }
+
+    /** MV-206: los productos que aún no tienen orden (o les falta ordenar una parte). */
+    public function porOrdenar(): int
+    {
+        return $this->req()->estado === 'aprobado' ? (int) $this->resumen()['porOrdenar'] : 0;
+    }
 
     private function req(): Requerimiento
     {
@@ -46,16 +109,17 @@ final class VerRequerimiento extends ViewRecord
 
     public function getTitle(): string
     {
-        return "{$this->req()->codigo} · Requerimiento";
+        return "{$this->req()->codigo} · {$this->req()->descripcion}";
     }
 
-    public function getSubheading(): string
+    public function getHeading(): string
     {
-        $r = $this->req();
+        return '';
+    }
 
-        $donde = $r->proyecto_id === null ? 'Almacén Central' : DB::table('proyectos')->where('id', $r->proyecto_id)->value('codigo');
-
-        return ComprasService::ESTADOS_REQ[$r->estado].' · '.$donde.' · '.$r->descripcion.' · '.$r->solicitante?->name;
+    public function getBreadcrumbs(): array
+    {
+        return [ListarRequerimientos::getUrl() => 'Requerimientos', '#' => $this->req()->codigo];
     }
 
     private function cuadro(): ?CuadroComparativo
@@ -101,8 +165,18 @@ final class VerRequerimiento extends ViewRecord
                     DatePicker::make('fecha')->label('Fecha')->required()->format('Y-m-d'),
                 ])
                 ->action(fn (array $data) => $this->hacer(fn () => $s()->despachar((int) $data['linea'], CarbonImmutable::parse($data['fecha']), array_values($data['series'] ?? [])), 'Despachado: el costo pasó a ejecutado.')),
-            Action::make('cuadro')->label('Abrir cuadro comparativo')->icon('heroicon-o-table-cells')->color('gray')
+            // MV-206: «Ordenar lo que falta (N)»: lo que no tiene orden entra a un cuadro comparativo nuevo; a lo que le falta
+            // una parte y ya tiene orden se le suma con «Modificar» en su orden (versión nueva, MV-205).
+            Action::make('cuadro')->label(fn (): string => 'Ordenar lo que falta ('.$this->porOrdenar().')')->icon('heroicon-o-shopping-cart')->color('primary')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->req()->estado === 'aprobado' && $this->req()->lineas->where('atencion', 'compra')->contains('estado', 'pendiente'))
+                ->requiresConfirmation()->modalHeading('Ordenar lo que falta')->modalSubmitActionLabel('Abrir el cuadro comparativo')
+                ->modalDescription(function (): string {
+                    $sin = $this->req()->lineas->where('atencion', 'compra')->where('estado', 'pendiente')->pluck('descripcion')->implode(', ');
+                    $parte = collect($this->resumen()['lineas'])->filter(fn (array $l): bool => $l['sinOrden'] && $l['ordenes'] !== [])
+                        ->map(fn (array $l): string => $l['descripcion'].' (faltan '.rtrim(rtrim(bcsub($l['pedido'], $l['ordenado'], 3), '0'), '.').', en '.implode(', ', $l['ordenes']).')')->implode('; ');
+
+                    return "Entran a un cuadro comparativo nuevo, para pedir ofertas: {$sin}.".($parte === '' ? '' : " Lo que ya tiene orden y le falta una parte se suma modificando su orden (versión nueva): {$parte}.");
+                })
                 ->action(fn () => $this->hacer(fn () => $s()->crearCuadro($this->req()->id), 'Cuadro abierto: agrega las ofertas de los proveedores.')),
             Action::make('cotizacion')->label('Agregar oferta de proveedor')->icon('heroicon-o-plus')->color('gray')->slideOver()
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && $this->cuadro() !== null)

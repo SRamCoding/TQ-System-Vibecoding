@@ -37,21 +37,55 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 - **MV-205** (ficha) · Órdenes de compra con versiones: modificar una aprobada crea la versión siguiente en borrador
   (mismo número); la anterior sigue vigente hasta aprobar la nueva; cada versión con su aprobación y firmas (aunque solo
   cambie la fecha); ninguna línea baja de lo recibido; la aprobada se envía al proveedor con un botón.
+- **MV-206** (ficha) · Requerimientos y Órdenes como dos portadas con filtros a la izquierda (el primero Proyecto, con
+  «Gasto directo»); cada requerimiento junta sus órdenes (verlas juntas, no fusionarlas) con el resumen por producto;
+  ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
 
 - **Inicio:** cajas «Requerimientos», «Órdenes» y «Almacén» en el área ERP.
-- **Requerimientos** `/requerimientos`: código (proyecto debajo), para qué (solicitante debajo), estimado, se necesita,
-  estado. **Nuevo requerimiento** (panel ancho): proyecto, para qué, fecha, y líneas con tipo de compra, ítem del
+- **Requerimientos** `/requerimientos` (MV-206, lienzo `abastecer-herramientas-ordenes/Requerimientos.dc.html`):
+  «Qué pidió cada obra, con qué órdenes se está comprando y cuánto falta». Filtros en una columna a la izquierda:
+  **Proyecto** (uno a la vez: «Todos los proyectos», cada proyecto con código, nombre y cantidad —los que quedan en cero
+  no salen— y «Gasto directo», sin proyecto: empresa y Almacén Central), Estado del requerimiento (casillas con punto
+  de color y cantidad; por defecto borrador, por aprobar y aprobado), Avance («Con productos sin ordenar», «Completo»),
+  Proveedor (lista) y Avisos («Entrega vencida», «Orden con versión por aprobar»); «Limpiar filtros». Al centro el
+  buscador (requerimiento, producto u orden), el título del proyecto elegido con «N requerimientos · N productos sin
+  ordenar del todo» y una **carpeta** por requerimiento (6 por página): código · para qué (abre la ficha), estado,
+  proyecto · pidió · se necesita el; a la derecha «Ordenado N %» y «Recibido N %»; la franja «Sus órdenes» con un chip
+  por orden (número, versión, proveedor, estado o «versión 2 por aprobar» en ámbar; abre la orden) y la tabla por
+  producto **sumando todas sus órdenes**: pedido (con unidad), ordenado, recibido, falta y barra (ordenado claro,
+  recibido en el acento), con avisos debajo del producto: «Sin orden todavía», «Faltan ordenar 2», «Subió de 20 a 24
+  en la versión 2 de OC-…» (acento), «Entrega vencida en OC-… · 6 días de atraso» (ámbar), «Del Almacén Central».
+  Leyenda Ordenado/Recibido y pie de páginas. **Nuevo requerimiento** (panel ancho): proyecto, para qué, fecha, y líneas con tipo de compra, ítem del
   catálogo (llena descripción y unidad), descripción, unidad, cantidad, imputación (las partidas del proyecto) y precio
   estimado (vacío: el costo del catálogo).
-- **Ficha del requerimiento**: «Líneas» (ítem, tipo, cantidad, stock en el Almacén Central, imputación, estimado y en
+- **Ficha del requerimiento** (MV-206, lienzo `RequerimientoFicha.dc.html`): cabecera con código · para qué y estado;
+  Proyecto, Pidió (quién · fecha), Se necesita en obra (fecha · faltan N días, o «pasó hace N días» en ámbar), Aprobó
+  (quién · fecha) y cuatro cifras: Ordenado % (barra), Recibido % (barra), Órdenes (y «N con versión por aprobar» en
+  ámbar), Estimado del requerimiento (y «Ordenado: S/ …»). Botones arriba: **Despachar a obra** (si hay reservado) y
+  **Ordenar lo que falta (N)**. **Productos**: producto (sus órdenes como enlaces y los mismos avisos de la portada),
+  partida, pedido, stock disponible en el Central, ordenado, recibido, falta y en qué quedó (Completo, En parte, Con
+  orden, Por comprar, En cuadro comparativo, Reservado en almacén). **Sus órdenes**: una tarjeta por orden (número,
+  versión, estado o «Por aprobar», proveedor, qué lleva · entrega, «Mientras tanto, sigue vigente la versión 1» o
+  «Entrega vencida», total y «Recibido N %»; abre la orden). A la derecha **Cómo queda cada partida** (código, % con
+  barra, «Este requerimiento S/ · comprometido S/ de S/»; ámbar desde 90 %), **Cuadros comparativos** (código · N
+  ofertas, qué lleva, Adjudicado/Abierto) y **Historia** (de la más nueva: creado, aprobado, nació cada orden, aprobada,
+  versión N enviada a aprobar, aprobada, enviada al proveedor, recepciones con lo que llegó). Debajo, lo de antes:
+  «Precios de cada línea» (plegado), juntar con otras obras, el cuadro con sus ofertas y la aprobación.
+  Antes (v3): «Líneas» (ítem, tipo, cantidad, stock en el Almacén Central, imputación, estimado y en
   qué quedó: por comprar, en cuadro, con orden, reservada, despachada), «Cómo queda cada partida» (presupuestado, ya
   comprometido, este requerimiento, «quedaría al» en ámbar desde 90 % y rojo sobre 100 %), «Cuadro comparativo» (un
   proveedor por columna: precio por ítem, total, plazo, forma de pago, evaluación histórica, «elegido» y el motivo) y
   «Aprobación». Botones según el estado: Enviar a aprobación, Aprobar (pide motivo si excede), Rechazar (comentario
   obligatorio), Despachar a obra, Abrir cuadro comparativo, Agregar oferta de proveedor, Adjudicar.
-- **Órdenes** `/ordenes`: orden (tipo debajo), proveedor, proyecto o «Gasto directo», monto, entrega, estado; filtros
+- **Órdenes** `/ordenes` (MV-206, lienzo `Ordenes.dc.html`): «Qué le pedimos a cada proveedor y en qué va». Filtros a
+  la izquierda: Proyecto (como en Requerimientos), Estado con su cantidad (Por aprobar, Aprobada, Recibida en parte,
+  Recibida, Anulada; por defecto las tres primeras), Proveedor, Avisos («Entrega vencida», «Con versión por aprobar»,
+  «Solo mías»). Buscador (número, proveedor, requerimiento o producto), «N órdenes · S/ total sin IGV» y la lista (20
+  por página): orden y «versión N», proveedor y requerimiento (o «Sin requerimiento (orden directa)»), estado (y
+  «Versión 2 por aprobar» en ámbar), total sin IGV, entrega pactada («Vencida · N días de atraso» en ámbar) y barra de
+  recibido con su %. La fila abre la ficha de la versión. Antes (v3): orden (tipo debajo), proveedor, proyecto o «Gasto directo», monto, entrega, estado; filtros
   por estado y clase. **Ficha**: ítems (cantidad, precio, subtotal, imputación, recibido con comprometido y ejecutado
   debajo) y «Seguimiento» (entrega pactada, lugar, forma de pago, quién aprobó y si con motivo de exceso, seguimiento,
   cuadro y su motivo). Botones: Aprobar, Registrar recepción (o «Dar conformidad» en servicios), Seguimiento, Marcar
@@ -156,7 +190,7 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 | Aprobar requerimiento | motivo del exceso | si alguna partida se excede, el motivo es obligatorio | aprobado; las líneas de bienes con stock suficiente se reservan (comprometido = cantidad × costo promedio); las demás, por comprar |
 | Rechazar | comentario (obligatorio) | por aprobar | rechazado (se puede corregir y volver a enviar) |
 | Despachar a obra | línea reservada, fecha | reservada | sale del almacén; su comprometido pasa a ejecutado |
-| Abrir cuadro comparativo | — | quedan líneas por comprar | `CC-AAAA-NNNN` abierto |
+| Ordenar lo que falta (N) (MV-206; antes «Abrir cuadro comparativo») | — (confirmación que lista qué entra al cuadro y qué se suma modificando su orden) | requerimiento aprobado; quedan líneas por comprar sin orden | `CC-AAAA-NNNN` abierto con las líneas sin orden; N = productos sin orden o con una parte sin ordenar |
 | Agregar oferta de proveedor | proveedor (ficha), plazo, forma de pago, evaluación, precio por línea | cuadro abierto | — |
 | Adjudicar | proveedor elegido, motivo (obligatorio), lugar de entrega | — | `OC-` (si el tipo es un bien) u `OS-` en borrador con las líneas, imputaciones y precios elegidos |
 | Aprobar orden | motivo del exceso | si alguna partida se excede, el motivo es obligatorio («excede PC-02.01 en S/ 48.00») | aprobada; cada línea comprometida en su partida (o centro de costo) |
@@ -321,6 +355,14 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 - (MV-205) «Enviar al proveedor» abre el correo del usuario (`mailto:`) con el enlace a la ficha de la versión (el
   proveedor no tiene acceso; no hay PDF de la orden todavía) y anota la fecha al pulsarlo, se envíe o no.
 
+- (MV-206) «Ordenar lo que falta» abre un cuadro solo con lo que no tiene orden; a lo que ya tiene orden y le falta una
+  parte (los enlaces: 2 de 4) se le suma con «Modificar» de su orden (versión nueva), y la confirmación lo dice.
+- (MV-206) Las portadas abren con «Todos los proyectos» (no con uno elegido); la de Órdenes no tiene «Nueva orden»
+  (las órdenes nacen al adjudicar un cuadro o directas desde otros flujos). Los requerimientos del Almacén Central
+  cuentan como «Gasto directo». El % ordenado y recibido del requerimiento se pondera por el monto estimado de cada línea.
+- (MV-206) «Cómo queda cada partida» antes de aprobar muestra cómo quedaría (comprometido + este); después, cómo quedó
+  (este ya está dentro de lo comprometido).
+
 ## Atajos tomados
 
 - Estados como texto; sin acciones registradas ni bloqueo optimista en pantallas.
@@ -349,6 +391,11 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   consultas por línea. El estado de la versión es texto. Lo que se aprueba se copia a `orden_lineas` (la orden viva
   sigue siendo la fuente para recepciones e imputaciones).
 
+- (MV-206) Las portadas calculan el resumen de todos los requerimientos y órdenes en memoria en cada carga y filtran
+  en PHP (`TableroAbastecerService`), con consultas por línea para los avisos de versión; la ficha del requerimiento
+  consulta usuarios, cuadros y proyectos con `DB::table` desde la página. Las listas de Filament de los dos recursos
+  siguen definidas pero ya no se dibujan.
+
 ## Dónde está en el código
 
 `app/Modules/Erp/Compras/` (provider, migración con los tipos y el Almacén Central, modelos,
@@ -365,6 +412,9 @@ Versiones (MV-205): `Compras/Services/VersionesOrdenService.php`, modelos `Orden
 migración `2026_12_15_500001_versiones_de_orden`, página `Ordenes/Pages/VerOrden.php` con la vista
 `resources/views/orden-ficha.blade.php` y los estilos `resources/views/abastecer/estilos.blade.php`; firmante en
 `ComprasService::firmante()`; pendiente de Mien `compras.version-por-aprobar`; demo en `OrdenesVersionesCasosSeeder`.
+Portadas y ficha del requerimiento (MV-206): `Compras/Services/TableroAbastecerService.php`; páginas
+`Requerimientos/Pages/ListarRequerimientos.php`, `VerRequerimiento.php` y `Ordenes/Pages/ListarOrdenes.php`; vistas
+`resources/views/abastecer/{requerimientos,requerimiento-ficha,ordenes,proyectos,estilos}.blade.php`.
 
 ## Cambios desde la versión anterior
 
@@ -378,6 +428,10 @@ migración `2026_12_15_500001_versiones_de_orden`, página `Ordenes/Pages/VerOrd
     firmas); botones Modificar, Corregir, Enviar a aprobar, Observar, Aprobar versión N y Enviar al proveedor; tablas
     `orden_versiones` y `orden_version_lineas`, columna `ordenes.version`; dos permisos nuevos (ver Pantallas,
     Operaciones, Estados y Datos).
+  - **Requerimientos y Órdenes (MV-206):** las dos listas pasan a portadas con filtros a la izquierda (Proyecto
+    primero, con «Gasto directo»); cada requerimiento es una carpeta con sus órdenes y el resumen por producto; la
+    ficha del requerimiento se rehace (cabecera con cuatro cifras, Productos, Sus órdenes, partidas, cuadros, historia);
+    «Abrir cuadro comparativo» pasa a «Ordenar lo que falta (N)» (ver Pantallas y Operaciones).
 
 - **v3** (décima tanda, MV-108): el Almacén deja de ser una página de Compras y pasa a su módulo
   `app/Modules/Erp/Almacen` con kardex, series, conteos, kits, almacenes de obra, transferencias, devoluciones y venta

@@ -12,6 +12,8 @@
     .dark .tq-ab { --ab-sup: var(--tq-superficie, #33302B); --ab-elev: var(--tq-superficie-elevada, #3A3731); --ab-borde: var(--tq-borde, #45413A); --ab-suave: var(--tq-texto-suave, #A8ADB4);
         --ab-acento: var(--tq-acento-franja, var(--primary-400)); --ab-verde: var(--success-400, #4ADE80); --ab-coral: #F2A58C; }
     .tq-ab-suave { color: var(--ab-suave); }
+    .tq-ab-fuerte { color: var(--gray-950); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .dark .tq-ab-fuerte { color: #fff; }
     .tq-ab-ambar { color: var(--ab-ambar); }
     .tq-ab-coral { color: var(--ab-coral); }
     .tq-ab-verde { color: var(--ab-verde); }
