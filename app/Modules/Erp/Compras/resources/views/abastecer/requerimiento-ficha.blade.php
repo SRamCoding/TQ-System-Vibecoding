@@ -13,6 +13,7 @@
     $tonosReq = ['borrador' => 'gris', 'por_aprobar' => 'ambar', 'aprobado' => 'acento', 'atendido' => 'verde', 'rechazado' => 'gris'];
     $verOrden = fn (int $id): string => \App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $id]);
     $porCodigo = collect($x['ordenes'])->keyBy('codigo');
+    $codigos = collect($x['donde']['proyectos'])->pluck('codigo', 'id');
     $conVersion = count(array_filter($x['ordenes'], fn (array $o): bool => $o['curso'] !== null));
 @endphp
 <x-filament-panels::page>
@@ -24,7 +25,7 @@
                 <span class="tq-ab-etiqueta" data-tono="{{ $tonosReq[$r->estado] ?? 'gris' }}">{{ \App\Modules\Erp\Compras\Services\ComprasService::ESTADOS_REQ[$r->estado] ?? $r->estado }}</span>
             </div>
             <div class="tq-ab-datos">
-                <div class="tq-ab-dato"><small>Proyecto</small><span>{{ $d['proyecto'] ? $d['proyecto']->codigo.' · '.$d['proyecto']->nombre : 'Gasto directo · Almacén Central' }}</span></div>
+                <div class="tq-ab-dato"><small>{{ count($x['donde']['proyectos']) > 1 ? 'Proyectos' : 'Proyecto' }}</small><span data-proyectos>{{ $x['donde']['largo'] }}</span></div>
                 <div class="tq-ab-dato"><small>Pidió</small><span>{{ $r->solicitante?->name ?? '—' }} · {{ $r->created_at?->format('d/m/Y') }}</span></div>
                 <div class="tq-ab-dato"><small>Se necesita en obra</small>
                     <span>
@@ -99,7 +100,7 @@
                                                 <span @class(['tq-ab-nota', 'tq-ab-ambar' => in_array($a['tono'], ['ambar', 'coral'], true)]) @style(['color: var(--ab-acento)' => $a['tono'] === 'acento'])>{{ $a['texto'] }}</span>
                                             @endforeach
                                         </td>
-                                        <td class="tq-ab-suave" style="font-size: 0.78rem">{{ \Illuminate\Support\Str::limit(trim(\Illuminate\Support\Str::afterLast(\App\Modules\Erp\Compras\Filament\Compras::imputacion($l['partida_control_id'], $l['centro_costo_id']), '›')), 34) }}</td>
+                                        <td class="tq-ab-suave" style="font-size: 0.78rem">@if (count($x['toca']) > 1)<b class="tq-ab-mono tq-ab-fuerte" style="display: block; font-size: 0.72rem">{{ $codigos[$l['proyecto_id']] ?? 'Gasto directo' }}</b>@endif{{ \Illuminate\Support\Str::limit(trim(\Illuminate\Support\Str::afterLast(\App\Modules\Erp\Compras\Filament\Compras::imputacion($l['partida_control_id'], $l['centro_costo_id']), '›')), 34) }}</td>
                                         <td class="tq-ab-num">{{ $num($l['pedido']) }} <span class="tq-ab-suave" style="font-size: 0.72rem">{{ $l['unidad'] }}</span></td>
                                         <td class="tq-ab-num tq-ab-suave">{{ $d['stock'][$l['id']] === null ? '—' : $num($d['stock'][$l['id']]) }}</td>
                                         <td class="tq-ab-num">{{ $num($l['ordenado']) }}</td>
@@ -153,6 +154,11 @@
                     <h2>Cómo queda cada partida</h2>
                     <div class="tq-ab-lista">
                         @forelse ($d['partidas'] as $p)
+                            {{-- MV-212: de varios proyectos, agrupadas por proyecto. --}}
+                            @if (count($x['donde']['proyectos']) > 1 && ($grupo ?? null) !== $p['proyecto'])
+                                @php($grupo = $p['proyecto'])
+                                <div data-grupo="{{ $grupo }}" style="font-size: 0.78rem; font-weight: 600"><span class="tq-ab-mono" style="color: var(--ab-acento)">{{ $grupo }}</span> <span class="tq-ab-suave" style="font-weight: 400">{{ \Illuminate\Support\Str::limit($p['proyecto_nombre'], 34) }}</span></div>
+                            @endif
                             <div>
                                 <div style="display: flex; justify-content: space-between; gap: 0.5rem">
                                     <span style="font-weight: 500">{{ $p['codigo'] }} · {{ \Illuminate\Support\Str::limit($p['nombre'], 30) }}</span>

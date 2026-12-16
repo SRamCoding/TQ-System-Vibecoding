@@ -18,8 +18,8 @@ final class PendientesCompras
     public static function declarar(RegistroPendientesMien $r): void
     {
         $r->declarar(new TipoPendiente('compras.requerimiento-por-aprobar', 'Compras', 'Requerimientos por aprobar', 'Quien aprueba compras (erp.compras.aprobar)', 'Revisar',
-            fn (User $u): array => ! $u->can(ComprasService::PERMISO_APROBAR) ? [] : DB::table('requerimientos as r')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')->leftJoin('users as s', 's.id', '=', 'r.solicitante_user_id')
-                ->where('r.estado', 'por_aprobar')->orderBy('r.created_at')->get(['r.id', 'r.codigo', 'r.descripcion', 'r.created_at', 'r.fecha_necesidad', 'p.codigo as pry', 's.name'])
+            fn (User $u): array => ! $u->can(ComprasService::PERMISO_APROBAR) ? [] : DB::table('requerimientos as r')->leftJoin('users as s', 's.id', '=', 'r.solicitante_user_id')
+                ->where('r.estado', 'por_aprobar')->orderBy('r.created_at')->get(['r.id', 'r.codigo', 'r.descripcion', 'r.created_at', 'r.fecha_necesidad', DB::raw(ComprasService::SQL_PROYECTOS.' AS pry'), 's.name'])
                 ->map(fn ($x): array => ['id' => "compras.req:{$x->id}", 'que' => "Aprobar el requerimiento {$x->codigo}", 'detalle' => 'Compras · '.($x->pry ?? 'empresa').' · '.Str::limit((string) $x->descripcion, 50).($x->name ? ' · pidió '.explode(' ', $x->name)[0].' '.TipoPendiente::hace($x->created_at) : ''),
                     'url' => "/requerimientos/{$x->id}", 'urgencia' => $x->fecha_necesidad !== null && $x->fecha_necesidad <= now()->addDays(7)->toDateString() ? 'urgente' : 'semana', 'desde' => $x->created_at])->all(),
             'heroicon-o-clipboard-document-list', 'requerimientos.estado = por_aprobar'));

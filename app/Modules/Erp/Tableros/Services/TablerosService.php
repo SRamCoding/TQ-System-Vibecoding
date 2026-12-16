@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Tableros\Services;
 
+use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
@@ -73,7 +74,7 @@ final readonly class TablerosService
         $riesgo = $atrasados->reduce(fn (string $a, Contrato $c): string => bcadd($a, bcmul($ct->penalidadDiaria($c), (string) $ct->fin($c)->diffInDays($hoy), 2), 2), '0');
         $tareos = DB::table('tareos as t')->join('proyectos as p', 'p.id', '=', 't.proyecto_id')->whereIn('t.proyecto_id', $ids)->where('t.estado', 'abierto')->where('t.semana', '<', $hoy->startOfWeek()->toDateString())->get(['t.semana', 'p.codigo']);
         $tareosAbiertos = DB::table('tareos as t')->join('proyectos as p', 'p.id', '=', 't.proyecto_id')->whereIn('t.proyecto_id', $ids)->where('t.estado', 'abierto')->get(['t.semana', 'p.codigo']);
-        $reqs = DB::table('requerimientos')->whereIn('proyecto_id', $ids)->where('estado', 'por_aprobar')->count();
+        $reqs = DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->whereIn('l.proyecto_id', $ids)->where('r.estado', 'por_aprobar')->distinct()->count('r.id');
         $sinResp = DB::table('partidas_control')->whereIn('proyecto_id', $ids)->where('es_hoja', true)->where('es_activa', true)->whereNull('responsable_user_id')->count();
         $garantias = DB::table('contrato_garantias as g')->join('contratos as c', 'c.id', '=', 'g.contrato_id')->whereIn('c.proyecto_id', $ids)->whereIn('g.estado', ['vigente', 'renovada'])
             ->whereBetween('g.vencimiento', [$hoy->toDateString(), $hoy->addDays(30)->toDateString()])->get(['g.*', 'c.codigo']);
@@ -117,7 +118,7 @@ final readonly class TablerosService
         $antiguas = $porRecibir->filter(fn ($o): bool => $o->entrega_pactada !== null && $o->entrega_pactada < $hoy->subDays(30)->toDateString());
         $porRecibir = $porRecibir->diffKeys($antiguas)->values();
         $hoyRec = DB::table('recepciones')->where('fecha', $hoy->toDateString())->count();
-        $despachos = DB::table('requerimientos as r')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', 'p.codigo as proyecto']);
+        $despachos = DB::table('requerimientos as r')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', DB::raw(ComprasService::SQL_PROYECTOS.' AS proyecto')]);
         $valor = DB::table('stock')->selectRaw('COALESCE(SUM(cantidad * costo_promedio), 0) v')->value('v');
         $series = DB::table('series')->where('estado', 'en_almacen')->count();
         $movs = DB::table('movimientos_almacen as m')->join('productos as x', 'x.id', '=', 'm.producto_id')->orderByDesc('m.fecha')->orderByDesc('m.id')->limit(6)->get(['m.*', 'x.descripcion_corta', 'x.descripcion']);

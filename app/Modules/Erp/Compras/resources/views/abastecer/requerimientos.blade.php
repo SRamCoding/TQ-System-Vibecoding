@@ -79,7 +79,12 @@
                                     <a href="{{ $verReq($r->id) }}"><span class="tq-ab-mono">{{ $r->codigo }}</span> · {{ $r->descripcion }}</a>
                                     <span class="tq-ab-etiqueta" data-tono="{{ $tonosReq[$r->estado] ?? 'gris' }}" style="margin-inline-start: 0.4rem">{{ \App\Modules\Erp\Compras\Services\ComprasService::ESTADOS_REQ[$r->estado] ?? $r->estado }}</span>
                                     <span class="tq-ab-nota tq-ab-suave">
-                                        {{ $r->proyecto_id === null ? 'Gasto directo · Almacén Central' : \Illuminate\Support\Facades\DB::table('proyectos')->where('id', $r->proyecto_id)->value('codigo') }}
+                                        {{-- MV-212: en la carpeta de un proyecto, solo lo suyo; y para quién más es. --}}
+                                        @if ($x['tambien'] !== [])
+                                            <span title="{{ $x['donde']['largo'] }}">Aquí, solo lo de este proyecto · <b style="color: var(--ab-acento); font-weight: 600">también para {{ implode(' y ', $x['tambien']) }}</b></span>
+                                        @else
+                                            <span title="{{ $x['donde']['largo'] }}">{{ $x['donde']['corto'] }}</span>
+                                        @endif
                                         @if ($r->solicitante) · pidió {{ $r->solicitante->name }}@endif
                                         @if ($r->fecha_necesidad) · se necesita el {{ $r->fecha_necesidad->format('d/m/Y') }}@endif
                                     </span>
@@ -154,4 +159,7 @@
             </section>
         </div>
     </div>
+
+    {{-- Sin tabla en la página, los paneles de las acciones se dibujan aquí (Filament los deja a la tabla). --}}
+    <x-filament-actions::modals />
 </x-filament-panels::page>

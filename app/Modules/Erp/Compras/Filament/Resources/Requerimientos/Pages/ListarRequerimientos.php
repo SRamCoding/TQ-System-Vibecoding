@@ -20,6 +20,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Enums\Width;
@@ -98,7 +99,7 @@ final class ListarRequerimientos extends ListRecords
     public function datos(): array
     {
         $s = app(TableroAbastecerService::class);
-        $todos = $s->requerimientos();
+        $todos = $s->requerimientos($this->proyecto);
         $f = ['proyecto' => $this->proyecto, 'estados' => array_values($this->estados), 'avance' => array_values($this->avance), 'proveedor' => $this->proveedor === '' ? null : (int) $this->proveedor,
             'avisos' => array_values($this->avisos), 'anio' => null];
         $lista = $s->filtrarRequerimientos($todos, $f, $this->buscar);
@@ -117,39 +118,19 @@ final class ListarRequerimientos extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('nuevo')->label('Nuevo requerimiento')->icon('heroicon-o-plus')->slideOver()->modalWidth('5xl')
+            Action::make('nuevo')->label('Nuevo requerimiento')->icon('heroicon-o-plus')->slideOver()->modalWidth('5xl')->modalSubmitActionLabel('Guardar en borrador')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_REQUERIR))
-                ->schema([
-                    Select::make('proyecto_id')->label('Proyecto')->required()->live()->searchable()
-                        ->options(fn (): array => DB::table('proyectos as p')->join('estados as e', 'e.id', '=', 'p.estado_id')->whereIn('e.codigo', ['en_preparacion', 'en_ejecucion'])
-                            ->orderBy('p.codigo')->selectRaw("p.id, p.codigo || ' · ' || p.nombre AS t")->pluck('t', 'p.id')->all()),
-                    TextInput::make('descripcion')->label('Para qué')->required()->maxLength(200)->placeholder('Instalación de postes'),
-                    DatePicker::make('necesidad')->label('Se necesita el'),
-                    Repeater::make('lineas')->label('Líneas')->required()->minItems(1)->columns(6)->schema([
-                        Select::make('tipo')->label('Tipo de compra')->required()->options(fn (): array => TipoCompra::query()->where('es_activo', true)->orderBy('orden')->pluck('nombre', 'codigo')->all())->default('bien_proyecto'),
-                        Select::make('producto_id')->label('Del catálogo')->searchable()->live()
-                            ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search))->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all())
-                            ->afterStateUpdated(function ($state, Set $set): void {
-                                if (is_numeric($state)) {
-                                    $p = app(CatalogoService::class)->resumen((int) $state);
-                                    $set('descripcion', $p->nombre);
-                                    $set('unidad_medida_id', $p->unidadMedidaId);
-                                }
-                            }),
-                        TextInput::make('descripcion')->label('Descripción')->required()->maxLength(250)->columnSpan(2),
-                        Select::make('unidad_medida_id')->label('Und')->required()->options(fn (): array => DB::table('unidades_medida')->orderBy('codigo')->pluck('codigo', 'id')->all()),
-                        TextInput::make('cantidad')->label('Cant.')->numeric()->required()->minValue(0.001),
-                        Select::make('partida_control_id')->label('Imputación')->columnSpan(2)
-                            ->options(fn (Get $get): array => Compras::partidasDe(is_numeric($get('../../proyecto_id')) ? (int) $get('../../proyecto_id') : null)),
-                        TextInput::make('precio_estimado')->label('Precio estimado')->numeric()->helperText('Vacío: el costo del catálogo.'),
-                    ]),
-                ])
+                // Observación 24.6 (MV-212): el proyecto va en cada línea; arriba, el que toman «por defecto».
+                ->fillForm(fn (): array => ['proyecto_id' => is_numeric($this->proyecto) && isset($this->proyectosActivos()[(int) $this->proyecto]) ? (int) $this->proyecto : null,
+                    'lineas' => [$this->lineaNueva(is_numeric($this->proyecto) && isset($this->proyectosActivos()[(int) $this->proyecto]) ? (int) $this->proyecto : null)]])
+                ->schema($this->formularioNuevo())
                 ->action(function (array $data, Action $action): void {
                     try {
                         /** @var User $u */
                         $u = auth()->user();
-                        $req = app(ComprasService::class)->crearRequerimiento((int) $data['proyecto_id'], $data['descripcion'], filled($data['necesidad'] ?? null) ? CarbonImmutable::parse($data['necesidad']) : null,
-                            array_map(fn (array $l): array => [...$l, 'cantidad' => (string) $l['cantidad'], 'precio_estimado' => filled($l['precio_estimado'] ?? null) ? (string) $l['precio_estimado'] : null,
+                        $req = app(ComprasService::class)->crearRequerimiento(filled($data['proyecto_id'] ?? null) ? (int) $data['proyecto_id'] : null, $data['descripcion'], filled($data['necesidad'] ?? null) ? CarbonImmutable::parse($data['necesidad']) : null,
+                            array_map(fn (array $l): array => [...$l, 'proyecto_id' => filled($l['proyecto_id'] ?? null) ? (int) $l['proyecto_id'] : null,
+                                'centro_costo_id' => filled($l['centro_costo_id'] ?? null) ? (int) $l['centro_costo_id'] : null, 'cantidad' => (string) $l['cantidad'], 'precio_estimado' => filled($l['precio_estimado'] ?? null) ? (string) $l['precio_estimado'] : null,
                                 'partida_control_id' => filled($l['partida_control_id'] ?? null) ? (int) $l['partida_control_id'] : null, 'producto_id' => filled($l['producto_id'] ?? null) ? (int) $l['producto_id'] : null], array_values($data['lineas'])), $u);
                     } catch (RuntimeException $e) {
                         Notification::make()->danger()->title($e->getMessage())->send();
@@ -160,6 +141,73 @@ final class ListarRequerimientos extends ListRecords
 
                     $this->redirect(VerRequerimiento::getUrl(['record' => $req]));
                 }),
+        ];
+    }
+
+    /** @return array<int, string> los proyectos vivos, para pedir */
+    private function proyectosActivos(): array
+    {
+        return DB::table('proyectos as p')->join('estados as e', 'e.id', '=', 'p.estado_id')->whereIn('e.codigo', ['en_preparacion', 'en_ejecucion'])
+            ->orderBy('p.codigo')->selectRaw("p.id, p.codigo || ' · ' || p.nombre AS t")->pluck('t', 'p.id')->all();
+    }
+
+    /** @return array<string, mixed> una línea en blanco del formulario, con el proyecto por defecto */
+    private function lineaNueva(?int $proyecto): array
+    {
+        return ['proyecto_id' => $proyecto, 'tipo' => $proyecto === null ? 'bien_empresa' : 'bien_proyecto', 'producto_id' => null, 'descripcion' => null, 'unidad_medida_id' => null,
+            'cantidad' => null, 'partida_control_id' => null, 'centro_costo_id' => null, 'precio_estimado' => null];
+    }
+
+    /** Pasa una línea a otro proyecto: su partida ya no vale, y el tipo de compra acompaña (bien de proyecto o de empresa). */
+    private static function cambiarProyecto(array $linea, mixed $proyecto): array
+    {
+        $tipo = $linea['tipo'] ?? null;
+
+        return ['proyecto_id' => $proyecto, 'partida_control_id' => null, 'centro_costo_id' => null,
+            'tipo' => filled($proyecto) ? ($tipo === 'bien_empresa' ? 'bien_proyecto' : $tipo) : ($tipo === 'bien_proyecto' ? 'bien_empresa' : $tipo)] + $linea;
+    }
+
+    /** @return list<mixed> */
+    private function formularioNuevo(): array
+    {
+        return [
+            Grid::make(4)->schema([
+                Select::make('proyecto_id')->label('Proyecto por defecto')->placeholder('Ninguno: gasto directo')->live()->searchable()->columnSpan(3)
+                    ->options(fn (): array => $this->proyectosActivos())->helperText('Lo toma cada línea; en la línea se puede cambiar a otro proyecto.')
+                    ->afterStateUpdated(fn ($state, $old, Get $get, Set $set) => $set('lineas', array_map(
+                        fn (array $l): array => (string) ($l['proyecto_id'] ?? '') === (string) ($old ?? '') ? self::cambiarProyecto($l, $state) : $l, $get('lineas') ?? []))),
+                DatePicker::make('necesidad')->label('Se necesita el'),
+                TextInput::make('descripcion')->label('Para qué')->required()->maxLength(200)->placeholder('Instalación de postes')->columnSpanFull(),
+            ]),
+            Repeater::make('lineas')->label('Líneas')->required()->minItems(1)->columns(12)->addActionLabel('Agregar línea')->schema([
+                Select::make('proyecto_id')->label('Proyecto')->placeholder('Sin proyecto: gasto directo')->live()->searchable()->columnSpan(6)
+                    ->options(fn (): array => $this->proyectosActivos())->default(fn (Get $get) => $get('../../proyecto_id'))
+                    ->afterStateUpdated(function ($state, Get $get, Set $set): void {
+                        foreach (self::cambiarProyecto(['tipo' => $get('tipo')], $state) as $campo => $valor) {
+                            $campo === 'proyecto_id' ?: $set($campo, $valor);
+                        }
+                    }),
+                Select::make('partida_control_id')->label('Imputación: partida de su proyecto')->columnSpan(6)->visible(fn (Get $get): bool => filled($get('proyecto_id')))
+                    ->options(fn (Get $get): array => Compras::partidasDe(is_numeric($get('proyecto_id')) ? (int) $get('proyecto_id') : null)),
+                Select::make('centro_costo_id')->label('Imputación: centro de costo')->columnSpan(6)->visible(fn (Get $get): bool => blank($get('proyecto_id')))
+                    ->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all()),
+                Select::make('producto_id')->label('Del catálogo')->searchable()->live()->columnSpan(5)
+                    ->getOptionLabelUsing(fn ($value): ?string => is_numeric($value) ? DB::table('productos')->where('id', $value)->selectRaw("codigo || ' · ' || descripcion AS t")->value('t') : null)
+                    ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search))->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all())
+                    ->afterStateUpdated(function ($state, Set $set): void {
+                        if (is_numeric($state)) {
+                            $p = app(CatalogoService::class)->resumen((int) $state);
+                            $set('descripcion', $p->nombre);
+                            $set('unidad_medida_id', $p->unidadMedidaId);
+                        }
+                    }),
+                TextInput::make('descripcion')->label('Descripción')->required()->maxLength(250)->columnSpan(7),
+                Select::make('tipo')->label('Tipo de compra')->required()->columnSpan(4)->options(fn (): array => TipoCompra::query()->where('es_activo', true)->orderBy('orden')->pluck('nombre', 'codigo')->all())
+                    ->default(fn (Get $get): string => filled($get('../../proyecto_id')) ? 'bien_proyecto' : 'bien_empresa'),
+                TextInput::make('cantidad')->label('Cantidad')->numeric()->required()->minValue(0.001)->columnSpan(2),
+                Select::make('unidad_medida_id')->label('Und')->required()->columnSpan(2)->options(fn (): array => DB::table('unidades_medida')->orderBy('codigo')->pluck('codigo', 'id')->all()),
+                TextInput::make('precio_estimado')->label('Precio estimado')->numeric()->columnSpan(4)->helperText('Vacío: el costo del catálogo.'),
+            ]),
         ];
     }
 }

@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v5, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v5
+- **Estado:** en curso (v6, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v6
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,8 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-212** (cruza módulos) · El requerimiento puede pedir para varios proyectos: el proyecto va en cada línea.
 
 - **MV-211** (ficha) · En Herramientas, cada fila centra sus tarjetas en vertical (las bajas frente a la de foto) y en horizontal (la fila que no se llena); no se estiran.
 
@@ -48,6 +50,16 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Requerimiento de varios proyectos** (MV-212, v6). «Nuevo requerimiento» (panel deslizante): Proyecto por defecto
+  (o «Ninguno: gasto directo»; si la portada tiene un proyecto elegido, ese), Se necesita el, Para qué, y las líneas:
+  Proyecto (toma el de arriba, se puede cambiar), Imputación (partidas del proyecto de la línea; sin proyecto, centro
+  de costo), Del catálogo, Descripción, Tipo de compra, Cantidad, Und, Precio estimado; «Guardar en borrador». Cambiar
+  el proyecto por defecto mueve las líneas que lo tenían; cambiar el de una línea le borra la imputación. La ficha dice
+  un proyecto, «2 proyectos: A · B» (y «gasto directo» si también lleva) o «Sin proyecto»; cada producto muestra su
+  proyecto sobre la partida y «Cómo queda cada partida» va agrupado por proyecto. En la portada, con un proyecto
+  elegido, sale solo lo de ese proyecto (productos, órdenes, % y pendientes) y «también para PRY-…»; con «Todos», entero
+  y una sola vez. El filtro Proyecto lo cuenta en cada proyecto que toca y una vez en «Todos».
 
 - **Herramientas, la cuadrícula** (v5, MV-211): columnas de 230 px o más (hasta seis según el ancho), filas centradas en los dos sentidos; una sola herramienta tras un filtro queda al medio con su ancho de columna.
 
@@ -245,6 +257,9 @@ disponible; de baja (sin operación todavía, solo en la demo).
 
 ## Datos
 
+- **Línea del requerimiento** (MV-212): suma `proyecto` (opcional). El proyecto de la cabecera queda solo cuando todas
+  las líneas son del mismo; si toca varios, vacío. Lo que ya existía pasó su proyecto a sus líneas.
+
 - (v5, MV-209) `acuerdos_precio`: `motivo_fin` (hasta 200), `terminado_el` (fecha) y `terminado_por` (usuario).
 
 Tablas nuevas: `tipos_compra` (los doce del v4 como filas: bien para proyecto, importación, servicio puntual,
@@ -281,6 +296,10 @@ conector RJ45, entra un gabinete: sube S/ 2,000.10), enlaces con entrega vencida
 orden y los pernos del Almacén Central.
 
 ## Reglas y números
+
+- MV-212: la partida de una línea tiene que ser del proyecto de esa línea. Al aprobar, se reserva en el Central solo
+  lo que es de un proyecto; el despacho, las series y la devolución de obra usan el proyecto de la línea. «Juntar obras»
+  compara el proyecto de cada línea, no el de la cabecera.
 
 - **Estado de un acuerdo** (v5, MV-209): terminado si alguien lo terminó; vencido si pasó su fecha de fin; por empezar si
   todavía no llega su inicio; vence pronto si le quedan 30 días o menos; si no, vigente. El aviso de Mien usa los mismos
@@ -350,6 +369,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Supuestos sin confirmar
 
+- MV-212, aprobación: **una sola aprobación** del requerimiento por quien tiene el permiso de aprobar. Hoy ninguna
+  regla de requerimientos depende del proyecto, así que no se pidió firma por obra; si se agrega una, firmarían los de
+  cada proyecto que toca. Preguntado a Sebastián, sin respuesta.
+
 - (v5, MV-209) Al renovar, el plazo propuesto es el mismo que duró el acuerdo anterior. El motivo de terminar es opcional. «Por empezar» es un estado que no estaba en el pedido: aparece cuando se renueva antes de que venza.
 
 - La reserva de stock es solo del Almacén Central y al costo promedio; no hay almacenes de obra ni números de serie.
@@ -397,6 +420,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   (este ya está dentro de lo comprometido).
 
 ## Atajos tomados
+
+- MV-212: los códigos de los proyectos de un requerimiento se arman con una subconsulta de texto que usan cuatro
+  pantallas (Mien, Almacén, Tableros, Buscador). En el repo original, un servicio de Compras que lo devuelva.
 
 - (v5, MV-209) Los estados y filtros de acuerdos se calculan en memoria sobre todos los acuerdos. El seeder de casos inserta acuerdos directo en la base y marca con uno la línea de una orden que ya existía.
 

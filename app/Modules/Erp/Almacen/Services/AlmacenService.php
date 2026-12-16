@@ -285,7 +285,7 @@ final class AlmacenService
     {
         $origenes = [];
 
-        foreach (DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->where('r.proyecto_id', $proyectoId)
+        foreach (DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->where('l.proyecto_id', $proyectoId)
             ->where('l.producto_id', $productoId)->where('l.estado', 'despachada')->orderByDesc('l.id')->get(['l.id', 'l.cantidad', 'l.precio_estimado', 'l.partida_control_id']) as $l) {
             $origenes[] = ['modelo' => RequerimientoLinea::query()->find($l->id), 'costo' => (string) $l->precio_estimado, 'partida' => $l->partida_control_id === null ? null : (int) $l->partida_control_id, 'cantidad' => (string) $l->cantidad];
         }

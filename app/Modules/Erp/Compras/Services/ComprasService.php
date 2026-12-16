@@ -30,6 +30,7 @@ use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -51,12 +52,18 @@ final readonly class ComprasService
     /** MV-145: aprobar órdenes desde el monto de Gerencia (regla «Una orden de compra mayor a … la aprueba …»). */
     public const string PERMISO_APROBAR_GERENCIA = 'erp.compras.aprobar-gerencia';
 
+    /** MV-212: los códigos de los proyectos que toca un requerimiento (la tabla va con el alias `r`), para las consultas de otras pantallas. */
+    public const string SQL_PROYECTOS = "(SELECT string_agg(DISTINCT pl.codigo, ' · ' ORDER BY pl.codigo) FROM requerimiento_lineas rl JOIN proyectos pl ON pl.id = rl.proyecto_id WHERE rl.requerimiento_id = r.id)";
+
     public const array ESTADOS_REQ = ['borrador' => 'Borrador', 'por_aprobar' => 'Por aprobar', 'aprobado' => 'Aprobado', 'rechazado' => 'Rechazado', 'atendido' => 'Atendido'];
 
     public const array ESTADOS_ORDEN = ['borrador' => 'Borrador', 'aprobada' => 'Aprobada', 'recibida_parcial' => 'Recibida parcial', 'recibida' => 'Recibida', 'anulada' => 'Anulada'];
 
     /**
-     * @param  list<array{tipo: string, producto_id?: ?int, descripcion: string, unidad_medida_id: int, cantidad: string, precio_estimado?: ?string, partida_control_id?: ?int, motivo_id?: ?int}>  $lineas
+     * MV-212: el proyecto va en cada línea (`proyecto_id`; si la línea no lo trae, toma el «por defecto»). La cabecera
+     * guarda el proyecto solo cuando todas las líneas son del mismo; si toca varios, queda vacía.
+     *
+     * @param  list<array{tipo: string, proyecto_id?: ?int, producto_id?: ?int, descripcion: string, unidad_medida_id: int, cantidad: string, precio_estimado?: ?string, partida_control_id?: ?int, motivo_id?: ?int}>  $lineas
      */
     public function crearRequerimiento(?int $proyectoId, string $descripcion, ?CarbonImmutable $necesidad, array $lineas, User $quien, ?string $origen = null): Requerimiento
     {
@@ -64,9 +71,22 @@ final readonly class ComprasService
             throw new RuntimeException('El requerimiento lleva al menos una línea.');
         }
 
-        return DB::transaction(function () use ($proyectoId, $descripcion, $necesidad, $lineas, $quien, $origen): Requerimiento {
+        $deLinea = fn (array $l): ?int => array_key_exists('proyecto_id', $l) ? $l['proyecto_id'] : $proyectoId;
+        $toca = array_values(array_unique(array_map($deLinea, $lineas), SORT_REGULAR));
+
+        foreach (array_values($lineas) as $i => $l) {
+            $partida = $l['partida_control_id'] ?? null;
+
+            if ($partida !== null && (int) DB::table('partidas_control')->where('id', $partida)->value('proyecto_id') !== (int) $deLinea($l)) {
+                throw new RuntimeException('La partida de la línea '.($i + 1).' no es de su proyecto.');
+            }
+        }
+
+        $cabecera = count($toca) === 1 ? $toca[0] : null;
+
+        return DB::transaction(function () use ($cabecera, $deLinea, $descripcion, $necesidad, $lineas, $quien, $origen): Requerimiento {
             $req = Requerimiento::query()->create([
-                'codigo' => $this->numero('requerimiento', 'REQ'), 'proyecto_id' => $proyectoId, 'solicitante_user_id' => $quien->id,
+                'codigo' => $this->numero('requerimiento', 'REQ'), 'proyecto_id' => $cabecera, 'solicitante_user_id' => $quien->id,
                 'descripcion' => trim($descripcion), 'fecha_necesidad' => $necesidad?->toDateString(), 'estado' => 'borrador', 'origen' => $origen,
             ]);
 
@@ -79,6 +99,7 @@ final readonly class ComprasService
                 }
 
                 $req->lineas()->create([
+                    'proyecto_id' => $deLinea($l),
                     'tipo_compra_id' => $this->tipo($l['tipo'])->id, 'producto_id' => $l['producto_id'] ?? null, 'descripcion' => trim($l['descripcion']),
                     'unidad_medida_id' => $l['unidad_medida_id'], 'cantidad' => $l['cantidad'], 'precio_estimado' => $precio ?? '0',
                     'partida_control_id' => $l['partida_control_id'] ?? null, 'motivo_id' => $l['motivo_id'] ?? null, 'orden' => $i + 1,
@@ -88,6 +109,28 @@ final readonly class ComprasService
 
             return $req;
         });
+    }
+
+    /**
+     * MV-212: los proyectos que toca el requerimiento, en el orden de sus líneas, y si lleva gasto directo.
+     *
+     * @return array{proyectos: list<object{id: int, codigo: string, nombre: string}>, directo: bool, corto: string, largo: string}
+     */
+    public function proyectosDe(Requerimiento $req): array
+    {
+        $ids = $req->lineas->pluck('proyecto_id')->unique();
+        $filas = DB::table('proyectos')->whereIn('id', $ids->filter()->all() ?: [0])->orderBy('codigo')->get(['id', 'codigo', 'nombre'])->all();
+        $directo = $filas === [] || $ids->contains(null);
+        $y = $directo && $filas !== [] ? ' · y gasto directo' : '';
+
+        return ['proyectos' => $filas, 'directo' => $directo,
+            'corto' => match (count($filas)) {
+                0 => 'Sin proyecto · gasto directo', 1 => $filas[0]->codigo.$y, default => count($filas).' proyectos: '.implode(' · ', array_column($filas, 'codigo')).$y
+            },
+            'largo' => match (count($filas)) {
+                0 => 'Sin proyecto · gasto directo o Almacén Central', 1 => $filas[0]->codigo.' · '.$filas[0]->nombre.$y,
+                default => count($filas).' proyectos: '.implode(' · ', array_map(fn (object $p): string => $p->codigo.' '.Str::limit($p->nombre, 38), $filas)).$y
+            }];
     }
 
     /** Lo que hay disponible del producto en el almacén central (stock menos reservado). */
@@ -101,7 +144,7 @@ final readonly class ComprasService
     /**
      * Cómo queda cada partida con el requerimiento (v4: «PC-04 quedaría al 91 % con la grúa»).
      *
-     * @return array<int, array{codigo: string, nombre: string, presupuestado: string, comprometido: string, este: string, porcentaje: ?string, excede: bool}>
+     * @return array<int, array{proyecto: string, codigo: string, nombre: string, presupuestado: string, comprometido: string, este: string, porcentaje: ?string, excede: bool}>
      */
     public function vistaPrevia(Requerimiento $req): array
     {
@@ -117,14 +160,17 @@ final readonly class ComprasService
 
         foreach ($porPartida as $partidaId => $monto) {
             $s = app(PartidasService::class)->saldo($partidaId);
-            $p = DB::table('partidas_control')->where('id', $partidaId)->first(['codigo', 'nombre', 'es_no_presupuestado']);
+            $p = DB::table('partidas_control as c')->join('proyectos as y', 'y.id', '=', 'c.proyecto_id')->where('c.id', $partidaId)->first(['c.codigo', 'c.nombre', 'c.es_no_presupuestado', 'y.codigo as proyecto', 'y.nombre as proyecto_nombre']);
             $total = bcadd($s->comprometido, $monto, 2);
             $resultado[$partidaId] = [
+                'proyecto' => $p->proyecto, 'proyecto_nombre' => $p->proyecto_nombre,
                 'codigo' => $p->codigo, 'nombre' => $p->nombre, 'presupuestado' => $s->presupuestado, 'comprometido' => $s->comprometido, 'este' => $monto,
                 'porcentaje' => bccomp($s->presupuestado, '0', 2) > 0 ? bcmul(bcdiv($total, $s->presupuestado, 6), '100', 0) : null,
                 'excede' => ! $p->es_no_presupuestado && bccomp($monto, $s->disponible, 2) > 0,
             ];
         }
+
+        uasort($resultado, fn (array $a, array $b): int => [$a['proyecto'], $a['codigo']] <=> [$b['proyecto'], $b['codigo']]);
 
         return $resultado;
     }
@@ -155,12 +201,12 @@ final readonly class ComprasService
             }
 
             foreach ($req->lineas as $l) {
-                if ($req->proyecto_id !== null && $l->producto_id !== null && $l->tipo->es_bien && bccomp($this->stockDisponible($l->producto_id), (string) $l->cantidad, 3) >= 0) {
+                if ($l->proyecto_id !== null && $l->producto_id !== null && $l->tipo->es_bien && bccomp($this->stockDisponible($l->producto_id), (string) $l->cantidad, 3) >= 0) {
                     $central = Almacen::query()->where('tipo', 'central')->firstOrFail();
                     $stock = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $l->producto_id)->lockForUpdate()->first();
                     DB::table('stock')->where('id', $stock->id)->update(['reservado' => bcadd((string) $stock->reservado, (string) $l->cantidad, 3)]);
                     $l->update(['atencion' => 'despacho', 'estado' => 'reservada', 'precio_estimado' => $stock->costo_promedio]);
-                    $this->movimiento($central->id, $l->producto_id, 'reserva', (string) $l->cantidad, (string) $stock->costo_promedio, $req->codigo, $req->proyecto_id);
+                    $this->movimiento($central->id, $l->producto_id, 'reserva', (string) $l->cantidad, (string) $stock->costo_promedio, $req->codigo, $l->proyecto_id);
                     $this->comprometer($l, bcadd(bcmul((string) $l->cantidad, (string) $stock->costo_promedio, 4), '0.005', 2));
                 } else {
                     $l->update(['atencion' => 'compra', 'estado' => 'pendiente']);
@@ -208,13 +254,13 @@ final readonly class ComprasService
             }
 
             app(AlmacenService::class)->aplicar($central->id, (int) $l->producto_id, 'salida', (string) $l->cantidad, null, 'Despacho '.$l->requerimiento->codigo,
-                $l->requerimiento->proyecto_id, $fecha, ['partida_control_id' => $l->partida_control_id, 'series' => $series]);
+                $l->proyecto_id, $fecha, ['partida_control_id' => $l->partida_control_id, 'series' => $series]);
             $stock = DB::table('stock')->where('almacen_id', $central->id)->where('producto_id', $l->producto_id)->first();
             DB::table('stock')->where('id', $stock->id)->update(['reservado' => bcsub((string) $stock->reservado, (string) $l->cantidad, 3)]);
 
             foreach ($series as $serie) {
-                app(PostventaService::class)->moverSerie($serie, ['almacen_id' => null, 'proyecto_id' => $l->requerimiento->proyecto_id, 'estado' => 'despachada', 'despacho' => $fecha->toDateString()],
-                    'despachada', 'Despachada a '.DB::table('proyectos')->where('id', $l->requerimiento->proyecto_id)->value('codigo').' · '.(DB::table('partidas_control')->where('id', $l->partida_control_id)->value('codigo') ?? ''), $l->requerimiento->codigo, $fecha);
+                app(PostventaService::class)->moverSerie($serie, ['almacen_id' => null, 'proyecto_id' => $l->proyecto_id, 'estado' => 'despachada', 'despacho' => $fecha->toDateString()],
+                    'despachada', 'Despachada a '.DB::table('proyectos')->where('id', $l->proyecto_id)->value('codigo').' · '.(DB::table('partidas_control')->where('id', $l->partida_control_id)->value('codigo') ?? ''), $l->requerimiento->codigo, $fecha);
             }
             app(ImputacionService::class)->mover($l, MomentoImputacion::Ejecutado, (string) app(ImputacionService::class)->de($l)?->monto_comprometido);
             $l->update(['estado' => 'despachada']);
@@ -280,7 +326,7 @@ final readonly class ComprasService
                 $l = RequerimientoLinea::query()->with('tipo')->findOrFail($p->requerimiento_linea_id);
                 $lineas[] = ['requerimiento_linea_id' => $l->id, 'producto_id' => $l->producto_id, 'descripcion' => $l->descripcion, 'unidad_medida_id' => $l->unidad_medida_id,
                     'cantidad' => (string) $l->cantidad, 'precio_unitario' => (string) $p->precio_unitario, 'partida_control_id' => $l->partida_control_id, 'motivo_id' => $l->motivo_id, 'tipo' => $l->tipo,
-                    'centro_costo_id' => $l->centro_costo_id, 'proyecto_id' => DB::table('requerimientos')->where('id', $l->requerimiento_id)->value('proyecto_id')];
+                    'centro_costo_id' => $l->centro_costo_id, 'proyecto_id' => $l->proyecto_id];
                 $l->update(['estado' => 'ordenada']);
             }
 

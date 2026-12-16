@@ -2939,3 +2939,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.5: en Herramientas cada fila centra sus tarjetas, en vertical y en horizontal
   (MV-211)»
+
+### MV-212 · 2026-12-16 · Un requerimiento puede pedir para varios proyectos: el proyecto va en cada línea
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 6) preguntó si un requerimiento podría involucrar uno o más proyectos
+  y, entre seguir igual o llevar el proyecto a cada línea, eligió: «debería manejarse así, porque así se suele hacer»
+  · «la 2».
+- **Decisión:** el proyecto pasa de la cabecera a cada línea del requerimiento. Al crear se elige un proyecto por
+  defecto (o ninguno: gasto directo) y cada línea puede cambiarlo; su imputación ofrece solo las partidas de su
+  proyecto, o el centro de costo si no tiene. La cabecera dice los proyectos que toca; «Cómo queda cada partida» los
+  agrupa; en la portada el requerimiento sale en la carpeta de cada proyecto contando solo sus líneas, con «también
+  para …». Una orden que mezcla proyectos queda sin proyecto y cada línea con su partida.
+- **Alcance:** cruza módulos (Almacén, Tableros, Mien y Buscador leen el proyecto de las líneas)
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.6: un requerimiento puede pedir para varios proyectos, con el proyecto en cada
+  línea (MV-212)»

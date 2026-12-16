@@ -117,9 +117,20 @@ final class TableroAbastecerService
      *
      * @return array<string, mixed>
      */
-    public function resumen(Requerimiento $r): array
+    public function resumen(Requerimiento $r, string $proyecto = 'todos'): array
     {
+        $todas = $r->lineas->sortBy('orden');
+        $toca = array_values(array_unique($todas->pluck('proyecto_id')->all(), SORT_REGULAR));
+        // MV-212: en la carpeta de un proyecto cuentan solo sus líneas (y las órdenes que las llevan).
+        $solo = $proyecto !== 'todos' && count($toca) > 1;
+        $suyasDeEl = $solo ? $todas->filter(fn (RequerimientoLinea $l): bool => $this->deProyecto($l->proyecto_id, $proyecto)) : $todas;
         $ordenes = $this->ordenesDe($r);
+
+        if ($solo) {
+            $ids = $suyasDeEl->pluck('id')->all();
+            $ordenes = array_values(array_filter($ordenes, fn (Orden $o): bool => $o->lineas->whereIn('requerimiento_linea_id', $ids)->isNotEmpty()));
+        }
+
         $filas = array_map(fn (Orden $o): array => $this->filaOrden($o), $ordenes);
         $porLinea = [];
 
@@ -134,7 +145,7 @@ final class TableroAbastecerService
         $lineas = [];
         [$estimado, $ordenadoMonto, $pesoOrd, $pesoRec] = ['0.00', '0.00', '0', '0'];
 
-        foreach ($r->lineas->sortBy('orden') as $rl) {
+        foreach ($suyasDeEl as $rl) {
             $suyas = $porLinea[$rl->id] ?? [];
             $pedido = (string) $rl->cantidad;
             $despacho = $rl->atencion === 'despacho';
@@ -158,7 +169,7 @@ final class TableroAbastecerService
                 default => ['Con orden', 'acento'],
             };
 
-            $lineas[] = ['id' => $rl->id, 'descripcion' => $rl->descripcion, 'unidad' => (string) DB::table('unidades_medida')->where('id', $rl->unidad_medida_id)->value('codigo'),
+            $lineas[] = ['id' => $rl->id, 'proyecto_id' => $rl->proyecto_id, 'descripcion' => $rl->descripcion, 'unidad' => (string) DB::table('unidades_medida')->where('id', $rl->unidad_medida_id)->value('codigo'),
                 'pedido' => $pedido, 'ordenado' => $ordenado, 'recibido' => $recibido, 'falta' => $falta, 'pOrd' => (int) round($pOrd * 100), 'pRec' => (int) round($pRec * 100),
                 'avisos' => $avisos, 'quedo' => $quedo, 'despacho' => $despacho, 'producto_id' => $rl->producto_id, 'partida_control_id' => $rl->partida_control_id, 'centro_costo_id' => $rl->centro_costo_id,
                 'ordenes' => array_values(array_unique(array_map(fn (array $x): string => $x['o']->codigo, $suyas))),
@@ -167,7 +178,10 @@ final class TableroAbastecerService
 
         $proveedores = array_values(array_unique(array_filter(array_column($filas, 'proveedor_id'))));
 
-        return ['r' => $r, 'ordenes' => $filas, 'lineas' => $lineas, 'estimado' => $estimado, 'ordenadoMonto' => $ordenadoMonto,
+        $tambien = array_map(fn (?int $p): string => $p === null ? 'gasto directo' : (string) DB::table('proyectos')->where('id', $p)->value('codigo'),
+            $solo ? array_values(array_filter($toca, fn (?int $p): bool => ! $this->deProyecto($p, $proyecto))) : []);
+
+        return ['r' => $r, 'toca' => $toca, 'tambien' => $tambien, 'donde' => app(ComprasService::class)->proyectosDe($r), 'ordenes' => $filas, 'lineas' => $lineas, 'estimado' => $estimado, 'ordenadoMonto' => $ordenadoMonto,
             'pctOrdenado' => bccomp($estimado, '0', 2) > 0 ? (int) round((float) bcdiv($pesoOrd, $estimado, 4) * 100) : 0,
             'pctRecibido' => bccomp($estimado, '0', 2) > 0 ? (int) round((float) bcdiv($pesoRec, $estimado, 4) * 100) : 0,
             'porOrdenar' => count(array_filter($lineas, fn (array $l): bool => $l['sinOrden'])),
@@ -178,9 +192,9 @@ final class TableroAbastecerService
     }
 
     /** @return list<array<string, mixed>> los requerimientos, cada uno con su resumen (sin los de reposición en borrador del almacén) */
-    public function requerimientos(): array
+    public function requerimientos(string $proyecto = 'todos'): array
     {
-        return Requerimiento::query()->with(['lineas', 'solicitante'])->orderByDesc('id')->get()->map(fn (Requerimiento $r): array => $this->resumen($r))->all();
+        return Requerimiento::query()->with(['lineas', 'solicitante'])->orderByDesc('id')->get()->map(fn (Requerimiento $r): array => $this->resumen($r, $r->lineas->contains(fn (RequerimientoLinea $l): bool => $this->deProyecto($l->proyecto_id, $proyecto)) ? $proyecto : 'todos'))->all();
     }
 
     /** @param  array{proyecto: string, estados: list<string>, avance: list<string>, proveedor: ?int, avisos: list<string>, anio: ?int}  $f */
@@ -189,7 +203,7 @@ final class TableroAbastecerService
         $q = mb_strtolower(trim($buscar));
 
         return array_values(array_filter($todos, fn (array $x): bool => ($q === '' || str_contains($x['buscable'], $q))
-            && (in_array('proyecto', $sin, true) || $this->deProyecto($x['r']->proyecto_id, $f['proyecto']))
+            && (in_array('proyecto', $sin, true) || $this->tocaProyecto($x['toca'], $f['proyecto']))
             && (in_array('estado', $sin, true) || $f['estados'] === [] || in_array($x['r']->estado, $f['estados'], true))
             && (in_array('avance', $sin, true) || $f['avance'] === [] || (in_array('sin_ordenar', $f['avance'], true) && $x['porOrdenar'] > 0 && $x['r']->estado === 'aprobado') || (in_array('completo', $f['avance'], true) && $x['completo']))
             && ($f['proveedor'] === null || in_array($f['proveedor'], $x['proveedores'], false))
@@ -206,7 +220,7 @@ final class TableroAbastecerService
         $tonos = ['borrador' => 'gris', 'por_aprobar' => 'ambar', 'aprobado' => 'acento', 'atendido' => 'verde', 'rechazado' => 'gris'];
 
         return [
-            'proyectos' => $this->opcionesProyecto(array_map(fn (array $x): ?int => $x['r']->proyecto_id, $porProyecto), array_map(fn (array $x): ?int => $x['r']->proyecto_id, $todos)),
+            'proyectos' => $this->opcionesProyecto(array_merge([], ...array_column($porProyecto, 'toca')), array_merge([], ...array_column($todos, 'toca')), count($porProyecto)),
             'estados' => array_map(fn (string $k, string $e): array => ['clave' => $k, 'etiqueta' => $e, 'tono' => $tonos[$k], 'cantidad' => count(array_filter($porEstado, fn (array $x): bool => $x['r']->estado === $k))], array_keys(ComprasService::ESTADOS_REQ), ComprasService::ESTADOS_REQ),
             'avance' => [
                 ['clave' => 'sin_ordenar', 'etiqueta' => 'Con productos sin ordenar', 'cantidad' => count(array_filter($porAvance, fn (array $x): bool => $x['porOrdenar'] > 0 && $x['r']->estado === 'aprobado'))],
@@ -304,18 +318,24 @@ final class TableroAbastecerService
         return $avisos;
     }
 
+    /** @param  list<?int>  $toca */
+    private function tocaProyecto(array $toca, string $elegido): bool
+    {
+        return array_filter($toca, fn (?int $p): bool => $this->deProyecto($p, $elegido)) !== [] || $elegido === 'todos';
+    }
+
     private function deProyecto(?int $proyectoId, string $elegido): bool
     {
         return $elegido === 'todos' || ($elegido === 'directo' ? $proyectoId === null : (int) $elegido === (int) $proyectoId && $proyectoId !== null);
     }
 
     /** @return list<array{clave: string, codigo: string, nombre: string, cantidad: int}> */
-    private function opcionesProyecto(array $filtrados, array $todos): array
+    private function opcionesProyecto(array $filtrados, array $todos, ?int $cuantos = null): array
     {
         $cuenta = array_count_values(array_map(fn (?int $p): string => $p === null ? 'directo' : (string) $p, $filtrados));
         $ids = array_values(array_unique(array_filter($todos, fn (?int $p): bool => $p !== null)));
         $proyectos = DB::table('proyectos')->whereIn('id', $ids ?: [0])->orderByDesc('codigo')->get(['id', 'codigo', 'nombre']);
-        $op = [['clave' => 'todos', 'codigo' => 'Todos los proyectos', 'nombre' => '', 'cantidad' => count($filtrados)]];
+        $op = [['clave' => 'todos', 'codigo' => 'Todos los proyectos', 'nombre' => '', 'cantidad' => $cuantos ?? count($filtrados)]];
 
         foreach ($proyectos as $p) {
             $op[] = ['clave' => (string) $p->id, 'codigo' => $p->codigo, 'nombre' => $p->nombre, 'cantidad' => $cuenta[(string) $p->id] ?? 0];

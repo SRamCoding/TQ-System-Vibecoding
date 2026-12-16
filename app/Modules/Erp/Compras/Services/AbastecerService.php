@@ -49,15 +49,15 @@ final class AbastecerService
         }
 
         $mes = ($req->fecha_necesidad ?? CarbonImmutable::parse($req->aprobado_at ?? $req->created_at));
-        $base = fn () => DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')
+        $base = fn () => DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->leftJoin('proyectos as p', 'p.id', '=', 'l.proyecto_id')
             ->where('r.estado', 'aprobado')->where('l.atencion', 'compra')->where('l.estado', 'pendiente')->whereNotNull('l.producto_id');
-        $propias = $base()->where('r.id', $reqId)->get(['l.id', 'l.producto_id', 'l.cantidad']);
+        $propias = $base()->where('r.id', $reqId)->get(['l.id', 'l.producto_id', 'l.cantidad', 'l.proyecto_id', 'p.nombre as proyecto_nombre']);
         $grupos = [];
 
         foreach ($propias as $propia) {
             $otras = $base()->where('r.id', '!=', $reqId)->where('l.producto_id', $propia->producto_id)
                 ->whereRaw("date_trunc('month', coalesce(r.fecha_necesidad, r.aprobado_at::date)) = ?", [$mes->startOfMonth()->toDateString()])
-                ->where(fn ($q) => $q->whereNull('r.proyecto_id')->orWhere('r.proyecto_id', '!=', $req->proyecto_id ?? 0))
+                ->where(fn ($q) => $q->whereNull('l.proyecto_id')->orWhere('l.proyecto_id', '!=', $propia->proyecto_id ?? 0))
                 ->get(['l.id', 'l.cantidad', 'r.codigo', 'r.id as rid', 'p.codigo as proyecto', 'p.nombre as proyecto_nombre']);
 
             if ($otras->isEmpty()) {
@@ -65,7 +65,7 @@ final class AbastecerService
             }
 
             $producto = DB::table('productos as p')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->where('p.id', $propia->producto_id)->first(['p.descripcion', 'u.codigo']);
-            $partes = [['linea_id' => (int) $propia->id, 'requerimiento' => $req->codigo, 'requerimiento_id' => $req->id, 'proyecto' => $req->proyecto_id === null ? 'Almacén Central' : DB::table('proyectos')->where('id', $req->proyecto_id)->value('nombre'), 'cantidad' => (string) $propia->cantidad, 'propia' => true]];
+            $partes = [['linea_id' => (int) $propia->id, 'requerimiento' => $req->codigo, 'requerimiento_id' => $req->id, 'proyecto' => $propia->proyecto_nombre ?? 'Almacén Central', 'cantidad' => (string) $propia->cantidad, 'propia' => true]];
 
             foreach ($otras as $o) {
                 $partes[] = ['linea_id' => (int) $o->id, 'requerimiento' => $o->codigo, 'requerimiento_id' => (int) $o->rid, 'proyecto' => $o->proyecto_nombre ?? 'Almacén Central', 'cantidad' => (string) $o->cantidad, 'propia' => false];
@@ -346,7 +346,7 @@ final class AbastecerService
         return ['cuadro' => $cuadro, 'grupos' => $grupos, 'ofertas' => $ofertas, 'solicitudes' => $solicitudes, 'pendientes' => $pendientes, 'ultimos' => $ultimos,
             'normal' => $maximo === null ? null : ['ok' => ! $precios->alerta($maximo['desvio']), 'max' => $maximo, 'umbral' => $precios->umbral(),
                 'rango' => number_format(max(array_map(fn (array $d): float => abs((float) $d['desvio']), $desvios)), 0)],
-            'requerimientos' => DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')
+            'requerimientos' => DB::table('requerimiento_lineas as l')->join('requerimientos as r', 'r.id', '=', 'l.requerimiento_id')->leftJoin('proyectos as p', 'p.id', '=', 'l.proyecto_id')
                 ->where('l.cuadro_id', $cuadroId)->distinct()->get(['r.id', 'r.codigo', 'p.nombre'])->map(fn (object $r): array => (array) $r)->all()];
     }
 
@@ -373,7 +373,7 @@ final class AbastecerService
 
         foreach ($consulta as $r) {
             $necesita = bcmul((string) $r->metrado, (string) $r->cantidad, 3);
-            $pedido = (string) (DB::table('requerimiento_lineas as l')->join('requerimientos as q', 'q.id', '=', 'l.requerimiento_id')->where('q.proyecto_id', $proyectoId)
+            $pedido = (string) (DB::table('requerimiento_lineas as l')->join('requerimientos as q', 'q.id', '=', 'l.requerimiento_id')->where('l.proyecto_id', $proyectoId)
                 ->where('l.producto_id', $r->producto_id)->where('l.partida_control_id', $r->partida_id)->where('q.estado', '!=', 'rechazado')->sum('l.cantidad') ?: '0');
             $falta = bccomp($pedido, $necesita, 3) >= 0 ? '0' : bcsub($necesita, $pedido, 3);
             $almacen = app(ComprasService::class)->stockDisponible((int) $r->producto_id);

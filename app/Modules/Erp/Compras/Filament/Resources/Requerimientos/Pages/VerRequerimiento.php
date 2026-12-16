@@ -88,7 +88,6 @@ final class VerRequerimiento extends ViewRecord
 
         return ['r' => $r, 'x' => $x, 'partidas' => $partidas, 'cuadros' => $cuadros, 'historia' => app(TableroAbastecerService::class)->historia($r, $ordenes),
             'stock' => collect($x['lineas'])->mapWithKeys(fn (array $l): array => [$l['id'] => $stock($l['producto_id'])])->all(), 'central' => $central,
-            'proyecto' => $r->proyecto_id === null ? null : DB::table('proyectos')->where('id', $r->proyecto_id)->first(['codigo', 'nombre']),
             'aprobo' => $r->aprobado_por === null ? null : DB::table('users')->where('id', $r->aprobado_por)->value('name'),
             'faltan' => $necesita === null ? null : (int) CarbonImmutable::parse(Calendario::hoy())->diffInDays($necesita, false)];
     }
@@ -230,7 +229,7 @@ final class VerRequerimiento extends ViewRecord
                 ->action(fn () => $this->hacer(fn () => app(AbastecerService::class)->juntar($this->req()->id), 'Cuadro abierto con las otras obras: pide las ofertas.')),
             Action::make('adjudicar')->label('Adjudicar')->icon('heroicon-o-trophy')->color('success')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_COMPRAR) && ($this->cuadro()?->cotizaciones()->exists() ?? false))
-                ->fillForm(fn (array $arguments): array => ['cotizacion' => $arguments['cotizacion'] ?? null, 'lugar' => $this->req()->proyecto_id === null ? 'Almacén Central' : 'Obra'])
+                ->fillForm(fn (array $arguments): array => ['cotizacion' => $arguments['cotizacion'] ?? null, 'lugar' => $this->req()->lineas->whereNotNull('proyecto_id')->isEmpty() ? 'Almacén Central' : 'Obra'])
                 ->modalDescription('Si no eliges la recomendada o la de mejor precio, el motivo es lo que alguien leerá dentro de seis meses.')
                 ->schema([
                     Select::make('cotizacion')->label('Proveedor elegido')->required()

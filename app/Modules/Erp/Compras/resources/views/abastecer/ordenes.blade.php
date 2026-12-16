@@ -108,4 +108,7 @@
             </section>
         </div>
     </div>
+
+    {{-- Sin tabla en la página, los paneles de las acciones se dibujan aquí (Filament los deja a la tabla). --}}
+    <x-filament-actions::modals />
 </x-filament-panels::page>

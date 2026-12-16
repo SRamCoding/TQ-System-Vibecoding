@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Almacen\Mien;
 
+use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\TipoPendiente;
 use App\Modules\Nucleo\Models\User;
@@ -17,7 +18,7 @@ final class PendientesAlmacen
     public static function declarar(RegistroPendientesMien $r): void
     {
         $r->declarar(new TipoPendiente('almacen.despacho', 'Almacén', 'Despachos pendientes', 'Almacén y compras (erp.compras.comprar)', 'Despachar',
-            fn (User $u): array => ! $u->can('erp.compras.comprar') ? [] : DB::table('requerimientos as r')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', 'p.codigo as pry'])
+            fn (User $u): array => ! $u->can('erp.compras.comprar') ? [] : DB::table('requerimientos as r')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', DB::raw(ComprasService::SQL_PROYECTOS.' AS pry')])
                 ->map(fn ($x): array => ['id' => "almacen.despacho:{$x->id}", 'que' => "Despachar {$x->codigo}", 'detalle' => 'Almacén · '.($x->pry ?? 'empresa').' · '.Str::limit((string) $x->descripcion, 40).($x->fecha_necesidad ? ' · lo necesitan el '.CarbonImmutable::parse($x->fecha_necesidad)->format('d/m') : ''),
                     'url' => "/requerimientos/{$x->id}", 'urgencia' => $x->fecha_necesidad !== null && $x->fecha_necesidad <= now()->addDays(2)->toDateString() ? 'urgente' : 'semana', 'desde' => $x->fecha_necesidad, 'grupo' => 'Despachos pendientes'])->all(),
             'heroicon-o-archive-box-arrow-down', 'requerimientos.estado = aprobado'));

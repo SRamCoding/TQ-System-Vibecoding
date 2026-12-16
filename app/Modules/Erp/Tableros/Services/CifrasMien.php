@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Tableros\Services;
 
 use App\Modules\Crm\Oportunidades\Enums\EtapaAbierta;
 use App\Modules\Crm\Oportunidades\Services\PortadaOportunidades;
+use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
 use App\Modules\Erp\Finanzas\Services\MargenDelProyecto;
@@ -219,7 +220,7 @@ final readonly class CifrasMien
         $hoy = self::hoy();
         $porRecibir = DB::table('ordenes')->where('clase', 'compra')->whereIn('estado', ['aprobada', 'recibida_parcial'])->orderBy('entrega_pactada')->get();
         $atrasadas = $porRecibir->filter(fn ($o): bool => $o->entrega_pactada !== null && $o->entrega_pactada < $hoy->toDateString());
-        $despachos = DB::table('requerimientos as r')->leftJoin('proyectos as p', 'p.id', '=', 'r.proyecto_id')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', 'p.codigo as pry']);
+        $despachos = DB::table('requerimientos as r')->where('r.estado', 'aprobado')->orderBy('r.fecha_necesidad')->get(['r.*', DB::raw(ComprasService::SQL_PROYECTOS.' AS pry')]);
         $recibidas = array_map(fn (CarbonImmutable $f): float => (float) DB::table('recepciones')->whereBetween('fecha', [$f->subDays(6)->toDateString(), $f->toDateString()])->count(), self::semanas());
         $conteos = DB::table('conteos')->where('estado', 'por_aprobar')->get();
         $valor = (string) DB::table('stock')->selectRaw('COALESCE(SUM(cantidad * costo_promedio), 0) v')->value('v');
