@@ -2,7 +2,8 @@
     MV-079 (observación 7.6): la caja Campañas como los lienzos `campanias/Main.dc.html` (campañas con su retorno) y
     `Clientes.dc.html` (Volver a vender, observación 9.12). Chips arriba: Campañas · Canales · Volver a vender (el Radar del PAC espera decisión; el
     calendario, más adelante). Recibe `$periodo`, `$retorno`, `$pagina`, `$grupos`, `$canales`, `$periodoCanales`, `$cuantos` y `$puede` de `ListarCampanias`.
-    Observación 23.3 (MV-202): cabecera común (vista con su cantidad, un solo periodo y «+ Nueva campaña»).
+    Observación 24.1 (MV-207): la vista, el periodo y los filtros en la columna izquierda; una sola franja de resumen; tarjetas de
+    tres en fila. Recibe además `$filtros` (opciones con su cantidad). Reemplaza la cabecera común y las cinco cifras de MV-202.
 --}}
 @php
     $soles = fn ($m) => 'S/ '.number_format((float) $m, 2);
@@ -10,10 +11,10 @@
 @endphp
 <div class="tq-camp">
     <style>
-        .tq-camp { --c-sup: var(--tq-superficie, #fff); --c-borde: var(--tq-borde, #E5E0D6); --c-linea: color-mix(in oklch, #EFEBE3 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #EFEBE3)); --c-suave: var(--tq-texto-suave, #5F5B53); --c-gris-fondo: color-mix(in oklch, #F1EEE7 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F1EEE7));
+        .tq-camp { --c-morado: #7C3AB0; --c-sup: var(--tq-superficie, #fff); --c-borde: var(--tq-borde, #E5E0D6); --c-linea: color-mix(in oklch, #EFEBE3 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #EFEBE3)); --c-suave: var(--tq-texto-suave, #5F5B53); --c-gris-fondo: color-mix(in oklch, #F1EEE7 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F1EEE7));
             --c-turquesa: color-mix(in oklch, #0E8FAE calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #0E8FAE)); --c-azul: color-mix(in oklch, #24389C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #24389C)); --c-azul-fondo: color-mix(in oklch, #E8ECFB calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #E8ECFB)); --c-azul-borde: color-mix(in oklch, #C6D0F5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #C6D0F5)); --c-verde: color-mix(in oklch, #2F7D4F calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2F7D4F)); --c-coral: color-mix(in oklch, #D9534A calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #D9534A)); --c-pista: color-mix(in oklch, #EFEBE3 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #EFEBE3));
             display: flex; flex-direction: column; gap: 16px; }
-        .dark .tq-camp { --c-sup: var(--tq-superficie, #2B2925); --c-borde: var(--tq-borde, #45413A); --c-linea: color-mix(in oklch, #3A3731 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3A3731)); --c-suave: var(--tq-texto-suave, #A8ADB4); --c-gris-fondo: color-mix(in oklch, #3A3731 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3A3731));
+        .dark .tq-camp { --c-morado: #C9A3EA; --c-sup: var(--tq-superficie, #2B2925); --c-borde: var(--tq-borde, #45413A); --c-linea: color-mix(in oklch, #3A3731 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3A3731)); --c-suave: var(--tq-texto-suave, #A8ADB4); --c-gris-fondo: color-mix(in oklch, #3A3731 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3A3731));
             --c-turquesa: color-mix(in oklch, #4DCFEA calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #4DCFEA)); --c-azul: color-mix(in oklch, #9DB0FF calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #9DB0FF)); --c-azul-fondo: color-mix(in oklch, #2A3150 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #2A3150)); --c-azul-borde: color-mix(in oklch, #3E4A7A calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3E4A7A)); --c-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); --c-coral: color-mix(in oklch, #FF8A75 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #FF8A75)); --c-pista: color-mix(in oklch, #3A3731 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #3A3731)); }
         .tq-camp-card { background: var(--c-sup); border: 1px solid var(--c-borde); border-radius: 14px; }
         .tq-camp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -45,106 +46,137 @@
         .tq-camp-grupo { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
         .tq-camp-lista { padding: 6px 0; }
         .tq-camp-lista label { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--c-linea); font-size: 14px; }
-        /* Observación 23.2 (MV-201): la tarjeta con el veredicto arriba. */
-        .tq-ct { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-        .tq-ct:hover { border-color: color-mix(in oklab, var(--primary-600) 40%, var(--c-borde)); box-shadow: 0 6px 18px -8px rgb(0 0 0 / .18); }
-        .tq-ct-cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-        .tq-ct-nombre { font-size: 15px; font-weight: 650; line-height: 1.3; }
+        /* Observación 24.1 (MV-207): la tarjeta de tres en fila. Lo elegido y el embudo, en el morado del CRM. */
+        html .tq-camp .tq-pf { --pf-acento: var(--c-morado); --pf-acento-texto: var(--c-morado); }
+        .tq-ct { padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+        .tq-ct:hover { box-shadow: 0 8px 24px color-mix(in oklab, var(--c-morado) 16%, transparent); transform: translateY(-2px); }
+        .tq-ct-cab { display: flex; gap: 10px; align-items: flex-start; }
+        .tq-ct-nombre { font-size: 16px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
         .tq-ct-tipo { font-size: 12px; color: var(--c-suave); margin-top: 2px; }
-        .tq-ct-der { display: inline-flex; gap: 6px; align-items: center; flex: none; }
-        .tq-ct-estado { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: var(--c-gris-fondo); color: var(--c-suave); }
-        .tq-ct-estado[data-estado="en_curso"] { background: color-mix(in oklab, var(--c-verde) 14%, var(--c-sup)); color: var(--c-verde); }
-        .tq-ct-estado[data-estado="planificada"] { background: var(--c-azul-fondo); color: var(--c-azul); }
-        .tq-ct-mas { width: 30px; height: 26px; border-radius: 7px; border: 0; background: var(--c-gris-fondo); color: var(--c-suave); font-size: 15px; line-height: 1; cursor: pointer; }
-        .tq-ct-mas:hover, .tq-ct-mas:focus-visible { color: var(--c-azul); outline: 2px solid color-mix(in oklab, var(--primary-600) 40%, transparent); }
-        .tq-ct-veredicto { border-radius: 12px; padding: 12px 14px; --v: var(--c-suave); background: var(--c-gris-fondo); cursor: help; }
-        .tq-ct-veredicto[data-tono="verde"] { --v: var(--c-verde); background: color-mix(in oklab, var(--c-verde) 9%, var(--c-sup)); }
-        .tq-ct-veredicto[data-tono="coral"] { --v: var(--c-coral); background: color-mix(in oklab, var(--c-coral) 9%, var(--c-sup)); }
-        .tq-ct-linea { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; color: var(--v); }
-        .tq-ct-veces { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-        .tq-ct-sin { font-size: 18px; font-weight: 600; }
-        .tq-ct-frase { font-size: 13px; }
-        .tq-ct-debajo { font-size: 12px; color: var(--c-suave); margin-top: 3px; }
-        .tq-ct-embudo { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-        .tq-ct-franja { box-sizing: border-box; padding: 6px 0; border: 0; text-align: center; font: inherit; font-size: 12px; color: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
-        .tq-ct-franja:hover b, .tq-ct-franja:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
-        .tq-ct-franja:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 1px; }
-        .tq-ct-franja.f1 { width: 100%; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); background: color-mix(in oklab, var(--c-turquesa) 16%, var(--c-sup)); }
-        .tq-ct-franja.f2 { width: 84%; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%); background: color-mix(in oklab, var(--c-turquesa) 34%, var(--c-sup)); }
-        .tq-ct-franja.f3 { width: 66%; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); background: var(--c-turquesa); color: #fff; }
-        .tq-ct-franja.f3[data-cero="1"] { background: var(--c-gris-fondo); color: var(--c-suave); }
-        .dark .tq-ct-franja.f1 { background: color-mix(in oklab, var(--c-turquesa) 24%, var(--c-sup)); }
-        .dark .tq-ct-franja.f2 { background: color-mix(in oklab, var(--c-turquesa) 42%, var(--c-sup)); }
-        .dark .tq-ct-franja.f3 { color: #0B2A30; }
-        .dark .tq-ct-franja.f3[data-cero="1"] { color: var(--c-suave); }
-        .tq-ct-plata { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--c-suave); padding-top: 10px; border-top: 1px solid var(--c-linea); font-variant-numeric: tabular-nums; }
-        .tq-ct-plata b { color: var(--tq-texto, inherit); font-weight: 650; }
-        .tq-ct-avisos { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-top: -4px; }
-        .tq-ct-aviso { color: var(--tq-ambar, #B7791F); }
-        .tq-ct-clientes { color: var(--c-suave); }
-        /* Observación 23.3 (MV-202): la cabecera común de las tres vistas. */
-        .tq-camp-cab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--c-linea); }
-        .tq-camp-seg { display: inline-flex; background: var(--c-gris-fondo); border-radius: 10px; padding: 3px; gap: 2px; }
-        .tq-camp-seg button { border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--c-suave); padding: 6px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-        .tq-camp-seg button:hover { color: var(--tq-texto, inherit); }
-        .tq-camp-seg button:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 1px; }
-        .tq-camp-seg.vistas button[aria-selected="true"] { background: color-mix(in oklab, var(--primary-600) 13%, var(--c-sup)); color: var(--primary-700); font-weight: 600; }
-        .dark .tq-camp-seg.vistas button[aria-selected="true"] { background: color-mix(in oklab, var(--primary-400) 18%, var(--c-sup)); color: var(--primary-300); }
-        .tq-camp-seg.periodos button[aria-checked="true"] { background: var(--c-sup); color: var(--tq-texto, inherit); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-        .tq-camp-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        @media (max-width: 900px) { .tq-camp-dos { grid-template-columns: 1fr; } }
-        .tq-camp-cinco { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-        @media (max-width: 1100px) { .tq-camp-cinco { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
+        .tq-ct-der { display: inline-flex; gap: 5px; align-items: center; flex: none; margin-inline-start: auto; }
+        .tq-ct-mas { width: 26px; height: 24px; border-radius: 7px; border: 0; background: transparent; color: var(--c-suave); font-size: 15px; line-height: 1; cursor: pointer; }
+        .tq-ct-mas:hover, .tq-ct-mas:focus-visible { background: var(--c-gris-fondo); outline: none; }
+        .tq-ct-veredicto { display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 10px 12px; background: var(--pf-fondo); color: var(--pf-suave); cursor: help; }
+        .tq-ct-veredicto[data-tono="verde"] { background: var(--pf-verde-fondo); color: var(--pf-verde); }
+        .tq-ct-veredicto[data-tono="coral"] { background: var(--pf-coral-fondo); color: var(--pf-coral); }
+        .tq-ct-veredicto .r { flex: none; min-width: 62px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .tq-ct-veredicto .r.corto { font-size: 16px; letter-spacing: 0; }
+        .tq-ct-veredicto .f { font-size: 13px; line-height: 1.35; }
+        .tq-ct-barra { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--pf-fondo); }
+        .tq-ct-barra .g { background: var(--c-morado); }
+        .tq-ct-barra .o { background: color-mix(in oklab, var(--c-morado) 42%, var(--pf-sup)); }
+        .tq-ct-embudo { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; }
+        .tq-ct-embudo button { all: unset; cursor: pointer; border-radius: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tq-ct-embudo button:hover, .tq-ct-embudo button:focus-visible { text-decoration: underline; text-underline-offset: 3px; color: var(--c-morado); }
+        .tq-ct-embudo b, .tq-ct-plata b { font-weight: 600; }
+        .tq-ct-plata { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-size: 12.5px; letter-spacing: -.005em; color: var(--c-suave); border-top: 1px solid var(--c-linea); padding-top: 10px; font-variant-numeric: tabular-nums; }
+        .tq-ct-plata b { color: var(--tq-texto, inherit); }
+        .tq-ct-plata b.paso { color: var(--pf-coral); }
+        .tq-ct-aviso { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c-suave); }
+        .tq-ct-aviso::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+        .tq-ct-aviso[data-tono="ambar"] { color: var(--pf-ambar); }
+        .tq-ct-aviso[data-tono="coral"] { color: var(--pf-coral); }
         /* Volver a vender. */
         .tq-vv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         @media (max-width: 1100px) { .tq-vv { grid-template-columns: 1fr; } }
         .tq-vv-g { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
         .tq-vv-of { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-suave); font-weight: 600; }
         .tq-vv-tit { font-size: 16px; font-weight: 650; margin-top: -6px; }
-        .tq-vv-caja { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border-radius: 12px; padding: 12px 14px; background: color-mix(in oklab, var(--c-turquesa) 8%, var(--c-sup)); }
-        .tq-vv-caja .n { font-size: 30px; font-weight: 700; line-height: 1; color: var(--c-turquesa); font-variant-numeric: tabular-nums; }
+        .tq-vv-caja { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; border-radius: 10px; padding: 10px 12px; background: color-mix(in oklab, var(--c-morado) 9%, var(--c-sup)); }
+        .tq-vv-caja .n { font-size: 26px; font-weight: 700; line-height: 1; color: var(--c-morado); font-variant-numeric: tabular-nums; }
         .tq-vv-caja .t { font-size: 13px; color: var(--c-suave); }
         .tq-vv-caja .t b { color: var(--tq-texto, inherit); }
         .tq-vv-cl { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c-linea); font-size: 13px; }
         .tq-vv-cl .m { font-size: 12px; color: var(--c-suave); display: block; }
         .tq-vv-cl .s { font-variant-numeric: tabular-nums; color: var(--c-suave); white-space: nowrap; }
-        .tq-vv-ver { border: 0; background: none; padding: 4px 0 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-turquesa); cursor: pointer; text-align: left; }
+        .tq-vv-ver { border: 0; background: none; padding: 4px 0 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-morado); cursor: pointer; text-align: left; }
         .tq-vv-ver:hover, .tq-vv-ver:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
     </style>
 
-    {{-- Observación 23.3 (MV-202, lienzo `campanias-tarjetas/Cabecera.dc.html`): la cabecera común de las tres vistas. --}}
-    <div class="tq-camp-cab">
-        <span class="tq-camp-seg vistas" role="tablist" aria-label="Vista">
-            @foreach (['campanias' => 'Campañas', 'canales' => 'Canales', 'volver-a-vender' => 'Volver a vender'] as $clave => $nombre)
-                <button type="button" role="tab" aria-selected="{{ $this->seccion === $clave ? 'true' : 'false' }}" wire:click="$set('seccion', '{{ $clave }}')">{{ $nombre }} · {{ $cuantos[$clave === 'volver-a-vender' ? 'volver' : $clave] }}</button>
-            @endforeach
-        </span>
-        <span style="flex: 1"></span>
-        <span class="tq-camp-seg periodos" role="radiogroup" aria-label="Periodo">
-            @foreach (\App\Modules\Crm\Campanias\Services\CampaniasService::PERIODOS as $clave => $nombre)
-                <button type="button" role="radio" aria-checked="{{ $periodo === $clave ? 'true' : 'false' }}" wire:click="$set('periodo', '{{ $clave }}')">{{ $nombre }}</button>
-            @endforeach
-        </span>
-        @if ($puede)<x-filament::button size="sm" icon="heroicon-o-plus" wire:click="mountAction('nueva')">Nueva campaña</x-filament::button>@endif
-    </div>
+    @include('nucleo::filament.portada-estilos')
+    @php
+        $S = \App\Modules\Crm\Campanias\Services\CampaniasService::class;
+        $este = ['mes' => 'Este mes', 'trimestre' => 'Este trimestre', 'anio' => 'Este año'];
+        $puntos = ['' => 'var(--c-morado)', 'en_curso' => '#16A34A', 'planificada' => '#6B8DE3', 'terminada' => '#9CA3AF'];
+    @endphp
+    {{-- Observación 24.1 (MV-207, lienzo `campanias-portada/Campanias.dc.html`): todo el control a la izquierda. --}}
+    @if ($puede)
+        <div style="display: flex; justify-content: flex-end; margin-bottom: -4px"><x-filament::button size="sm" icon="heroicon-o-plus" wire:click="mountAction('nueva')">Nueva campaña</x-filament::button></div>
+    @endif
+    <div class="tq-pf">
+        <aside class="tq-pf-lado">
+            <nav class="tq-pf-caja tq-pf-vistas" role="tablist" aria-label="Vista" aria-orientation="vertical">
+                @foreach (['campanias' => ['Campañas', 'heroicon-o-megaphone'], 'canales' => ['Canales', 'heroicon-o-funnel'], 'volver-a-vender' => ['Volver a vender', 'heroicon-o-arrow-path']] as $clave => [$nombre, $icono])
+                    <button type="button" role="tab" class="tq-pf-op" aria-selected="{{ $this->seccion === $clave ? 'true' : 'false' }}" wire:click="$set('seccion', '{{ $clave }}')">
+                        <span class="i"><x-filament::icon :icon="$icono" class="h-4 w-4" /></span><span class="t">{{ $nombre }}</span><span class="n">{{ $cuantos[$clave === 'volver-a-vender' ? 'volver' : $clave] }}</span>
+                    </button>
+                @endforeach
+            </nav>
+            <div class="tq-pf-caja tq-pf-filtros">
+                <div>
+                    <h3>Periodo</h3>
+                    <div class="tq-pf-seg" role="radiogroup" aria-label="Periodo">
+                        @foreach ($S::PERIODOS as $clave => $nombre)
+                            <button type="button" role="radio" aria-checked="{{ $periodo === $clave ? 'true' : 'false' }}" wire:click="$set('periodo', '{{ $clave }}')">{{ $nombre }}</button>
+                        @endforeach
+                    </div>
+                </div>
+                @if ($filtros !== null)
+                    <div>
+                        <h3>Estado</h3>
+                        @foreach ($filtros['estados'] as $clave => $op)
+                            <button type="button" class="tq-pf-op" aria-pressed="{{ $this->estado === $clave ? 'true' : 'false' }}" wire:click="$set('estado', '{{ $clave }}')"><span class="p" style="background: {{ $puntos[$clave] }}"></span><span class="t">{{ $op['etiqueta'] }}</span><span class="n">{{ $op['cantidad'] }}</span></button>
+                        @endforeach
+                    </div>
+                    @foreach ([['Resultado', 'resultado', $filtros['resultados']], ['Tipo', 'tipos', $filtros['tipos']]] as [$titulo, $prop, $ops])
+                        <div>
+                            <h3>{{ $titulo }}</h3>
+                            @foreach ($ops as $clave => $op)
+                                <label @class(['tq-pf-op', 'tq-cero' => $op['cantidad'] === 0])><x-filament::input.checkbox wire:model.live="{{ $prop }}" value="{{ $clave }}" /><span class="t">{{ $op['etiqueta'] }}</span><span class="n">{{ $op['cantidad'] }}</span></label>
+                            @endforeach
+                        </div>
+                    @endforeach
+                    @if ($this->estado !== '' || $this->resultado !== [] || $this->tipos !== [] || $this->buscar !== '')
+                        <x-filament::link tag="button" wire:click="limpiar" icon="heroicon-o-x-mark" size="sm">Limpiar filtros</x-filament::link>
+                    @endif
+                @endif
+            </div>
+        </aside>
 
+        <div class="tq-pf-centro">
     @if ($this->seccion === 'campanias' && $retorno !== null)
-        @php $c = $retorno['cifras']; $tp = \App\Modules\Crm\Campanias\Services\CampaniasService::TEXTO_PERIODO[$periodo]; @endphp
-        {{-- Observación 23.3 (MV-202, lienzo `Campanias.dc.html`): cinco cifras del periodo y las tarjetas en dos columnas, cuatro por página. --}}
-        <section class="tq-camp-cinco" aria-label="Resumen {{ $tp }}">
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><div class="t">Invertido</div><div class="v">{{ $soles($c['gastado']) }}</div><div class="d">de {{ $soles($c['presupuesto']) }} presupuestado</div></button>
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><div class="t">Contactos</div><div class="v">{{ $c['contactos'] }}</div><div class="d">{{ $c['porContacto'] === null ? 'sin gasto todavía' : $soles($c['porContacto']).' por contacto' }}</div></button>
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'oportunidades' })"><div class="t">Oportunidades</div><div class="v">{{ $c['oportunidades'] }}</div><div class="d">{{ $c['tasa'] }} % de los contactos</div></button>
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><div class="t">Ganado</div><div class="v">{{ $soles($c['ganado']) }}</div><div class="d">en {{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</div></button>
-            {{-- Observación 23.2 (MV-201): la cifra de arriba con el mismo estilo del veredicto: verde desde 1×, coral si menos. --}}
-            <button type="button" class="tq-camp-card tq-camp-cifra" wire:click="mountAction('deDondeSale', { clave: 'retorno' })" title="{{ $c['retorno'] === null ? 'Sin gasto todavía' : 'Por cada S/ 1 invertido volvieron S/ '.number_format((float) $c['retorno'], 2).' de ganancia: '.$soles($c['margen']).' de margen ÷ '.$soles($c['gastado']) }}"><div class="t">Retorno</div><div class="v" style="color: {{ $c['retorno'] === null ? 'var(--c-suave)' : ((float) $c['retorno'] >= 1 ? 'var(--c-verde)' : 'var(--c-coral)') }}">{{ $c['retorno'] === null ? 'sin gasto' : $veces($c['retorno']) }}</div><div class="d">{{ $c['esperado'] === null ? $soles($c['margen']).' de margen' : '+ '.$veces($c['esperado']).' esperado' }}</div></button>
+        @php $c = $retorno['cifras']; $rt = $c['retorno']; @endphp
+        {{-- Una sola franja de resumen: el retorno del periodo en grande y cuatro cifras chicas, cada una con su «De dónde sale». --}}
+        <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen {{ $S::TEXTO_PERIODO[$periodo] }}">
+            <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'retorno' })" title="{{ $c['esperado'] === null ? 'Ver de dónde sale' : 'De lo que sigue abierto se espera + '.$veces($c['esperado']) }}">
+                <span class="v {{ $rt === null ? 'largo' : '' }}" data-tono="{{ $rt === null ? '' : ((float) $rt >= 1 ? 'verde' : 'coral') }}">{{ $rt === null ? 'sin gasto' : $veces($rt) }}</span>
+                <span><small>{{ $este[$periodo] }}</small><span class="f">
+                    @if ($rt === null) Todavía no se gastó nada en campañas
+                    @elseif ((float) $rt < 0) Por cada S/ 1 invertido en campañas se perdieron S/ {{ number_format(abs((float) $rt), 2) }}
+                    @elseif ((float) $rt == 0.0) Todavía no vuelve nada de lo invertido en campañas
+                    @else Por cada S/ 1 invertido en campañas volvieron S/ {{ number_format((float) $rt, 2) }} de ganancia
+                    @endif
+                </span></span>
+            </button>
+            <div class="chicas">
+                <button type="button" wire:click="mountAction('deDondeSale', { clave: 'invertido' })"><small>Invertido</small><b>{{ $soles($c['gastado']) }}</b><em>de {{ $soles($c['presupuesto']) }}</em></button>
+                <button type="button" wire:click="mountAction('deDondeSale', { clave: 'contactos' })"><small>Contactos</small><b>{{ $c['contactos'] }}</b><em>{{ $c['porContacto'] === null ? 'sin gasto todavía' : $soles($c['porContacto']).' cada uno' }}</em></button>
+                <button type="button" wire:click="mountAction('deDondeSale', { clave: 'oportunidades' })"><small>Oportunidades</small><b>{{ $c['oportunidades'] }}</b><em>{{ $c['tasa'] }} % de los contactos</em></button>
+                <button type="button" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><small>Ganado</small><b>{{ $soles($c['ganado']) }}</b><em>en {{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</em></button>
+            </div>
         </section>
 
-        {{-- Observación 23.2 (MV-201): cada tarjeta con el veredicto arriba (campanias::tarjeta). --}}
+        <div class="tq-pf-barra">
+            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar campaña" aria-label="Buscar campaña" /></x-filament::input.wrapper>
+            <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
+                @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
+            </x-filament::input.select></x-filament::input.wrapper>
+        </div>
+
         @if ($pagina['items'] === [])
-            <div class="tq-camp-card" style="padding: 2rem; text-align: center; color: var(--c-suave)">Ninguna campaña {{ $tp }}.</div>
+            <div class="tq-pf-caja tq-pf-vacio">{{ $retorno['tarjetas'] === [] ? 'Ninguna campaña '.$S::TEXTO_PERIODO[$periodo].'.' : 'Ninguna campaña con estos filtros.' }}</div>
         @else
-            <div class="tq-camp-dos">
+            <div class="tq-pf-tres">
                 @foreach ($pagina['items'] as $t)
                     @include('campanias::tarjeta', ['t' => $t])
                 @endforeach
@@ -154,6 +186,18 @@
     @elseif ($this->seccion === 'canales' && $canales !== null)
         @include('campanias::canales', ['canales' => $canales, 'soles' => $soles, 'veces' => $veces, 'periodo' => $periodo, 'mostrado' => $periodoCanales])
     @else
+        @php $nv = $cuantos['volver']; $estimado = array_reduce($grupos, fn (string $t, array $g): string => bcadd($t, (string) $g['estimado'], 2), '0.00'); @endphp
+        <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen de Volver a vender">
+            <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'volver' })">
+                <span class="v largo" data-tono="{{ $nv > 0 ? 'verde' : '' }}">{{ $soles($estimado) }}</span>
+                <span><small>Hoy</small><span class="f">{{ $nv === 0 ? 'Por ahora no hay clientes a quienes volver a venderles' : 'Es lo que podrían volver a comprar clientes que ya nos conocen' }}</span></span>
+            </button>
+            <div class="chicas">
+                @foreach ($grupos as $clave => $g)
+                    <button type="button" wire:click="mountAction('verGrupo', { grupo: '{{ $clave }}' })"><small>{{ ['garantia' => 'Garantía por vencer', 'renovacion' => 'Para renovar', 'una_linea' => 'De una sola línea'][$clave] ?? $g['titulo'] }}</small><b>{{ count($g['clientes']) }} {{ count($g['clientes']) === 1 ? 'cliente' : 'clientes' }}</b><em>{{ $soles($g['estimado']) }}</em></button>
+                @endforeach
+            </div>
+        </section>
         {{-- Observación 23.3 (MV-202, lienzo `Volver.dc.html`): venderle de nuevo a quien ya nos compró; tres grupos que arma el sistema. --}}
         <div class="tq-vv">
             @foreach ($grupos as $clave => $g)
@@ -180,5 +224,7 @@
             @endforeach
         </div>
     @endif
+        </div>
+    </div>
     @include('campanias::atajo', ['atajo' => $atajo])
 </div>

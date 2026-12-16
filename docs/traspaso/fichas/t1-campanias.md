@@ -1,7 +1,7 @@
 # Ficha · Campañas y leads (CRM-07)
 
-- **Estado:** en curso (v11, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v11
+- **Estado:** en curso (v12, ronda de cambios; la v1 quedó aprobada)
+- **Versión:** v12
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-campanias-v1`
 - **Fuentes del diseño (v3):** `docs/vibe/pedidos/observaciones-7.md` (punto 6) y `lienzos/campanias/` (`Main.dc.html`,
@@ -19,6 +19,8 @@ sus oportunidades y cuánto costó cada lead. Como dice el v4, en Techquk el neg
 módulo es el último del CRM.
 
 ## Decisiones de Sebastián
+
+- **MV-207** (ficha) · Campañas con la forma de las demás portadas: vista, periodo y filtros en la columna izquierda; una sola franja de resumen con el retorno en grande; tarjetas de tres en fila. Canales y Volver a vender, con el mismo estilo. Reemplaza la cabecera y las cinco cifras de MV-202 y la forma de la tarjeta de MV-201.
 
 - **MV-202** (ficha) · Cabecera común de Campañas · Canales · Volver a vender: cambio de vista con su cantidad, un solo periodo «Este mes · Trimestre · Año» para las tres (por defecto Trimestre, en la dirección) y «+ Nueva campaña». Campañas: cinco cifras del periodo y tarjetas en dos columnas, cuatro por página. Canales en lista (no tarjetas) que nunca queda vacía: si el periodo no tiene contactos, muestra el siguiente más amplio con una franja que lo dice y «Ver solo este mes». Volver a vender: tres tarjetas con oferta, cantidad, «podrían ser S/ …», tres clientes con su motivo y monto, «Ver los N ›» al centro y «Crear campaña con estos». Reemplaza de MV-098 la tarjeta por canal y su periodo propio.
 
@@ -45,6 +47,26 @@ módulo es el último del CRM.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 
 ## Pantallas y navegación
+
+- **Forma de las tres vistas** (v12, MV-207, lienzo `campanias-portada/Campanias.dc.html`; **manda sobre lo que v10 y v11
+  dicen abajo** de la cabecera, las cifras y la tarjeta): arriba a la derecha, «+ Nueva campaña». A la izquierda, una
+  caja con la vista en vertical (ícono, nombre, cantidad; la elegida en morado) y otra con el periodo y, solo en
+  Campañas, los filtros: Estado (Todas, En curso, Planificada, Terminada; una a la vez), Resultado (Valió la pena —1× o
+  más—, Todavía no vuelve —con gasto y menos de 1×—, Con contactos sin atender) y Tipo (los de campaña), con su cantidad
+  en el periodo, y «Limpiar filtros». Filtros, búsqueda y orden quedan en la dirección.
+- **Franja de resumen de Campañas:** el retorno del periodo en grande en un recuadro (verde desde 1×, coral si menos,
+  gris «sin gasto») con «Este trimestre · Por cada S/ 1 invertido en campañas volvieron S/ 17.00 de ganancia»; al lado
+  Invertido (de S/ …), Contactos (S/ … cada uno), Oportunidades (N % de los contactos) y Ganado (en N proyectos). Cada
+  una abre su «De dónde sale». La franja es del periodo: los filtros no la cambian.
+- **Tarjeta:** nombre, estado en pastilla y menú «⋯»; «tipo · fechas»; el veredicto en su recuadro («7.7× · Por cada
+  S/ 1, volvieron S/ 7.70 de ganancia · + 67.3× esperado…»; «sin gasto · No costó nada y ya trajo un proyecto»; «— ·
+  Todavía no empieza · presupuesto S/ 2,000.00 · empieza el 12/01»); una barra morada (ganadas fuerte, oportunidades
+  suave, sobre el total de contactos) con «12 contactos → 2 oportunidades → 1 ganada» (cada cifra abre su lista);
+  «Invertido … · Ganado …» (invertido en coral si pasó su presupuesto; abre los gastos); avisos con un punto: ámbar
+  contactos sin atender, coral «Se pasó del presupuesto de S/ …», gris clientes en el seguimiento. Nueve por página.
+- **Canales:** la franja lleva en grande el retorno del canal que más rinde, y Contactos, Calificados y El que trae más
+  en chico; debajo, la lista de siempre. **Volver a vender:** en grande lo que podrían volver a comprar todos los grupos
+  (abre su cuenta por cliente) y los tres grupos en chico (abren su lista); debajo, las tres tarjetas de siempre.
 
 - **Cabecera común** (v11, MV-202, lienzo `campanias-tarjetas/Cabecera.dc.html`): a la izquierda el cambio de vista
   segmentado «Campañas · 9 · Canales · 10 · Volver a vender · 13» (campañas del periodo, canales con contactos en lo que
@@ -193,6 +215,14 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Supuestos sin confirmar
 
+- **v12 · El morado de lo elegido** va en la columna y en el embudo como pide el punto 24.1, aunque el resto de la pantalla
+  (botón principal, casillas, título) sigue en el color de la franja del módulo (MV-160).
+- **v12 · Cifra grande de Canales y Volver a vender:** el pedido solo dibujó Campañas; se eligió el retorno del canal que
+  más rinde y la suma de lo que podrían volver a comprar.
+- **v12 · Filtros dentro de un mismo grupo** suman (cualquiera de las marcadas); entre grupos se cruzan.
+- **v12 · El periodo en Volver a vender** se ve pero no cambia la lista, que es de hoy (como antes).
+- **v12 · «Se pasó del presupuesto»** solo si la campaña tiene presupuesto.
+
 - **v11 · Qué campañas son «del periodo»:** las vivas desde su inicio (incluye planificadas y las que siguen en curso
   aunque empezaron antes); la planificada va al final de la lista.
 - **v11 · Notas de cada canal** son fijas por tipo de canal (anuncios, formulario de contacto, mensajes directos…), salvo
@@ -238,6 +268,8 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Atajos tomados
 
+- **v12 · Filtros en memoria:** se calculan todas las tarjetas del periodo y se filtran después; con muchas campañas convendría filtrar en la base.
+
 - **v11 · La ampliación de periodo de Canales** se decide en la pantalla consultando contactos periodo por periodo; la
   cantidad de canales del cambio de vista hace otra consulta aparte.
 - **v11 · Demo:** los contactos de Canales y de las campañas se siembran el mes pasado (dentro del trimestre) y ninguno
@@ -269,6 +301,9 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 `Filament/Resources/Leads` y `Filament/Resources/Campanias`); datos en `DemoSeeder::campanias()`.
 
 ## Cambios desde la versión anterior
+
+- **v12** (MV-207): vista, periodo y filtros a la izquierda; una franja de resumen en lugar de cinco cifras; tarjetas de
+  tres en fila con el embudo en una barra; buscador y orden; Canales y Volver a vender con el mismo estilo.
 
 - **v11** (MV-202): cabecera común con un solo periodo (por defecto Trimestre) para las tres vistas; Campañas con cinco
   cifras del periodo y tarjetas en dos columnas paginadas; Canales pasa de tarjetas a lista, con nota por canal, barra en

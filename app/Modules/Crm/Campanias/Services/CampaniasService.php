@@ -57,6 +57,50 @@ final readonly class CampaniasService
         'una_linea' => ['Solo nos compraron de una línea', 'Ofrecer otra línea', 'una solución de otra línea'],
     ];
 
+    /** Observación 24.1 (MV-207): el orden de las tarjetas de campaña (por defecto, las más recientes). */
+    public const array ORDENES = ['recientes' => 'Más recientes', 'retorno' => 'Mejor retorno', 'contactos' => 'Más contactos'];
+
+    public const array ESTADOS = ['' => 'Todas', 'en_curso' => 'En curso', 'planificada' => 'Planificada', 'terminada' => 'Terminada'];
+
+    public const array RESULTADOS = ['valio' => 'Valió la pena (1× o más)', 'no_vuelve' => 'Todavía no vuelve', 'sin_atender' => 'Con contactos sin atender'];
+
+    /**
+     * Observación 24.1 (MV-207): las tarjetas que pasan los filtros de la columna izquierda, en su orden, y las opciones
+     * de cada filtro con su cantidad (contadas sobre todas las del periodo). Dentro de un grupo, cualquiera de las
+     * marcadas; entre grupos, todas.
+     *
+     * @param  list<array<string, mixed>>  $tarjetas
+     * @param  list<string>  $resultado
+     * @param  list<string>  $tipos
+     * @return array{tarjetas: list<array<string, mixed>>, estados: array<string, array{etiqueta: string, cantidad: int}>, resultados: array<string, array{etiqueta: string, cantidad: int}>, tipos: array<string, array{etiqueta: string, cantidad: int}>}
+     */
+    public function filtrar(array $tarjetas, string $estado, array $resultado, array $tipos, string $buscar, string $orden): array
+    {
+        $cumple = fn (array $t, string $r): bool => match ($r) {
+            'valio' => $t['retorno'] !== null && (float) $t['retorno'] >= 1,
+            'no_vuelve' => $t['retorno'] !== null && (float) $t['retorno'] < 1,
+            'sin_atender' => $t['sinAtender'] > 0,
+            default => false,
+        };
+        $cuenta = fn (callable $f): int => count(array_filter($tarjetas, $f));
+        $texto = Str::lower(Str::ascii(trim($buscar)));
+        $pasan = array_values(array_filter($tarjetas, fn (array $t): bool => ($estado === '' || $t['estado'] === $estado)
+            && ($resultado === [] || array_filter($resultado, fn (string $r): bool => $cumple($t, $r)) !== [])
+            && ($tipos === [] || in_array($t['claveTipo'], $tipos, true))
+            && ($texto === '' || str_contains(Str::lower(Str::ascii($t['nombre'].' '.$t['tipo'])), $texto))));
+
+        if ($orden !== 'recientes') {
+            usort($pasan, fn (array $a, array $b): int => $orden === 'retorno' ? (float) ($b['retorno'] ?? -INF) <=> (float) ($a['retorno'] ?? -INF) : $b['contactos'] <=> $a['contactos']);
+        }
+
+        $opciones = fn (array $lista, callable $f): array => array_combine(array_keys($lista), array_map(fn (string $k, string $e): array => ['etiqueta' => $e, 'cantidad' => $cuenta(fn (array $t): bool => $f($t, $k))], array_map(strval(...), array_keys($lista)), $lista));
+
+        return ['tarjetas' => $pasan,
+            'estados' => $opciones(self::ESTADOS, fn (array $t, string $k): bool => $k === '' || $t['estado'] === $k),
+            'resultados' => $opciones(self::RESULTADOS, $cumple),
+            'tipos' => $opciones(Campania::TIPOS, fn (array $t, string $k): bool => $t['claveTipo'] === $k)];
+    }
+
     /** Observación 23.3 (MV-202): dónde empieza el periodo común de la caja (este mes, el trimestre o el año, hasta hoy). */
     public static function inicioDe(string $periodo): CarbonImmutable
     {

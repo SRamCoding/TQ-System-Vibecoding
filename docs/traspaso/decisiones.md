@@ -2741,7 +2741,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   hace 3 días»); clic en el resto, la ficha. La cifra «Retorno» de arriba toma el mismo color. Dónde van los atajos
   (menú «⋯») queda como supuesto en la ficha.
 - **Alcance:** ficha
-- **Estado:** vigente
+- **Estado:** vigente en parte (MV-207 cambia la forma de la tarjeta; el contenido sigue)
 - **Commit:** el de «Observación 23.2: tarjeta de campaña con el veredicto arriba (MV-201)»
 
 ### MV-203 · 2026-12-15 · Herramientas dentro de Almacén, como portada de tarjetas
@@ -2810,7 +2810,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   demo deja los contactos el mes pasado y ninguno en el mes en curso. Reemplaza de MV-098 la tarjeta por canal y su
   periodo propio por defecto «mes» (lo demás de MV-098 sigue).
 - **Alcance:** ficha
-- **Estado:** vigente
+- **Estado:** vigente en parte (MV-207 reemplaza la cabecera común, las cinco cifras y las dos columnas)
 - **Commit:** el de «Observación 23.3: cabecera común con periodo, Canales en lista que nunca queda vacía y Volver a vender con sus clientes (MV-202)»
 
 ### MV-200 · 2026-12-15 · Un solo árbol Línea › Familia › Subfamilia: el producto conectado a su línea de solución
@@ -2860,3 +2860,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.7: Requerimientos y Órdenes como portadas con filtros y la ficha del requerimiento (MV-206)»
+
+### MV-207 · 2026-12-16 · Campañas con la forma de las demás portadas: todo el control a la izquierda
+
+- **Ficha:** `fichas/t1-campanias.md`
+- **Dijo Sebastián:** (observaciones-24, punto 1) «la parte de campañas en el módulo conseguir negocio no me gusta
+  como se ve hoy, no necesariamente solo por las tarjetas, un poco sí, pero en general no me gusta»; vista la
+  propuesta: «ya, ese me gusta».
+- **Decisión:** columna izquierda con la vista (Campañas, Canales, Volver a vender, cada una con su ícono y cantidad;
+  la elegida en el morado del CRM), el periodo (Este mes · Trimestre · Año, por defecto Trimestre, para las tres) y,
+  en Campañas, los filtros Estado, Resultado (Valió la pena, Todavía no vuelve, Con contactos sin atender) y Tipo. Una
+  sola franja de resumen: el retorno en grande (verde desde 1×, coral si menos) con su frase, e Invertido, Contactos,
+  Oportunidades y Ganado en chico, cada una con su «De dónde sale». Buscador y orden (Más recientes, Mejor retorno,
+  Más contactos). Tarjetas de tres en fila con el veredicto, el embudo como una barra, invertido y ganado, y los
+  avisos con un punto. Canales y Volver a vender toman la misma forma. Reemplaza la cabecera común y las cinco cifras
+  de MV-202 y la forma de la tarjeta de MV-201.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.1: Campañas con vista, periodo y filtros a la izquierda, una sola franja de
+  resumen y tarjetas de tres en fila (MV-207)»

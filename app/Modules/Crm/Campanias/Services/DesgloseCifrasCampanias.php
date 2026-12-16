@@ -20,6 +20,24 @@ final readonly class DesgloseCifrasCampanias
     /** @return array<string, mixed>|null */
     public function delPeriodo(string $clave, string $periodo): ?array
     {
+        // Observación 24.1 (MV-207): el total de Volver a vender, con el estimado de cada cliente de los tres grupos.
+        if ($clave === 'volver') {
+            $grupos = $this->campanias->grupos();
+            $total = array_reduce($grupos, fn (string $t, array $g): string => bcadd($t, (string) $g['estimado'], 2), '0.00');
+            $filas = [];
+            foreach ($grupos as $g) {
+                foreach ($g['clientes'] as $cl) {
+                    $filas[] = ['n' => (float) $cl['estimado'], 'celdas' => [$cl['cliente'], $g['titulo'], Desglose::n($cl['estimado'])]];
+                }
+            }
+
+            return Desglose::de('Volver a vender', 'S/ '.Desglose::n($total))
+                ->cuenta('Σ estimado de '.count($filas).' clientes = S/ '.Desglose::n($total))
+                ->porque('Lo que podría comprar de nuevo cada cliente: mantenimiento = 10 % de lo vendido en su proyecto; renovación = 60 % de lo vendido; otra línea = S/ 40,000.00 por cliente.')
+                ->filas(['Cliente', 'Grupo', 'Estimado'], $this->orden($filas), ['Total', '', Desglose::n($total)])
+                ->alcance('los clientes de hoy (no depende del periodo; un cliente en dos grupos cuenta dos veces)', 'montos en soles')->arreglo();
+        }
+
         // Observación 23.3 (MV-202): las cinco cifras son del periodo común (este mes, el trimestre o el año).
         $r = $this->campanias->retorno($periodo);
         $texto = CampaniasService::TEXTO_PERIODO[$periodo] ?? '';

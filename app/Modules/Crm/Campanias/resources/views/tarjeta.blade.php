@@ -1,25 +1,27 @@
 {{--
-    Observación 23.2 (MV-201, lienzo `campanias-tarjetas/Main.dc.html`, columna «A · El veredicto arriba»): la tarjeta de
-    una campaña dice primero si valió la pena. De arriba hacia abajo: cabecera (nombre; tipo · fechas; estado en pastilla
-    y el menú «⋯» con los atajos), el veredicto en un recuadro de color (el retorno en grande y la frase que lo explica;
-    debajo, lo esperado de las abiertas), el embudo dibujado como embudo (tres franjas que se angostan, cada una abre su
-    lista al medio), la plata en una línea (invertido de presupuesto · ganado) y los avisos al pie. Clic en el resto de la
-    tarjeta: la ficha de la campaña. Recibe `$t` (CampaniasService::tarjeta), `$soles`, `$veces` y `$puede`.
+    Observación 24.1 (MV-207, lienzo `campanias-portada/Campanias.dc.html`): la tarjeta de una campaña, de tres en fila.
+    De arriba abajo: nombre y estado en pastilla (con el menú «⋯» de los atajos); tipo · fechas; el veredicto en su
+    recuadro (verde desde 1×, coral si menos, gris sin gasto o «—» si no empieza); el embudo como una barra con sus tres
+    cifras (cada una abre su lista); invertido y ganado; los avisos al pie con un punto. Clic en el resto: la ficha de la
+    campaña. Recibe `$t` (CampaniasService::tarjeta), `$soles`, `$veces` y `$puede`.
 --}}
 @php
     $sinGasto = bccomp((string) $t['gastado'], '0', 2) <= 0;
     $r = $t['retorno'];
     $nAbiertas = count($t['esperadoDetalle']);
     $tono = $sinGasto ? 'gris' : ((float) $r >= 1 ? 'verde' : 'coral');
+    $planificada = $t['estado'] === 'planificada' && $sinGasto;
+    $sePaso = $t['conPresupuesto'] && $t['sePaso'];
     $frase = match (true) {
-        $sinGasto => $t['estado'] === 'planificada' ? 'todavía no empieza' : null,
-        (float) $r >= 1 => 'por cada S/ 1, volvieron S/ '.number_format((float) $r, 2).' de ganancia',
-        (float) $r > 0 => 'por cada S/ 1, volvieron S/ '.number_format((float) $r, 2),
-        (float) $r < 0 => 'por cada S/ 1, se perdieron S/ '.number_format(abs((float) $r), 2),
-        default => 'todavía no vuelve nada de lo invertido',
+        $planificada => 'Todavía no empieza',
+        $sinGasto => $t['ganadas'] > 0 ? 'No costó nada y ya trajo '.($t['ganadas'] === 1 ? 'un proyecto' : $t['ganadas'].' proyectos') : 'No costó nada; todavía no hay ganadas',
+        (float) $r >= 1 => 'Por cada S/ 1, volvieron S/ '.number_format((float) $r, 2).' de ganancia',
+        (float) $r > 0 => 'Por cada S/ 1, volvieron solo S/ '.number_format((float) $r, 2),
+        (float) $r < 0 => 'Por cada S/ 1, se perdieron S/ '.number_format(abs((float) $r), 2),
+        default => 'Todavía no vuelve nada de lo invertido',
     };
     $debajo = match (true) {
-        $sinGasto && $t['estado'] === 'planificada' => trim(($t['conPresupuesto'] ? 'Presupuesto '.$soles($t['presupuesto']).' · ' : '').'empieza el '.$t['empieza']),
+        $sinGasto && $t['estado'] === 'planificada' => trim(($t['conPresupuesto'] ? 'presupuesto '.$soles($t['presupuesto']).' · ' : '').'empieza el '.$t['empieza']),
         $sinGasto || $t['esperado'] === null => null,
         $t['ganadas'] > 0 => '+ '.$veces($t['esperado']).' esperado de '.($nAbiertas === 1 ? 'la oportunidad que sigue abierta' : "las {$nAbiertas} oportunidades que siguen abiertas"),
         default => '+ '.$veces($t['esperado']).' esperado de '.($nAbiertas === 1 ? 'la oportunidad abierta' : "las {$nAbiertas} oportunidades abiertas"),
@@ -49,7 +51,7 @@
             <div class="tq-ct-tipo">{{ $t['tipo'] }} · {{ $t['fechas'] }}</div>
         </div>
         <span class="tq-ct-der">
-            <span class="tq-ct-estado" data-estado="{{ $t['estado'] }}">{{ $estados[$t['estado']] ?? $t['estado'] }}</span>
+            <span class="tq-pf-pastilla" data-tono="{{ ['en_curso' => 'verde', 'planificada' => 'azul'][$t['estado']] ?? '' }}">{{ $estados[$t['estado']] ?? $t['estado'] }}</span>
             <x-filament::dropdown placement="bottom-end" teleport>
                 <x-slot name="trigger">
                     <button type="button" class="tq-ct-mas" aria-label="Más acciones de {{ $t['nombre'] }}" title="Formulario y QR, Registrar gasto, Ver contactos">⋯</button>
@@ -66,36 +68,31 @@
     </div>
 
     <div class="tq-ct-veredicto" data-tono="{{ $tono }}" title="{{ implode("\n", $ayuda) }}">
-        <div class="tq-ct-linea">
-            @if ($sinGasto)
-                <span class="tq-ct-sin">sin gasto</span>
-            @else
-                <span class="tq-ct-veces">{{ $veces($r ?? '0') }}</span>
-            @endif
-            @if ($frase !== null)<span class="tq-ct-frase">{{ $frase }}</span>@endif
-        </div>
-        @if ($debajo !== null)<div class="tq-ct-debajo">{{ $debajo }}</div>@endif
+        <span class="r {{ $sinGasto && ! $planificada ? 'corto' : '' }}">{{ $sinGasto ? ($planificada ? '—' : 'sin gasto') : $veces($r ?? '0') }}</span>
+        <span class="f">{{ $frase }}{{ $debajo === null ? '' : ' · '.$debajo }}</span>
     </div>
 
-    <div class="tq-ct-embudo">
-        <button type="button" data-atajo class="tq-ct-franja f1" wire:click="verAtajo('contactos', {{ $t['id'] }})"><b>{{ $t['contactos'] }}</b> {{ $t['contactos'] === 1 ? 'contacto' : 'contactos' }} · <span class="tq-camp-ya" title="{{ $ya }}">{{ $t['nuevos'] }} {{ $t['nuevos'] === 1 ? 'nuevo' : 'nuevos' }}</span></button>
-        <button type="button" data-atajo class="tq-ct-franja f2" wire:click="verAtajo('oportunidades', {{ $t['id'] }})"><b>{{ $t['oportunidades'] }}</b> {{ $t['oportunidades'] === 1 ? 'oportunidad' : 'oportunidades' }}</button>
-        <button type="button" data-atajo class="tq-ct-franja f3" data-cero="{{ $t['ganadas'] === 0 ? '1' : '0' }}" wire:click="verAtajo('ganadas', {{ $t['id'] }})"><b>{{ $t['ganadas'] }}</b> {{ $t['ganadas'] === 1 ? 'ganada' : 'ganadas' }}</button>
+    @php
+        $base = max(1, $t['contactos']);
+        $wGan = $t['ganadas'] > 0 ? max(3, min(100, round($t['ganadas'] * 100 / $base))) : 0;
+        $wOpo = max(0, min(100, round($t['oportunidades'] * 100 / $base)) - $wGan);
+    @endphp
+    <div>
+        <div class="tq-ct-barra" aria-hidden="true"><span class="g" style="width: {{ $wGan }}%"></span><span class="o" style="width: {{ $wOpo }}%"></span></div>
+        <div class="tq-ct-embudo">
+            <button type="button" data-atajo title="{{ $ya }}" wire:click="verAtajo('contactos', {{ $t['id'] }})"><b>{{ $t['contactos'] }}</b> {{ $t['contactos'] === 1 ? 'contacto' : 'contactos' }}</button>
+            <button type="button" data-atajo wire:click="verAtajo('oportunidades', {{ $t['id'] }})">→ <b>{{ $t['oportunidades'] }}</b> {{ $t['oportunidades'] === 1 ? 'oportunidad' : 'oportunidades' }}</button>
+            <button type="button" data-atajo wire:click="verAtajo('ganadas', {{ $t['id'] }})">→ <b>{{ $t['ganadas'] }}</b> {{ $t['ganadas'] === 1 ? 'ganada' : 'ganadas' }}</button>
+        </div>
     </div>
 
     <div class="tq-ct-plata">
         <span data-atajo role="button" tabindex="0" class="tq-camp-atajo" wire:click="verAtajo('gastos', {{ $t['id'] }})"
-            title="{{ $t['porContactoNuevo'] === null ? 'Ver los gastos' : 'Costo por contacto nuevo: '.$soles($t['porContactoNuevo']) }}">
-            Invertido <b @if ($t['sePaso']) style="color: var(--c-coral)" @endif>{{ $soles($t['gastado']) }}</b>
-            {{ $t['conPresupuesto'] ? 'de '.$soles($t['presupuesto']) : '· sin presupuesto' }}
-        </span>
-        <span>Ganado <b>{{ $soles($t['ganado']) }}</b></span>
+            title="{{ ($t['conPresupuesto'] ? 'Presupuesto: '.$soles($t['presupuesto']) : 'Sin presupuesto').($t['porContactoNuevo'] === null ? '' : ' · Costo por contacto nuevo: '.$soles($t['porContactoNuevo'])) }}">Invertido <b @class(['paso' => $sePaso])>{{ $sinGasto && ! $planificada ? 'sin gasto' : $soles($t['gastado']) }}</b></span>
+        <span>Ganado <b>{{ $planificada ? '—' : $soles($t['ganado']) }}</b></span>
     </div>
 
-    @if ($t['sinAtender'] > 0 || $t['destinatarios'] > 0)
-        <div class="tq-ct-avisos">
-            @if ($t['sinAtender'] > 0)<span class="tq-ct-aviso">● {{ $t['sinAtender'] }} {{ $t['sinAtender'] === 1 ? 'contacto sin atender' : 'contactos sin atender' }} hace 3 días</span>@endif
-            @if ($t['destinatarios'] > 0)<span class="tq-ct-clientes">{{ $t['destinatarios'] }} {{ $t['destinatarios'] === 1 ? 'cliente' : 'clientes' }} en el seguimiento</span>@endif
-        </div>
-    @endif
+    @if ($t['sinAtender'] > 0)<div class="tq-ct-aviso" data-tono="ambar">{{ $t['sinAtender'] }} {{ $t['sinAtender'] === 1 ? 'contacto sin atender' : 'contactos sin atender' }} hace 3 días</div>@endif
+    @if ($sePaso)<div class="tq-ct-aviso" data-tono="coral">Se pasó del presupuesto de {{ $soles($t['presupuesto']) }}</div>@endif
+    @if ($t['destinatarios'] > 0)<div class="tq-ct-aviso">{{ $t['destinatarios'] }} {{ $t['destinatarios'] === 1 ? 'cliente' : 'clientes' }} en el seguimiento</div>@endif
 </article>

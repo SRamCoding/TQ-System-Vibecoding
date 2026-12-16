@@ -41,7 +41,7 @@ use RuntimeException;
 final class ListarCampanias extends Page
 {
     use AtajosDeCampania;
-    use PaginaDeTarjetas; // MV-191: cuatro tarjetas de campaña por página (dos filas de dos), con el pie común.
+    use PaginaDeTarjetas; // MV-191 y MV-207: nueve tarjetas de campaña por página (tres filas de tres), con el pie común.
     use TieneDeDondeSale;
 
     /** Observación 19.3 (MV-173): cada cifra de arriba (Campañas o Canales) abre su «De dónde sale». */
@@ -73,6 +73,30 @@ final class ListarCampanias extends Page
 
     #[Url(as: 'orden', except: 'leads')]
     public string $ordenCanales = 'leads';
+
+    /** Observación 24.1 (MV-207): los filtros de la columna izquierda, el buscador y el orden de las tarjetas. */
+    #[Url(as: 'estado', except: '')]
+    public string $estado = '';
+
+    /** @var list<string> */
+    #[Url(as: 'resultado', except: [])]
+    public array $resultado = [];
+
+    /** @var list<string> */
+    #[Url(as: 'tipo', except: [])]
+    public array $tipos = [];
+
+    #[Url(as: 'buscar', except: '')]
+    public string $buscar = '';
+
+    #[Url(as: 'ordenar', except: 'recientes')]
+    public string $orden = 'recientes';
+
+    public function limpiar(): void
+    {
+        $this->reset('estado', 'resultado', 'tipos', 'buscar');
+        $this->volverAPagina1();
+    }
 
     /** El grupo de Volver a vender abierto en «Ver la lista». */
     #[Url(as: 'grupo')]
@@ -167,7 +191,7 @@ final class ListarCampanias extends Page
         $this->mountAction('crearCampania');
     }
 
-    /** Observación 23.3 (MV-202): «+ Nueva campaña» va en la cabecera común de las tres vistas, a la derecha del periodo. */
+    /** Observación 23.3 (MV-202): «+ Nueva campaña» va arriba a la derecha en las tres vistas. */
     public function nuevaAction(): Action
     {
         return Action::make('nueva')->label('Nueva campaña')->icon('heroicon-o-plus')->slideOver()->visible(self::puede(...))
@@ -230,11 +254,13 @@ final class ListarCampanias extends Page
                 $canales = $this->seccion === 'canales' ? $this->periodoDeCanales() : null;
                 $retorno = $this->seccion === 'campanias' ? $s->retorno($periodo) : null;
                 $grupos = $s->grupos();
+                $filtros = $retorno === null ? null : $s->filtrar($retorno['tarjetas'], $this->estado, $this->resultado, $this->tipos, $this->buscar, $this->orden);
 
                 return [
                     'periodo' => $periodo,
                     'retorno' => $retorno,
-                    'pagina' => $retorno === null ? null : $this->paginarTarjetas($retorno['tarjetas'], 4, 'campañas'),
+                    'pagina' => $retorno === null ? null : $this->paginarTarjetas($filtros['tarjetas'], 9, 'campañas'),
+                    'filtros' => $filtros,
                     'grupos' => $grupos,
                     'canales' => $canales === null ? null : $s->canales($canales, array_key_exists($this->ordenCanales, CampaniasService::ORDENES_CANALES) ? $this->ordenCanales : 'leads'),
                     'periodoCanales' => $canales,
