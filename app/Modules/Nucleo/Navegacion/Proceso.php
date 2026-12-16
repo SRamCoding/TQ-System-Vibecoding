@@ -149,7 +149,7 @@ enum Proceso: string
             self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.
             self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal en proyectos'],
-            self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'plan-compras' => 'Plan de compras', 'acuerdos-precio' => 'Acuerdos de precio'],
+            self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'acuerdos-precio' => 'Acuerdos de precio'],
             self::FacturacionCobranza => ['valorizaciones' => 'Valorizaciones', 'facturas-emitidas' => 'Facturas emitidas', 'cobranzas' => 'Cobranzas', 'conciliacion' => 'Conciliación bancaria'],
             self::Postventa => ['postventa' => 'Tickets y series', 'mantenimiento' => 'Mantenimiento preventivo', 'campo' => 'En campo', 'servicio-postventa' => 'Servicio y costo', 'suscripciones' => 'Suscripciones'],
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],
@@ -170,7 +170,8 @@ enum Proceso: string
     {
         // El tareo es la segunda pestaña de «Personal en proyectos»: dentro de él se ve la barra de Gerencia de proyectos.
         // MV-124: la planilla es la segunda pestaña de «Fichas laborales».
-        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion'];
+        // MV-217: el plan de compras se abre desde Requerimientos y cuenta como suyo.
+        return ['/leads' => 'oportunidades', '/licitaciones' => 'oportunidades', '/tareo' => 'asignacion', '/plan-compras' => 'requerimientos'];
     }
 
     public function url(): string

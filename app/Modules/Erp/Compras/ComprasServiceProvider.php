@@ -123,8 +123,7 @@ final class ComprasServiceProvider extends ServiceProvider
             preguntas: ['¿Qué órdenes faltan recibir?', '¿Qué se aprobó excediendo su partida?', '¿Cuánto le debemos a este proveedor?']));
         // Observación 10.1: la caja Almacén la registra su propio módulo (Erp/Almacen).
         // MV-028 y observación 23.4 (MV-203): las herramientas ya no tienen caja propia; son una pestaña de Almacén.
-        $modulos->registrar(new CajaModulo('plan-compras', 'Plan de compras', '/plan-compras', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'heroicon-o-calendar-days',
-            descripcion: 'Qué comprar y en qué semana, desde el presupuesto y el inicio de cada partida', preguntas: ['¿Qué hay que pedir esta semana?', '¿Llegamos a tiempo con las cámaras?']));
+        // MV-217: el plan de compras ya no tiene caja; se abre desde las sugerencias de Requerimientos y desde la ficha del proyecto.
         $modulos->registrar(new CajaModulo('acuerdos-precio', 'Acuerdos de precio', '/acuerdos-precio', permiso: ComprasService::PERMISO_VER, area: AreaModulo::Erp, icono: 'tq-etiqueta-check',
             descripcion: 'Precios fijos por ítem con un proveedor hasta una fecha; se aplican solos en la orden', preguntas: ['¿Qué acuerdos vencen pronto?', '¿Con quién tenemos precio fijo de cable?']));
     }

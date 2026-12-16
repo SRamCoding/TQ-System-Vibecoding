@@ -1308,7 +1308,7 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Dijo Sebastián:** (observaciones-10, punto 2) solicitud de oferta con enlace único sin cuenta que vence con el plazo y cuya respuesta entra sola al cuadro («en el MVP el enlace se copia» a mano; límite de envíos); último precio pagado con alerta si se aleja más de un % (parámetro, 10 %); calificación de proveedores que sale sola (a tiempo, atraso, devoluciones por fallas, precio contra el promedio, comprado en 12 meses) en el cuadro y en la ficha del proveedor, con comentario; «Mejor precio», «Mejor entrega» y recomendación, adjudicar a otro sigue pidiendo motivo; entregas atrasadas y por vencer (2 días, parámetro) con aviso en Mien, «Llamar al proveedor» y «Nueva fecha» con motivo que cuenta para la calificación; juntar requerimientos de varias obras en un cuadro y una orden, cada parte en su proyecto y partida; reposición automática bajo el mínimo (al máximo o al doble del mínimo, parámetro), en borrador y sin duplicarse; plan de compras desde el presupuesto y el cronograma, restando almacén y con el plazo habitual («si no hay cronograma por partida, usa la fecha de inicio del proyecto»); acuerdos de precio que se aplican solos, con usos y aviso un mes antes de vencer.
 - **Decisión:** lo dicho.
 - **Alcance:** cruza módulos (Compras, Almacén, Proyectos y Presupuestos, Mien, Directorio)
-- **Estado:** vigente
+- **Estado:** vigente en parte (MV-209 cambia la pantalla de acuerdos; MV-217 quita la caja de Plan de compras)
 - **Commit:** el de «Observación 10.2: Abastecer»
 
 ### MV-110 · 2026-12-02 · Facturación y cobranza: ficha de la factura, SIAF, descuentos, gestiones, cifras, conciliación, notas y factoring
@@ -3010,3 +3010,29 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.3: Acuerdos de precio dice cuánto se ahorra frente al precio promedio de compra
   (MV-216)»
+
+### MV-217 · 2026-12-16 · Plan de compras sigue, sin caja propia en el inicio
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 7) preguntado qué hacer con la pantalla ahora que Requerimientos
+  sugiere qué pedir, eligió: «Sigue, sin caja en el inicio».
+- **Decisión:** La pantalla se conserva con su plan semana a semana, pero deja de ser una caja del inicio y una
+  pestaña de Abastecer. Se abre desde «Ver el plan de compras completo ›» en las sugerencias de Requerimientos y desde
+  la ficha del proyecto (Más › Plan de compras); por dentro cuenta como parte de Requerimientos. Cambia en parte
+  MV-109.
+- **Alcance:** cruza módulos (navegación de Abastecer)
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.7: Plan de compras sigue, sin caja propia; y un requerimiento de varios proyectos
+  lleva una sola aprobación (MV-217 y MV-218)»
+
+### MV-218 · 2026-12-16 · Un requerimiento de varios proyectos se aprueba una sola vez
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 6) preguntado si cada proyecto aprueba lo suyo, eligió: «Una sola
+  aprobación».
+- **Decisión:** El requerimiento entero se aprueba de una vez, aunque tenga líneas de varios proyectos. Confirma lo
+  que ya hacía MV-212.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.7: Plan de compras sigue, sin caja propia; y un requerimiento de varios proyectos
+  lleva una sola aprobación (MV-217 y MV-218)»

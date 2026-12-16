@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v10, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v10
+- **Estado:** en curso (v11, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v11
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,9 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-217** (cruza módulos) · Plan de compras sigue, sin caja: se abre desde Requerimientos y desde la ficha del proyecto.
+- **MV-218** (ficha) · una sola aprobación aunque el requerimiento sea de varios proyectos.
 
 - **MV-216** (ficha) · el ahorro de los acuerdos, frente al promedio de compra sin acuerdo de los últimos 12 meses.
 
@@ -59,6 +62,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Abastecer** (MV-217, v11) queda en cuatro cajas: Requerimientos, Órdenes, Almacén y Acuerdos de precio. `/plan-compras`
+  sigue igual y, al abrirla, se marca Requerimientos.
 
 - **Acuerdos de precio** (MV-216, v10): la cifra grande de la franja es lo ahorrado este año (verde) y «Comprado con
   acuerdos» va entre las chicas; las cuatro abren «De dónde sale». Cada tarjeta lleva, bajo el precio, «5.4 % menos que
@@ -445,6 +451,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   IGV de la versión (MV-145: hasta S/ 20,000 Compras; desde ahí el jefe del proyecto; desde el de Gerencia, Gerencia).
 
 ## Supuestos sin confirmar
+
+- MV-217: con cuatro cajas, entrar a Abastecer abre Órdenes (la del medio); con cinco abría Almacén.
+- Confirmados por Sebastián el 2026-12-16: la aprobación única de MV-212 (ahora MV-218) y que Plan de compras siga (MV-217).
 
 - MV-216: el promedio es el de los 12 meses hasta hoy, el mismo para todas las compras del ítem (no uno por cada fecha),
   y va ponderado por cantidad; por eso el ahorro de una compra pasada puede moverse cuando hay compras nuevas.
