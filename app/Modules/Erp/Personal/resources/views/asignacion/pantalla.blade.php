@@ -31,7 +31,7 @@
             .tq-pe-vista button[aria-selected="true"] { background: color-mix(in oklab, var(--tq-pe-acento) 14%, transparent); color: var(--tq-pe-acento); font-weight: 650; }
             .tq-pe-cuerpo { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
             @media (max-width: 1023px) { .tq-pe-cuerpo { grid-template-columns: minmax(0, 1fr); } }
-            .tq-pe-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem; border-radius: 0.9rem; background: var(--tq-pe-sup); border: 1px solid var(--tq-pe-borde); }
+            .tq-pe-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem; border-radius: 0.9rem; background: var(--tq-pe-sup); border: 1px solid var(--tq-pe-borde); }
             .tq-pe-filtros-cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.85rem; font-weight: 600; }
             .tq-pe-limpiar { font-size: 0.75rem; font-weight: 500; color: var(--tq-pe-acento); }
             .tq-pe-limpiar:disabled { color: var(--tq-pe-suave); opacity: .6; cursor: default; }

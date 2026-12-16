@@ -17,7 +17,7 @@
         maxIni() { return Math.max(0, this.d.meses.length - this.VIS) },
         iniciar() {
             this.ini = this.inicioHoy()
-            const medir = () => { this.ancho = Math.max(300, this.$refs.lienzo.clientWidth); const v = this.ancho < 520 ? 7 : 11; if (v !== this.VIS) { this.VIS = v; this.ini = this.inicioHoy() } this.ini = Math.min(this.ini, this.maxIni()); this.dibujar(true) }
+            const medir = () => { if (! this.$refs.lienzo) return; this.ancho = Math.max(300, this.$refs.lienzo.clientWidth); const v = this.ancho < 520 ? 7 : 11; if (v !== this.VIS) { this.VIS = v; this.ini = this.inicioHoy() } this.ini = Math.min(this.ini, this.maxIni()); this.dibujar(true) }
             new ResizeObserver(medir).observe(this.$refs.lienzo)
             medir()
         },

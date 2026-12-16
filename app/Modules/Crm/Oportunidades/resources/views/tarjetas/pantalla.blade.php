@@ -23,7 +23,7 @@
     <style>
         .tq-op-vitrina { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
         @media (max-width: 1023px) { .tq-op-vitrina { grid-template-columns: minmax(0, 1fr); } }
-        .tq-op-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 0.9rem; }
+        .tq-op-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 0.9rem; }
         /* Observación 8.3: el panel baja por su cuenta; la barra, invisible hasta que se usa. */
         .tq-op-filtros { max-height: calc(100vh - 6rem); overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 0.35rem; scrollbar-width: thin; scrollbar-color: transparent transparent; }
         .tq-op-filtros:hover, .tq-op-filtros:focus-within { scrollbar-color: color-mix(in oklab, var(--tq-texto, #000) 25%, transparent) transparent; }

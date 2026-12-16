@@ -27,7 +27,7 @@
     @media (max-width: 1023px) { .tq-ab-cuerpo, .tq-ab-cuerpo.tq-ab-ficha, .tq-ab-cuerpo.tq-ab-version { grid-template-columns: minmax(0, 1fr); } }
     .tq-ab-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
     /* MV-199: la columna de filtros, siempre a la izquierda. */
-    .tq-ab-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem; }
+    .tq-ab-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem; }
     .tq-ab-filtros-cabeza { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
     .tq-ab-filtros h3 { margin-bottom: 0.35rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ab-suave); }
     .tq-ab-op { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.875rem; cursor: pointer; }

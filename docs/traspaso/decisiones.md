@@ -3074,3 +3074,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.2: página fija en todo el sistema, 9 tarjetas o 20 filas (MV-221)»
+
+### MV-222 · 2026-12-16 · Al bajar, la barra del proceso se encoge y queda pegada arriba
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 1) «quiero que, por ejemplo, estoy en un módulo, cuando baje y se
+  oculten los íconos de los submódulos de la parte superior, quiero que se quede un remanente, pero solo el nombre»;
+  «pero que tenga ese resaltado, o sea, es eso: que cuando baje, la caja solo muestre los nombres y todo lo demás
+  sigue».
+- **Decisión:** En toda pantalla de un proceso, cuando la barra de cajas sale de la vista, las mismas cajas se
+  encogen y quedan pegadas bajo la barra superior: pierden solo el ícono y conservan orden, nombre completo, borde y
+  resaltado. Al subir, vuelven a su tamaño. El contenido no se mueve.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.1: al bajar, la barra del proceso se encoge y queda pegada arriba, solo con los
+  nombres (MV-222)»

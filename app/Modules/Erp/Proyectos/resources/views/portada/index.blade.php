@@ -10,7 +10,7 @@
     <style>
         .tq-pp { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
         @media (max-width: 1023px) { .tq-pp { grid-template-columns: minmax(0, 1fr); } }
-        .tq-pp-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        .tq-pp-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.25rem; }
         .tq-pp-grupo h3 { margin-bottom: 0.4rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); }
         .tq-pp-op { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.875rem; cursor: pointer; }
         .tq-pp-op.tq-cero { color: var(--gray-400); }

@@ -38,7 +38,7 @@
             .tq-ct-hoja .tq-ct-barra-fila { font-size: 11px; grid-template-columns: 3rem minmax(0, 1fr); }
             .tq-ct-cuerpo { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
             @media (max-width: 1023px) { .tq-ct-cuerpo { grid-template-columns: minmax(0, 1fr); } }
-            .tq-ct-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+            .tq-ct-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.25rem; }
             .tq-ct-filtros-cabeza { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
             .tq-ct-filtros h3 { margin-bottom: 0.4rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); }
             .tq-ct-op { display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.875rem; cursor: pointer; }

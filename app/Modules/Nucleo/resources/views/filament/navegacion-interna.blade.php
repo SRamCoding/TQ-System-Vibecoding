@@ -23,7 +23,7 @@
     .fi-main-sidebar .fi-sidebar-item-label, .fi-page-sub-navigation-sidebar .fi-sidebar-item-label { font-size: clamp(0.8rem, 2vh, 0.875rem); }
     .fi-page-sub-navigation-sidebar .fi-sidebar-group-items, .fi-page-sub-navigation-sidebar { gap: clamp(0rem, 0.4vh, 0.25rem); }
     /* La barra lateral interna, a la vista mientras se desplaza el contenido, y nunca más alta que la ventana. */
-    @media (min-width: 1024px) { .fi-page-sub-navigation-sidebar { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; } }
+    @media (min-width: 1024px) { .fi-page-sub-navigation-sidebar { position: sticky; top: var(--tq-techo, 4.5rem); max-height: calc(100vh - var(--tq-techo, 5rem) - 1rem); overflow-y: auto; } }
     .fi-main-sidebar .fi-sidebar-nav, .fi-page-sub-navigation-sidebar { scrollbar-width: none; }
     .fi-main-sidebar .fi-sidebar-nav::-webkit-scrollbar, .fi-page-sub-navigation-sidebar::-webkit-scrollbar { display: none; }
     [data-tq-hay-mas="abajo"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent); }

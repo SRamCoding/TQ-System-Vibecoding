@@ -8,7 +8,7 @@
     .tq-hr-suave { color: var(--tq-hr-suave); }
     .tq-hr-cuerpo { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
     @media (max-width: 1023px) { .tq-hr-cuerpo { grid-template-columns: minmax(0, 1fr); } }
-    .tq-hr-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+    .tq-hr-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.1rem; }
     .tq-hr-grupo h3 { margin-bottom: .4rem; font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-500); }
     .tq-hr-op { display: flex; align-items: center; gap: .5rem; padding: .2rem 0; font-size: .875rem; cursor: pointer; min-width: 0; }
     .tq-hr-op > input { flex: none; }

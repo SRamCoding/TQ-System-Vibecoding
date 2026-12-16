@@ -13,7 +13,7 @@
     @media (max-width: 1023px) { .tq-pf { grid-template-columns: minmax(0, 1fr); } }
     .tq-pf-suave { color: var(--pf-suave); }
     .tq-pf-lado { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    @media (min-width: 1024px) { .tq-pf-lado { position: sticky; top: 5rem; } }
+    @media (min-width: 1024px) { .tq-pf-lado { position: sticky; top: var(--tq-techo, 5rem); } }
     .tq-pf-centro { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .tq-pf-caja { background: var(--pf-sup); border: 1px solid var(--pf-borde); border-radius: 12px; box-shadow: 0 1px 2px rgb(9 9 11 / .05); }
     .tq-pf-filtros { padding: 14px; display: flex; flex-direction: column; gap: 16px; }

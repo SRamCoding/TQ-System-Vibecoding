@@ -2,7 +2,7 @@
 <nav class="tq-papeles-menu" aria-label="Personas y empresas">
     <style>
         .tq-papeles-menu { display: flex; flex-direction: row; gap: 0.35rem; width: 100%; }
-        @media (min-width: 768px) { .tq-papeles-menu { flex-direction: column; width: 13.5rem; position: sticky; top: 5rem; } }
+        @media (min-width: 768px) { .tq-papeles-menu { flex-direction: column; width: 13.5rem; position: sticky; top: var(--tq-techo, 5rem); } }
         .tq-papel { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 0; min-width: 0; padding: 0.6rem 0.75rem; border-radius: 0.6rem;
             font-size: 0.875rem; color: var(--gray-700); border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left; }
         .dark .tq-papel { color: var(--gray-300); }

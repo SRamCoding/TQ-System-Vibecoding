@@ -57,7 +57,7 @@
         .tq-band-chip[aria-pressed="true"] .n { background: var(--b-sup); color: var(--b-azul); }
         .tq-band-cuerpo { display: grid; grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr); gap: 16px; align-items: start; }
         @media (max-width: 1023px) { .tq-band-cuerpo { grid-template-columns: minmax(0, 1fr); } }
-        .tq-band-lista { background: var(--b-sup); border: 1px solid var(--b-borde); border-radius: 14px; overflow: hidden; max-height: calc(100vh - 8rem); display: flex; flex-direction: column; position: sticky; top: 5rem; }
+        .tq-band-lista { background: var(--b-sup); border: 1px solid var(--b-borde); border-radius: 14px; overflow: hidden; max-height: calc(100vh - 8rem); display: flex; flex-direction: column; position: sticky; top: var(--tq-techo, 5rem); }
         .tq-band-lista-cab { padding: 10px 12px; font-size: 12px; white-space: nowrap; color: var(--b-suave); border-bottom: 1px solid var(--b-linea); display: flex; align-items: center; gap: 8px; }
         .tq-band-lista-cab select { border: 0; background: transparent; font-size: 12px; color: var(--b-suave); padding: 0 1.5rem 0 0; }
         .tq-band-filas { overflow-y: auto; }

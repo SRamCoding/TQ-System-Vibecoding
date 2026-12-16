@@ -22,7 +22,7 @@
             display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
         .dark .tq-pv { --pv-sup: var(--tq-superficie-elevada, #3A3731); --pv-acento: var(--primary-400); --pv-sombra: 0 1px 2px rgb(0 0 0 / .25), 0 8px 22px rgb(0 0 0 / .22); --pv-verde: #8FD3A5; --pv-coral: #F87171; }
         @media (max-width: 1023px) { .tq-pv { grid-template-columns: minmax(0, 1fr); } }
-        .tq-pv-filtros { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.1rem; max-height: calc(100vh - 6rem); overflow-y: auto; padding-inline-end: 0.35rem; scrollbar-width: thin; }
+        .tq-pv-filtros { position: sticky; top: var(--tq-techo, 5rem); display: flex; flex-direction: column; gap: 1.1rem; max-height: calc(100vh - var(--tq-techo, 5rem) - 1rem); overflow-y: auto; padding-inline-end: 0.35rem; scrollbar-width: thin; }
         @media (max-width: 1023px) { .tq-pv-filtros { position: static; max-height: none; } }
         .tq-pv-grupo h3 { display: flex; gap: 0.35rem; margin-bottom: 0.35rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); }
         .tq-pv-grupo h3 .tq-activos { text-transform: none; letter-spacing: 0; color: var(--pv-acento); }

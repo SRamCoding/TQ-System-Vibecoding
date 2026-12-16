@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v45 (página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v46 (la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-222** (cruza módulos) · Al bajar, las mismas cajas del proceso se encogen y quedan pegadas bajo la barra de
+  arriba, solo con el nombre y con la actual resaltada; al subir vuelven a su tamaño.
 - **MV-221** (cruza módulos) · Página fija: 9 tarjetas o 20 filas por página en todo el sistema, con el mismo pie;
   el número vive en un solo lugar.
 - **MV-219** (cruza módulos) · Un solo techo: en portadas y listas, la columna de filtros, el buscador y los botones
@@ -102,6 +104,12 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Barra encogida** (v46, MV-222): cuando de las cajas grandes solo queda a la vista su último tramo, las mismas
+  cajas pasan a 42 px de alto y se fijan bajo la barra superior, con una sombra suave. Mismo ancho y mismo lugar; el
+  nombre se desliza a su sitio en 0,2 s y nunca se corta (dos líneas si hace falta). La actual va rellena con el
+  color de la franja y el texto blanco. Clic, arrastre y el gesto de dos dedos funcionan igual. Los filtros de la
+  izquierda que acompañan al bajar se acomodan debajo. En el celular va en una sola fila que se desplaza de lado y
+  deja a la vista la caja actual.
 - **Fila de arranque** (v44, MV-219): toda portada o lista empieza con una fila: a la izquierda la columna de
   filtros (si la tiene) y, a su misma altura, el buscador, el orden y los botones. El buscador se angosta; los
   botones nunca bajan a otra línea en una computadora. En una tabla, la fila es la barra de la tabla. Las franjas de
@@ -412,6 +420,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-222, color de la encogida:** el pedido dice «azul, texto blanco» como el lienzo, pero desde MV-160 cada
+  proceso se resalta con el color de su franja. Se dejó rellena con ese color (turquesa en Abastecer, morado en
+  Finanzas, azul en Techquk) y el texto blanco; en oscuro, el texto es oscuro porque el color de la franja es claro.
 - **MV-221, lo que no lleva páginas:** los tableros por columnas (Por pagar, Embudo), la mesa de Conciliación, la
   planilla del mes y las tablas dentro de una ficha (líneas, partidas, contactos) muestran todo, porque son un
   documento o un tablero, no una lista. La lista de Convocatorias sí: 20 por página; con las flechas del teclado se
@@ -539,6 +550,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v46** (2026-12-16): la barra del proceso se encoge al bajar (MV-222).
 - **v45** (2026-12-16): 9 tarjetas o 20 filas por página en todo el sistema (MV-221).
 - **v44** (2026-12-16): un solo techo en todas las portadas y listas (MV-219) y sin textos bajo el título (MV-220).
 - **v43** (MV-208): el proceso Recursos humanos usa `tq-hombre-mujer` (48 × 48, en el color del lugar; claro y oscuro).
