@@ -192,3 +192,23 @@ tabla). Las operaciones no cambian; cambia cómo se ve.
    código · línea con sus etiquetas («Bajo el mínimo», «Contar este mes», «N dañados», «Con serie», «Kit»); stock con
    unidad; **una barra de libre (turquesa fuerte) y reservado (turquesa claro)** con «N libres · N reservados»; costo
    promedio y valor. Clic en la fila: la ficha del ítem con su kardex (como hoy). Leyenda de la barra al pie.
+
+## 9. Almacén › Movimientos: la bitácora de todo lo que entra y sale
+
+Sebastián: «¿qué vería en movimientos?»; vista la propuesta: «me gusta». Lienzo:
+`lienzos/abastecer-herramientas-ordenes/AlmacenMovimientos.dc.html` (datos inventados). Ficha: `t3-compras` (sale de
+`movimientos_almacen`; hoy el kardex se ve solo ítem por ítem en su ficha).
+
+1. **Tercera pestaña de Almacén** (Stock · Herramientas · **Movimientos**), con el mismo armazón.
+2. **Filtros a la izquierda:** Periodo (Hoy · Semana · Mes, por defecto Mes), **Tipo de movimiento** con su cantidad
+   (Recepción, Despacho a obra, Devolución de obra, Transferencia, Consumo en obra, Ajuste por conteo; y los demás que
+   existan: devolución al proveedor, venta, armado de kit), Almacén, Proyecto y Quién.
+3. **Franja del periodo:** Entró (verde, «en N recepciones»), Salió a obras (coral, «en N despachos a N proyectos»),
+   Volvió de obras (verde, «bajó el costo de N proyectos») y Ajustes por conteo.
+4. **Buscador** (ítem, serie o documento: OC, REQ, guía) y **Exportar** (los movimientos filtrados).
+5. **La bitácora agrupada por día** («Hoy · miércoles 16 de diciembre», «Ayer · …»), lo más nuevo arriba. Cada fila:
+   hora; tipo con su ícono (**+** verde entra, **−** coral sale, **⇄** gris entre almacenes, **±** ámbar ajuste); el
+   ítem y **de dónde a dónde** («Almacén Central → Almacén de obra · Olmos», «Proveedor → Almacén Central», «Almacén de
+   obra · Ferreñafe → instalado», «contado 2, el sistema decía 3»); la cantidad con signo; **el documento que lo
+   originó, con enlace** (OC con su guía, REQ, parte diario, devolución, transferencia, conteo); quién; y el valor al
+   costo promedio.

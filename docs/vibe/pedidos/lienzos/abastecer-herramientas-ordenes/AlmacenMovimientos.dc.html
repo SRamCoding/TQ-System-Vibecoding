@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Almacén › Movimientos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#0E7490}
+.op:hover,.fila:hover{background:#F1F3F8}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1100px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Abastecer › <span style="color: #18181B; font-weight: 500">Almacén</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<div style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 22px">Almacén</h1>
+<p style="margin: 2px 0 0; color: #5B6170">Lo que hay en cada almacén, y las herramientas que salen a obra y vuelven</p>
+</div>
+<button style="font: inherit; font-weight: 500; background: #fff; color: #18181B; border: 1px solid rgba(9,9,11,.15); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer">Más acciones ▾</button>
+<button style="font: inherit; font-weight: 500; background: #fff; color: #18181B; border: 1px solid rgba(9,9,11,.15); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer">Despachar a obra</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">Recibir</button>
+</div>
+
+<div role="tablist" aria-label="Almacén" style="display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid rgba(9,9,11,.1)">
+<a href="AlmacenStock.dc.html" role="tab" aria-selected="false" style="padding: 10px 14px; font-weight: 500; color: #5B6170; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px">Stock <span style="font-size: 12px; background: #F1F3F8; border-radius: 99px; padding: 0 7px; margin-left: 4px">214</span></a>
+<a href="Main.dc.html" role="tab" aria-selected="false" style="padding: 10px 14px; font-weight: 500; color: #5B6170; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px">Herramientas <span style="font-size: 12px; background: #F1F3F8; border-radius: 99px; padding: 0 7px; margin-left: 4px">13</span></a>
+<a href="#" role="tab" aria-selected="true" style="padding: 10px 14px; font-weight: 600; color: #01006F; text-decoration: none; border-bottom: 2px solid #01006F; margin-bottom: -1px">Movimientos</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 8px">Periodo</div>
+<div role="group" aria-label="Periodo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #F1F3F8; border-radius: 9px; padding: 3px; gap: 3px">
+<button style="font: inherit; font-size: 12px; border: 0; border-radius: 7px; padding: 6px 4px; background: transparent; color: #5B6170; cursor: pointer">Hoy</button>
+<button style="font: inherit; font-size: 12px; border: 0; border-radius: 7px; padding: 6px 4px; background: transparent; color: #5B6170; cursor: pointer">Semana</button>
+<button style="font: inherit; font-size: 12px; font-weight: 600; border: 0; border-radius: 7px; padding: 6px 4px; background: #fff; color: #18181B; box-shadow: 0 1px 2px rgba(9,9,11,.12); cursor: pointer">Mes</button>
+</div>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 14px 0 6px">Tipo de movimiento</div>
+<sc-for list="{{ tipos }}" as="t" hint-placeholder-count="6">
+<button class="op" onClick="{{ t.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ t.bg }}; color: {{ t.fg }}; font-weight: {{ t.peso }}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{ t.dot }}"></span>{{ t.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ t.n }}</span>
+</button>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 14px 0 6px">Almacén</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Almacén Central</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Almacén de obra · Olmos</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Almacén de obra · Ferreñafe</label>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 14px 0 6px">Proyecto</div>
+<select aria-label="Proyecto" style="width: 100%; font: inherit; font-size: 13px; border: 1px solid rgba(9,9,11,.12); border-radius: 8px; padding: 7px 8px; background: #fff"><option>Todos</option><option>PRY-2026-014 · Olmos</option><option>PRY-2026-017 · Ferreñafe</option></select>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 14px 0 6px">Quién</div>
+<select aria-label="Quién" style="width: 100%; font: inherit; font-size: 13px; border: 1px solid rgba(9,9,11,.12); border-radius: 8px; padding: 7px 8px; background: #fff"><option>Todos</option><option>R. Campos (almacén)</option><option>C. Ríos (obra)</option></select>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px">
+<div><div style="font-size: 12px; color: #5B6170">Entró este mes</div><div style="font-weight: 700; font-size: 20px; color: #166534">+ S/ 31,480.00</div><div style="font-size: 12px; color: #5B6170">en 9 recepciones</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Salió a obras</div><div style="font-weight: 700; font-size: 20px; color: #B4352B">− S/ 24,915.00</div><div style="font-size: 12px; color: #5B6170">en 14 despachos a 2 proyectos</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Volvió de obras</div><div style="font-weight: 700; font-size: 20px; color: #166534">+ S/ 2,310.00</div><div style="font-size: 12px; color: #5B6170">bajó el costo de 2 proyectos</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Ajustes por conteo</div><div style="font-weight: 700; font-size: 20px">− S/ 85.00</div><div style="font-size: 12px; color: #5B6170">conteo del 02/12</div></div>
+</section>
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar ítem, serie o documento (OC, REQ, guía)" aria-label="Buscar movimiento" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<button style="font: inherit; font-size: 13px; background: #fff; border: 1px solid rgba(9,9,11,.12); border-radius: 10px; padding: 9px 12px; cursor: pointer">Exportar</button>
+</div>
+
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow-x: auto">
+<div style="min-width: 860px">
+<sc-for list="{{ dias }}" as="d" hint-placeholder-count="2">
+<div style="padding: 8px 16px; font-size: 12px; font-weight: 600; color: #5B6170; background: #FAFBFD; border-bottom: 1px solid rgba(9,9,11,.07); border-top: 1px solid rgba(9,9,11,.05)">{{ d.titulo }}</div>
+<sc-for list="{{ d.movs }}" as="m" hint-placeholder-count="3">
+<div class="fila" style="display: grid; grid-template-columns: 52px 150px minmax(0, 1fr) 90px 200px 110px; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid rgba(9,9,11,.05)">
+<span style="font-size: 12px; color: #5B6170; font-variant-numeric: tabular-nums">{{ m.hora }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 14px; font-weight: 700; flex: none; background: {{ m.icoBg }}; color: {{ m.icoFg }}">{{ m.signo }}</span><span style="font-size: 13px; font-weight: 500">{{ m.tipo }}</span></span>
+<span style="min-width: 0"><span style="display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.item }}</span><span style="display: block; font-size: 12px; color: #5B6170">{{ m.ruta }}</span></span>
+<span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ m.cantColor }}">{{ m.cant }}</span>
+<span style="min-width: 0; font-size: 12px"><a href="#" style="font-weight: 500">{{ m.doc }}</a><span style="display: block; color: #5B6170">{{ m.quien }}</span></span>
+<span style="text-align: right; font-variant-numeric: tabular-nums; font-size: 13px">{{ m.valor }}</span>
+</div>
+</sc-for>
+</sc-for>
+<sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px; text-align: center; color: #5B6170">No hay movimientos de ese tipo en el periodo</div></sc-if>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tipo: null }; }
+  renderVals() {
+    const st = this.state;
+    const TP = {
+      'Recepción': ['+', '#DCFCE7', '#166534', '#16A34A', '#166534'],
+      'Despacho a obra': ['−', '#FDECEA', '#B4352B', '#E0614F', '#B4352B'],
+      'Devolución de obra': ['+', '#DCFCE7', '#166534', '#16A34A', '#166534'],
+      'Transferencia': ['⇄', '#F1F3F8', '#4B5563', '#9CA3AF', '#374151'],
+      'Consumo en obra': ['−', '#FDECEA', '#B4352B', '#E0614F', '#B4352B'],
+      'Ajuste por conteo': ['±', '#FEF3C7', '#92400E', '#D97706', '#92400E']
+    };
+    const M = [
+      { dia: 'Hoy · miércoles 16 de diciembre', hora: '09:42', tipo: 'Despacho a obra', item: 'Cámara domo IP 4 MP', ruta: 'Almacén Central → Almacén de obra · Olmos', cant: '−6 und', doc: 'REQ-2026-0102', quien: 'R. Campos', valor: 'S/ 2,347.20' },
+      { dia: 'Hoy · miércoles 16 de diciembre', hora: '09:10', tipo: 'Recepción', item: 'Cable UTP Cat 6, caja de 305 m', ruta: 'Proveedor → Almacén Central', cant: '+6 caja', doc: 'OC-2026-0033 · guía 001-4521', quien: 'R. Campos', valor: 'S/ 2,520.00' },
+      { dia: 'Hoy · miércoles 16 de diciembre', hora: '08:31', tipo: 'Consumo en obra', item: 'Patch cord Cat 6 de 1 m', ruta: 'Almacén de obra · Ferreñafe → instalado', cant: '−24 und', doc: 'Parte diario PRY-2026-017', quien: 'C. Ríos', valor: 'S/ 153.60' },
+      { dia: 'Ayer · martes 15 de diciembre', hora: '17:05', tipo: 'Devolución de obra', item: 'Switch PoE de 24 puertos', ruta: 'Almacén de obra · Olmos → Almacén Central', cant: '+1 und', doc: 'Devolución DV-2026-0012', quien: 'R. Campos', valor: 'S/ 1,268.00' },
+      { dia: 'Ayer · martes 15 de diciembre', hora: '15:40', tipo: 'Transferencia', item: 'Jack Cat 6A', ruta: 'Almacén Central → Almacén de obra · Ferreñafe', cant: '40 und', doc: 'Transferencia TR-2026-0007', quien: 'R. Campos', valor: 'S/ 396.00' },
+      { dia: 'Ayer · martes 15 de diciembre', hora: '11:20', tipo: 'Ajuste por conteo', item: 'Poste metálico de 6 m', ruta: 'Almacén Central · contado 2, el sistema decía 3', cant: '−1 und', doc: 'Conteo del 15/12', quien: 'R. Campos', valor: 'S/ 309.00' }
+    ];
+    const vis = M.filter(m => !st.tipo || m.tipo === st.tipo);
+    const orden = [];
+    vis.forEach(m => { if (orden.indexOf(m.dia) < 0) orden.push(m.dia); });
+    const dias = orden.map(d => ({ titulo: d, movs: vis.filter(m => m.dia === d).map(m => {
+      const t = TP[m.tipo];
+      return { ...m, signo: t[0], icoBg: t[1], icoFg: t[2], cantColor: t[4] };
+    }) }));
+    const marca = (on) => ({ bg: on ? '#E8E8F7' : 'transparent', fg: on ? '#01006F' : '#18181B', peso: on ? 600 : 400 });
+    const tipos = [null, ...Object.keys(TP)].map(k => ({
+      nombre: k || 'Todos', n: k ? M.filter(m => m.tipo === k).length : M.length, dot: k ? TP[k][3] : '#01006F',
+      ...marca(st.tipo === k), pick: () => this.setState({ tipo: k })
+    }));
+    return { dias, tipos, vacio: vis.length === 0 };
+  }
+}
+</script>
+</body>
+</html>
