@@ -79,3 +79,22 @@ crear la orden; manda sobre el precio ofertado): cambia cómo se ve y se suma el
    promedio de las órdenes del ítem **sin acuerdo** de los últimos 12 meses (si no hay, el de sus ofertas; si tampoco,
    no se muestra ahorro). El porcentaje de la tarjeta compara el precio del acuerdo con ese promedio. Cada cifra con su
    «De dónde sale».
+
+## 4. Íconos repetidos: Acuerdos de precio y Subcontratos cambian
+
+Sebastián: «el icono de acuerdos de precios con contratos es el mismo» (los dos usan el documento con check,
+`heroicon-o-document-check`); primero «debemos cambiar el de contratos», luego «mejor cambiemos el de acuerdos de
+precio». Y «para subcontratos utiliza otro, tipo una carta con los 3 dobleces en las esquinas y su pin en la izquierda
+arriba» (hoy, la llave con el destornillador). Lienzos: `lienzos/iconos-acuerdos-subcontratos/IconoAcuerdos.dc.html`
+e `IconoSubcontratos.dc.html`; los dibujos, listos para usar, en la misma carpeta.
+
+1. **Contratos se queda** con el documento con check.
+2. **Acuerdos de precio:** la **P1, etiqueta de precio con un check** («ya usa ese ícono»). Ícono propio
+   `tq-etiqueta-check` (`etiqueta-check.svg`). No es la etiqueta sola (`heroicon-o-tag`, que ya usa Cubso). Va en la
+   caja del inicio (`CajaModulo('acuerdos-precio', …)`) y donde se muestre Acuerdos de precio.
+3. **Subcontratos:** la **S2** («la s2»): la hoja con las tres esquinas dobladas (arriba a la derecha y las dos de
+   abajo), dos líneas de texto y una **tachuela inclinada** clavada arriba a la izquierda. Ícono propio
+   `tq-hoja-tachuela` (`hoja-tachuela.svg`). Reemplaza a `heroicon-o-wrench-screwdriver` en la caja de Subcontratos y
+   donde se muestre.
+4. Los dos van con los demás íconos propios en `Nucleo/resources/svg`, con su nota en `LICENCIAS.md` (dibujo propio),
+   y cumplen la regla de los íconos únicos.
