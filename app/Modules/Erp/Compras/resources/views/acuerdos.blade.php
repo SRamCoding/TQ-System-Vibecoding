@@ -1,7 +1,7 @@
 {{--
     Observación 24.3 (MV-209, lienzo `acuerdos-precio/AcuerdosPrecio.dc.html`): los acuerdos de precio con filtros a la
     izquierda, una franja de resumen y una tarjeta por acuerdo, de tres en fila: ítem y proveedor, estado, precio pactado,
-    vigencia como barra con lo que queda, cuánto se usó y los botones Renovar y Terminar. Reemplaza la tabla de MV-109.
+    cuánto menos es que el promedio de compra (MV-216), vigencia como barra con lo que queda, cuánto se usó y los botones Renovar y Terminar. Reemplaza la tabla de MV-109.
 --}}
 @php
     $S = \App\Modules\Erp\Compras\Services\PortadaAcuerdosService::class;
@@ -21,6 +21,8 @@
         .tq-acu-item { font-size: 16px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
         .tq-acu-chico { font-size: 12px; color: var(--pf-suave); }
         .tq-acu-precio { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .tq-acu-ahorro { padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 500; background: var(--pf-fondo); color: var(--pf-suave); }
+        .tq-acu-ahorro[data-ahorra] { background: var(--pf-verde-fondo); color: var(--pf-verde); }
         .tq-acu-vig { height: 6px; margin-top: 4px; border-radius: 99px; background: var(--pf-fondo); overflow: hidden; }
         .tq-acu-vig span { display: block; height: 100%; border-radius: 99px; background: #0891B2; }
         .tq-acu[data-estado="vence_pronto"] .tq-acu-vig span { background: #D97706; }
@@ -56,12 +58,13 @@
 
         <div class="tq-pf-centro">
             <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen de los acuerdos">
-                <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'comprado' })">
-                    <span class="v largo">{{ $soles($r['comprado']) }}</span>
-                    <span class="f">Se compró este año con precio de acuerdo, en {{ $r['ordenes'] }} {{ $r['ordenes'] === 1 ? 'orden' : 'órdenes' }}</span>
+                <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'ahorro' })">
+                    <span class="v largo" @if ((float) $r['ahorro'] > 0) data-tono="verde" @endif>{{ $soles($r['ahorro']) }}</span>
+                    <span class="f">Se ahorró este año comprando con acuerdos, frente al precio promedio de cada ítem</span>
                 </button>
                 <div class="chicas" style="flex-basis: 300px">
                     <button type="button" wire:click="mountAction('deDondeSale', { clave: 'vigentes' })"><small>Vigentes</small><b>{{ $r['vigentes'] }} {{ $r['vigentes'] === 1 ? 'acuerdo' : 'acuerdos' }}</b><em>con {{ $r['proveedores'] }} {{ $r['proveedores'] === 1 ? 'proveedor' : 'proveedores' }}</em></button>
+                    <button type="button" wire:click="mountAction('deDondeSale', { clave: 'comprado' })"><small>Comprado con acuerdos</small><b>{{ $soles($r['comprado']) }}</b><em>en {{ $r['ordenes'] }} {{ $r['ordenes'] === 1 ? 'orden' : 'órdenes' }}</em></button>
                     <button type="button" wire:click="mountAction('deDondeSale', { clave: 'vencen' })"><small>Vencen en 30 días</small><b @if ($r['vencen'] > 0) style="color: var(--pf-ambar)" @endif>{{ $r['vencen'] }}</b><em>{{ $r['vencen'] === 0 ? 'ninguno por ahora' : ($r['vencen'] === 1 ? 'conviene renovarlo' : 'conviene renovarlos') }}</em></button>
                 </div>
             </section>
@@ -86,6 +89,13 @@
                             <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap" @if ($a['nota']) title="{{ $a['nota'] }}" @endif>
                                 <span class="tq-acu-precio">{{ $soles($a['precio']) }}</span><span style="font-size: 13px" class="tq-pf-suave">por {{ $a['unidad'] }}</span>
                             </div>
+                            @if ($a['promedio'] !== null)
+                                @php
+                                    $que = ($a['promedio']['de'] === 'compras' ? 'promedio de compra' : 'promedio de sus ofertas').' ('.str_replace(' ', "\u{00A0}", $soles($a['promedio']['precio'])).')';
+                                    $pct = rtrim(rtrim(ltrim($a['menos'], '-'), '0'), '.');
+                                @endphp
+                                <div class="tq-acu-ahorro" @if ((float) $a['menos'] > 0) data-ahorra @endif>{{ (float) $a['menos'] > 0 ? "{$pct} % menos que el {$que}" : ((float) $a['menos'] < 0 ? "{$pct} % más que el {$que}: no está ahorrando" : "Igual al {$que}: no está ahorrando") }}</div>
+                            @endif
                             <div>
                                 <div class="tq-acu-chico" style="display: flex; justify-content: space-between"><span>Desde {{ $a['desde']->format('d/m/Y') }}</span><span>hasta {{ $a['hasta']->format('d/m/Y') }}</span></div>
                                 <div class="tq-acu-vig" aria-hidden="true"><span style="width: {{ $a['pasado'] }}%"></span></div>

@@ -2996,3 +2996,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.9: Almacén › Movimientos, la bitácora de todo lo que entra y sale (MV-215)»
+
+### MV-216 · 2026-12-16 · Acuerdos de precio: cuánto se ahorra, frente al promedio de compra sin acuerdo
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 3) vista la propuesta, «sí», incluido el ahorro. Preguntado de qué sale
+  el precio promedio, eligió: «Órdenes sin acuerdo, 12 meses».
+- **Decisión:** El precio pactado se compara con lo que se pagó por ese ítem en las órdenes sin acuerdo de los últimos
+  12 meses; si no hay, con el promedio de sus ofertas; si tampoco, no se muestra ahorro. La franja muestra en grande y
+  en verde lo ahorrado este año, «Comprado con acuerdos» pasa a cifra chica, cada tarjeta dice cuánto menos es que el
+  promedio (o que no está ahorrando) y se puede ordenar por «Más ahorro». Completa MV-209.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.3: Acuerdos de precio dice cuánto se ahorra frente al precio promedio de compra
+  (MV-216)»

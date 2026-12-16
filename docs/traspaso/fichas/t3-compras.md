@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v9, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v9
+- **Estado:** en curso (v10, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v10
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,8 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-216** (ficha) · el ahorro de los acuerdos, frente al promedio de compra sin acuerdo de los últimos 12 meses.
 
 - **MV-215** (ficha) · Almacén › Movimientos, la bitácora del almacén con filtros, franja y Exportar.
 
@@ -57,6 +59,11 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Acuerdos de precio** (MV-216, v10): la cifra grande de la franja es lo ahorrado este año (verde) y «Comprado con
+  acuerdos» va entre las chicas; las cuatro abren «De dónde sale». Cada tarjeta lleva, bajo el precio, «5.4 % menos que
+  el promedio de compra (S/ 30.14)» en verde, o en gris «Igual al…» / «N % más que el…: no está ahorrando». Orden nuevo:
+  «Más ahorro».
 
 - **Almacén › Movimientos** (MV-215, v9, lienzo `abastecer-herramientas-ordenes/AlmacenMovimientos.dc.html`),
   `/almacen/movimientos`, tercera pestaña de Almacén con los mismos botones que Stock. Filtros: Periodo (Hoy, Semana, Mes;
@@ -346,6 +353,13 @@ orden y los pernos del Almacén Central.
 
 ## Reglas y números
 
+- MV-216: precio promedio del ítem = Σ (cantidad × precio) ÷ Σ cantidad de sus líneas sin acuerdo, en órdenes aprobadas
+  o recibidas de los últimos 12 meses. Si no hay, promedio simple de sus ofertas de esos 12 meses. Si tampoco, no hay
+  ahorro y la tarjeta no lo menciona.
+- MV-216: ahorro de una línea comprada con acuerdo = (promedio − precio pagado) × cantidad, a dos decimales; el del año
+  suma las del año en curso. Si el acuerdo salió más caro que el promedio, resta.
+- MV-216: % de la tarjeta = (promedio − precio pactado) ÷ promedio, a un decimal, se haya usado o no.
+
 - MV-215: valor = cantidad × costo unitario con que se registró en el kardex. Una transferencia son dos líneas en el
   kardex y una sola en la bitácora. Las reservas no son movimientos y no salen.
 - MV-215: Salió a obras = despachos desde el central + consumos en almacenes de obra (lo que pasó al costo del proyecto);
@@ -431,6 +445,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   IGV de la versión (MV-145: hasta S/ 20,000 Compras; desde ahí el jefe del proyecto; desde el de Gerencia, Gerencia).
 
 ## Supuestos sin confirmar
+
+- MV-216: el promedio es el de los 12 meses hasta hoy, el mismo para todas las compras del ítem (no uno por cada fecha),
+  y va ponderado por cantidad; por eso el ahorro de una compra pasada puede moverse cuando hay compras nuevas.
 
 - MV-215: la franja sigue a todos los filtros menos el de tipo (si no, tres de sus cuatro cifras quedarían en cero).
 - MV-215: «Semana» va de lunes a hoy y «Mes» desde el día 1; no hay periodo anterior ni rango de fechas. También salen
@@ -538,6 +555,8 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   siguen definidas pero ya no se dibujan.
 
 ## Dónde está en el código
+
+- MV-216: `Compras/Services/PortadaAcuerdosService.php` (`promedios()`, `compradas()`).
 
 - MV-215: `Almacen/Services/MovimientosService.php`, `Almacen/Filament/Pages/MovimientosAlmacen.php`, vista
   `almacen::movimientos`; las operaciones compartidas con Stock, en `Filament/Concerns/AccionesDeAlmacen.php` y
