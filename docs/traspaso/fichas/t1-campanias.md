@@ -1,7 +1,7 @@
 # Ficha · Campañas y leads (CRM-07)
 
 - **Estado:** en curso (v12, ronda de cambios; la v1 quedó aprobada)
-- **Versión:** v12
+- **Versión:** v13 (Marketing, en turquesa, MV-223 y MV-224)
 - **Tramo de la ruta:** T1
 - **Aprobada:** 2026-11-19 · etiqueta `aprobado/t1-campanias-v1`
 - **Fuentes del diseño (v3):** `docs/vibe/pedidos/observaciones-7.md` (punto 6) y `lienzos/campanias/` (`Main.dc.html`,
@@ -20,6 +20,10 @@ módulo es el último del CRM.
 
 ## Decisiones de Sebastián
 
+- **MV-223** (ficha) · La caja se llama **Marketing**; adentro siguen Campañas · Canales · Volver a vender. La
+  dirección `/campanias` no cambia.
+- **MV-224** (ficha) · Todo lo elegido y el embudo, en el color de la franja (turquesa); verde solo para el
+  resultado; el veredicto casi blanco; un solo aviso de presupuesto pasado, al pie.
 - **MV-207** (ficha) · Campañas con la forma de las demás portadas: vista, periodo y filtros en la columna izquierda; una sola franja de resumen con el retorno en grande; tarjetas de tres en fila. Canales y Volver a vender, con el mismo estilo. Reemplaza la cabecera y las cinco cifras de MV-202 y la forma de la tarjeta de MV-201.
 
 - **MV-202** (ficha) · Cabecera común de Campañas · Canales · Volver a vender: cambio de vista con su cantidad, un solo periodo «Este mes · Trimestre · Año» para las tres (por defecto Trimestre, en la dirección) y «+ Nueva campaña». Campañas: cinco cifras del periodo y tarjetas en dos columnas, cuatro por página. Canales en lista (no tarjetas) que nunca queda vacía: si el periodo no tiene contactos, muestra el siguiente más amplio con una franja que lo dice y «Ver solo este mes». Volver a vender: tres tarjetas con oferta, cantidad, «podrían ser S/ …», tres clientes con su motivo y monto, «Ver los N ›» al centro y «Crear campaña con estos». Reemplaza de MV-098 la tarjeta por canal y su periodo propio.
@@ -48,6 +52,11 @@ módulo es el último del CRM.
 
 ## Pantallas y navegación
 
+- **Colores de la portada** (v13, MV-224): la vista y los filtros elegidos, sus puntos y la barra del embudo usan el
+  acento de la franja (oportunidades en claro, ganadas en fuerte). Estado: «En curso» en turquesa suave,
+  «Planificada» en azul, «Terminada» en gris. Veredicto: fondo con 4 % del color, borde fino, número en verde (desde
+  1×) o coral, frase en gris oscuro. «Invertido» siempre en negro. Desde 1280 px, tres tarjetas por fila; nueve por
+  página. Donde esta ficha diga morado o «la caja Campañas», manda esto.
 - **Forma de las tres vistas** (v12, MV-207, lienzo `campanias-portada/Campanias.dc.html`; **manda sobre lo que v10 y v11
   dicen abajo** de la cabecera, las cifras y la tarjeta): arriba a la derecha, «+ Nueva campaña». A la izquierda, una
   caja con la vista en vertical (ícono, nombre, cantidad; la elegida en morado) y otra con el periodo y, solo en
@@ -215,6 +224,10 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Supuestos sin confirmar
 
+- **MV-224, en Convocatorias y Oportunidades:** la convocatoria elegida, sus chips y sus enlaces, que iban en azul
+  violáceo, pasaron al turquesa; en la ficha de la oportunidad, el gráfico de la negociación, la línea de tiempo y
+  la etapa abierta también. El punto de «Todas» en el filtro de estado quedó gris, para que el turquesa diga solo
+  «En curso».
 - **v12 · El morado de lo elegido** va en la columna y en el embudo como pide el punto 24.1, aunque el resto de la pantalla
   (botón principal, casillas, título) sigue en el color de la franja del módulo (MV-160).
 - **v12 · Cifra grande de Canales y Volver a vender:** el pedido solo dibujó Campañas; se eligió el retorno del canal que
@@ -302,6 +315,7 @@ descarte, asignado, atendido el). El DBML guarda la ficha (`party_id`) del conve
 
 ## Cambios desde la versión anterior
 
+- **v13** (2026-12-16): la caja se llama Marketing (MV-223) y va en turquesa con la paleta calmada (MV-224).
 - **v12** (MV-207): vista, periodo y filtros a la izquierda; una franja de resumen en lugar de cinco cifras; tarjetas de
   tres en fila con el embudo en una barra; buscador y orden; Canales y Volver a vender con el mismo estilo.
 

@@ -27,14 +27,14 @@
     a.tq-can-fila { transition: background .15s; }
     a.tq-can-fila:hover, a.tq-can-fila:focus-visible { background: color-mix(in oklab, var(--c-turquesa) 5%, var(--c-sup)); outline: none; }
     @media (max-width: 1000px) { .tq-can-fila { grid-template-columns: 1fr 1fr; } .tq-can-cab { display: none; } }
-    .tq-can-icono { width: 32px; height: 32px; border-radius: 9px; background: color-mix(in oklab, var(--c-morado) 12%, var(--c-sup)); color: var(--c-morado); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .tq-can-icono { width: 32px; height: 32px; border-radius: 9px; background: color-mix(in oklab, var(--pf-acento) 12%, var(--c-sup)); color: var(--pf-acento); display: inline-flex; align-items: center; justify-content: center; flex: none; }
     .tq-can-nombre { font-size: 14px; font-weight: 600; display: block; }
     .tq-can-nota { font-size: 12px; color: var(--c-suave); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tq-can-capas { position: relative; display: block; height: 12px; border-radius: 6px; background: var(--c-pista); }
     .tq-can-capas span { position: absolute; inset-block: 0; left: 0; border-radius: 6px; }
-    .tq-can-capas .l1 { background: color-mix(in oklab, var(--c-morado) 30%, var(--c-sup)); }
-    .tq-can-capas .l2 { background: color-mix(in oklab, var(--c-morado) 62%, var(--c-sup)); }
-    .tq-can-capas .l3 { background: var(--c-morado); }
+    .tq-can-capas .l1 { background: color-mix(in oklab, var(--pf-acento) 30%, var(--c-sup)); }
+    .tq-can-capas .l2 { background: color-mix(in oklab, var(--pf-acento) 62%, var(--c-sup)); }
+    .tq-can-capas .l3 { background: var(--pf-acento); }
     .tq-can-embudo { font-size: 12px; color: var(--c-suave); margin-top: 5px; font-variant-numeric: tabular-nums; }
     .tq-can-embudo b { color: var(--tq-texto, inherit); font-weight: 650; }
     .tq-can-num { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
@@ -103,7 +103,7 @@
                         <span class="l2" style="width: {{ $w($t['calificados']) }}"></span>
                         <span class="l3" style="width: {{ $w($t['ganadas']) }}"></span>
                     </span>
-                    <span class="tq-can-embudo" style="display: block"><b>{{ $t['contactos'] }}</b> {{ $t['contactos'] === 1 ? 'contacto' : 'contactos' }} → <b>{{ $t['calificados'] }}</b> {{ $t['calificados'] === 1 ? 'calificado' : 'calificados' }} → <b @if ($t['ganadas'] > 0) style="color: var(--c-morado)" @endif>{{ $t['ganadas'] }}</b> {{ $t['ganadas'] === 1 ? 'ganado' : 'ganados' }}</span>
+                    <span class="tq-can-embudo" style="display: block"><b>{{ $t['contactos'] }}</b> {{ $t['contactos'] === 1 ? 'contacto' : 'contactos' }} → <b>{{ $t['calificados'] }}</b> {{ $t['calificados'] === 1 ? 'calificado' : 'calificados' }} → <b @if ($t['ganadas'] > 0) style="color: var(--pf-acento)" @endif>{{ $t['ganadas'] }}</b> {{ $t['ganadas'] === 1 ? 'ganado' : 'ganados' }}</span>
                 </span>
                 <span class="tq-can-num">{{ $soles($t['ganado']) }}</span>
                 <span class="tq-can-num">{{ $soles($t['gastado']) }}<small>{{ $t['porContacto'] === null ? 'sin gasto' : $soles($t['porContacto']).' por contacto' }}</small></span>

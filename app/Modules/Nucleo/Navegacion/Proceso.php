@@ -81,7 +81,7 @@ enum Proceso: string
         return match ($this) {
             self::Mien => 'Cómo va tu trabajo de un vistazo: tus pendientes, tus aprobaciones y el tablero de tu rol.',
             self::Techquk => 'Cuánto se ganó, el presupuesto de la empresa, lo aprendido y las reglas del negocio',
-            self::ConseguirNegocio => 'Oportunidades, convocatorias del SEACE y campañas',
+            self::ConseguirNegocio => 'Oportunidades, convocatorias del SEACE y marketing',
             self::GerenciaProyectos => 'Contratos, subcontratos, proyectos, personal asignado y tareo',
             self::Abastecer => 'Requerimientos, órdenes, almacén y herramientas',
             self::FacturacionCobranza => 'Valorizaciones, facturas emitidas y cobranzas',
@@ -146,7 +146,7 @@ enum Proceso: string
             // «¿Cuánto se ganó?», que pasó a ser su sección «Margen por proyecto»).
             self::Techquk => ['metas' => 'Metas del año', 'presupuesto-empresa' => 'Presupuesto de la empresa', 'asi-va-techquk' => 'Así va Techquk', 'lo-aprendido' => 'Lo aprendido', 'reglas-negocio' => 'Reglas del negocio'],
             // MV-035: el orden original, con Oportunidades al centro.
-            self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Campañas'],
+            self::ConseguirNegocio => ['convocatorias' => 'Convocatorias del SEACE', 'oportunidades' => 'Oportunidades', 'campanias' => 'Marketing'],
             // MV-068: Proyectos al centro; a la izquierda lo contractual, a la derecha lo de las personas.
             self::GerenciaProyectos => ['contratos' => 'Contratos', 'subcontratos' => 'Subcontratos', 'proyectos' => 'Proyectos', 'asignacion' => 'Personal en proyectos'],
             self::Abastecer => ['requerimientos' => 'Requerimientos', 'ordenes' => 'Órdenes', 'almacen' => 'Almacén', 'acuerdos-precio' => 'Acuerdos de precio'],

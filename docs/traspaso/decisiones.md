@@ -3089,3 +3089,31 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.1: al bajar, la barra del proceso se encoge y queda pegada arriba, solo con los
   nombres (MV-222)»
+
+### MV-223 · 2026-12-16 · La caja «Campañas» pasa a llamarse «Marketing»
+
+- **Ficha:** `fichas/t1-campanias.md`
+- **Dijo Sebastián:** (observaciones-25, punto 3) preguntado «el submódulo se llama Campañas y su primera vista
+  también, ¿qué cambiamos?», eligió la opción recomendada: «Marketing».
+- **Decisión:** El submódulo de Conseguir el negocio se llama Marketing en todo lo que se ve: caja del inicio, barra
+  del proceso, título, pestaña del navegador, «De dónde sale» y origen en Mien y avisos. Adentro siguen Campañas ·
+  Canales · Volver a vender, y cada campaña se sigue llamando campaña. La dirección, los permisos y el módulo del
+  código no cambian.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.3: Campañas pasa a llamarse Marketing, en turquesa y con la paleta más calmada
+  (MV-223 y MV-224)»
+
+### MV-224 · 2026-12-16 · Marketing en el color de su franja y con la paleta más calmada
+
+- **Ficha:** `fichas/t1-campanias.md`
+- **Dijo Sebastián:** (observaciones-25, punto 3) «¿esta paleta de colores está bien?» y «te lo digo porque el color
+  de ese módulo es turquesa».
+- **Decisión:** Todo lo que iba en morado va en el turquesa de la franja, también en Oportunidades y Convocatorias.
+  El verde queda solo para el resultado («En curso» va en turquesa suave); el veredicto, casi blanco con el número
+  en color y la frase en gris oscuro; un solo aviso de «se pasó del presupuesto», al pie. Tarjetas de tres en fila.
+  Aplica MV-160 y cambia en parte MV-207.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.3: Campañas pasa a llamarse Marketing, en turquesa y con la paleta más calmada
+  (MV-223 y MV-224)»

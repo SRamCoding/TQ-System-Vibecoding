@@ -4,7 +4,7 @@
     solución, la línea y la etapa encima, el anillo con la probabilidad, monto y ponderado, días en la etapa contra su
     plazo y el ejecutivo. Sin barra de etapas (D1). Tocar una tarjeta lleva a la ficha completa (pedido del
     desarrollador, 2026-11-16: sin el panel lateral).
-    Colores del sistema por nombre: el anillo en el morado del CRM, verde ganada, rojo perdida.
+    Colores del sistema por nombre: el anillo en el color de la franja (MV-224), verde ganada, rojo perdida.
 --}}
 @php
     $grupos = ['atencion' => 'Atención', 'tipos' => 'Tipo', 'etapas' => 'Etapa', 'origenes' => 'Origen', 'ejecutivos' => 'Ejecutivo', 'lineas' => 'Línea de solución', 'clientes' => 'Cliente'];
@@ -12,7 +12,7 @@
         $p = $t['probabilidad'] / 100;
         $r = 21;
         $c = 2 * M_PI * $r;
-        $color = match ($t['codigo_estado']) { 'ganada' => 'var(--success-600)', 'perdida' => 'var(--danger-600)', default => 'var(--morado-600)' };
+        $color = match ($t['codigo_estado']) { 'ganada' => 'var(--success-600)', 'perdida' => 'var(--danger-600)', default => 'var(--primary-600)' };
         $texto = match ($t['codigo_estado']) { 'ganada' => '✓', 'perdida' => '✕', default => $t['probabilidad'].'%' };
 
         return '<span class="tq-op-anillo" style="color: '.$color.'"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="'.$r.'" fill="none" stroke="var(--gray-100)" stroke-width="6"/>'
@@ -204,7 +204,7 @@
                             {{-- MV-174: los avisos de la tarjeta, en cintas diagonales sobre la portada. --}}
                             @include('nucleo::filament.cintas', ['avisos' => $t['avisos']])
                             <span class="tq-op-linea">{{ $t['linea'] }}</span>
-                            <span class="tq-op-etapa"><x-filament::badge :color="match ($t['codigo_estado']) { 'ganada' => 'success', 'perdida' => 'danger', default => 'morado' }">{{ $t['estado'] }}</x-filament::badge></span>
+                            <span class="tq-op-etapa"><x-filament::badge :color="match ($t['codigo_estado']) { 'ganada' => 'success', 'perdida' => 'danger', default => 'primary' }">{{ $t['estado'] }}</x-filament::badge></span>
                         </span>
                         <span class="tq-op-tope">
                             {!! $anillo($t) !!}

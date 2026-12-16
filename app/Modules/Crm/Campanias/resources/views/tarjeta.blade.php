@@ -1,7 +1,7 @@
 {{--
     Observación 24.1 (MV-207, lienzo `campanias-portada/Campanias.dc.html`): la tarjeta de una campaña, de tres en fila.
     De arriba abajo: nombre y estado en pastilla (con el menú «⋯» de los atajos); tipo · fechas; el veredicto en su
-    recuadro (verde desde 1×, coral si menos, gris sin gasto o «—» si no empieza); el embudo como una barra con sus tres
+    recuadro (casi blanco, con el número en verde desde 1×, coral si menos, gris sin gasto o «—» si no empieza); el embudo como una barra con sus tres
     cifras (cada una abre su lista); invertido y ganado; los avisos al pie con un punto. Clic en el resto: la ficha de la
     campaña. Recibe `$t` (CampaniasService::tarjeta), `$soles`, `$veces` y `$puede`.
 --}}
@@ -51,7 +51,7 @@
             <div class="tq-ct-tipo">{{ $t['tipo'] }} · {{ $t['fechas'] }}</div>
         </div>
         <span class="tq-ct-der">
-            <span class="tq-pf-pastilla" data-tono="{{ ['en_curso' => 'verde', 'planificada' => 'azul'][$t['estado']] ?? '' }}">{{ $estados[$t['estado']] ?? $t['estado'] }}</span>
+            <span class="tq-pf-pastilla" data-tono="{{ ['en_curso' => 'franja', 'planificada' => 'azul'][$t['estado']] ?? '' }}">{{ $estados[$t['estado']] ?? $t['estado'] }}</span>
             <x-filament::dropdown placement="bottom-end" teleport>
                 <x-slot name="trigger">
                     <button type="button" class="tq-ct-mas" aria-label="Más acciones de {{ $t['nombre'] }}" title="Formulario y QR, Registrar gasto, Ver contactos">⋯</button>
@@ -88,7 +88,7 @@
 
     <div class="tq-ct-plata">
         <span data-atajo role="button" tabindex="0" class="tq-camp-atajo" wire:click="verAtajo('gastos', {{ $t['id'] }})"
-            title="{{ ($t['conPresupuesto'] ? 'Presupuesto: '.$soles($t['presupuesto']) : 'Sin presupuesto').($t['porContactoNuevo'] === null ? '' : ' · Costo por contacto nuevo: '.$soles($t['porContactoNuevo'])) }}">Invertido <b @class(['paso' => $sePaso])>{{ $sinGasto && ! $planificada ? 'sin gasto' : $soles($t['gastado']) }}</b></span>
+            title="{{ ($t['conPresupuesto'] ? 'Presupuesto: '.$soles($t['presupuesto']) : 'Sin presupuesto').($t['porContactoNuevo'] === null ? '' : ' · Costo por contacto nuevo: '.$soles($t['porContactoNuevo'])) }}">Invertido <b>{{ $sinGasto && ! $planificada ? 'sin gasto' : $soles($t['gastado']) }}</b></span>
         <span>Ganado <b>{{ $planificada ? '—' : $soles($t['ganado']) }}</b></span>
     </div>
 

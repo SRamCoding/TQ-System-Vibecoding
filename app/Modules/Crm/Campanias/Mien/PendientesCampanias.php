@@ -14,9 +14,9 @@ final class PendientesCampanias
 {
     public static function declarar(RegistroPendientesMien $r): void
     {
-        $r->declarar(new TipoPendiente('campanias.lead-contactado', 'Campañas', 'Leads contactados sin convertir ni descartar', 'Quien tiene el lead asignado', 'Ver',
+        $r->declarar(new TipoPendiente('campanias.lead-contactado', 'Marketing', 'Leads contactados sin convertir ni descartar', 'Quien tiene el lead asignado', 'Ver',
             fn (User $u): array => DB::table('leads')->where('estado', 'contactado')->where('asignado_user_id', $u->id)->orderBy('atendido_at')->get()
-                ->map(fn ($l): array => ['id' => "campanias.lead:{$l->id}", 'que' => 'Convertir o descartar a '.($l->nombre_contacto ?: $l->organizacion), 'detalle' => 'Campañas · '.($l->organizacion ?: 'sin empresa').' · contactado '.TipoPendiente::hace($l->atendido_at),
+                ->map(fn ($l): array => ['id' => "campanias.lead:{$l->id}", 'que' => 'Convertir o descartar a '.($l->nombre_contacto ?: $l->organizacion), 'detalle' => 'Marketing · '.($l->organizacion ?: 'sin empresa').' · contactado '.TipoPendiente::hace($l->atendido_at),
                     'url' => '/leads', 'urgencia' => 'semana', 'desde' => $l->atendido_at, 'grupo' => 'Leads contactados por decidir'])->all(),
             'heroicon-o-megaphone', 'leads.estado = contactado'));
     }

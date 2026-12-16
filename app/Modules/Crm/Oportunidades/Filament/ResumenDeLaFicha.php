@@ -236,13 +236,13 @@ final readonly class ResumenDeLaFicha
 
         foreach (app(EstadosService::class)->historialDe($o) as $fila) {
             $eventos[] = ['cuando' => $fila->fecha, 'texto' => ($fila->transicion ?? 'Cambio').": entró a {$fila->hacia}", 'tono' => match ($fila->hacia) {
-                'Ganada' => 'success', 'Perdida' => 'danger', default => 'morado'
+                'Ganada' => 'success', 'Perdida' => 'danger', default => 'franja'
             }];
         }
 
         foreach ($versiones as $v) {
             if ($v->fechaEmision !== null) {
-                $eventos[] = ['cuando' => $v->fechaEmision, 'texto' => "Se emitió {$v->identificador} por {$v->moneda} ".number_format((float) $v->total, 2), 'tono' => 'morado'];
+                $eventos[] = ['cuando' => $v->fechaEmision, 'texto' => "Se emitió {$v->identificador} por {$v->moneda} ".number_format((float) $v->total, 2), 'tono' => 'franja'];
             }
         }
 

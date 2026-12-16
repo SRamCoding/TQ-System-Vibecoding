@@ -1,5 +1,5 @@
 {{--
-    Tanda 24 (MV-207 en adelante): el armazón común de las portadas con filtros a la izquierda (Campañas, Acuerdos de
+    Tanda 24 (MV-207 en adelante): el armazón común de las portadas con filtros a la izquierda (Marketing, Acuerdos de
     precio, Almacén › Stock y Movimientos): columna de filtros (menú de vistas, periodo, opciones de una o varias),
     franja única de resumen con una cifra en grande, y la barra del buscador y el orden. Claro y oscuro. El color de lo
     elegido es `--pf-acento`: el de la franja, salvo que la pantalla ponga otro.
@@ -57,10 +57,12 @@
     .tq-pf-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .tq-pf-barra > :first-child { flex: 1 1 16rem; }
     .tq-pf-tres { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start; }
+    @media (min-width: 1280px) { .tq-pf-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* MV-221: tres filas de tres */
     .tq-pf-pastilla { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: var(--pf-fondo); color: var(--pf-suave); }
     .tq-pf-pastilla[data-tono="verde"] { background: var(--pf-verde-fondo); color: var(--pf-verde); }
     .tq-pf-pastilla[data-tono="coral"] { background: var(--pf-coral-fondo); color: var(--pf-coral); }
     .tq-pf-pastilla[data-tono="ambar"] { background: var(--pf-ambar-fondo); color: var(--pf-ambar); }
+    .tq-pf-pastilla[data-tono="franja"] { background: color-mix(in oklab, var(--pf-acento) 13%, transparent); color: var(--pf-acento-texto); }
     .tq-pf-pastilla[data-tono="azul"] { background: #E8EEFC; color: #1E3A8A; }
     .dark .tq-pf-pastilla[data-tono="azul"] { background: #2A3150; color: #B7C5FF; }
     .tq-pf-vacio { padding: 2.5rem 1rem; text-align: center; color: var(--pf-suave); font-size: 14px; }

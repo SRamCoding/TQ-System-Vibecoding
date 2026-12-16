@@ -6,7 +6,7 @@
     sistema por nombre.
 --}}
 @php
-    $tono = fn (string $t): string => match ($t) { 'danger' => 'var(--danger-600)', 'warning' => 'var(--warning-600)', 'success' => 'var(--success-600)', 'morado' => 'var(--morado-600)', default => 'var(--gray-400)' };
+    $tono = fn (string $t): string => match ($t) { 'danger' => 'var(--danger-600)', 'warning' => 'var(--warning-600)', 'success' => 'var(--success-600)', 'franja' => 'var(--primary-600)', default => 'var(--gray-400)' };
 @endphp
 <div class="tq-op-res">
     <style>
@@ -18,7 +18,7 @@
         .tq-op-nodo { min-width: 8.5rem; flex: 1 1 8.5rem; padding: 0.6rem 0.7rem; border-radius: 0.6rem; border: 1px solid var(--gray-200); background: white; font-size: 0.8125rem; }
         .dark .tq-op-nodo { background: var(--gray-900); border-color: var(--gray-700); }
         .tq-op-nodo[data-tipo="futuro"] { border-style: dashed; background: transparent; color: var(--gray-500); }
-        .tq-op-nodo[data-tipo="crm"] { border-color: color-mix(in oklab, var(--morado-600) 40%, transparent); }
+        .tq-op-nodo[data-tipo="crm"] { border-color: color-mix(in oklab, var(--primary-600) 40%, transparent); }
         .tq-op-nodo[data-tipo="erp"] { border-color: color-mix(in oklab, var(--info-600) 40%, transparent); }
         .tq-op-nodo .tq-t { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-500); }
         .tq-op-nodo .tq-c { font-weight: 600; }
@@ -97,9 +97,9 @@
                 <p class="tq-op-exp">Cada versión conserva su número.@unless ($r['veCostos']) El margen lo ve solo quien tiene permiso de costos.@endunless</p>
                 @if ($r['negociacion']['puntos'] !== [])
                     <svg viewBox="0 0 520 140" style="width: 100%; max-width: 40rem" role="img" aria-label="Total de cada versión de la cotización">
-                        <polyline points="{{ collect($r['negociacion']['puntos'])->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ') }}" fill="none" stroke="var(--morado-600)" stroke-width="2.5"/>
+                        <polyline points="{{ collect($r['negociacion']['puntos'])->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ') }}" fill="none" stroke="var(--primary-600)" stroke-width="2.5"/>
                         @foreach ($r['negociacion']['puntos'] as $p)
-                            <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="5" fill="white" stroke="var(--morado-600)" stroke-width="2.5"/>
+                            <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="5" fill="white" stroke="var(--primary-600)" stroke-width="2.5"/>
                             <text x="{{ $p['x'] }}" y="{{ $p['y'] - 10 }}" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">{{ $p['total'] }}</text>
                             <text x="{{ $p['x'] }}" y="134" font-size="10" text-anchor="middle" fill="var(--gray-500)">{{ $p['etiqueta'] }}</text>
                         @endforeach

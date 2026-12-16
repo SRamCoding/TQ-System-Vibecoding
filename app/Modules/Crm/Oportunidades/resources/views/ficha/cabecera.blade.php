@@ -22,7 +22,7 @@
         .tq-op-paso { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.75rem; opacity: 0.6; border-top: 3px solid rgb(255 255 255 / 0.3); padding-top: 0.4rem; }
         .tq-op-paso b { font-size: 0.8125rem; }
         .tq-op-paso.tq-hecho { opacity: 0.95; border-top-color: rgb(255 255 255 / 0.85); }
-        .tq-op-paso.tq-ahora { opacity: 1; border-top-color: var(--morado-400); }
+        .tq-op-paso.tq-ahora { opacity: 1; border-top-color: var(--primary-400); }
         .tq-op-paso.tq-perdida { opacity: 1; border-top-color: var(--danger-400); }
     </style>
     <div class="tq-fondo" aria-hidden="true">@if ($c['foto'] !== null)<img src="{{ $c['foto'] }}" alt="">@else{!! $c['dibujo'] !!}@endif</div>

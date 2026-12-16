@@ -35,7 +35,7 @@ final readonly class DesgloseCifrasCampanias
                 ->cuenta('Σ estimado de '.count($filas).' clientes = S/ '.Desglose::n($total))
                 ->porque('Lo que podría comprar de nuevo cada cliente: mantenimiento = 10 % de lo vendido en su proyecto; renovación = 60 % de lo vendido; otra línea = S/ 40,000.00 por cliente.')
                 ->filas(['Cliente', 'Grupo', 'Estimado'], $this->orden($filas), ['Total', '', Desglose::n($total)])
-                ->alcance('los clientes de hoy (no depende del periodo; un cliente en dos grupos cuenta dos veces)', 'montos en soles')->arreglo();
+                ->alcance('Marketing › Volver a vender', 'los clientes de hoy (no depende del periodo; un cliente en dos grupos cuenta dos veces)', 'montos en soles')->arreglo();
         }
 
         // Observación 23.3 (MV-202): las cinco cifras son del periodo común (este mes, el trimestre o el año).
@@ -71,7 +71,7 @@ final readonly class DesgloseCifrasCampanias
             default => null,
         };
 
-        return $d?->alcance('las campañas '.$texto.' (vivas desde su inicio, las planificadas incluidas)', 'montos en soles')->arreglo();
+        return $d?->alcance('Marketing › Campañas', 'las campañas '.$texto.' (vivas desde su inicio, las planificadas incluidas)', 'montos en soles')->arreglo();
     }
 
     /** @return array<string, mixed>|null */
@@ -98,7 +98,7 @@ final readonly class DesgloseCifrasCampanias
             default => null,
         };
 
-        return $d?->alcance('solo canales con contactos en el periodo')->arreglo();
+        return $d?->alcance('Marketing › Canales', 'solo canales con contactos en el periodo')->arreglo();
     }
 
     /** @return array<string, mixed>|null */
@@ -135,7 +135,7 @@ final readonly class DesgloseCifrasCampanias
             default => null,
         };
 
-        return $d?->alcance($campania->nombre, 'montos en soles')->arreglo();
+        return $d?->alcance('Marketing › Campañas', $campania->nombre, 'montos en soles')->arreglo();
     }
 
     /** @param  list<array<string, mixed>>  $tarjetas */

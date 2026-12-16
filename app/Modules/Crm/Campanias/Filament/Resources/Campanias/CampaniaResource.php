@@ -31,6 +31,9 @@ final class CampaniaResource extends Resource
 
     protected static ?string $pluralModelLabel = 'campañas';
 
+    /** MV-223: la miga y la barra dicen el nombre de la caja; cada campaña sigue siendo «campaña». */
+    protected static ?string $breadcrumb = 'Marketing';
+
     protected static ?string $slug = 'campanias';
 
     protected static bool $shouldRegisterNavigation = false;

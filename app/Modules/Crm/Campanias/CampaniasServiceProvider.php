@@ -56,7 +56,7 @@ final class CampaniasServiceProvider extends ServiceProvider
             $items = app(CampaniasService::class)->avisos();
 
             return ['cantidad' => count($items), 'texto' => 'campañas con contactos sin atender', 'grupos' => [['titulo' => 'Campañas', 'items' => $items]]];
-        }, 'Campañas', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-megaphone');
+        }, 'Marketing', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-megaphone');
 
         // Observación 9.3: la entrada de la landing, con su límite de envíos por minuto y dirección.
         RateLimiter::for('entrada-leads', fn (Request $r) => Limit::perMinute(max(1, (int) config('services.entrada_leads.por_minuto', 10)))->by((string) $r->ip()));
@@ -70,16 +70,16 @@ final class CampaniasServiceProvider extends ServiceProvider
             $items = app(LeadsService::class)->avisosDeLaWeb();
 
             return ['cantidad' => count($items), 'texto' => count($items) === 1 ? 'contacto nuevo de la página web' : 'contactos nuevos de la página web', 'grupos' => [['titulo' => 'Desde la página web', 'items' => $items]]];
-        }, 'Campañas', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-globe-alt');
+        }, 'Marketing', 'Quien gestiona campañas (crm.campanias.gestionar)', 'heroicon-o-globe-alt');
 
         $permisos = $this->app->make(RegistroPermisos::class);
         $permisos->declarar(LeadsService::PERMISO_VER, 'Ver campañas y leads');
         $permisos->declarar(LeadsService::PERMISO_GESTIONAR, 'Registrar campañas y atender leads');
 
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(
-            'campanias', 'Campañas', '/campanias', permiso: LeadsService::PERMISO_VER, area: AreaModulo::Crm,
+            'campanias', 'Marketing', '/campanias', permiso: LeadsService::PERMISO_VER, area: AreaModulo::Crm,
             icono: 'heroicon-o-inbox-arrow-down',
-            descripcion: 'Las campañas con su retorno y las campañas a los propios clientes',
+            descripcion: 'Las campañas con su retorno, los canales y volver a vender a los propios clientes',
             preguntas: ['¿Cuánto nos costó cada lead de la feria?', '¿Qué campaña convierte más?'],
         ));
     }
