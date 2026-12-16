@@ -80,7 +80,9 @@ final class CatalogoResource extends Resource
             Section::make('El ítem')->columns(3)->schema([
                 TextEntry::make('codigo')->label('Código')->fontFamily('mono')->copyable(),
                 TextEntry::make('descripcion')->label('Descripción')->columnSpan(2),
-                TextEntry::make('familia')->label('Familia')->state(fn (Producto $record): string => $record->familia?->ruta() ?? 'Sin familia'),
+                // MV-200: su lugar en el árbol Línea › Familia › Subfamilia; la línea, con «(desactivada)» si lo está.
+                TextEntry::make('familia')->label('Línea › Familia')->state(fn (Producto $record): string => $record->familia->rutaConLinea()
+                    .(DB::table('lineas_solucion')->where('id', $record->linea_solucion_id)->value('es_activa') ? '' : ' (línea desactivada)')),
                 TextEntry::make('unidadMedida.nombre')->label('Unidad'),
                 TextEntry::make('tipo')->label('Tipo')->state(fn (Producto $record): string => $record->es_servicio ? 'Servicio' : ($record->requiere_serie ? 'Bien con número de serie' : 'Bien')),
                 TextEntry::make('marca')->label('Marca')->placeholder('—'),

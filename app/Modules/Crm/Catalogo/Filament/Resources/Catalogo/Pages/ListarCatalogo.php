@@ -15,8 +15,10 @@ use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
+use App\Modules\Nucleo\Filament\Pages\LineasDeSolucion;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -61,6 +63,10 @@ final class ListarCatalogo extends Page
     #[Url]
     public string $buscar = '';
 
+    /** MV-200: la línea elegida en el filtro (nula = todas): filtra las tarjetas y las cifras. */
+    #[Url]
+    public ?int $linea = null;
+
     /** La ventana abierta: la subfamilia elegida en sus chips y su buscador. */
     public ?int $sub = null;
 
@@ -73,7 +79,7 @@ final class ListarCatalogo extends Page
 
     protected function desglose(array $arguments): ?array
     {
-        return app(DesgloseCifrasCatalogo::class)->de((string) ($arguments['clave'] ?? ''));
+        return app(DesgloseCifrasCatalogo::class)->de((string) ($arguments['clave'] ?? ''), $this->linea);
     }
 
     public function poner(?string $filtro): void
@@ -82,15 +88,22 @@ final class ListarCatalogo extends Page
         $this->filtro = $this->filtro === $filtro || ! in_array($filtro, ['avisos', 'desactivadas'], true) ? null : $filtro;
     }
 
+    public function ponerLinea(?int $linea): void
+    {
+        $this->volverAPagina1();
+        $this->linea = $linea;
+    }
+
     /** @return array<string, mixed> */
     public function datos(): array
     {
         $t = app(TableroCatalogo::class);
-        $items = $t->items();
-        $familias = $t->familias($items);
+        // MV-200: con una línea elegida, las cifras y las tarjetas son solo de ella.
+        $items = TableroCatalogo::deLinea($t->items(), $this->linea);
+        $familias = $t->familias($items, $this->linea);
         $vivas = array_values(array_filter($familias, fn (array $f): bool => $f['es_activa']));
         $cuentas = ['todas' => count($vivas), 'avisos' => count(array_filter($vivas, fn (array $f): bool => $f['con_avisos'])), 'desactivadas' => count($familias) - count($vivas)];
-        $busqueda = trim($this->buscar) === '' ? null : $t->buscar($this->buscar, $items);
+        $busqueda = trim($this->buscar) === '' ? null : $t->buscar($this->buscar, $items, $this->linea);
         $lista = match ($this->filtro) {
             'avisos' => array_values(array_filter($vivas, fn (array $f): bool => $f['con_avisos'])),
             'desactivadas' => array_values(array_filter($familias, fn (array $f): bool => ! $f['es_activa'])),
@@ -99,7 +112,8 @@ final class ListarCatalogo extends Page
         ['items' => $tarjetas, 'pie' => $pie] = $this->paginarTarjetas($busqueda['familias'] ?? $lista, self::POR_PAGINA, 'familias');
 
         return ['cifras' => $t->cifras($items), 'cuentas' => $cuentas, 'tarjetas' => $tarjetas, 'pie' => $pie, 'busqueda' => $busqueda,
-            'gestiona' => CatalogoResource::puede(PreciosCatalogoService::PERMISO_GESTIONAR)];
+            'gestiona' => CatalogoResource::puede(PreciosCatalogoService::PERMISO_GESTIONAR),
+            'lineas' => collect(app(FamiliasProductoService::class)->arbol())->mapWithKeys(fn (array $f): array => [$f['linea_id'] => $f['linea'].($f['linea_activa'] ? '' : ' (desactivada)')])->all()];
     }
 
     /** Al presionar una tarjeta: la ventana de su familia, con los chips y el buscador limpios. */
@@ -127,7 +141,9 @@ final class ListarCatalogo extends Page
                     return null;
                 }
                 $n = count($f['subfamilias']);
-                $partes = [e($n === 1 ? '1 subfamilia' : "{$n} subfamilias"), e($f['activos'].($f['activos'] === 1 ? ' ítem activo' : ' ítems activos'))];
+                // MV-200: arriba, su línea con su ícono.
+                $partes = ['<span class="tq-cat-linea">'.app(LineasSolucionService::class)->icono($f['linea_id'] ?: null, 16)->toHtml().' '.e($f['linea']).($f['linea_activa'] ? '' : ' (desactivada)').'</span>',
+                    e($n === 1 ? '1 subfamilia' : "{$n} subfamilias"), e($f['activos'].($f['activos'] === 1 ? ' ítem activo' : ' ítems activos'))];
                 foreach ($f['textos'] as $a) {
                     $partes[] = '<span class="tq-cat-'.$a['tono'].'">'.e($a['texto']).'</span>';
                 }
@@ -141,7 +157,7 @@ final class ListarCatalogo extends Page
             ->modalSubmitAction(false)->modalCancelAction(false)
             ->extraModalWindowAttributes(['class' => 'tq-cat-ventana'])
             // Los botones del pie montan estas encima, sin cerrar la ventana.
-            ->registerModalActions([$this->nuevoAction(), $this->subfamiliasAction(), $this->crmCatalogoCrearFamiliaAction(), $this->crmCatalogoRenombrarFamiliaAction(),
+            ->registerModalActions([$this->nuevoAction(), $this->subfamiliasAction(), $this->crmCatalogoCrearFamiliaAction(), $this->crmCatalogoRenombrarFamiliaAction(), $this->crmCatalogoCambiarLineaFamiliaAction(),
                 $this->crmCatalogoDesactivarFamiliaAction(), $this->crmCatalogoReactivarFamiliaAction(), $this->crmCatalogoBorrarFamiliaAction()])
             ->extraModalFooterActions(function (array $arguments): array {
                 $id = (int) ($arguments['familia'] ?? 0);
@@ -162,6 +178,7 @@ final class ListarCatalogo extends Page
                     Action::make('subfamiliaAqui')->label('+ Subfamilia')->color('gray')->disabled(! $f->es_activa)->alpineClickHandler($abrir('crmCatalogoCrearFamilia', ['padre' => $f->id])),
                     ActionGroup::make([
                         Action::make('subfamiliasAqui')->label('Ordenar, desactivar o borrar subfamilias')->icon('heroicon-m-bars-3')->alpineClickHandler($abrir('subfamilias', ['familia' => $f->id])),
+                        Action::make('lineaAqui')->label('Cambiar de línea')->icon('heroicon-m-arrows-right-left')->alpineClickHandler($abrir('crmCatalogoCambiarLineaFamilia', ['id' => $f->id])),
                         Action::make('subirAqui')->label('Subir la familia en la portada')->icon('heroicon-m-arrow-up')->alpineClickHandler('$wire.moverFamilia('.$f->id.', -1)'),
                         Action::make('bajarAqui')->label('Bajar la familia en la portada')->icon('heroicon-m-arrow-down')->alpineClickHandler('$wire.moverFamilia('.$f->id.', 1)'),
                         $f->es_activa
@@ -243,16 +260,41 @@ final class ListarCatalogo extends Page
         return fn () => Notification::make()->success()->title($titulo)->send();
     }
 
-    /** «+ Nueva familia» (`{padre: null}`) o «+ Subfamilia» (`{padre: id}`); sin argumento, pregunta la familia. */
+    /**
+     * «+ Nueva familia» (`{padre: null}`) o «+ Subfamilia» (`{padre: id}`); sin argumento, pregunta la familia.
+     * MV-200: la familia nueva pide primero su línea (solo activas); las líneas se crean en Listas, no aquí.
+     */
     public function crmCatalogoCrearFamiliaAction(): Action
     {
         return AccionFilament::desde('crm.catalogo.crear-familia',
             fn (array $arguments): array => array_key_exists('padre', $arguments) ? ['padre_id' => $arguments['padre'] === null ? null : (int) $arguments['padre']] : [],
-            fn (FamiliaProducto $f) => Notification::make()->success()->title("Creada «{$f->ruta()}».")->send(),
-            controles: ['padre_id' => fn () => Select::make('padre_id')->options(fn (): array => app(FamiliasProductoService::class)->familiasActivas())])
+            fn (FamiliaProducto $f) => Notification::make()->success()->title("Creada «{$f->rutaConLinea()}».")->send(),
+            ocultos: fn (array $arguments): array => ($arguments['padre'] ?? null) !== null ? ['linea_solucion_id'] : [],
+            controles: ['padre_id' => fn () => Select::make('padre_id')->options(fn (): array => app(FamiliasProductoService::class)->familiasActivas()),
+                'linea_solucion_id' => fn () => self::selectorLinea()->default($this->linea)])
             ->label(fn (array $arguments): string => ($arguments['padre'] ?? null) === null ? '+ Nueva familia' : '+ Subfamilia')
             ->modalHeading(fn (array $arguments): string => ($arguments['padre'] ?? null) === null ? 'Nueva familia' : 'Nueva subfamilia de «'.self::nombreDe(['id' => $arguments['padre']]).'»')
             ->modalWidth('md')->modalSubmitActionLabel('Crear');
+    }
+
+    /** MV-200: el selector de línea (solo activas), con el enlace a Listas para quien puede crear líneas. */
+    private static function selectorLinea(): Select
+    {
+        $puede = Filament::auth()->user()?->can('catalogos.editar') ?? false;
+
+        return Select::make('linea_solucion_id')->label('Línea de solución')->required()->searchable()
+            ->options(fn (): array => app(LineasSolucionService::class)->opciones())
+            ->helperText($puede ? new HtmlString('¿No está la línea? <a href="'.e(LineasDeSolucion::getUrl()).'" target="_blank" class="tq-cat-enlace">Créala en Listas ›</a>') : null);
+    }
+
+    /** MV-200: lleva la familia a otra línea; sus subfamilias y sus ítems van con ella. */
+    public function crmCatalogoCambiarLineaFamiliaAction(): Action
+    {
+        return AccionFilament::desde('crm.catalogo.cambiar-linea-familia', fn (array $arguments): array => ['familia_id' => (int) ($arguments['id'] ?? 0)], self::hecho('Cambiada de línea.'),
+            controles: ['linea_solucion_id' => fn () => self::selectorLinea()])
+            ->modalHeading(fn (array $arguments): string => 'Cambiar de línea «'.self::nombreDe($arguments).'»')
+            ->modalDescription('Sus subfamilias y todos sus ítems pasan a la línea nueva. Lo ya cotizado no cambia: cada renglón guardó su línea.')
+            ->modalWidth('md')->modalSubmitActionLabel('Cambiar');
     }
 
     public function crmCatalogoRenombrarFamiliaAction(): Action

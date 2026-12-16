@@ -10,7 +10,7 @@ use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\Accion;
 use App\Modules\Nucleo\RegistroAcciones\Campo;
 
-/** Observaciones 19.7: crea una familia o, con su familia, una subfamilia del catálogo. */
+/** Observaciones 19.7: crea una familia o, con su familia, una subfamilia del catálogo. MV-200: la familia, dentro de una línea. */
 final class CrearFamilia extends Accion
 {
     public function clave(): string
@@ -26,6 +26,7 @@ final class CrearFamilia extends Accion
     public function campos(): array
     {
         return [
+            Campo::entero('linea_solucion_id', 'Línea de solución')->opcional(),
             Campo::entero('padre_id', 'Familia')->opcional(),
             Campo::texto('nombre', 'Nombre', maximo: 120),
         ];
@@ -38,6 +39,6 @@ final class CrearFamilia extends Accion
 
     public function ejecutar(array $datos, User $usuario): mixed
     {
-        return app(FamiliasProductoService::class)->crear($datos['nombre'], $datos['padre_id'] ?? null);
+        return app(FamiliasProductoService::class)->crear($datos['nombre'], $datos['padre_id'] ?? null, $datos['linea_solucion_id'] ?? null);
     }
 }

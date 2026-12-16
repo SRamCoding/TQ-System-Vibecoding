@@ -33,6 +33,9 @@ final class CatalogoEnMemoria implements CatalogoService
         bool $requiereSerie = false,
         bool $esServicio = false,
         bool $esActivo = true,
+        int $lineaSolucionId = 1,
+        string $lineaSolucion = 'Otra',
+        string $familia = 'General',
     ): ResumenProducto {
         // Como la real: en mayúsculas (D6) y único (en la base); la prueba que lo repite falla igual con las dos.
         $codigo = Producto::normalizarCodigo($codigo);
@@ -45,10 +48,10 @@ final class CatalogoEnMemoria implements CatalogoService
 
         $id = count($this->productos) + 1;
 
-        return $this->productos[$id] = new ResumenProducto($id, $codigo, $descripcionCorta ?? $descripcion, $descripcion, $unidadMedidaId, $unidad, $requiereSerie, $esServicio, $esActivo);
+        return $this->productos[$id] = new ResumenProducto($id, $codigo, $descripcionCorta ?? $descripcion, $descripcion, $unidadMedidaId, $unidad, $requiereSerie, $esServicio, $esActivo, $lineaSolucionId, $lineaSolucion, $familia);
     }
 
-    public function buscar(string $texto = ''): array
+    public function buscar(string $texto = '', ?int $lineaPreferida = null): array
     {
         $texto = self::normalizar($texto);
         $encontrados = array_values(array_filter(
@@ -58,7 +61,9 @@ final class CatalogoEnMemoria implements CatalogoService
         ));
         // D3: el código exacto primero; después, por código byte a byte (como `COLLATE "C"` en la real).
         $exacto = fn (ResumenProducto $p): bool => $texto !== '' && self::normalizar($p->codigo) === $texto;
-        usort($encontrados, fn (ResumenProducto $a, ResumenProducto $b): int => ($exacto($b) <=> $exacto($a)) ?: strcmp($a->codigo, $b->codigo));
+        // MV-200: la línea preferida después del código exacto, sin excluir a las demás.
+        $preferida = fn (ResumenProducto $p): bool => $lineaPreferida !== null && $p->lineaSolucionId === $lineaPreferida;
+        usort($encontrados, fn (ResumenProducto $a, ResumenProducto $b): int => ($exacto($b) <=> $exacto($a)) ?: ($preferida($b) <=> $preferida($a)) ?: strcmp($a->codigo, $b->codigo));
 
         return array_slice($encontrados, 0, self::LIMITE);
     }

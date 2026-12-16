@@ -33,6 +33,8 @@ final class EditarLineaCotizacion extends Accion
             Campo::decimal('precio_unitario', 'Precio unitario sin IGV', escala: 4),
             Campo::decimal('costo_unitario', 'Costo unitario', escala: 4),
             Campo::decimal('descuento_porcentaje', 'Descuento (%)')->opcional(),
+            // MV-200 (D5): se cambia en un renglón libre o del presupuesto; el del catálogo lleva la del producto.
+            Campo::entero('linea_solucion_id', 'Línea de solución')->opcional(),
         ];
     }
 
@@ -43,6 +45,6 @@ final class EditarLineaCotizacion extends Accion
 
     public function ejecutar(array $datos, User $usuario): Cotizacion
     {
-        return app(CotizacionesService::class)->editarLinea($datos['linea_id'], $datos['version'], new DatosLinea($datos['cantidad'], $datos['precio_unitario'], $datos['costo_unitario'], $datos['descuento_porcentaje'] ?? '0'), $usuario);
+        return app(CotizacionesService::class)->editarLinea($datos['linea_id'], $datos['version'], new DatosLinea($datos['cantidad'], $datos['precio_unitario'], $datos['costo_unitario'], $datos['descuento_porcentaje'] ?? '0', lineaSolucionId: $datos['linea_solucion_id'] ?? null), $usuario);
     }
 }

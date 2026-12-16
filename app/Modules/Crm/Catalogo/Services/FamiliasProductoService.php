@@ -6,6 +6,7 @@ namespace App\Modules\Crm\Catalogo\Services;
 
 use App\Modules\Crm\Catalogo\Models\FamiliaProducto;
 use App\Modules\Crm\Catalogo\Models\Producto;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -13,6 +14,10 @@ use Illuminate\Support\Str;
  * Observaciones 19, punto 7: las familias del catálogo, en árbol de dos niveles (familia › subfamilia). Se crean,
  * renombran, ordenan y desactivan desde el panel «Familias» del Catálogo de productos. Una familia con ítems nunca se
  * borra: se desactiva, deja de ofrecerse en el formulario de un ítem y sus ítems la siguen mostrando.
+ *
+ * Observación 23.1 (MV-200): un solo árbol Línea › Familia › Subfamilia. Las líneas se crean solo en Listas › Líneas de
+ * solución (Núcleo); aquí se crean familias dentro de una línea que ya existe y activa. Cambiar una familia de línea
+ * mueve en la misma operación sus subfamilias y la línea de todos sus ítems. Rama fija «Otra › General».
  */
 final readonly class FamiliasProductoService
 {
@@ -20,10 +25,13 @@ final readonly class FamiliasProductoService
      * El árbol completo, en su orden, con cuántos ítems activos tiene cada una (la familia suma los de sus subfamilias)
      * y cuántos ítems tiene en total, descontinuados incluidos (para saber si se puede borrar).
      *
-     * @return list<array{id: int, codigo: string, nombre: string, es_activa: bool, activos: int, items: int, hijas: list<array{id: int, codigo: string, nombre: string, es_activa: bool, activos: int, items: int}>}>
+     * MV-200: cada familia con su línea (`linea_id`, `linea`, `linea_activa`), por línea (activas primero, «Otra» al final).
+     *
+     * @return list<array{id: int, codigo: string, nombre: string, es_activa: bool, activos: int, items: int, linea_id: int, linea: string, linea_activa: bool, hijas: list<array{id: int, codigo: string, nombre: string, es_activa: bool, activos: int, items: int}>}>
      */
     public function arbol(): array
     {
+        $lineas = DB::table('lineas_solucion')->get(['id', 'codigo', 'nombre', 'es_activa'])->keyBy('id');
         $cuentas = Producto::query()->whereNotNull('familia_producto_id')->groupBy('familia_producto_id')
             ->selectRaw('familia_producto_id AS f, COUNT(*) FILTER (WHERE es_activo) AS activos, COUNT(*) AS items')
             ->get()->keyBy('f');
@@ -37,15 +45,22 @@ final readonly class FamiliasProductoService
             $raiz = $fila($padre);
             $raiz['activos'] += array_sum(array_column($hijas, 'activos'));
             $raiz['items'] += array_sum(array_column($hijas, 'items'));
-            $arbol[] = [...$raiz, 'hijas' => $hijas];
+            $l = $lineas[$padre->linea_solucion_id];
+            $arbol[] = [...$raiz, 'linea_id' => (int) $l->id, 'linea' => (string) $l->nombre, 'linea_activa' => (bool) $l->es_activa, 'linea_otra' => $l->codigo === LineasSolucionService::CODIGO_OTRA, 'hijas' => $hijas];
         }
+
+        // MV-200: agrupadas por línea; dentro de la línea, en su orden.
+        $pos = array_flip(array_column($arbol, 'id'));
+        usort($arbol, fn (array $a, array $b): int => [! $a['linea_activa'], $a['linea_otra'], Str::ascii($a['linea']), $pos[$a['id']]]
+            <=> [! $b['linea_activa'], $b['linea_otra'], Str::ascii($b['linea']), $pos[$b['id']]]);
 
         return $arbol;
     }
 
     /**
-     * Las del selector «Familia» de un ítem: subfamilias activas de familias activas, más la que el ítem ya tiene.
-     * MV-193: con `$soloDe`, solo las de esa familia (el alta desde la ventana de una familia).
+     * Las del selector «Familia» de un ítem, como «Línea › Familia › Subfamilia» (MV-200): las subfamilias y las
+     * familias sin subfamilias, activas y de una línea activa, más la que el ítem ya tiene (con «(desactivada)» si su
+     * línea o su rama lo está). MV-193: con `$soloDe`, solo las de esa familia (el alta desde la ventana de una familia).
      *
      * @return array<int, string>
      */
@@ -58,9 +73,13 @@ final readonly class FamiliasProductoService
                 continue;
             }
 
-            foreach ($padre['hijas'] as $hija) {
-                if (($padre['es_activa'] && $hija['es_activa']) || $hija['id'] === $actual) {
-                    $opciones[$hija['id']] = "{$padre['nombre']} › {$hija['nombre']}".($padre['es_activa'] && $hija['es_activa'] ? '' : ' (desactivada)');
+            $hojas = $padre['hijas'] === [] ? [[...$padre, 'nombre' => null]] : $padre['hijas'];
+
+            foreach ($hojas as $hija) {
+                $viva = $padre['linea_activa'] && $padre['es_activa'] && $hija['es_activa'];
+
+                if ($viva || $hija['id'] === $actual) {
+                    $opciones[$hija['id']] = "{$padre['linea']} › {$padre['nombre']}".($hija['nombre'] === null ? '' : " › {$hija['nombre']}").($viva ? '' : ' (desactivada)');
                 }
             }
         }
@@ -68,15 +87,53 @@ final readonly class FamiliasProductoService
         return $opciones;
     }
 
-    /** Las familias donde se puede colgar una subfamilia nueva: las activas. @return array<int, string> */
+    /** Las familias donde se puede colgar una subfamilia nueva: las activas de una línea activa. @return array<int, string> */
     public function familiasActivas(): array
     {
-        return FamiliaProducto::query()->whereNull('parent_id')->where('es_activa', true)->orderBy('orden')->orderBy('codigo')->pluck('nombre', 'id')->all();
+        $opciones = [];
+
+        foreach ($this->arbol() as $f) {
+            if ($f['es_activa'] && $f['linea_activa']) {
+                $opciones[$f['id']] = "{$f['linea']} › {$f['nombre']}";
+            }
+        }
+
+        return $opciones;
     }
 
-    public function crear(string $nombre, ?int $padreId = null): FamiliaProducto
+    /** MV-200: la línea de una familia o subfamilia (la que toman sus ítems). */
+    public function lineaDe(int $familiaId): int
+    {
+        return (int) ($this->familia($familiaId)->linea_solucion_id);
+    }
+
+    /** MV-200: la rama fija «Otra › General» (se crea si falta): para lo que no encaja en ninguna línea. */
+    public function general(): int
+    {
+        $otra = (int) DB::table('lineas_solucion')->where('codigo', LineasSolucionService::CODIGO_OTRA)->value('id');
+        $id = FamiliaProducto::query()->whereNull('parent_id')->where('linea_solucion_id', $otra)->where('nombre', 'General')->value('id');
+
+        return $id !== null ? (int) $id : (int) FamiliaProducto::query()->create(['nombre' => 'General', 'codigo' => FamiliaProducto::query()->where('codigo', 'OTR-GEN')->exists() ? $this->codigoNuevo('General', null) : 'OTR-GEN', 'es_activa' => true, 'linea_solucion_id' => $otra])->id;
+    }
+
+    /**
+     * MV-200: una familia de primer nivel pide su línea (activa); una subfamilia, su familia (y toma la línea de ella).
+     */
+    public function crear(string $nombre, ?int $padreId = null, ?int $lineaId = null): FamiliaProducto
     {
         $nombre = $this->limpio($nombre);
+
+        if ($padreId === null) {
+            $linea = $lineaId === null ? null : DB::table('lineas_solucion')->where('id', $lineaId)->first(['id', 'nombre', 'es_activa']);
+
+            if ($linea === null) {
+                throw new FamiliaRechazada('Una familia cuelga de una línea de solución: elígela.');
+            }
+
+            if (! $linea->es_activa) {
+                throw new FamiliaRechazada("La línea «{$linea->nombre}» está desactivada: reactívala en Listas › Líneas de solución.");
+            }
+        }
 
         if ($padreId !== null) {
             $padre = FamiliaProducto::query()->find($padreId);
@@ -90,17 +147,49 @@ final readonly class FamiliasProductoService
             }
         }
 
-        $this->sinRepetir($nombre, $padreId);
+        $this->sinRepetir($nombre, $padreId, null, $lineaId);
 
-        return FamiliaProducto::query()->create(['nombre' => $nombre, 'parent_id' => $padreId, 'es_activa' => true,
+        return FamiliaProducto::query()->create(['nombre' => $nombre, 'parent_id' => $padreId, 'es_activa' => true, 'linea_solucion_id' => $padreId === null ? $lineaId : null,
             'codigo' => $this->codigoNuevo($nombre, $padreId === null ? null : (string) ($padre->codigo ?? ''))]);
+    }
+
+    /**
+     * MV-200: lleva una familia de primer nivel a otra línea (activa). En la misma operación sus subfamilias y todos sus
+     * ítems (los de la familia y los de sus subfamilias) toman la línea nueva. Lo ya cotizado no se mueve (es foto).
+     */
+    public function cambiarLinea(int $id, int $lineaId): void
+    {
+        $familia = $this->familia($id);
+
+        if ($familia->parent_id !== null) {
+            throw new FamiliaRechazada('Una subfamilia va con su familia: cambia de línea la familia.');
+        }
+
+        $linea = DB::table('lineas_solucion')->where('id', $lineaId)->first(['id', 'nombre', 'es_activa']);
+
+        if ($linea === null || ! $linea->es_activa) {
+            throw new FamiliaRechazada('Elige una línea activa.');
+        }
+
+        if ((int) $familia->linea_solucion_id === $lineaId) {
+            throw new FamiliaRechazada("«{$familia->nombre}» ya está en «{$linea->nombre}».");
+        }
+
+        $this->sinRepetir($familia->nombre, null, $familia->id, $lineaId);
+
+        DB::transaction(function () use ($familia, $lineaId): void {
+            $ids = [$familia->id, ...FamiliaProducto::query()->where('parent_id', $familia->id)->pluck('id')->map(fn ($v): int => (int) $v)->all()];
+            FamiliaProducto::query()->whereKey($familia->id)->update(['linea_solucion_id' => $lineaId, 'orden' => (int) FamiliaProducto::query()->whereNull('parent_id')->where('linea_solucion_id', $lineaId)->max('orden') + 1]);
+            FamiliaProducto::query()->where('parent_id', $familia->id)->update(['linea_solucion_id' => $lineaId]);
+            Producto::query()->whereIn('familia_producto_id', $ids)->update(['linea_solucion_id' => $lineaId]);
+        });
     }
 
     public function renombrar(int $id, string $nombre): void
     {
         $familia = $this->familia($id);
         $nombre = $this->limpio($nombre);
-        $this->sinRepetir($nombre, $familia->parent_id, $familia->id);
+        $this->sinRepetir($nombre, $familia->parent_id, $familia->id, (int) $familia->linea_solucion_id);
         $familia->update(['nombre' => $nombre]);
     }
 
@@ -110,7 +199,8 @@ final readonly class FamiliasProductoService
         $familia = $this->familia($id);
 
         DB::transaction(function () use ($familia, $sentido): void {
-            $hermanas = FamiliaProducto::query()->where('parent_id', $familia->parent_id)->orderBy('orden')->orderBy('codigo')->lockForUpdate()->pluck('id')->all();
+            // MV-200: las familias se ordenan dentro de su línea.
+            $hermanas = FamiliaProducto::query()->where('parent_id', $familia->parent_id)->when($familia->parent_id === null, fn ($q) => $q->where('linea_solucion_id', $familia->linea_solucion_id))->orderBy('orden')->orderBy('codigo')->lockForUpdate()->pluck('id')->all();
             $i = array_search($familia->id, $hermanas, true);
             $j = $i + ($sentido < 0 ? -1 : 1);
 
@@ -185,13 +275,14 @@ final readonly class FamiliasProductoService
         return $nombre;
     }
 
-    private function sinRepetir(string $nombre, ?int $padreId, ?int $salvo = null): void
+    private function sinRepetir(string $nombre, ?int $padreId, ?int $salvo = null, ?int $lineaId = null): void
     {
-        $repetida = FamiliaProducto::query()->where('parent_id', $padreId)->when($salvo !== null, fn ($q) => $q->whereKeyNot($salvo))
+        // MV-200: entre las familias de la misma línea, o entre las subfamilias de la misma familia.
+        $repetida = FamiliaProducto::query()->where('parent_id', $padreId)->when($padreId === null, fn ($q) => $q->where('linea_solucion_id', $lineaId))->when($salvo !== null, fn ($q) => $q->whereKeyNot($salvo))
             ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($nombre)])->exists();
 
         if ($repetida) {
-            throw new FamiliaRechazada("Ya hay una «{$nombre}» ".($padreId === null ? 'entre las familias.' : 'en esa familia.'));
+            throw new FamiliaRechazada("Ya hay una «{$nombre}» ".($padreId === null ? 'entre las familias de esa línea.' : 'en esa familia.'));
         }
     }
 

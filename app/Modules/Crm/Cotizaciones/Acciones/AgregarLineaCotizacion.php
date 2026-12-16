@@ -37,6 +37,8 @@ final class AgregarLineaCotizacion extends Accion
             Campo::decimal('precio_unitario', 'Precio unitario sin IGV', escala: 4),
             Campo::decimal('costo_unitario', 'Costo unitario', escala: 4),
             Campo::decimal('descuento_porcentaje', 'Descuento (%)')->opcional(),
+            // MV-200 (D5): la de un renglón libre; vacía, la de la oportunidad. La del catálogo es la del producto.
+            Campo::entero('linea_solucion_id', 'Línea de solución')->opcional(),
         ];
     }
 
@@ -47,6 +49,6 @@ final class AgregarLineaCotizacion extends Accion
 
     public function ejecutar(array $datos, User $usuario): LineaDeCotizacion
     {
-        return app(CotizacionesService::class)->agregarLinea($datos['cotizacion_id'], $datos['version'], new DatosLinea($datos['cantidad'], $datos['precio_unitario'], $datos['costo_unitario'], $datos['descuento_porcentaje'] ?? '0', $datos['producto_id'] ?? null, $datos['descripcion'] ?? null, $datos['unidad_medida_id'] ?? null), $usuario);
+        return app(CotizacionesService::class)->agregarLinea($datos['cotizacion_id'], $datos['version'], new DatosLinea($datos['cantidad'], $datos['precio_unitario'], $datos['costo_unitario'], $datos['descuento_porcentaje'] ?? '0', $datos['producto_id'] ?? null, $datos['descripcion'] ?? null, $datos['unidad_medida_id'] ?? null, $datos['linea_solucion_id'] ?? null), $usuario);
     }
 }

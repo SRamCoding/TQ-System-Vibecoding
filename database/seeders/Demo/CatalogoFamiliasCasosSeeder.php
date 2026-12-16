@@ -50,7 +50,8 @@ final class CatalogoFamiliasCasosSeeder extends Seeder
         }
 
         $s = app(FamiliasProductoService::class);
-        $energia = $s->crear('Energía');
+        // MV-200: toda familia cuelga de una línea; nace en «Otra» y CatalogoLineasCasosSeeder la lleva a la suya.
+        $energia = $s->crear('Energía', null, self::otra());
         $s->crear('UPS y estabilizadores', $energia->id);
         $s->desactivar($s->crear('Telefonía analógica', (int) $redes)->id);
     }
@@ -77,7 +78,7 @@ final class CatalogoFamiliasCasosSeeder extends Seeder
         $familia = function (string $nombre, ?int $padre = null) use ($s): int {
             $id = DB::table('familias_producto')->where('parent_id', $padre)->where('nombre', $nombre)->value('id');
 
-            return $id === null ? $s->crear($nombre, $padre)->id : (int) $id;
+            return $id === null ? $s->crear($nombre, $padre, $padre === null ? self::otra() : null)->id : (int) $id;
         };
         $tableros = $familia('Tableros eléctricos', (int) $energia);
         $acceso = $familia('Control de acceso');
@@ -137,6 +138,12 @@ final class CatalogoFamiliasCasosSeeder extends Seeder
                 $this->fechar((int) $v->id, 10 + ((int) $v->id * 7) % 75);
             }
         }
+    }
+
+    /** MV-200: la línea «Otra», donde nacen las familias de este sembrador antes de repartirse. */
+    private static function otra(): int
+    {
+        return (int) DB::table('lineas_solucion')->where('codigo', 'OTRA')->value('id');
     }
 
     /** Los ítems de obra que llegaron sin precio (cemento, perno, plancha) llevan uno reciente: así su familia no se llena de avisos. */

@@ -49,6 +49,7 @@
                 $usos = array_filter([$l->oportunidades > 0 ? $plural($l->oportunidades, 'oportunidad', 'oportunidades') : null, $l->proyectos > 0 ? $plural($l->proyectos, 'proyecto', 'proyectos') : null]);
                 $nota = $l->activa ? ($usos === [] ? 'Sin uso todavía' : implode(' · ', $usos)) : 'Desactivada';
                 if (! $l->tiene_icono && ! $l->es_otra) { $nota .= ' · sin ícono'; }
+                if ($l->margen !== null) { $nota .= ' · margen '.$l->margen; } // MV-200
             @endphp
             <button type="button" class="tq-ls-tarjeta" wire:key="linea-{{ $l->id }}"
                 @if (! $l->activa) data-inactiva @endif

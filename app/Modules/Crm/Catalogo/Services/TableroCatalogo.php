@@ -23,7 +23,7 @@ final readonly class TableroCatalogo
     /**
      * Todos los ítems, con su familia, su precio vigente y sus avisos.
      *
-     * @return list<array{id: int, codigo: string, descripcion: string, marca: string, es_activo: bool, es_servicio: bool, familia_id: ?int, raiz_id: ?int, sub: string, ruta: string, precio: ?string, desde: ?string, dias: ?int, margen: ?string, sin_precio: bool, viejo: bool, sin_cubso: bool}>
+     * @return list<array{id: int, codigo: string, descripcion: string, marca: string, es_activo: bool, es_servicio: bool, familia_id: ?int, raiz_id: ?int, sub: string, linea_id: int, linea: string, ruta: string, precio: ?string, desde: ?string, dias: ?int, margen: ?string, sin_precio: bool, viejo: bool, sin_cubso: bool}>
      */
     public function items(): array
     {
@@ -32,10 +32,11 @@ final readonly class TableroCatalogo
         return DB::table('productos as p')
             ->leftJoin('familias_producto as f', 'f.id', '=', 'p.familia_producto_id')
             ->leftJoin('familias_producto as fp', 'fp.id', '=', 'f.parent_id')
+            ->join('lineas_solucion as l', 'l.id', '=', 'p.linea_solucion_id')
             ->leftJoin('producto_precios as pp', fn ($j) => $j->on('pp.producto_id', '=', 'p.id')->where('pp.es_vigente', true))
             ->orderBy('p.codigo')
             ->get(['p.id', 'p.codigo', 'p.descripcion', 'p.marca', 'p.modelo', 'p.es_activo', 'p.es_servicio', 'p.cubso_id', 'p.familia_producto_id',
-                'f.nombre as fam', 'f.parent_id', 'fp.nombre as padre', 'pp.precio', 'pp.vigente_desde', 'pp.margen_objetivo'])
+                'f.nombre as fam', 'f.parent_id', 'fp.nombre as padre', 'p.linea_solucion_id', 'l.nombre as linea', 'pp.precio', 'pp.vigente_desde', 'pp.margen_objetivo'])
             ->map(function (object $p) use ($hoy): array {
                 $dias = $p->vigente_desde === null ? null : (int) CarbonImmutable::parse($p->vigente_desde)->diffInDays($hoy, false);
 
@@ -46,7 +47,9 @@ final readonly class TableroCatalogo
                     'familia_id' => $p->familia_producto_id === null ? null : (int) $p->familia_producto_id,
                     'raiz_id' => $p->familia_producto_id === null ? null : (int) ($p->parent_id ?? $p->familia_producto_id),
                     'sub' => (string) ($p->fam ?? 'Sin familia'),
-                    'ruta' => $p->fam === null ? 'Sin familia' : ($p->padre === null ? $p->fam : "{$p->padre} › {$p->fam}"),
+                    // MV-200: la ruta completa del árbol, con la línea delante.
+                    'linea_id' => (int) $p->linea_solucion_id, 'linea' => (string) $p->linea,
+                    'ruta' => $p->linea.' › '.($p->fam === null ? 'Sin familia' : ($p->padre === null ? $p->fam : "{$p->padre} › {$p->fam}")),
                     'precio' => $p->precio === null ? null : bcadd((string) $p->precio, '0', 2),
                     'desde' => $p->vigente_desde, 'dias' => $dias,
                     'margen' => $p->margen_objetivo === null ? null : rtrim(rtrim((string) $p->margen_objetivo, '0'), '.'),
@@ -55,6 +58,12 @@ final readonly class TableroCatalogo
                     'sin_cubso' => ! $p->es_servicio && $p->cubso_id === null,
                 ];
             })->all();
+    }
+
+    /** MV-200: solo los ítems de una línea (o todos, sin línea). @param  list<array<string, mixed>>  $items  @return list<array<string, mixed>> */
+    public static function deLinea(array $items, ?int $linea): array
+    {
+        return $linea === null ? $items : array_values(array_filter($items, fn (array $i): bool => $i['linea_id'] === $linea));
     }
 
     /** @param  list<array<string, mixed>>  $items  @return list<array<string, mixed>> */
@@ -116,25 +125,36 @@ final readonly class TableroCatalogo
      * Una tarjeta por familia de primer nivel, en el orden de las familias (MV-172). Si hay ítems activos sin familia, al
      * final una tarjeta «Sin familia» (id 0) para que no se pierdan.
      *
+     * MV-200: cada tarjeta con su línea (`linea_id`, `linea`, `linea_activa`), agrupadas por línea: las activas por
+     * nombre, «Otra» al final y las desactivadas después; dentro de la línea, en el orden de sus familias. Con
+     * `$linea`, solo las de esa línea.
+     *
      * @param  list<array<string, mixed>>  $items
      * @return list<array{id: int, nombre: string, es_activa: bool, subfamilias: list<array{id: int, nombre: string, es_activa: bool, activos: int}>, activos: int, avisos: array{sin_precio: int, viejos: int, sin_cubso: int}, textos: list<array{texto: string, tono: string}>, con_avisos: bool}>
      */
-    public function familias(array $items): array
+    public function familias(array $items, ?int $linea = null): array
     {
         $activos = self::activos($items);
-        $todas = DB::table('familias_producto')->orderBy('orden')->orderBy('codigo')->get(['id', 'parent_id', 'nombre', 'es_activa']);
+        $todas = DB::table('familias_producto as f')->join('lineas_solucion as l', 'l.id', '=', 'f.linea_solucion_id')
+            ->orderBy('l.es_activa', 'desc')->orderByRaw("(l.codigo = 'OTRA') ASC")->orderBy('l.nombre')->orderBy('f.orden')->orderBy('f.codigo')
+            ->get(['f.id', 'f.parent_id', 'f.nombre', 'f.es_activa', 'f.linea_solucion_id', 'l.nombre as linea', 'l.es_activa as linea_activa']);
         $tarjetas = [];
 
         foreach ($todas->whereNull('parent_id') as $f) {
+            if ($linea !== null && (int) $f->linea_solucion_id !== $linea) {
+                continue;
+            }
+
             $suyos = array_values(array_filter($activos, fn (array $i): bool => $i['raiz_id'] === (int) $f->id));
             $subs = $todas->where('parent_id', $f->id)->map(fn (object $s): array => ['id' => (int) $s->id, 'nombre' => (string) $s->nombre, 'es_activa' => (bool) $s->es_activa,
                 'activos' => count(array_filter($suyos, fn (array $i): bool => $i['familia_id'] === (int) $s->id))])->values()->all();
-            $tarjetas[] = $this->tarjeta((int) $f->id, (string) $f->nombre, (bool) $f->es_activa, $subs, $suyos);
+            $tarjetas[] = [...$this->tarjeta((int) $f->id, (string) $f->nombre, (bool) $f->es_activa, $subs, $suyos),
+                'linea_id' => (int) $f->linea_solucion_id, 'linea' => (string) $f->linea, 'linea_activa' => (bool) $f->linea_activa];
         }
 
         $sinFamilia = array_values(array_filter($activos, fn (array $i): bool => $i['familia_id'] === null));
         if ($sinFamilia !== []) {
-            $tarjetas[] = $this->tarjeta(0, 'Sin familia', true, [], $sinFamilia);
+            $tarjetas[] = [...$this->tarjeta(0, 'Sin familia', true, [], $sinFamilia), 'linea_id' => 0, 'linea' => 'Sin línea', 'linea_activa' => true];
         }
 
         return $tarjetas;
@@ -162,13 +182,13 @@ final readonly class TableroCatalogo
      * @param  list<array<string, mixed>>  $items
      * @return array{renglones: list<array<string, mixed>>, familias: list<array<string, mixed>>}
      */
-    public function buscar(string $texto, array $items): array
+    public function buscar(string $texto, array $items, ?int $linea = null): array
     {
         $t = mb_strtolower(trim($texto));
 
         return [
             'renglones' => self::porUrgencia(array_filter(self::activos($items), fn (array $i): bool => self::coincide($i, $t))),
-            'familias' => array_values(array_filter($this->familias($items), fn (array $f): bool => str_contains(mb_strtolower($f['nombre'].' '.implode(' ', array_column($f['subfamilias'], 'nombre'))), $t))),
+            'familias' => array_values(array_filter($this->familias($items, $linea), fn (array $f): bool => str_contains(mb_strtolower($f['linea'].' '.$f['nombre'].' '.implode(' ', array_column($f['subfamilias'], 'nombre'))), $t))),
         ];
     }
 

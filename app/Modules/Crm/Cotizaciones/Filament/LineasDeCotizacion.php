@@ -10,11 +10,13 @@ use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
 use App\Modules\Crm\Cotizaciones\Estados\DefinicionCotizacion;
 use App\Modules\Crm\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Cotizaciones\Models\LineaDeCotizacion;
+use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestosService;
 use App\Modules\Erp\Presupuestos\Services\ResumenPresupuesto;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Models\UnidadMedida;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Facades\Filament;
@@ -72,8 +74,9 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
             ->paginated(false)
             ->columns([
                 TextColumn::make('orden')->label('#')->fontFamily('mono'),
+                // MV-200 (D5): debajo, la línea de solución del renglón (su foto).
                 TextColumn::make('descripcion')->label('Ítem')->wrap()
-                    ->description(fn (LineaDeCotizacion $record): ?string => $record->producto_id === null ? 'Por catalogar' : null),
+                    ->description(fn (LineaDeCotizacion $record): string => ($record->producto_id === null ? 'Por catalogar · ' : '').self::linea($record->linea_solucion_id)),
                 TextColumn::make('unidad_medida_id')->label('Unidad')
                     ->formatStateUsing(fn (int $state): string => (string) UnidadMedida::query()->whereKey($state)->value('abreviatura')),
                 TextColumn::make('cantidad')->label('Cant.')->alignEnd()->fontFamily('mono'),
@@ -90,15 +93,16 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
             ])
             ->headerActions([
                 AccionFilament::desde('crm.cotizaciones.agregar-linea', $fijo, $this->avisarGuardado(...),
-                    ocultos: fn (): array => ['descripcion', 'unidad_medida_id'],
-                    controles: ['producto_id' => fn (): Select => self::selectorProducto()])
+                    ocultos: fn (): array => ['descripcion', 'unidad_medida_id', 'linea_solucion_id'],
+                    controles: ['producto_id' => fn (): Select => $this->selectorProducto()])
                     ->name('delCatalogo')->label('Del catálogo')->icon('heroicon-o-squares-plus')->slideOver()
                     ->fillForm($version)->hidden(fn (): bool => ! $editable()),
                 AccionFilament::desde('crm.cotizaciones.agregar-linea', $fijo, $this->avisarGuardado(...),
-                    ocultos: fn (): array => ['producto_id'])
+                    ocultos: fn (): array => ['producto_id'],
+                    controles: ['linea_solucion_id' => fn (): Select => self::selectorLinea()])
                     ->name('libre')->label('Línea libre')->icon('heroicon-o-pencil')->color('gray')->slideOver()
-                    ->modalDescription('Queda «por catalogar»: se puede cotizar algo que todavía no está en el catálogo.')
-                    ->fillForm($version)->hidden(fn (): bool => ! $editable()),
+                    ->modalDescription('Queda «por catalogar»: se puede cotizar algo que todavía no está en el catálogo. Lleva la línea de solución de la oportunidad, y se puede cambiar.')
+                    ->fillForm(fn (): array => [...$version(), 'linea_solucion_id' => $this->lineaDeOportunidad()])->hidden(fn (): bool => ! $editable()),
                 AccionFilament::desde('crm.cotizaciones.enlazar-presupuesto', $fijo, $this->avisarGuardado(...),
                     controles: ['presupuesto_id' => fn (): Select => $this->selectorPresupuesto()])
                     ->name('desdePresupuesto')->label('Desde el presupuesto')->icon('heroicon-o-calculator')->color('gray')->slideOver()
@@ -108,12 +112,15 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
             ->recordActions([
                 AccionFilament::desde('crm.cotizaciones.editar-linea',
                     fn (LineaDeCotizacion $record): array => ['linea_id' => $record->id, ...(self::ve(GrupoSensible::Costos) ? [] : ['costo_unitario' => $record->costo_unitario])],
-                    $this->avisarGuardado(...))
+                    $this->avisarGuardado(...),
+                    ocultos: fn (LineaDeCotizacion $record): array => $record->producto_id !== null ? ['linea_solucion_id'] : [],
+                    controles: ['linea_solucion_id' => fn (): Select => self::selectorLinea()])
                     ->name('editarLinea')->label('Editar')->icon('heroicon-m-pencil-square')->slideOver()
                     ->fillForm(fn (LineaDeCotizacion $record): array => [
                         'cantidad' => $record->cantidad,
                         'precio_unitario' => $record->precio_unitario,
                         'descuento_porcentaje' => $record->descuento_porcentaje,
+                        'linea_solucion_id' => $record->linea_solucion_id,
                         ...(self::ve(GrupoSensible::Costos) ? ['costo_unitario' => $record->costo_unitario] : []),
                         ...$version(),
                     ])
@@ -141,13 +148,38 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
         return Filament::auth()->user()?->can($grupo->permiso()) ?? false;
     }
 
-    /** C4: los productos activos del catálogo, por código o nombre; el elegido se muestra aunque ya no esté activo. */
-    private static function selectorProducto(): Select
+    /** MV-200: el nombre de una línea de solución (con «(desactivada)» si lo está). */
+    private static function linea(int $id): string
     {
-        $etiqueta = fn (ResumenProducto $p): string => "{$p->codigo} · {$p->nombre} ({$p->unidad})";
+        return app(LineasSolucionService::class)->opciones($id)[$id] ?? '';
+    }
+
+    /** MV-200: la línea de solución de la oportunidad de esta cotización. */
+    private function lineaDeOportunidad(): ?int
+    {
+        $oportunidad = $this->cotizacion()->oportunidad_id;
+
+        return app(OportunidadesService::class)->lineasDeSolucion([$oportunidad])[$oportunidad] ?? null;
+    }
+
+    /** MV-200: el selector de la línea de un renglón libre o del presupuesto (activas, más la que ya tiene). */
+    private static function selectorLinea(): Select
+    {
+        return Select::make('linea_solucion_id')->required()
+            ->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null))
+            ->helperText('La de la oportunidad, salvo que este renglón sea de otra línea de producto.');
+    }
+
+    /**
+     * C4: los productos activos del catálogo, por código o nombre; el elegido se muestra aunque ya no esté activo.
+     * MV-200: los de la línea de la oportunidad salen primero (sin excluir a los demás) y cada uno dice su línea.
+     */
+    private function selectorProducto(): Select
+    {
+        $etiqueta = fn (ResumenProducto $p): string => "{$p->codigo} · {$p->nombre} ({$p->unidad}) · {$p->lineaSolucion}";
 
         return Select::make('producto_id')->searchable()->required()
-            ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search))
+            ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search, $this->lineaDeOportunidad()))
                 ->mapWithKeys(fn (ResumenProducto $p): array => [$p->id => $etiqueta($p)])->all())
             ->getOptionLabelUsing(fn (mixed $value): ?string => is_numeric($value) ? $etiqueta(app(CatalogoService::class)->resumen((int) $value)) : null)
             // MVP rápido (t1-catalogo): trae el precio vigente y el costo referencial del catálogo; se pueden cambiar.
@@ -159,7 +191,7 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
                     $set('costo_unitario', $precio->costo);
                 }
             })
-            ->helperText('Trae el precio vigente del catálogo y su costo referencial.');
+            ->helperText('Primero los de la línea de la oportunidad. Trae el precio vigente del catálogo y su costo referencial; el renglón guarda la línea del producto.');
     }
 
     /** C8: los presupuestos de la oportunidad que se pueden enlazar (borrador u ofertados), la versión más nueva primero. */

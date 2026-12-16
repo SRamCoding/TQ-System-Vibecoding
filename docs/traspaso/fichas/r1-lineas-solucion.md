@@ -1,7 +1,7 @@
 # Ficha · Líneas de solución con su ícono
 
 - **Estado:** en curso
-- **Versión:** v1
+- **Versión:** v2 (2026-12-15, observaciones-23, punto 1: margen propio por línea; v1, observaciones-22)
 - **Tramo de la ruta:** ronda de cambios (observaciones-22)
 - **Aprobada:** —
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-22.md` (punto 3); lienzos `docs/vibe/pedidos/lienzos/contratos-cintas/`
@@ -115,3 +115,10 @@ vista previa), migración `2026_12_15_100001_icono_de_las_lineas_de_solucion.php
 ## Cambios desde la versión anterior
 
 - **v1** (observaciones-22, MV-195): primera versión.
+- **v2** (observaciones-23, punto 1, MV-200): la ventana de la línea suma «Margen objetivo (%)» y «Margen mínimo
+  (%)», opcionales (0 a 99.99; el mínimo no puede pasar al objetivo; vacíos muestran «global 25 %» y «global 22 %»).
+  La tarjeta dice «margen 20 % (mín. 15 %)» si tiene. La cotización mide su margen con los de la línea de su
+  oportunidad y un ítem nuevo del catálogo toma el objetivo de su línea; sin nada cargado, el global de siempre. Las
+  líneas se crean solo aquí: el Catálogo enlaza con «¿No está la línea? Créala en Listas ›». Demo: Centro de datos con
+  20 % y 15 %; las demás, global. Supuesto sin confirmar: los números reales los decide Gerencia Comercial
+  (`pendientes.md`).

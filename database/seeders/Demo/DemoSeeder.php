@@ -653,7 +653,10 @@ final class DemoSeeder extends Seeder
         $familias = [];
 
         foreach (CarteraDemo::familias() as $codigo => [$nombre, $padre]) {
-            $familias[$codigo] = FamiliaProducto::query()->create(['codigo' => $codigo, 'nombre' => $nombre, 'parent_id' => $padre === null ? null : $familias[$padre]])->id;
+            // MV-200: la familia de primer nivel cuelga de su línea (la subfamilia toma la de su familia); el árbol fino lo
+            // arma CatalogoLineasCasosSeeder.
+            $familias[$codigo] = FamiliaProducto::query()->create(['codigo' => $codigo, 'nombre' => $nombre, 'parent_id' => $padre === null ? null : $familias[$padre],
+                'linea_solucion_id' => $padre === null ? (int) DB::table('lineas_solucion')->where('codigo', ['VV' => 'VIDEOVIGILANCIA', 'RD' => 'REDES', 'CO' => 'COMPUTO', 'SV' => 'OTRA'][$codigo])->value('id') : null])->id;
         }
 
         $cubso = [];
@@ -663,12 +666,10 @@ final class DemoSeeder extends Seeder
         }
 
         $precios = app(PreciosCatalogoService::class);
-        $lineas = ['VV' => 'VIDEOVIGILANCIA', 'RD' => 'REDES', 'CO' => 'DATACENTER', 'SV' => 'SOFTWARE'];
 
         foreach (CarteraDemo::productos() as [$codigo, $descripcion, $familia, $unidad, $marca, $modelo, $c, $precio, $costo, $margen, $servicio, $serie, $anterior, $activo]) {
             $p = $precios->crear([
                 'codigo' => $codigo, 'descripcion' => $descripcion, 'unidad_medida_id' => $this->unidad($unidad), 'familia_producto_id' => $familias[$familia],
-                'linea_solucion_id' => (int) DB::table('lineas_solucion')->where('codigo', $lineas[substr($familia, 0, 2)])->value('id'),
                 'marca' => $marca, 'modelo' => $modelo, 'cubso_id' => $c === null ? null : $cubso[$c], 'es_servicio' => $servicio, 'requiere_serie' => $serie,
             ]);
 

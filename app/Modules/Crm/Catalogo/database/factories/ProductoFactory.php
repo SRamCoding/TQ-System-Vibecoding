@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Crm\Catalogo\database\factories;
 
 use App\Modules\Crm\Catalogo\Models\Producto;
+use App\Modules\Crm\Catalogo\Services\FamiliasProductoService;
 use App\Modules\Nucleo\Models\UnidadMedida;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -29,6 +30,9 @@ class ProductoFactory extends Factory
             'descripcion_corta' => null,
             'unidad_medida_id' => fn (): int => UnidadMedida::query()->where('es_activa', true)->orderBy('id')->value('id')
                 ?? UnidadMedida::factory()->create()->id,
+            // MV-200: todo ítem en una familia y con la línea de ella; por defecto, «Otra › General».
+            'familia_producto_id' => fn (): int => app(FamiliasProductoService::class)->general(),
+            'linea_solucion_id' => fn (array $atributos): int => app(FamiliasProductoService::class)->lineaDe((int) $atributos['familia_producto_id']),
             'requiere_serie' => false,
             'es_servicio' => false,
             'es_activo' => true,

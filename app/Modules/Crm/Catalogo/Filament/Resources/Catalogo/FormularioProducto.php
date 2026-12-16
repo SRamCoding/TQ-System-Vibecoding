@@ -7,10 +7,12 @@ namespace App\Modules\Crm\Catalogo\Filament\Resources\Catalogo;
 use App\Modules\Crm\Catalogo\Models\FamiliaProducto;
 use App\Modules\Crm\Catalogo\Services\FamiliasProductoService;
 use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
+use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
 use App\Modules\Nucleo\Services\LineasSolucionService;
+use App\Modules\Nucleo\Services\ParametrosService;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -18,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\DB;
 
@@ -33,12 +36,19 @@ final class FormularioProducto
             TextInput::make('descripcion')->label('Descripción')->required()->maxLength(500),
             TextInput::make('descripcion_corta')->label('Descripción corta')->maxLength(150),
             // Observaciones 19.7: solo subfamilias activas (más la que el ítem ya tiene) y «Crear subfamilia» sin salir del alta.
-            Select::make('familia_producto_id')->label('Familia')->searchable()
+            // MV-200: un solo árbol; la línea sale de aquí («Línea › Familia › Subfamilia»), no se elige aparte.
+            Select::make('familia_producto_id')->label('Familia')->searchable()->required()
                 ->options(fn ($state): array => app(FamiliasProductoService::class)->opcionesFormulario(is_numeric($state) ? (int) $state : null, $familia))
+                ->helperText('Línea › Familia › Subfamilia: la línea de solución del ítem es la de su familia.')
+                ->live()->afterStateUpdated(function (mixed $state, Get $get, Set $set) use ($conPrecio): void {
+                    // MV-200 (D6): el margen objetivo de partida es el de su línea; si no tiene, el global.
+                    if ($conPrecio && blank($get('margen')) && is_numeric($state)) {
+                        $set('margen', self::margenDePartida((int) $state));
+                    }
+                })
                 ->hintAction(self::crearSubfamilia()),
             Select::make('unidad_medida_id')->label('Unidad')->required()->searchable()
                 ->options(fn (): array => DB::table('unidades_medida')->orderBy('nombre')->pluck('nombre', 'id')->all()),
-            Select::make('linea_solucion_id')->label('Línea de solución')->options(fn ($state): array => app(LineasSolucionService::class)->opciones(is_numeric($state) ? (int) $state : null)),
             Grid::make(2)->schema([
                 TextInput::make('marca')->label('Marca')->maxLength(80),
                 TextInput::make('modelo')->label('Modelo')->maxLength(100),
@@ -60,8 +70,20 @@ final class FormularioProducto
     /** @return array<string, mixed> */
     public static function datos(array $data): array
     {
-        return collect($data)->only(['codigo', 'descripcion', 'descripcion_corta', 'familia_producto_id', 'unidad_medida_id', 'linea_solucion_id', 'marca', 'modelo', 'cubso_id', 'es_servicio', 'requiere_serie'])
+        return collect($data)->only(['codigo', 'descripcion', 'descripcion_corta', 'familia_producto_id', 'unidad_medida_id', 'marca', 'modelo', 'cubso_id', 'es_servicio', 'requiere_serie'])
             ->map(fn ($v) => $v === '' ? null : $v)->all();
+    }
+
+    /** El margen objetivo de la línea de esa familia, o el parámetro global si la línea no tiene. */
+    private static function margenDePartida(int $familiaId): ?string
+    {
+        try {
+            $linea = app(FamiliasProductoService::class)->lineaDe($familiaId);
+        } catch (ErrorDeNegocio) {
+            return null;
+        }
+
+        return app(LineasSolucionService::class)->margenes($linea)['objetivo'] ?? app(ParametrosService::class)->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_OBJETIVO);
     }
 
     /** «Crear subfamilia» junto al selector: la acción registrada `crm.catalogo.crear-familia`, y la deja elegida. */
@@ -70,7 +92,7 @@ final class FormularioProducto
         return Action::make('crearSubfamilia')->label('Crear subfamilia')->icon('heroicon-m-plus')->modalHeading('Crear subfamilia')->modalWidth('md')->modalSubmitActionLabel('Crear')
             ->visible(fn (): bool => Filament::auth()->user()?->can(PreciosCatalogoService::PERMISO_GESTIONAR) ?? false)
             ->schema([
-                Select::make('padre_id')->label('Familia')->required()->options(fn (): array => app(FamiliasProductoService::class)->familiasActivas()),
+                Select::make('padre_id')->label('Línea › Familia')->required()->options(fn (): array => app(FamiliasProductoService::class)->familiasActivas()),
                 TextInput::make('nombre')->label('Nombre de la subfamilia')->required()->maxLength(120),
             ])
             ->action(function (array $data, Set $set, Action $action): void {

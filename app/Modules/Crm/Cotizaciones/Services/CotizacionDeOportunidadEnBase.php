@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Cotizaciones\Services;
 
-use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
 use App\Modules\Crm\Cotizaciones\Enums\OrigenLinea;
 use App\Modules\Crm\Cotizaciones\Estados\DefinicionCotizacion;
 use App\Modules\Crm\Cotizaciones\Filament\Resources\Cotizaciones\Pages\VerCotizacion;
@@ -14,7 +13,6 @@ use App\Modules\Crm\Oportunidades\Services\CotizacionAceptada;
 use App\Modules\Crm\Oportunidades\Services\CotizacionDeOportunidad;
 use App\Modules\Crm\Oportunidades\Services\VersionDeCotizacion;
 use App\Modules\Nucleo\Models\Moneda;
-use App\Modules\Nucleo\Services\ParametrosService;
 
 /** La real del puerto de Oportunidades (plan 2.22, D12; C3): la versión aceptada de la oportunidad, si la hay. */
 final readonly class CotizacionDeOportunidadEnBase implements CotizacionDeOportunidad
@@ -58,7 +56,6 @@ final readonly class CotizacionDeOportunidadEnBase implements CotizacionDeOportu
             return [];
         }
 
-        $minimo = (string) app(ParametrosService::class)->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_MINIMO);
         $vigentes = Cotizacion::query()->with('estado')->whereIn('oportunidad_id', $oportunidadIds)
             ->whereHas('estado', fn ($q) => $q->whereNotIn('codigo', [DefinicionCotizacion::ANULADA, DefinicionCotizacion::REEMPLAZADA]))
             ->orderBy('es_aceptada')->orderBy('id')->get()->keyBy('oportunidad_id');
@@ -66,7 +63,8 @@ final readonly class CotizacionDeOportunidadEnBase implements CotizacionDeOportu
         return $vigentes->map(fn (Cotizacion $c): array => [
             'porcentaje' => $c->margen_porcentaje === null ? null : (string) $c->margen_porcentaje,
             'monto' => bcsub(bcsub((string) $c->total, (string) $c->igv, 2), (string) $c->costo_total, 2),
-            'minimo' => $minimo, 'porAprobar' => $c->estado->codigo === DefinicionCotizacion::POR_APROBAR,
+            // MV-200 (D6): el mínimo de la línea de la oportunidad, o el global.
+            'minimo' => app(MargenesDeLinea::class)->deOportunidad($c->oportunidad_id)['minimo'], 'porAprobar' => $c->estado->codigo === DefinicionCotizacion::POR_APROBAR,
             'cotizacion' => "{$c->numero} v{$c->numero_version}",
         ])->all();
     }

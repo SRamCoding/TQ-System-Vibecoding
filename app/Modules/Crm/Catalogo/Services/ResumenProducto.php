@@ -21,5 +21,10 @@ final readonly class ResumenProducto
         public bool $requiereSerie,
         public bool $esServicio,
         public bool $esActivo,
+        /** Observación 23.1 (MV-200): su línea de solución (la de su familia), siempre. */
+        public int $lineaSolucionId = 0,
+        public string $lineaSolucion = '',
+        /** MV-200: su familia con la ruta, sin la línea: «Cámaras › Domo». */
+        public string $familia = '',
     ) {}
 }

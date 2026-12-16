@@ -10,6 +10,7 @@ use App\Modules\Erp\Finanzas\Services\ProyeccionCaja;
 use App\Modules\Erp\Tableros\Services\AnioContraAnio;
 use App\Modules\Erp\Tableros\Services\AsiVaTechquk as Datos;
 use App\Modules\Erp\Tableros\Services\CoberturaEmpresa;
+use App\Modules\Erp\Tableros\Services\PorLineaDeProducto;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
 use BackedEnum;
@@ -19,8 +20,8 @@ use Filament\Pages\Page;
 /**
  * Observación 16.2.1 (MV-138): la portada del proceso Techquk, «Así va Techquk · <año>». Arriba, la barra del proceso
  * con sus cinco cajas; debajo, la empresa entera: cuatro cifras del año, la caja de los próximos 6 meses y lo que
- * viene; y (MV-162) «Margen por proyecto», lo que era «¿Cuánto se ganó?». Toda cifra abre su «De dónde sale». Mien es
- * lo mío de hoy; Techquk es la empresa.
+ * viene; y (MV-162) «Margen por proyecto», lo que era «¿Cuánto se ganó?». MV-200: «Por línea de producto» (margen por
+ * línea y mezcla de lo vendido). Toda cifra abre su «De dónde sale». Mien es lo mío de hoy; Techquk es la empresa.
  */
 final class AsiVaTechquk extends Page
 {
@@ -62,7 +63,9 @@ final class AsiVaTechquk extends Page
         $anioContraAnio = app(AnioContraAnio::class)->filas(); // MV-180
 
         return ['cifras' => [...$d->cifras($this->anioMargen()), app(CoberturaEmpresa::class)->cifra($this->anioMargen())], 'curva' => app(ProyeccionCaja::class)->curva(), 'viene' => $d->loQueViene(), 'margen' => $this->datosMargen(),
-            'anioContraAnio' => $anioContraAnio, 'conDatos' => array_column($anioContraAnio, 'anio'), 'anioElegido' => $this->anioMargen()];
+            'anioContraAnio' => $anioContraAnio, 'conDatos' => array_column($anioContraAnio, 'anio'), 'anioElegido' => $this->anioMargen(),
+            // MV-200 (D4): «Por línea de producto», con el mismo año del selector.
+            'porLinea' => app(PorLineaDeProducto::class)->datos($this->anioMargen())];
     }
 
     /**
@@ -84,6 +87,7 @@ final class AsiVaTechquk extends Page
             str_starts_with($clave, 'viene-') => app(Datos::class)->desgloseViene($clave),
             str_starts_with($clave, 'mes-') => app(ProyeccionCaja::class)->desgloseMes(substr($clave, 4)),
             $clave === 'costo' => $this->desgloseCosto(),
+            str_starts_with($clave, 'plp-') => app(PorLineaDeProducto::class)->desglose($this->anioMargen(), $clave), // MV-200
             $clave === 'cobertura' => app(CoberturaEmpresa::class)->desglose($this->anioMargen()), // MV-188
             str_starts_with($clave, 'aca-') && str_ends_with($clave, '-cobertura') => app(CoberturaEmpresa::class)->desglose((int) explode('-', $clave)[1]),
             // MV-180: «Año contra año»: aca-<año>-<cifra>; el cumplimiento de una meta abre la cifra que se mide.

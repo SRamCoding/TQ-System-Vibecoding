@@ -46,7 +46,7 @@ final class CatalogoServiceProvider extends ServiceProvider
 
         // Observaciones 19.7: las familias se administran en el catálogo, cada operación como acción registrada.
         $acciones = $this->app->make(RegistroAcciones::class);
-        foreach ([Acciones\CrearFamilia::class, Acciones\RenombrarFamilia::class, Acciones\MoverFamilia::class, Acciones\DesactivarFamilia::class, Acciones\ReactivarFamilia::class, Acciones\BorrarFamilia::class] as $accion) {
+        foreach ([Acciones\CrearFamilia::class, Acciones\RenombrarFamilia::class, Acciones\MoverFamilia::class, Acciones\DesactivarFamilia::class, Acciones\ReactivarFamilia::class, Acciones\BorrarFamilia::class, Acciones\CambiarLineaFamilia::class] as $accion) {
             $acciones->registrar($accion);
         }
 

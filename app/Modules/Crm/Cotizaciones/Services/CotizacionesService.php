@@ -32,6 +32,7 @@ use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\ArchivoSubido;
 use App\Modules\Nucleo\Services\AdjuntosService;
 use App\Modules\Nucleo\Services\AprobacionesService;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Services\MotivosService;
 use App\Modules\Nucleo\Services\ParametrosService;
 use App\Modules\Nucleo\Services\SeguridadService;
@@ -99,11 +100,13 @@ final readonly class CotizacionesService
     public function agregarLinea(int $cotizacionId, int $versionLeida, DatosLinea $datos, User $quien): LineaDeCotizacion
     {
         $this->validarMontos($datos->cantidad, $datos->precioUnitario, $datos->costoUnitario, $datos->descuentoPct);
-        [$origen, $descripcion, $unidadId] = $this->origenDe($datos);
+        [$origen, $descripcion, $unidadId, $lineaProducto] = $this->origenDe($datos);
         $linea = null;
 
-        $this->conBorrador($cotizacionId, $versionLeida, $quien, function (Cotizacion $c) use ($datos, $origen, $descripcion, $unidadId, &$linea): void {
+        $this->conBorrador($cotizacionId, $versionLeida, $quien, function (Cotizacion $c) use ($datos, $origen, $descripcion, $unidadId, $lineaProducto, &$linea): void {
             $linea = $c->lineas()->create([
+                // MV-200 (D5): la línea se copia como foto: la del producto; la libre, la elegida o la de la oportunidad.
+                'linea_solucion_id' => $lineaProducto ?? $this->lineaValida($datos->lineaSolucionId) ?? $this->lineaDeOportunidad($c->oportunidad_id),
                 'origen' => $origen, 'producto_id' => $datos->productoId, 'descripcion' => $descripcion, 'unidad_medida_id' => $unidadId,
                 'cantidad' => $datos->cantidad, 'precio_unitario' => $datos->precioUnitario, 'descuento_porcentaje' => $datos->descuentoPct,
                 'costo_unitario' => $datos->costoUnitario, 'subtotal' => '0', 'orden' => (int) $c->lineas()->max('orden') + 1,
@@ -126,6 +129,7 @@ final readonly class CotizacionesService
             $c->lineas()->where('origen', OrigenLinea::Presupuesto->value)->get()->each->delete();
             $c->presupuesto_id = $presupuesto->id;
             $c->lineas()->create([
+                'linea_solucion_id' => $this->lineaDeOportunidad($c->oportunidad_id), // MV-200 (D5)
                 'origen' => OrigenLinea::Presupuesto, ...$this->datosDelPresupuesto($presupuesto), 'cantidad' => '1',
                 'descuento_porcentaje' => $descuentoPct, 'subtotal' => '0', 'orden' => (int) $c->lineas()->max('orden') + 1,
             ]);
@@ -144,6 +148,11 @@ final readonly class CotizacionesService
 
             if ($linea->origen !== OrigenLinea::Presupuesto) {
                 $linea->fill(['cantidad' => $datos->cantidad, 'precio_unitario' => $datos->precioUnitario, 'costo_unitario' => $datos->costoUnitario]);
+            }
+
+            // MV-200 (D5): la de un renglón libre o del presupuesto se puede cambiar; la del catálogo es la del producto.
+            if ($linea->origen !== OrigenLinea::Catalogo && ($nueva = $this->lineaValida($datos->lineaSolucionId)) !== null) {
+                $linea->linea_solucion_id = $nueva;
             }
 
             $linea->version++;
@@ -206,7 +215,7 @@ final readonly class CotizacionesService
 
             foreach ($origen->lineas as $linea) {
                 $nueva->lineas()->create($linea->only(['origen', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_unitario',
-                    'descuento_porcentaje', 'costo_unitario', 'subtotal', 'margen_porcentaje', 'orden']));
+                    'descuento_porcentaje', 'costo_unitario', 'subtotal', 'margen_porcentaje', 'orden', 'linea_solucion_id']));
             }
 
             // Si el presupuesto de la anterior ya no se enlaza (reemplazado o aprobado), la línea queda como foto: al pedir
@@ -403,9 +412,10 @@ final readonly class CotizacionesService
             if ($c->estado->codigo === DefinicionCotizacion::BORRADOR) {
                 $this->exigirSobre($c, $quien);
                 $this->releerPresupuesto($c);
-                $parametros = app(ParametrosService::class);
-                $c->margen_minimo = $parametros->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_MINIMO);
-                $c->margen_objetivo = $parametros->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_OBJETIVO);
+                // MV-200 (D6): los de la línea de su oportunidad; si no tiene, los globales.
+                $margenes = app(MargenesDeLinea::class)->deOportunidad($c->oportunidad_id);
+                $c->margen_minimo = $margenes['minimo'];
+                $c->margen_objetivo = $margenes['objetivo'];
                 $this->recalcular($c);
             }
 
@@ -526,7 +536,24 @@ final readonly class CotizacionesService
         ];
     }
 
-    /** @return array{OrigenLinea, string, int} */
+    /** MV-200: la línea de solución de la oportunidad (la de los renglones libres y del presupuesto). */
+    private function lineaDeOportunidad(int $oportunidadId): int
+    {
+        return (int) (app(OportunidadesService::class)->lineasDeSolucion([$oportunidadId])[$oportunidadId]
+            ?? throw CotizacionRechazada::conMotivo('La oportunidad no tiene línea de solución.'));
+    }
+
+    /** MV-200: una línea elegida a mano, si existe (activa o no: puede ser la que el renglón ya tenía). */
+    private function lineaValida(?int $lineaId): ?int
+    {
+        if ($lineaId === null) {
+            return null;
+        }
+
+        return isset(app(LineasSolucionService::class)->opciones($lineaId)[$lineaId]) ? $lineaId : throw CotizacionRechazada::conMotivo('Esa línea de solución no existe.');
+    }
+
+    /** @return array{OrigenLinea, string, int, ?int} */
     private function origenDe(DatosLinea $datos): array
     {
         if ($datos->productoId !== null) {
@@ -540,7 +567,7 @@ final readonly class CotizacionesService
                 throw CotizacionRechazada::conMotivo('Ese producto no está activo en el catálogo.');
             }
 
-            return [OrigenLinea::Catalogo, trim($producto->descripcion) !== '' ? $producto->descripcion : $producto->nombre, $producto->unidadMedidaId];
+            return [OrigenLinea::Catalogo, trim($producto->descripcion) !== '' ? $producto->descripcion : $producto->nombre, $producto->unidadMedidaId, $producto->lineaSolucionId];
         }
 
         $descripcion = trim((string) $datos->descripcion);
@@ -549,7 +576,7 @@ final readonly class CotizacionesService
             throw CotizacionRechazada::conMotivo('Una línea por catalogar lleva su descripción (hasta 500 caracteres) y su unidad.');
         }
 
-        return [OrigenLinea::Libre, $descripcion, $datos->unidadMedidaId];
+        return [OrigenLinea::Libre, $descripcion, $datos->unidadMedidaId, null];
     }
 
     private function validarMontos(string $cantidad, string $precio, string $costo, string $descuento): void
@@ -705,5 +732,58 @@ final readonly class CotizacionesService
 
         $motivoId = (int) array_key_first(app(MotivosService::class)->opciones(AprobacionesService::FAMILIA_OBSERVAR, null));
         app(AprobacionesService::class)->observar('cotizacion', $cotizacionId, DefinicionCotizacion::APROBAR, $quien, $motivoId, $motivo, $versionLeida);
+    }
+
+    /**
+     * Observación 23.1 (MV-200, D4): la composición de una versión por línea de producto: cuánto de su subtotal sin IGV
+     * es de cada línea (la foto de cada renglón), de mayor a menor. Una cotización puede mezclar líneas: no se bloquea.
+     *
+     * @return list<array{linea_id: int, linea: string, monto: string, pct: string, renglones: int}>
+     */
+    public function composicionPorLinea(int $cotizacionId): array
+    {
+        $filas = LineaDeCotizacion::query()->where('cotizacion_id', $cotizacionId)
+            ->selectRaw('linea_solucion_id, SUM(subtotal) AS monto, COUNT(*) AS n')->groupBy('linea_solucion_id')->get();
+        $total = $filas->reduce(fn (string $t, LineaDeCotizacion $f): string => bcadd($t, (string) $f->getAttribute('monto'), 2), '0');
+        $nombres = app(LineasSolucionService::class);
+
+        return $filas->map(fn (LineaDeCotizacion $f): array => [
+            'linea_id' => (int) $f->linea_solucion_id,
+            'linea' => preg_replace('/ \(desactivada\)$/', '', $nombres->opciones((int) $f->linea_solucion_id)[(int) $f->linea_solucion_id] ?? '') ?? '',
+            'monto' => bcadd((string) $f->getAttribute('monto'), '0', 2),
+            'pct' => bccomp($total, '0', 2) === 0 ? '0' : bcdiv(bcmul((string) $f->getAttribute('monto'), '100', 4), $total, 1),
+            'renglones' => (int) $f->getAttribute('n'),
+        ])->sortByDesc(fn (array $x): float => (float) $x['monto'])->values()->all();
+    }
+
+    /**
+     * Observación 23.1 (MV-200, D4): los renglones de las cotizaciones aceptadas en un año (por su fecha de aceptación),
+     * en soles (las de dólares, por su tipo de cambio congelado), con la línea de la oportunidad y la del renglón: para
+     * el margen por línea de producto y la mezcla de lo vendido de «Así va Techquk». Venta = subtotal sin IGV; costo =
+     * cantidad × costo unitario (el mismo `CalculoCotizacion` de la cotización).
+     *
+     * @return list<array{cotizacion_id: int, cotizacion: string, oportunidad_id: int, linea_oportunidad_id: int, linea_id: int, descripcion: string, venta: string, costo: string, fecha: string}>
+     */
+    public function renglonesAceptados(int $anio): array
+    {
+        $cotizaciones = Cotizacion::query()->with('lineas')->where('es_aceptada', true)->whereYear('fecha_aceptacion', $anio)->get();
+        $lineasOp = app(OportunidadesService::class)->lineasDeSolucion($cotizaciones->pluck('oportunidad_id')->unique()->values()->all());
+        $filas = [];
+
+        foreach ($cotizaciones as $c) {
+            $tc = Moneda::query()->whereKey($c->moneda_id)->value('codigo') === 'PEN' ? '1' : (string) ($c->tipo_cambio ?? '1');
+
+            foreach ($c->lineas as $l) {
+                $calc = CalculoCotizacion::linea(new LineaParaCalculo((string) $l->cantidad, (string) $l->precio_unitario, (string) $l->descuento_porcentaje, (string) $l->costo_unitario));
+                $filas[] = [
+                    'cotizacion_id' => $c->id, 'cotizacion' => "{$c->numero} v{$c->numero_version}", 'oportunidad_id' => $c->oportunidad_id,
+                    'linea_oportunidad_id' => (int) ($lineasOp[$c->oportunidad_id] ?? $l->linea_solucion_id), 'linea_id' => (int) $l->linea_solucion_id,
+                    'descripcion' => $l->descripcion, 'venta' => CalculoCotizacion::redondear(bcmul($calc->subtotal, $tc, 6), 2),
+                    'costo' => CalculoCotizacion::redondear(bcmul($calc->costo, $tc, 6), 2), 'fecha' => (string) $c->fecha_aceptacion?->toDateString(),
+                ];
+            }
+        }
+
+        return $filas;
     }
 }

@@ -1,7 +1,7 @@
 # Ficha · Techquk, el proceso de Gerencia
 
 - **Estado:** en curso
-- **Versión:** v3 (2026-12-11, observaciones-21; v2: 2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
+- **Versión:** v4 (2026-12-15, observaciones-23, punto 1; v3 del 2026-12-11, observaciones-21; v2: 2026-12-10, observaciones-18; v1: 2026-12-03, observaciones-16, puntos 2 y 3)
 - **Tramo de la ruta:** ronda de cambios (observaciones-16)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-16.md` (punto 2), validado por Sebastián con una maqueta.
   Cada caja tiene además su ficha: «Margen por proyecto» (lo que era «¿Cuánto se ganó?», MV-162) en `t5-finanzas.md`, «Presupuesto de la empresa» en
@@ -307,6 +307,13 @@ La portada solo lee.
 
 ## Cambios desde la versión anterior
 
+- **v4 (observaciones-23, punto 1, MV-200):** Así va Techquk suma, después de «Año contra año», la sección «Por línea
+  de producto» (con el selector de año de la página): a la izquierda, el margen por línea de producto (venta sin IGV,
+  barra y margen de los renglones de cada línea en las cotizaciones aceptadas del año; las cotizaciones en dólares, al
+  tipo de cambio de la cotización); a la derecha, la mezcla de lo vendido por línea de la oportunidad («De cada S/ 100
+  vendidos en Videovigilancia, S/ 32 fueron de Redes y cableado y S/ 17 de Energía»), con una barra partida. Cada
+  cifra abre su «De dónde sale» con los renglones que la forman. Detalle en `r1-familias-catalogo.md` v3. Supuesto sin
+  confirmar: el lugar (dentro de Así va Techquk, sin preguntar) y que cuente la cotización aceptada por su fecha.
 - **v3 (observaciones-21):** lo que falta para la meta y lo proyectado en el azul de la franja (MV-181). «Año contra
   año» en Así va Techquk (MV-180); un año ya pasado ya no suma los proyectos que hoy siguen en ejecución. «Cobertura de
   la empresa» (MV-188). Auditoría: en un año ya cerrado, el «De dónde sale» de Vendido compara contra el 100 % de la

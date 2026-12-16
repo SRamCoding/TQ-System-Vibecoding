@@ -52,9 +52,9 @@ final class VerProducto extends ViewRecord
                 ->action(fn (array $data) => $this->hacer(fn () => app(PreciosCatalogoService::class)->cambiarPrecio($this->producto()->id, (string) $data['precio'],
                     filled($data['costo'] ?? null) ? (string) $data['costo'] : null, filled($data['margen'] ?? null) ? (string) $data['margen'] : null, CarbonImmutable::parse($data['desde'])), 'Precio nuevo vigente.')),
             Action::make('editar')->label('Editar')->icon('heroicon-o-pencil-square')->color('gray')->visible($gestiona)->slideOver()
-                ->fillForm(fn (): array => $this->producto()->only(['codigo', 'descripcion', 'descripcion_corta', 'familia_producto_id', 'unidad_medida_id', 'linea_solucion_id', 'marca', 'modelo', 'cubso_id', 'es_servicio', 'requiere_serie']))
+                ->fillForm(fn (): array => $this->producto()->only(['codigo', 'descripcion', 'descripcion_corta', 'familia_producto_id', 'unidad_medida_id', 'marca', 'modelo', 'cubso_id', 'es_servicio', 'requiere_serie']))
                 ->schema(FormularioProducto::campos(false))
-                ->action(fn (array $data) => $this->hacer(fn () => $this->producto()->update(FormularioProducto::datos($data)), 'Guardado.')),
+                ->action(fn (array $data) => $this->hacer(fn () => app(PreciosCatalogoService::class)->actualizar($this->producto()->id, FormularioProducto::datos($data)), 'Guardado.')),
             Action::make('descontinuar')->label(fn (): string => $this->producto()->es_activo ? 'Descontinuar' : 'Reactivar')->icon('heroicon-o-archive-box')->color('gray')->visible($gestiona)
                 ->requiresConfirmation()->modalDescription('Un ítem descontinuado ya no se ofrece al cotizar ni al comprar; lo ya hecho con él no cambia.')
                 ->action(fn () => $this->hacer(fn () => app(PreciosCatalogoService::class)->descontinuar($this->producto()->id, $this->producto()->es_activo), 'Hecho.')),

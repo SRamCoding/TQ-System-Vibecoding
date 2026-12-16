@@ -12,6 +12,7 @@ use App\Modules\Crm\Cotizaciones\Filament\Resources\Cotizaciones\Pages\VerCotiza
 use App\Modules\Crm\Cotizaciones\Filament\VersionesDeCotizacion;
 use App\Modules\Crm\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Cotizaciones\Services\CotizacionesService;
+use App\Modules\Crm\Cotizaciones\Services\MargenesDeLinea;
 use App\Modules\Crm\Cotizaciones\Services\PortadaCotizaciones;
 use App\Modules\Crm\Cuentas\Services\CuentasService;
 use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
@@ -21,7 +22,6 @@ use App\Modules\Nucleo\Models\FormaPago;
 use App\Modules\Nucleo\Models\Moneda;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
-use App\Modules\Nucleo\Services\ParametrosService;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Infolists\Components\TextEntry;
@@ -167,6 +167,14 @@ final class CotizacionResource extends Resource
                         ->color(fn (Cotizacion $record): ?string => self::bajoElMinimo($record) ? 'danger' : null)
                         ->visible(fn (): bool => self::ve(GrupoSensible::Margen)),
                 ]),
+            // Observación 23.1 (MV-200, D4): cuánto de su monto es de cada línea de producto.
+            Section::make('Composición por línea de producto')->compact()
+                ->schema([View::make('cotizaciones::composicion')->viewData(fn (Cotizacion $record): array => [
+                    'composicion' => app(CotizacionesService::class)->composicionPorLinea($record->id),
+                    'propia' => app(OportunidadesService::class)->lineasDeSolucion([$record->oportunidad_id])[$record->oportunidad_id] ?? 0,
+                    'moneda' => self::moneda($record->moneda_id),
+                ])])
+                ->visible(fn (Cotizacion $record): bool => $record->lineas()->exists()),
             Section::make('Condiciones')->columns(['default' => 1, 'md' => 2, 'xl' => 4])->compact()->schema([
                 TextEntry::make('plazo_entrega_dias')->label('Plazo de entrega')->placeholder('—')
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : "{$state} días calendario"),
@@ -205,8 +213,10 @@ final class CotizacionResource extends Resource
     public static function metaDeMargen(Cotizacion $c): string
     {
         // Mientras no se fijan en la versión (al pedir o emitir), los del parámetro (D14).
-        $objetivo = (string) ($c->margen_objetivo ?? app(ParametrosService::class)->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_OBJETIVO));
-        $meta = "objetivo {$objetivo} % · mínimo ".MargenPideAprobacion::minimo($c).' %';
+        // MV-200 (D6): los de la línea de su oportunidad, si tiene; si no, los globales.
+        $deLinea = app(MargenesDeLinea::class)->deOportunidad($c->oportunidad_id);
+        $objetivo = (string) ($c->margen_objetivo ?? $deLinea['objetivo']);
+        $meta = "objetivo {$objetivo} % · mínimo ".MargenPideAprobacion::minimo($c).' %'.($deLinea['propio'] ? " (de {$deLinea['linea']})" : '');
 
         return self::bajoElMinimo($c) ? "{$meta} · requiere aprobación" : $meta;
     }

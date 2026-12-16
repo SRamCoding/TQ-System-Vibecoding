@@ -35,6 +35,15 @@
                 <button type="button" class="tq-cat-chip" aria-pressed="{{ $this->filtro === 'avisos' ? 'true' : 'false' }}" wire:click="poner('avisos')">Con avisos · {{ $d['cuentas']['avisos'] }}</button>
                 <button type="button" class="tq-cat-chip" aria-pressed="{{ $this->filtro === 'desactivadas' ? 'true' : 'false' }}" wire:click="poner('desactivadas')">Desactivadas · {{ $d['cuentas']['desactivadas'] }}</button>
             </div>
+            {{-- MV-200: filtrar las tarjetas y las cifras por línea de solución. --}}
+            <x-filament::input.wrapper class="tq-cat-filtro-linea">
+                <x-filament::input.select aria-label="Línea de solución" x-on:change="$wire.ponerLinea($event.target.value === '' ? null : Number($event.target.value))">
+                    <option value="" @selected($this->linea === null)>Todas las líneas</option>
+                    @foreach ($d['lineas'] as $id => $nombre)
+                        <option value="{{ $id }}" @selected($this->linea === $id)>{{ $nombre }}</option>
+                    @endforeach
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
             <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" class="tq-cat-buscar">
                 <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar un producto o una familia" aria-label="Buscar un producto o una familia" />
             </x-filament::input.wrapper>
@@ -63,33 +72,47 @@
         @if ($d['tarjetas'] === [])
             <div class="tq-cat-vacio">{{ $d['busqueda'] !== null ? 'Ninguna familia se llama así.' : ($this->filtro === 'desactivadas' ? 'No hay familias desactivadas.' : 'Ninguna familia con avisos: todo completo.') }}</div>
         @else
-            <div class="tq-cat-rejilla">
-                @foreach ($d['tarjetas'] as $f)
-                    @php($n = count($f['subfamilias']))
-                    <button type="button" class="tq-tb-tarjeta tq-cat-tarjeta" data-familia="{{ $f['id'] }}" data-activa="{{ $f['es_activa'] ? 1 : 0 }}" wire:key="fam-{{ $f['id'] }}" wire:click="abrirFamilia({{ $f['id'] }})">
-                        <span class="tq-cat-cabeza">
-                            <span style="min-width: 0">
-                                <span class="tq-cat-nombre" style="display: block">{{ $f['nombre'] }}</span>
-                                <span class="tq-cat-mini" style="display: block">{{ $f['id'] === 0 ? 'ítems sin familia asignada' : ($n === 0 ? 'Sin subfamilias' : ($n === 1 ? '1 subfamilia' : $n.' subfamilias')) }}{{ $f['es_activa'] ? '' : ' · desactivada' }}</span>
-                            </span>
-                            <span>
-                                <span class="tq-cat-n" style="display: block">{{ $f['activos'] }}</span>
-                                <span class="tq-cat-mini" style="display: block; text-align: right">{{ $f['activos'] === 1 ? 'ítem activo' : 'ítems activos' }}</span>
-                            </span>
-                        </span>
-                        <span class="tq-cat-subs">{{ $n === 0 ? ' ' : implode(' · ', array_map(fn (array $s): string => $s['nombre'].($s['es_activa'] ? '' : ' (desactivada)'), $f['subfamilias'])) }}</span>
-                        <span class="tq-cat-avisos">
-                            @forelse ($f['textos'] as $a)
-                                <span class="tq-cat-{{ $a['tono'] }}">{{ $a['texto'] }}</span>
-                            @empty
-                                @if ($f['activos'] > 0)
-                                    <span class="tq-cat-verde">Todo completo</span>
-                                @else
-                                    <span class="tq-cat-suave">Sin ítems todavía</span>
-                                @endif
-                            @endforelse
-                        </span>
-                    </button>
+            {{-- MV-200: las tarjetas de la página, agrupadas bajo el nombre de su línea (con su ícono, MV-195). --}}
+            @php($lineasServicio = app(\App\Modules\Nucleo\Services\LineasSolucionService::class))
+            <div class="tq-cat-grupos">
+                @foreach (collect($d['tarjetas'])->groupBy('linea_id', preserveKeys: false) as $lineaId => $grupo)
+                    @php($primera = $grupo->first())
+                    <section class="tq-cat-grupo" data-linea="{{ $lineaId }}" data-activa="{{ $primera['linea_activa'] ? 1 : 0 }}" wire:key="linea-{{ $lineaId }}" aria-label="{{ $primera['linea'] }}">
+                        <div class="tq-cat-grupo-cab">
+                            {!! $lineasServicio->recuadro($lineaId ?: null, 30, 17) !!}
+                            <h2>{{ $primera['linea'] }}</h2>
+                            <span class="n">{{ $grupo->count() === 1 ? '1 familia' : $grupo->count().' familias' }}{{ $primera['linea_activa'] ? '' : ' · línea desactivada' }}</span>
+                        </div>
+                        <div class="tq-cat-rejilla">
+                        @foreach ($grupo as $f)
+                            @php($n = count($f['subfamilias']))
+                            <button type="button" class="tq-tb-tarjeta tq-cat-tarjeta" data-familia="{{ $f['id'] }}" data-activa="{{ $f['es_activa'] ? 1 : 0 }}" wire:key="fam-{{ $f['id'] }}" wire:click="abrirFamilia({{ $f['id'] }})">
+                                <span class="tq-cat-cabeza">
+                                    <span style="min-width: 0">
+                                        <span class="tq-cat-nombre" style="display: block">{{ $f['nombre'] }}</span>
+                                        <span class="tq-cat-mini" style="display: block">{{ $f['id'] === 0 ? 'ítems sin familia asignada' : ($n === 0 ? 'Sin subfamilias' : ($n === 1 ? '1 subfamilia' : $n.' subfamilias')) }}{{ $f['es_activa'] ? '' : ' · desactivada' }}</span>
+                                    </span>
+                                    <span>
+                                        <span class="tq-cat-n" style="display: block">{{ $f['activos'] }}</span>
+                                        <span class="tq-cat-mini" style="display: block; text-align: right">{{ $f['activos'] === 1 ? 'ítem activo' : 'ítems activos' }}</span>
+                                    </span>
+                                </span>
+                                <span class="tq-cat-subs">{{ $n === 0 ? ' ' : implode(' · ', array_map(fn (array $s): string => $s['nombre'].($s['es_activa'] ? '' : ' (desactivada)'), $f['subfamilias'])) }}</span>
+                                <span class="tq-cat-avisos">
+                                    @forelse ($f['textos'] as $a)
+                                        <span class="tq-cat-{{ $a['tono'] }}">{{ $a['texto'] }}</span>
+                                    @empty
+                                        @if ($f['activos'] > 0)
+                                            <span class="tq-cat-verde">Todo completo</span>
+                                        @else
+                                            <span class="tq-cat-suave">Sin ítems todavía</span>
+                                        @endif
+                                    @endforelse
+                                </span>
+                            </button>
+                        @endforeach
+                        </div>
+                    </section>
                 @endforeach
             </div>
             {{-- MV-191: el pie común de las listas de tarjetas. --}}

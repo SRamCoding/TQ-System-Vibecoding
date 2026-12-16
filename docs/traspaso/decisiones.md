@@ -2812,3 +2812,30 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 23.3: cabecera común con periodo, Canales en lista que nunca queda vacía y Volver a vender con sus clientes (MV-202)»
+
+### MV-200 · 2026-12-15 · Un solo árbol Línea › Familia › Subfamilia: el producto conectado a su línea de solución
+
+- **Ficha:** `fichas/r1-familias-catalogo.md` (v3); también `t1-catalogo.md` (v4), `r1-lineas-solucion.md` (v2) y
+  `op-techquk.md` (v4)
+- **Dijo Sebastián:** (observaciones-23, punto 1) «el producto DEBE estar conectado a su línea de solución»; «¿no es
+  confuso tener dos etiquetas?»; decidido punto por punto (D1 a D7 y dónde se crean las líneas).
+- **Decisión:** D1, una sola línea por producto, la de su «casa»; la línea de una venta la pone la oportunidad. D3, un
+  solo árbol Línea › Familia › Subfamilia: la familia de primer nivel cuelga de una línea, el producto elige su lugar
+  en el árbol y la línea sale de ahí (sale el selector suelto «Línea de solución»; el selector «Familia» muestra
+  «Línea › Familia › Subfamilia»). D2, línea y familia obligatorias en el producto, siempre la de su familia (la guarda
+  el servicio; «Cambiar de línea» una familia actualiza sus ítems en la misma operación); rama fija «Otra › General»;
+  una línea desactivada no se ofrece para lo nuevo y lo que ya la tiene la conserva con «(desactivada)». Las líneas se
+  crean solo en Listas › Líneas de solución; «+ Nueva familia» pide la línea (solo activas) con el enlace «¿No está la
+  línea? Créala en Listas ›». La portada del Catálogo agrupa las tarjetas bajo su línea con su ícono y filtra por
+  línea; la ventana de la familia muestra su línea. D4, una cotización mezcla líneas sin bloqueo: composición por línea
+  en su ficha y sección «Por línea de producto» en Así va Techquk (margen por línea y mezcla de lo vendido, con «De
+  dónde sale» y el selector de año). D5, cada renglón guarda su línea como foto; libres y del presupuesto toman la de
+  la oportunidad y se pueden cambiar. D6, margen objetivo y mínimo opcionales por línea (0 a 99.99) en Listas; la
+  cotización usa los de la línea de su oportunidad y un ítem nuevo el objetivo de la suya; si no hay, el global (25 % y
+  22 %); los números reales siguen pendientes de Gerencia Comercial. D7, la lista de líneas es la de 22.3. C4: el
+  resumen suma línea y familia; `buscar()` suma «línea preferida» (ordena sin excluir). Las pruebas que pide el punto
+  no se escriben aquí (modo rápido): se verificó con chequeos artisan y quedan listadas en la ficha para el repo
+  original.
+- **Alcance:** cruza módulos (Catálogo, Listas/Núcleo, Cotizaciones, Oportunidades por la línea, Así va Techquk; costura C4)
+- **Estado:** vigente
+- **Commit:** el de «Observación 23.1: catálogo en un solo árbol Línea › Familia › Subfamilia, con la línea en cada renglón de la cotización (MV-200)»

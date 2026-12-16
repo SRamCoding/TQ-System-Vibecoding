@@ -6,6 +6,7 @@ namespace App\Modules\Crm\Catalogo\Services;
 
 use App\Modules\Crm\Catalogo\Models\PrecioProducto;
 use App\Modules\Crm\Catalogo\Models\Producto;
+use App\Modules\Nucleo\Services\LineasSolucionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +37,41 @@ final readonly class PreciosCatalogoService
         }
 
         return DB::transaction(function () use ($datos, $codigo, $precio, $costo, $margen): Producto {
-            $producto = Producto::query()->create([...$datos, 'codigo' => $codigo, 'es_activo' => true]);
+            // MV-200: todo ítem tiene familia (si no se dio, «Otra › General») y la línea es la de su familia, nunca a mano.
+            $familias = app(FamiliasProductoService::class);
+            $familia = isset($datos['familia_producto_id']) && $datos['familia_producto_id'] !== null ? (int) $datos['familia_producto_id'] : $familias->general();
+            $linea = $familias->lineaDe($familia);
+            $producto = Producto::query()->create([...$datos, 'codigo' => $codigo, 'es_activo' => true, 'familia_producto_id' => $familia, 'linea_solucion_id' => $linea]);
+            // MV-200 (D6): sin margen escrito, el objetivo de su línea, si tiene; si no, como antes.
+            $margen ??= app(LineasSolucionService::class)->margenes($linea)['objetivo'];
 
             if ($precio !== null) {
                 $this->cambiarPrecio($producto->id, $precio, $costo, $margen, CarbonImmutable::parse(Calendario::hoy()));
             }
 
             return $producto;
+        });
+    }
+
+    /**
+     * MV-200: los datos de un ítem que ya existe. La línea no se elige: sale de su familia (si se movió de familia, la de
+     * la nueva). Lo ya cotizado con él no cambia (cada renglón guardó su línea).
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    public function actualizar(int $productoId, array $datos): void
+    {
+        unset($datos['codigo'], $datos['linea_solucion_id']);
+
+        if (array_key_exists('familia_producto_id', $datos) && $datos['familia_producto_id'] === null) {
+            throw new RuntimeException('Todo ítem va en una familia: elígela.');
+        }
+
+        DB::transaction(function () use ($productoId, $datos): void {
+            $producto = Producto::query()->lockForUpdate()->findOrFail($productoId);
+            $producto->fill($datos);
+            $producto->linea_solucion_id = app(FamiliasProductoService::class)->lineaDe((int) $producto->familia_producto_id);
+            $producto->save();
         });
     }
 

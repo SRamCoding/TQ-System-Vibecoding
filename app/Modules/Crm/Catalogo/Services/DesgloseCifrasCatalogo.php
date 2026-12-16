@@ -24,13 +24,14 @@ final readonly class DesgloseCifrasCatalogo
     public function __construct(private TableroCatalogo $tablero) {}
 
     /** @return array<string, mixed>|null */
-    public function de(string $clave): ?array
+    /** MV-200: con `$linea`, solo los ítems de esa línea (el filtro de la portada). */
+    public function de(string $clave, ?int $linea = null): ?array
     {
         if (! isset(self::CIFRAS[$clave])) {
             return null;
         }
 
-        $items = $this->tablero->items();
+        $items = TableroCatalogo::deLinea($this->tablero->items(), $linea);
         $cf = $this->tablero->cifras($items);
         $activos = TableroCatalogo::activos($items);
         $lista = match ($clave) {
@@ -61,8 +62,8 @@ final readonly class DesgloseCifrasCatalogo
         return Desglose::de($titulo, (string) $cf[$clave])
             ->cuenta($n === 0 ? 'Ningún ítem.' : $reparto.' = '.$n.($n === 1 ? ' ítem' : ' ítems'))
             ->porque($porque)
-            ->filas(['Ítem', 'Familia', 'Precio vigente', 'Desde'], $filas)
-            ->alcance('Hoy, '.TableroCatalogo::DIAS_PRECIO_VIEJO.' días para un precio viejo', 'del catálogo comercial')
+            ->filas(['Ítem', 'Línea', 'Precio vigente', 'Desde'], $filas)
+            ->alcance('Hoy, '.TableroCatalogo::DIAS_PRECIO_VIEJO.' días para un precio viejo', $linea === null ? 'del catálogo comercial' : 'solo la línea '.($items[0]['linea'] ?? 'elegida'))
             ->arreglo();
     }
 }

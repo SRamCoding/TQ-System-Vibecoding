@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $descripcion
  * @property ?string $descripcion_corta
  * @property int $unidad_medida_id
+ * @property int $familia_producto_id
+ * @property int $linea_solucion_id
  * @property bool $requiere_serie
  * @property bool $es_servicio
  * @property bool $es_activo

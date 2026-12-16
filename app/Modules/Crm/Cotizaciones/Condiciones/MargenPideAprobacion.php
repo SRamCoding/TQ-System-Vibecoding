@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Cotizaciones\Condiciones;
 
-use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
 use App\Modules\Crm\Cotizaciones\Estados\DefinicionCotizacion;
 use App\Modules\Crm\Cotizaciones\Models\Cotizacion;
+use App\Modules\Crm\Cotizaciones\Services\MargenesDeLinea;
 use App\Modules\Nucleo\Estados\CondicionTransicion;
 use App\Modules\Nucleo\Models\TransicionEstado;
 use App\Modules\Nucleo\Models\User;
-use App\Modules\Nucleo\Services\ParametrosService;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -39,7 +38,10 @@ final readonly class MargenPideAprobacion implements CondicionTransicion
         // Observación 9.5: mientras se arma (borrador o por aprobar) vale el mínimo de hoy; ya emitida, con el que se midió.
         $enCurso = in_array($cotizacion->estado?->codigo, [DefinicionCotizacion::BORRADOR, DefinicionCotizacion::POR_APROBAR], true);
 
-        return (string) ($enCurso ? app(ParametrosService::class)->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_MINIMO) : ($cotizacion->margen_minimo ?? app(ParametrosService::class)->decimal(CotizacionesServiceProvider::PARAMETRO_MARGEN_MINIMO)));
+        // MV-200 (D6): el de hoy es el de la línea de su oportunidad, o el global si la línea no tiene.
+        $hoy = fn (): string => app(MargenesDeLinea::class)->deOportunidad($cotizacion->oportunidad_id)['minimo'];
+
+        return (string) ($enCurso ? $hoy() : ($cotizacion->margen_minimo ?? $hoy()));
     }
 
     /** «19.4 %», con un decimal, como en pantalla (D14). */

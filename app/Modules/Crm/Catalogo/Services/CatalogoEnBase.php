@@ -7,18 +7,21 @@ namespace App\Modules\Crm\Catalogo\Services;
 use App\Modules\Crm\Catalogo\Models\PrecioProducto;
 use App\Modules\Crm\Catalogo\Models\Producto;
 use App\Modules\Nucleo\Models\Concerns\BusquedaSinAcentos;
+use Illuminate\Support\Facades\DB;
 
 /** C4 sobre la tabla `productos` (plan 2.60, D1). */
 final readonly class CatalogoEnBase implements CatalogoService
 {
-    public function buscar(string $texto = ''): array
+    public function buscar(string $texto = '', ?int $lineaPreferida = null): array
     {
-        $consulta = Producto::query()->with('unidadMedida')->where('es_activo', true);
+        $consulta = Producto::query()->with(['unidadMedida', 'familia.padre'])->where('es_activo', true);
         BusquedaSinAcentos::aplicar($consulta, $texto, ['codigo', 'descripcion', 'descripcion_corta']);
 
         return $consulta
             // D3: el código exacto primero; después, por código byte a byte (como la versión en memoria).
             ->orderByRaw('lower(unaccent(codigo)) = lower(unaccent(?)) DESC', [trim($texto)])
+            // MV-200: la línea preferida primero, sin excluir a las demás.
+            ->when($lineaPreferida !== null, fn ($q) => $q->orderByRaw('(linea_solucion_id = ?) DESC', [$lineaPreferida]))
             ->orderByRaw('codigo COLLATE "C"')
             ->limit(self::LIMITE)
             ->get()
@@ -29,7 +32,7 @@ final readonly class CatalogoEnBase implements CatalogoService
 
     public function resumen(int $productoId): ResumenProducto
     {
-        $producto = Producto::query()->with('unidadMedida')->find($productoId) ?? throw CatalogoRechazado::noExiste();
+        $producto = Producto::query()->with(['unidadMedida', 'familia.padre'])->find($productoId) ?? throw CatalogoRechazado::noExiste();
 
         return $this->resumir($producto);
     }
@@ -53,6 +56,9 @@ final readonly class CatalogoEnBase implements CatalogoService
             requiereSerie: $producto->requiere_serie,
             esServicio: $producto->es_servicio,
             esActivo: $producto->es_activo,
+            lineaSolucionId: $producto->linea_solucion_id,
+            lineaSolucion: (string) DB::table('lineas_solucion')->where('id', $producto->linea_solucion_id)->value('nombre'),
+            familia: $producto->familia->ruta(),
         );
     }
 }

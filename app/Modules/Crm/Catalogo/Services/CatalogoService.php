@@ -19,9 +19,12 @@ interface CatalogoService
      * Los productos activos por código o descripción, sin tildes ni mayúsculas, para los selectores (D3). El de código
      * exacto sale primero; después, el resto por código. Hasta `LIMITE`.
      *
+     * Observación 23.1 (MV-200): con `$lineaPreferida`, los de esa línea salen primero (después del código exacto), sin
+     * excluir a los demás. La cotización la usa con la línea de su oportunidad.
+     *
      * @return list<ResumenProducto>
      */
-    public function buscar(string $texto = ''): array;
+    public function buscar(string $texto = '', ?int $lineaPreferida = null): array;
 
     /**
      * Un producto, aunque esté descontinuado (`esActivo` lo dice): para mostrar lo que ya está guardado (D3).

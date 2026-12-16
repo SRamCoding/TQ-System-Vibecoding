@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $cotizacion_id
  * @property OrigenLinea $origen
  * @property ?int $producto_id
+ * @property int $linea_solucion_id MV-200: foto de la línea de solución del renglón
  * @property string $descripcion
  * @property int $unidad_medida_id
  * @property string $cantidad
@@ -44,7 +45,7 @@ class LineaDeCotizacion extends Model implements DeclaraCamposSensibles, Describ
 
     protected $fillable = [
         'cotizacion_id', 'origen', 'producto_id', 'descripcion', 'unidad_medida_id', 'cantidad', 'precio_unitario',
-        'descuento_porcentaje', 'costo_unitario', 'subtotal', 'margen_porcentaje', 'orden',
+        'descuento_porcentaje', 'costo_unitario', 'subtotal', 'margen_porcentaje', 'orden', 'linea_solucion_id',
     ];
 
     protected function casts(): array

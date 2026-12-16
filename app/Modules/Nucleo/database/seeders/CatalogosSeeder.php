@@ -254,7 +254,7 @@ final class CatalogosSeeder extends Seeder
             ['ENLACES', 'Telecomunicaciones y radio', false, 'telecom.svg', '<path d="M12 12v9M8 21h8"/><circle cx="12" cy="10" r="2"/><path d="M7.8 5.8a6 6 0 0 0 0 8.4M16.2 5.8a6 6 0 0 1 0 8.4M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14"/>'],
             ['COMPUTO', 'Cómputo y servidores', true, 'computo.svg', '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
             ['DATACENTER', 'Centro de datos', true, 'centro-datos.svg', '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'],
-            ['ENERGIA', 'Energía (UPS y eléctrico)', false, 'energia.svg', '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+            ['ENERGIA', 'Energía (UPS y eléctrico)', true, 'energia.svg', '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
             ['AUDIO_VIDEO', 'Audio y video', false, 'audio.svg', '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'],
             ['SOFTWARE', 'Software y sistemas', true, 'software.svg', '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>'],
             ['MANTENIMIENTO', 'Mantenimiento y soporte', true, 'mantenimiento.svg', '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>'],

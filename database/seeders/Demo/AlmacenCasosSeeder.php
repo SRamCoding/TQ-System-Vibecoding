@@ -50,9 +50,13 @@ final class AlmacenCasosSeeder extends Seeder
         // Las piezas del kit de cimentación (productos nuevos del catálogo).
         $piezas = [['PER-ANC34', 'Perno de anclaje 3/4"', '12.50'], ['PLA-BASE30', 'Plancha base 30 × 30 cm', '68.00'], ['CEM-BOL', 'Cemento (bolsa de 42.5 kg)', '29.90']];
 
+        // MV-200: todo ítem en una familia y con la línea de ella (los postes, en Videovigilancia).
+        $postes = DB::table('familias_producto')->where('codigo', 'VV-POS')->first(['id', 'linea_solucion_id']);
+
         foreach ($piezas as [$codigo, $descripcion]) {
             if (! DB::table('productos')->where('codigo', $codigo)->exists()) {
                 DB::table('productos')->insert(['codigo' => $codigo, 'descripcion' => $descripcion, 'unidad_medida_id' => $und, 'requiere_serie' => false, 'es_servicio' => false, 'es_activo' => true,
+                    'familia_producto_id' => $postes->id, 'linea_solucion_id' => $postes->linea_solucion_id,
                     'version' => 1, 'created_by' => $dev->id, 'created_at' => now()]);
             }
         }

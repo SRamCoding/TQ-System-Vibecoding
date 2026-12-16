@@ -53,6 +53,17 @@
     /* El pie de la ventana: «+ Nuevo ítem en …» a la derecha. */
     .tq-cat-ventana .fi-modal-footer-actions { width: 100%; }
     .tq-cat-ventana .tq-cat-pie-derecha { margin-inline-start: auto; }
+    /* MV-200: las tarjetas agrupadas bajo su línea, con su ícono; el filtro por línea; la línea en la ventana. */
+    .tq-cat-grupos { display: flex; flex-direction: column; gap: 18px; }
+    .tq-cat-grupo-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .tq-cat-grupo-cab h2 { font-size: 15px; font-weight: 600; margin: 0; }
+    .tq-cat-grupo-cab .n { font-size: 12px; color: var(--tb-suave); }
+    .tq-cat-grupo[data-activa="0"] .tq-cat-grupo-cab { opacity: .72; }
+    .tq-cat-filtro-linea { width: 15rem; flex: 0 1 15rem; }
+    .tq-cat-linea { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--primary-700); }
+    .dark .tq-cat-linea { color: var(--primary-300); }
+    .tq-cat-enlace { color: var(--primary-600); text-decoration: underline; text-underline-offset: 3px; }
+    .dark .tq-cat-enlace { color: var(--primary-400); }
     @media (prefers-reduced-motion: reduce) { .tq-cat-tarjeta { transition: none; } }
 </style>
 @endonce

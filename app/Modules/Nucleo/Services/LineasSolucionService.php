@@ -48,11 +48,14 @@ final class LineasSolucionService
             ->when($filtro === 'activas', fn ($q) => $q->where('es_activa', true))
             ->when($filtro === 'desactivadas', fn ($q) => $q->where('es_activa', false))
             ->orderByDesc('es_activa')->orderByRaw('(codigo = ?) ASC', [self::CODIGO_OTRA])->orderBy('nombre')
-            ->get(['id', 'codigo', 'nombre', 'es_activa', DB::raw('icono_svg IS NOT NULL AS tiene_icono')])
+            ->get(['id', 'codigo', 'nombre', 'es_activa', 'margen_objetivo', 'margen_minimo', DB::raw('icono_svg IS NOT NULL AS tiene_icono')])
             ->map(fn (LineaSolucion $l): object => (object) [
                 'id' => (int) $l->id, 'codigo' => $l->codigo, 'nombre' => $l->nombre, 'activa' => (bool) $l->es_activa,
                 'tiene_icono' => (bool) $l->getAttribute('tiene_icono'), 'es_otra' => $l->codigo === self::CODIGO_OTRA,
                 'oportunidades' => (int) ($ops[$l->id] ?? 0), 'proyectos' => (int) ($pry[$l->id] ?? 0),
+                // MV-200: su margen propio, si tiene.
+                'margen' => $l->getAttribute('margen_objetivo') === null ? null : rtrim(rtrim((string) $l->getAttribute('margen_objetivo'), '0'), '.').' %'
+                    .($l->getAttribute('margen_minimo') === null ? '' : ' (mín. '.rtrim(rtrim((string) $l->getAttribute('margen_minimo'), '0'), '.').' %)'),
             ])->all();
     }
 
@@ -80,26 +83,52 @@ final class LineasSolucionService
             ->mapWithKeys(fn (LineaSolucion $l): array => [(int) $l->id => $l->es_activa ? $l->nombre : "{$l->nombre} (desactivada)"])->all();
     }
 
-    /** @return array{nombre: string, activa: bool, es_otra: bool, icono_svg: ?string, icono_archivo: ?string, icono_subido_en: ?string, version: int} */
+    /** @return array{nombre: string, activa: bool, es_otra: bool, icono_svg: ?string, icono_archivo: ?string, icono_subido_en: ?string, margen_objetivo: ?string, margen_minimo: ?string, version: int} */
     public function datos(int $id): array
     {
         $l = LineaSolucion::query()->findOrFail($id);
 
         return [
             'nombre' => $l->nombre, 'activa' => (bool) $l->es_activa, 'es_otra' => $l->codigo === self::CODIGO_OTRA,
+            'margen_objetivo' => $l->getAttribute('margen_objetivo') === null ? null : (string) $l->getAttribute('margen_objetivo'),
+            'margen_minimo' => $l->getAttribute('margen_minimo') === null ? null : (string) $l->getAttribute('margen_minimo'),
             'icono_svg' => $l->icono_svg, 'icono_archivo' => $l->icono_archivo,
             'icono_subido_en' => $l->getAttribute('icono_subido_en')?->format('d/m/Y'), 'version' => (int) $l->version,
         ];
     }
 
     /**
+     * Observación 23.1 (MV-200, D6): el margen objetivo y el mínimo propios de una línea, o nulos si no tiene (entonces
+     * vale el parámetro global). Los usan la cotización (con la línea de su oportunidad) y el catálogo (un ítem nuevo).
+     *
+     * @return array{objetivo: ?string, minimo: ?string}
+     */
+    public function margenes(?int $lineaId): array
+    {
+        $l = $lineaId === null ? null : DB::table('lineas_solucion')->where('id', $lineaId)->first(['margen_objetivo', 'margen_minimo']);
+
+        return ['objetivo' => $l?->margen_objetivo === null ? null : (string) $l->margen_objetivo, 'minimo' => $l?->margen_minimo === null ? null : (string) $l->margen_minimo];
+    }
+
+    /**
      * Crea (`$id` nulo) o cambia una línea. El ícono: el texto del SVG (o nulo para quitarlo). Valida solo SVG y el tope.
+     * MV-200: con sus márgenes propios (opcionales, de 0 a 99.99 %); `false` deja los que tiene.
      *
      * @throws LineaSolucionRechazada
      */
-    public function guardar(?int $id, string $nombre, bool $activa, ?string $svg, ?string $archivo, ?int $version = null): int
+    public function guardar(?int $id, string $nombre, bool $activa, ?string $svg, ?string $archivo, ?int $version = null, string|false|null $margenObjetivo = false, string|false|null $margenMinimo = false): int
     {
         $nombre = trim($nombre);
+
+        foreach (['objetivo' => $margenObjetivo, 'mínimo' => $margenMinimo] as $cual => $m) {
+            if (is_string($m) && $m !== '' && (! is_numeric($m) || bccomp($m, '0', 2) < 0 || bccomp($m, '99.99', 2) > 0)) {
+                throw new LineaSolucionRechazada("El margen {$cual} va de 0 a 99.99 %.");
+            }
+        }
+
+        if (is_string($margenObjetivo) && is_string($margenMinimo) && $margenObjetivo !== '' && $margenMinimo !== '' && bccomp($margenMinimo, $margenObjetivo, 2) > 0) {
+            throw new LineaSolucionRechazada('El margen mínimo no puede ser mayor que el objetivo.');
+        }
 
         if ($nombre === '' || mb_strlen($nombre) > 80) {
             throw new LineaSolucionRechazada('El nombre va de 1 a 80 caracteres.');
@@ -107,7 +136,7 @@ final class LineasSolucionService
 
         $svg = $svg === null || trim($svg) === '' ? null : $this->validarSvg($svg);
 
-        return DB::transaction(function () use ($id, $nombre, $activa, $svg, $archivo, $version): int {
+        return DB::transaction(function () use ($id, $nombre, $activa, $svg, $archivo, $version, $margenObjetivo, $margenMinimo): int {
             $repetida = LineaSolucion::query()->whereRaw('lower(unaccent(nombre)) = lower(unaccent(?))', [$nombre])->when($id !== null, fn ($q) => $q->whereKeyNot($id))->exists();
 
             if ($repetida) {
@@ -134,6 +163,15 @@ final class LineasSolucionService
             }
 
             $linea->nombre = $nombre;
+
+            if ($margenObjetivo !== false) {
+                $linea->setAttribute('margen_objetivo', $margenObjetivo === '' ? null : $margenObjetivo);
+            }
+
+            if ($margenMinimo !== false) {
+                $linea->setAttribute('margen_minimo', $margenMinimo === '' ? null : $margenMinimo);
+            }
+
             $linea->es_activa = $linea->codigo === self::CODIGO_OTRA ? true : $activa;
 
             if ($svg !== $linea->icono_svg) {

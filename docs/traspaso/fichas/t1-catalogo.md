@@ -1,7 +1,8 @@
 # Ficha · Catálogo comercial (CRM-06)
 
 - **Estado:** en curso (v1 aprobada)
-- **Versión:** v3 (2026-12-15, observación 22.1: la lista pasa a una portada en tarjetas por familia, descrita en
+- **Versión:** v4 (2026-12-15, observación 23.1: el ítem toma su línea de su familia, árbol Línea › Familia ›
+  Subfamilia, descrito en `r1-familias-catalogo.md` v3; v3 del 2026-12-15, observación 22.1: la lista pasa a una portada en tarjetas por familia, descrita en
   `r1-familias-catalogo.md` v2; v2 del 2026-12-03, observación 13.6: el buscador y el orden de la tabla usan las columnas de `productos`
   y ninguna búsqueda da error; v1: buscar «h» daba error 500 por la columna `codigo` ambigua)
 - **Tramo de la ruta:** T1
@@ -50,10 +51,10 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
-| Nuevo ítem | código (≤ 40, único, en mayúsculas), descripción (≤ 500), descripción corta, familia, unidad, línea de solución, marca, modelo, código del Estado, es servicio, pide serie; precio, costo y margen opcionales | código único; descripción | ítem activo; si trae precio, su primer precio vigente desde hoy |
+| Nuevo ítem | código (≤ 40, único, en mayúsculas), descripción (≤ 500), descripción corta, familia (obligatoria: «Línea › Familia › Subfamilia»), unidad, marca, modelo, código del Estado, es servicio, pide serie; precio, costo y margen opcionales | código único; descripción; familia | ítem activo con la línea de su familia (MV-200); si trae precio, su primer precio vigente desde hoy; sin margen, el objetivo de su línea (o el global) |
 | Nuevo precio | precio (> 0), costo referencial, margen objetivo (0 a 99.99), vigente desde | lo mismo | el vigente se cierra el día anterior; el nuevo queda vigente (uno solo por ítem, lo asegura la base) |
 | Carga masiva de precios | vigentes desde; filas pegadas «código, precio, costo, margen» (tabulador, punto y coma o coma; encabezado opcional) | cada fila: el código existe y el precio es un número | un precio nuevo por fila válida (origen «carga»); aviso con cuántos se cargaron y las filas con error («Fila 3: no hay ningún ítem con el código «NOEXISTE».») |
-| Editar | los del ítem salvo el código | — | — |
+| Editar | los del ítem salvo el código | familia obligatoria | si cambia de familia, la línea pasa a la de la nueva; lo ya cotizado no cambia (MV-200) |
 | Descontinuar / reactivar | — | — | el ítem deja de ofrecerse al cotizar y comprar; lo ya hecho no cambia |
 
 ## Datos
@@ -61,7 +62,7 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 - Tabla nueva `familias_producto` (padre, código único, nombre, activa).
 - Tabla nueva `producto_precios` (ítem, moneda, precio, costo referencial, margen objetivo, vigente desde, vigente
   hasta, es vigente, origen, auditoría), con un solo vigente por ítem.
-- `productos` suma familia, línea de solución, marca (texto), modelo y `cubso_id` (un código del Estado principal).
+- `productos` suma familia y línea de solución (las dos obligatorias desde MV-200; la línea es la de la familia), marca (texto), modelo y `cubso_id` (un código del Estado principal).
   El DBML tiene `marcas` y `producto_cubso` como tablas aparte; aquí son columnas.
 - `CatalogoService` suma `precioVigente()` para cotizaciones y presupuestos. Permisos `crm.catalogo.ver` y
   `crm.catalogo.gestionar`.
@@ -107,3 +108,7 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 - **v3** (observación 22.1, MV-193): la tabla agrupada y el filtro «Ver» se reemplazan por la portada en tarjetas por
   familia (ver `r1-familias-catalogo.md` v2). El selector «Línea de solución» del formulario ofrece solo las activas
   más la que el ítem ya tiene (MV-195).
+- **v4** (observación 23.1, MV-200): el selector suelto «Línea de solución» sale del formulario; el ítem toma la
+  línea de su familia (obligatorias las dos) y el selector «Familia» muestra «Línea › Familia › Subfamilia». La
+  costura C4 suma línea y familia al resumen y la «línea preferida» a la búsqueda (detalle y traspaso en
+  `r1-familias-catalogo.md` v3).
