@@ -2984,3 +2984,15 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.8: Almacén › Stock en lista, con filtros a la izquierda, franja de resumen y Más
   acciones (MV-214)»
+
+### MV-215 · 2026-12-16 · Almacén › Movimientos: la bitácora de todo lo que entra y sale
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 9) «¿qué vería en movimientos?»; vista la propuesta: «me gusta».
+- **Decisión:** Almacén gana una tercera pestaña, Movimientos: todo lo que entra y sale de todos los almacenes,
+  agrupado por día, con hora, tipo, de dónde a dónde, cantidad con signo, documento que lo originó (con enlace), quién
+  y valor. Filtros por periodo, tipo, almacén, proyecto y quién; una franja con lo que entró, salió a obras, volvió y
+  se ajustó; buscador y Exportar. Solo se mira: las operaciones siguen en los botones de arriba.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.9: Almacén › Movimientos, la bitácora de todo lo que entra y sale (MV-215)»

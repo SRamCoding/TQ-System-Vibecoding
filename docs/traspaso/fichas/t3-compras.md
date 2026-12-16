@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v8, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v8
+- **Estado:** en curso (v9, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v9
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,8 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-215** (ficha) · Almacén › Movimientos, la bitácora del almacén con filtros, franja y Exportar.
 
 - **MV-214** (ficha) · Almacén › Stock en lista con el armazón de las portadas; reemplaza la forma de MV-108, no sus
   operaciones.
@@ -55,6 +57,14 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Almacén › Movimientos** (MV-215, v9, lienzo `abastecer-herramientas-ordenes/AlmacenMovimientos.dc.html`),
+  `/almacen/movimientos`, tercera pestaña de Almacén con los mismos botones que Stock. Filtros: Periodo (Hoy, Semana, Mes;
+  abre en Mes), Tipo de movimiento con su cantidad, Almacén (casillas), Proyecto y Quién. Franja del periodo: Entró, Salió
+  a obras, Volvió de obras, Ajustes por conteo; cada una abre «De dónde sale». Buscador por ítem, serie, orden,
+  requerimiento, guía o proveedor; Exportar baja lo filtrado en un archivo que abre Excel. Bitácora por día («Hoy ·
+  miércoles 16 de diciembre»), 30 por página: hora, signo y tipo, ítem (abre su ficha) con su ruta y series, cantidad,
+  documento (abre la orden, el requerimiento, el conteo, el ticket o el proyecto) y quién, valor.
 
 - **Almacén › Stock** (MV-214, v8, lienzo `abastecer-herramientas-ordenes/AlmacenStock.dc.html`), `/almacen`. Pestañas
   Stock y Herramientas; a la derecha **Más acciones ▾** (Devolución de obra, Transferir, Consumir en obra si es almacén de
@@ -241,6 +251,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Operaciones
 
+- **Consultar movimientos** (MV-215): periodo, tipo, almacenes, proyecto, quién y texto → movimientos por día y los
+  totales de la franja. **Exportar movimientos**: lo mismo, en CSV. Ninguna escribe.
+
 - **Crear requerimiento con lo sugerido** (v7, MV-213): abre «Nuevo requerimiento» con las líneas elegidas (proyecto,
   partida, cantidad por comprar, precio del acuerdo, del último o del presupuesto), «Materiales para PC-…» y la fecha
   en que empieza la primera partida. Queda en borrador, con origen «plan».
@@ -333,6 +346,12 @@ orden y los pernos del Almacén Central.
 
 ## Reglas y números
 
+- MV-215: valor = cantidad × costo unitario con que se registró en el kardex. Una transferencia son dos líneas en el
+  kardex y una sola en la bitácora. Las reservas no son movimientos y no salen.
+- MV-215: Salió a obras = despachos desde el central + consumos en almacenes de obra (lo que pasó al costo del proyecto);
+  mandar material al almacén de una obra no cuenta. Entró = recepciones contra orden, sin el inventario inicial. Ajustes =
+  sobrantes − faltantes.
+
 - MV-214: libre = stock − reservado − dañado. «Con reposición en camino» cuenta los ítems bajo el mínimo que ya tienen un
   requerimiento de reposición sin atender (también en borrador).
 
@@ -413,6 +432,11 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Supuestos sin confirmar
 
+- MV-215: la franja sigue a todos los filtros menos el de tipo (si no, tres de sus cuatro cifras quedarían en cero).
+- MV-215: «Semana» va de lunes a hoy y «Mes» desde el día 1; no hay periodo anterior ni rango de fechas. También salen
+  Devolución al proveedor, Venta, Armado de kit y Postventa, solo cuando los hay. Desde esta pestaña, «Más acciones»
+  opera sobre el Almacén Central.
+
 - MV-214: «Buscar una serie» (la historia de una serie) pasó a «Más acciones»; el lienzo no la mostraba.
 
 - MV-213: el aviso de Mien llega al jefe del proyecto, al responsable de alguna partida y también a quien compra.
@@ -471,6 +495,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Atajos tomados
 
+- MV-215: la bitácora trae todo el periodo y filtra en memoria; en serio, consulta paginada en la base. Los movimientos
+  sembrados fuera de su fecha muestran «—» en la hora, porque el kardex guarda solo el día.
+
 - MV-213: el plan se calcula para cada proyecto vivo al abrir Requerimientos y Mien, sin guardar el resultado. En el
   repo original, calcularlo una vez al día o al cambiar el presupuesto.
 
@@ -511,6 +538,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   siguen definidas pero ya no se dibujan.
 
 ## Dónde está en el código
+
+- MV-215: `Almacen/Services/MovimientosService.php`, `Almacen/Filament/Pages/MovimientosAlmacen.php`, vista
+  `almacen::movimientos`; las operaciones compartidas con Stock, en `Filament/Concerns/AccionesDeAlmacen.php` y
+  `almacen::botones`. Demo: `Demo\MovimientosAlmacenSeeder` (también llena los avisos de Stock, MV-214).
 
 `app/Modules/Erp/Compras/` (provider, migración con los tipos y el Almacén Central, modelos,
 `Services/ComprasService.php`, `Filament/Resources/Requerimientos`, `Filament/Resources/Ordenes`,

@@ -33,16 +33,7 @@
         .tq-stk-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--pf-suave); }
         .tq-stk-leyenda i { display: inline-block; width: 18px; height: 8px; margin-inline-end: 6px; border-radius: 99px; }
     </style>
-    @capture($botones)
-        <div style="display: flex; gap: 8px; flex-wrap: wrap">
-            <x-filament-actions::group button color="gray" label="Más acciones" icon="heroicon-m-chevron-down" icon-position="after" dropdown-placement="bottom-end"
-                :actions="[$this->devolucionObraAction, $this->transferirAction, $this->consumirAction, $this->contarAction, $this->kitAction, $this->devolverProveedorAction, $this->venderAction, $this->serieAction]" />
-            <x-filament::button color="gray" icon="heroicon-o-truck" tag="a" href="/requerimientos" wire:navigate>Despachar a obra</x-filament::button>
-            {{-- Nunca hay ingreso sin orden (decisión de Sebastián): «Recibir» va a las órdenes. --}}
-            <x-filament::button icon="heroicon-o-inbox-arrow-down" tag="a" href="/ordenes" wire:navigate>Recibir</x-filament::button>
-        </div>
-    @endcapture
-    @include('almacen::pestanas', ['actual' => 'stock', 'boton' => $botones()])
+    @include('almacen::pestanas', ['actual' => 'stock', 'botones' => true])
 
     <div class="tq-pf">
         <aside class="tq-pf-lado" aria-label="Filtros">

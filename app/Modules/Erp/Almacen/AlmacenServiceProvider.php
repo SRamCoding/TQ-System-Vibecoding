@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Almacen;
 
 use App\Modules\Erp\Almacen\Filament\Pages\ConteoAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\FichaItem;
+use App\Modules\Erp\Almacen\Filament\Pages\MovimientosAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\SeriesAlmacen;
 use App\Modules\Erp\Almacen\Mien\PendientesAlmacen;
@@ -36,7 +37,7 @@ final class AlmacenServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [PortadaAlmacen::class, FichaItem::class, ConteoAlmacen::class, SeriesAlmacen::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [PortadaAlmacen::class, FichaItem::class, ConteoAlmacen::class, SeriesAlmacen::class, MovimientosAlmacen::class]);
     }
 
     public function boot(): void
