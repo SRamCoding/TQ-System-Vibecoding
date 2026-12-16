@@ -1,0 +1,35 @@
+# Observaciones 24 (vigésima cuarta tanda)
+
+Pedido de Sebastián, desde el 2026-12-16, en una conversación de diseño en claude.ai. Cada punto se registra como
+decisión en docs/traspaso/decisiones.md y actualiza su ficha. Lo marcado **por confirmar** se pregunta antes de
+construir (una pregunta, con la recomendada).
+
+## 1. Campañas con la forma de las demás portadas: todo el control a la izquierda y tarjetas más limpias
+
+Sebastián: «la parte de campañas en el módulo conseguir negocio no me gusta como se ve hoy, no necesariamente solo por
+las tarjetas, un poco sí, pero en general no me gusta». Vista la propuesta: «ya, ese me gusta». Lienzo:
+`lienzos/campanias-portada/Campanias.dc.html` (datos inventados). Ficha: `t1-campanias`. Reemplaza la cabecera
+común de MV-202 y la fila de cinco cifras; el contenido (veredicto, embudo, plata, avisos de MV-201) se mantiene, cambia
+la forma.
+
+1. **Columna izquierda, como en Proyectos, Herramientas, Requerimientos y Órdenes:**
+   - **La vista** como menú vertical: Campañas, Canales y Volver a vender, cada una con su ícono y su cantidad
+     (reemplaza el cambio de vista segmentado de arriba). La elegida, en el morado del área CRM.
+   - **Periodo** (Este mes · Trimestre · Año, por defecto Trimestre; vale para las tres vistas, como hoy).
+   - **Filtros:** Estado (Todas, En curso, Planificada, Terminada, con su cantidad), Resultado (Valió la pena — 1× o
+     más —, Todavía no vuelve, Con contactos sin atender) y Tipo (los tipos de campaña).
+2. **Una sola franja de resumen arriba** en lugar de las cinco cifras: el retorno del periodo en grande en su recuadro
+   verde (coral si es menos de 1×) con la frase «Este trimestre · Por cada S/ 1 invertido en campañas volvieron S/ 4.20
+   de ganancia», y al lado cuatro cifras chicas: Invertido (de S/ … presupuestado), Contactos (S/ … cada uno),
+   Oportunidades (N % de los contactos) y Ganado (en N proyectos). Cada cifra conserva su «De dónde sale».
+3. **Buscador y orden** (Más recientes, Mejor retorno, Más contactos) sobre las tarjetas.
+4. **Tarjetas de tres en fila** (antes dos; sin el paginado de cuatro si caben, o con el pie común si son muchas), de
+   arriba abajo: nombre y estado en pastilla; «tipo · fechas»; el **veredicto** en su recuadro (verde desde 1×, coral si
+   menos, gris «sin gasto» o «—» si todavía no empieza, con su frase); el embudo como **una barra** con «N contactos →
+   N oportunidades → N ganada(s)»; «Invertido … · Ganado …» en una línea (invertido en coral si se pasó del
+   presupuesto); el aviso al pie con un punto, solo si hay (ámbar: contactos sin atender; coral: se pasó del
+   presupuesto; gris: clientes en el seguimiento). Los enlaces de hoy (clic en cifras del embudo abre su lista, clic en
+   la tarjeta abre la ficha) se mantienen.
+5. **Canales y Volver a vender** toman la misma forma (la columna izquierda común, una franja de resumen arriba y su
+   contenido de hoy debajo con este estilo). Solo se dibujó la vista Campañas: el agente aplica el mismo estilo a las
+   otras dos sin rediseñarlas.

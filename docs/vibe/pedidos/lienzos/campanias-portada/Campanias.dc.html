@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Campañas · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F}a:hover{color:#7C3AB0}
+.op:hover{background:#F4EFF8}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);transform:translateY(-2px)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 960px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Conseguir negocio › <span style="color: #18181B; font-weight: 500">Campañas</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 22px">Campañas</h1>
+<p style="margin: 2px 0 0; color: #5B6170">Qué trajo cada esfuerzo comercial y si valió la pena</p>
+</div>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer">+ Nueva campaña</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; display: flex; flex-direction: column; gap: 14px">
+<nav aria-label="Vista" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 8px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<sc-for list="{{ vistas }}" as="v" hint-placeholder-count="3">
+<button class="op" onClick="{{ v.pick }}" style="display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; background: {{ v.bg }}; color: {{ v.fg }}; font-weight: {{ v.peso }}">
+<span style="width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; background: {{ v.icoBg }}">
+<sc-if value="{{ v.iCamp }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ v.icoFg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></sc-if>
+<sc-if value="{{ v.iCan }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ v.icoFg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg></sc-if>
+<sc-if value="{{ v.iVol }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ v.icoFg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></sc-if>
+</span>
+<span style="flex: 1">{{ v.nombre }}</span>
+<span style="font-size: 12px; color: #5B6170; background: #F1F3F8; border-radius: 99px; padding: 0 7px">{{ v.n }}</span>
+</button>
+</sc-for>
+</nav>
+
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 8px">Periodo</div>
+<div role="group" aria-label="Periodo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #F1F3F8; border-radius: 9px; padding: 3px; gap: 3px">
+<sc-for list="{{ periodos }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.pick }}" style="font: inherit; font-size: 12px; border: 0; border-radius: 7px; padding: 6px 4px; cursor: pointer; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: {{ p.peso }}; box-shadow: {{ p.sombra }}">{{ p.nombre }}</button>
+</sc-for>
+</div>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Estado</div>
+<sc-for list="{{ estados }}" as="e" hint-placeholder-count="4">
+<button class="op" onClick="{{ e.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ e.bg }}; color: {{ e.fg }}; font-weight: {{ e.peso }}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{ e.dot }}"></span>{{ e.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ e.n }}</span>
+</button>
+</sc-for>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Resultado</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Valió la pena (1× o más)</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Todavía no vuelve</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Con contactos sin atender</label>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Tipo</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Feria o evento</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Anuncios</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Campaña a clientes</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #01006F; margin: 0">Evento en línea</label>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: flex; gap: 24px; flex-wrap: wrap; align-items: center">
+<div style="display: flex; align-items: center; gap: 16px; flex: 1 1 340px">
+<div style="background: #E7F6EC; color: #166534; border-radius: 12px; padding: 10px 16px; font-size: 34px; font-weight: 700; letter-spacing: -.02em">4.2×</div>
+<div><div style="font-size: 12px; color: #5B6170; text-transform: uppercase; letter-spacing: .05em; font-weight: 600">{{ periodoTexto }}</div><div style="font-size: 16px; font-weight: 600; line-height: 1.3">Por cada S/ 1 invertido en campañas volvieron S/ 4.20 de ganancia</div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; flex: 1 1 460px">
+<div><div style="font-size: 12px; color: #5B6170">Invertido</div><div style="font-weight: 700; font-size: 16px">S/ 5,950.00</div><div style="font-size: 12px; color: #5B6170">de S/ 14,000.00</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Contactos</div><div style="font-weight: 700; font-size: 16px">106</div><div style="font-size: 12px; color: #5B6170">S/ 56.13 cada uno</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Oportunidades</div><div style="font-weight: 700; font-size: 16px">17</div><div style="font-size: 12px; color: #5B6170">16 % de los contactos</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Ganado</div><div style="font-weight: 700; font-size: 16px">S/ 74,700.00</div><div style="font-size: 12px; color: #5B6170">en 3 proyectos</div></div>
+</div>
+</section>
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 8px 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar campaña" aria-label="Buscar campaña" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<select aria-label="Ordenar" style="font: inherit; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 9px 10px; background: #fff"><option>Más recientes</option><option>Mejor retorno</option><option>Más contactos</option></select>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ campanias }}" as="c" hint-placeholder-count="6">
+<div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: transform .15s, box-shadow .15s; cursor: pointer; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 650; font-size: 16px; line-height: 1.25">{{ c.nombre }}</div><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ c.tipo }} · {{ c.fechas }}</div></div>
+<span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: {{ c.estBg }}; color: {{ c.estFg }}">{{ c.estado }}</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 10px 12px; background: {{ c.verBg }}">
+<span style="font-size: {{ c.retTam }}; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; color: {{ c.verFg }}; min-width: 62px">{{ c.ret }}</span>
+<span style="font-size: 13px; line-height: 1.35; color: {{ c.verTxt }}">{{ c.frase }}</span>
+</div>
+
+<div>
+<div style="display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: #F1F3F8">
+<span style="width: {{ c.wOpo }}; background: #C9B3DB"></span><span style="width: {{ c.wGan }}; background: #7C3AB0"></span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #374151; margin-top: 6px"><span><b style="font-weight: 600">{{ c.contactos }}</b> contactos</span><span>→ <b style="font-weight: 600">{{ c.opos }}</b> oportunidades</span><span>→ <b style="font-weight: 600">{{ c.ganadas }}</b> {{ c.ganadasTxt }}</span></div>
+</div>
+
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-top: 1px solid rgba(9,9,11,.07); padding-top: 10px">
+<span style="color: #5B6170">Invertido <b style="font-weight: 600; color: {{ c.invColor }}">{{ c.invertido }}</b></span>
+<span style="color: #5B6170">Ganado <b style="font-weight: 600; color: #18181B">{{ c.ganado }}</b></span>
+</div>
+<sc-if value="{{ c.aviso }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 12px; color: {{ c.avisoColor }}; display: flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ c.avisoColor }}"></span>{{ c.aviso }}</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vista: 'Campañas', periodo: 'Trimestre', estado: null }; }
+  renderVals() {
+    const st = this.state;
+    const EST = { 'En curso': ['#DCFCE7', '#166534', '#16A34A'], 'Planificada': ['#E8EEFC', '#1E3A8A', '#6B8DE3'], 'Terminada': ['#F1F3F8', '#4B5563', '#9CA3AF'] };
+    const C = [
+      { nombre: 'Expo Seguridad Norte', tipo: 'Feria o evento', fechas: '10 al 12 de octubre', estado: 'Terminada', r: 9.1, contactos: 15, opos: 3, ganadas: 1, inv: '1,800.00', pres: '2,500.00', ganado: 'S/ 48,600.00', aviso: '2 contactos sin atender hace 3 días', tono: 'warn' },
+      { nombre: 'Anuncios: videovigilancia para condominios', tipo: 'Anuncios', fechas: 'noviembre', estado: 'Terminada', r: 2.4, contactos: 42, opos: 5, ganadas: 1, inv: '3,200.00', pres: '3,000.00', sePaso: true, ganado: 'S/ 18,900.00' },
+      { nombre: 'Garantía por vencer', tipo: 'Campaña a clientes', fechas: 'desde el 1 de diciembre', estado: 'En curso', r: null, contactos: 12, opos: 4, ganadas: 0, inv: null, ganado: 'S/ 0.00', aviso: '4 clientes en el seguimiento', tono: 'gris' },
+      { nombre: 'Webinar: redes para municipalidades', tipo: 'Evento en línea', fechas: '4 de diciembre', estado: 'Terminada', r: 0, esperado: '+ 1.6× esperado de 3 oportunidades', contactos: 28, opos: 3, ganadas: 0, inv: '950.00', pres: '1,000.00', ganado: 'S/ 0.00' },
+      { nombre: 'Clientes de una sola línea', tipo: 'Campaña a clientes', fechas: 'diciembre', estado: 'En curso', r: null, contactos: 9, opos: 2, ganadas: 1, inv: null, ganado: 'S/ 7,200.00' },
+      { nombre: 'Feria Perú Seguridad 2027', tipo: 'Feria o evento', fechas: '18 al 20 de marzo', estado: 'Planificada', planificada: true, contactos: 0, opos: 0, ganadas: 0, inv: null, pres: '6,000.00', ganado: '—' }
+    ];
+    const vis = C.filter(c => !st.estado || c.estado === st.estado);
+    const campanias = vis.map(c => {
+      let ret, frase, verBg, verFg, verTxt;
+      if (c.planificada) { ret = '—'; frase = 'Todavía no empieza · presupuesto S/ ' + c.pres; verBg = '#F1F3F8'; verFg = '#6B7280'; verTxt = '#4B5563'; }
+      else if (c.r === null) { ret = 'sin gasto'; frase = c.ganadas ? 'No costó nada y ya trajo un proyecto' : 'No costó nada; todavía no hay ganadas'; verBg = '#F1F3F8'; verFg = '#4B5563'; verTxt = '#4B5563'; }
+      else if (c.r >= 1) { ret = c.r.toFixed(1) + '×'; frase = 'Por cada S/ 1, volvieron S/ ' + c.r.toFixed(2) + ' de ganancia'; verBg = '#E7F6EC'; verFg = '#166534'; verTxt = '#14532D'; }
+      else { ret = c.r.toFixed(1) + '×'; frase = 'Todavía no vuelve nada de lo invertido' + (c.esperado ? ' · ' + c.esperado : ''); verBg = '#FDECEA'; verFg = '#B4352B'; verTxt = '#7F1D1D'; }
+      const wOpo = c.contactos ? Math.round(c.opos * 100 / c.contactos) : 0;
+      const wGan = c.contactos ? Math.max(c.ganadas ? 3 : 0, Math.round(c.ganadas * 100 / c.contactos)) : 0;
+      return {
+        ...c, ret, frase, verBg, verFg, verTxt, retTam: /×$/.test(ret) ? '26px' : '16px', ganadasTxt: c.ganadas === 1 ? 'ganada' : 'ganadas',
+        estBg: EST[c.estado][0], estFg: EST[c.estado][1],
+        wOpo: (wOpo - wGan) + '%', wGan: wGan + '%',
+        invertido: c.inv ? 'S/ ' + c.inv : (c.planificada ? 'S/ 0.00' : 'sin gasto'),
+        invColor: c.sePaso ? '#B4352B' : '#18181B',
+        aviso: c.aviso || (c.sePaso ? 'Se pasó del presupuesto de S/ ' + c.pres : ''),
+        avisoColor: c.tono === 'gris' ? '#6B7280' : (c.sePaso ? '#B4352B' : '#B45309')
+      };
+    });
+    const marca = (on) => ({ bg: on ? '#F4EFF8' : 'transparent', fg: on ? '#5B2A86' : '#18181B', peso: on ? 600 : 400 });
+    const vistas = [['Campañas', 6, 'iCamp'], ['Canales', 10, 'iCan'], ['Volver a vender', 13, 'iVol']].map(([n, k, ic]) => {
+      const on = st.vista === n;
+      return { nombre: n, n: k, ...marca(on), icoBg: on ? '#7C3AB0' : '#F1F3F8', icoFg: on ? '#FFFFFF' : '#5B6170', iCamp: ic === 'iCamp', iCan: ic === 'iCan', iVol: ic === 'iVol', pick: () => this.setState({ vista: n }) };
+    });
+    const periodos = ['Este mes', 'Trimestre', 'Año'].map(n => {
+      const on = st.periodo === n;
+      return { nombre: n, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#18181B' : '#5B6170', peso: on ? 600 : 500, sombra: on ? '0 1px 2px rgba(9,9,11,.12)' : 'none', pick: () => this.setState({ periodo: n }) };
+    });
+    const estados = [null, 'En curso', 'Planificada', 'Terminada'].map(e => ({
+      nombre: e || 'Todas', n: e ? C.filter(c => c.estado === e).length : C.length, dot: e ? EST[e][2] : '#5B2A86',
+      ...marca(st.estado === e), pick: () => this.setState({ estado: e })
+    }));
+    const PT = { 'Este mes': 'Este mes', 'Trimestre': 'Este trimestre', 'Año': 'Este año' };
+    return { campanias, vistas, periodos, estados, periodoTexto: PT[st.periodo] };
+  }
+}
+</script>
+</body>
+</html>
