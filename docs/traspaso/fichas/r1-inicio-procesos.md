@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v43 (ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v44 (un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,11 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-219** (cruza módulos) · Un solo techo: en portadas y listas, la columna de filtros, el buscador y los botones
+  empiezan a la misma altura; los botones a la derecha del buscador, el principal relleno, los demás en contorno y
+  el resto en «⋯».
+- **MV-220** (cruza módulos) · Sin frases ni cuentas bajo el título de portadas y listas; las fichas conservan su
+  línea de datos.
 - **MV-208** (ficha) · Recursos humanos con ícono propio: un hombre y una mujer, uno al lado del otro (opción R1). Reemplaza la carita sonriente.
 
 - **MV-198** (cruza módulos) · En cualquier pantalla de un proceso, deslizar dos dedos de lado en el pad pasa al
@@ -95,6 +100,13 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Fila de arranque** (v44, MV-219): toda portada o lista empieza con una fila: a la izquierda la columna de
+  filtros (si la tiene) y, a su misma altura, el buscador, el orden y los botones. El buscador se angosta; los
+  botones nunca bajan a otra línea en una computadora. En una tabla, la fila es la barra de la tabla. Las franjas de
+  cifras que estaban entre el techo y el buscador (Acuerdos de precio, Almacén, Campañas) van ahora debajo de la
+  fila. Las cuentas que iban bajo el título pasaron a su lugar: «Facturar valorización (3)», «Programar las que
+  faltan (8)», el filtro «Vencidos o por vencer en 4 horas (6)» de Tickets. Tickets y Permisos incompatibles ganaron
+  buscador; en Personal en proyectos el buscador salió de la columna de filtros a la fila.
 - **Gesto entre submódulos** (v42, MV-198): en toda pantalla con la barra de cajas de un proceso, un deslizamiento
   horizontal con dos dedos en el pad (o la rueda horizontal del mouse) pasa a la caja vecina en el orden en que se ven
   (el que la persona eligió), en círculo. Es la misma navegación que presionar la caja: sin recargar, la caja marcada
@@ -394,6 +406,14 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **La frase del proceso** («Lo que la obra necesita, a tiempo.») se quedó: va sobre el nombre del proceso, no bajo
+  el título de la pantalla, y viene de MV-036. También se quitaron tres textos parecidos que el pedido no nombraba:
+  el de Para el contador, el de Salud del sistema y el de la tarjeta de Personal en proyectos.
+- **Cifras a todo el ancho (MV-219):** donde las cifras ya iban arriba, a lo ancho de la página (Contratos,
+  Subcontratos, Oportunidades, Por pagar, Demanda y selección), se quedan arriba y el techo común empieza debajo de
+  ellas. En Oportunidades, «+ Nuevo» va en la fila de las pestañas en las dos vistas sin buscador (Embudo y
+  Resultados). Las pantallas sin buscador ni filtros (Mantenimiento, Tipos de cambio) conservan su botón arriba a la
+  derecha.
 - **(v42, MV-198)** Umbral de 120 px, fin del gesto tras 220 ms sin movimiento y entrada de 250 ms. El sentido se toma
   de la configuración por defecto de Windows (desplazamiento natural del pad: dedos a la derecha = el navegador informa
   desplazamiento hacia la izquierda); si al probarlo resulta al revés, se invierte con un solo cambio. No aplica en
@@ -459,6 +479,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-219:** la barra del buscador se repite en cada pantalla y solo comparte el estilo y los botones; en el repo
+  original es un solo componente de «fila de arranque». El buscador de Tickets busca con un `LIKE` sin índice.
 - **(v42, MV-198)** El gesto es una pieza de JavaScript en la cabecera de la página que lee la barra de cajas ya
   dibujada (su orden en pantalla y la caja marcada); en el repo original, el frontend tendrá un componente de
   navegación del proceso que expone «anterior / siguiente» y el gesto lo usa.
@@ -492,6 +514,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Dónde está en el código
 
+- Fila de arranque (MV-219): `Nucleo/Filament/Concerns/FilaDeArranque.php` y
+  `Nucleo/resources/views/filament/arranque/`; en las tablas la pone un gancho de `AppPanelProvider`.
 `app/Modules/Nucleo/Navegacion/Franja.php` y `Proceso.php` (el mapa), `Services/NavegacionService.php`
 (`procesos`, `procesoDeRuta`, `porFranja`, `enDosColumnas`), `Filament/Widgets/CajasModulos.php` y su vista
 `widgets/cajas-modulos.blade.php`, `Filament/Pages/PortadaProceso.php` (entra a la caja del medio), `views/filament/procesos/pestanas.blade.php` (la
@@ -501,6 +525,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v44** (2026-12-16): un solo techo en todas las portadas y listas (MV-219) y sin textos bajo el título (MV-220).
 - **v43** (MV-208): el proceso Recursos humanos usa `tq-hombre-mujer` (48 × 48, en el color del lugar; claro y oscuro).
 
 - **v42** (observaciones-22, punto 6, MV-198): el deslizamiento horizontal con dos dedos pasa al submódulo vecino, en

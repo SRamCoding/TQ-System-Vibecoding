@@ -15,6 +15,7 @@ use App\Modules\Erp\Proyectos\Services\PortadaProyectos;
 use App\Modules\Erp\Proyectos\Services\ResumenProyecto;
 use App\Modules\Erp\Proyectos\Tablero\TarjetaPlazo;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Notifications\Notification;
@@ -32,6 +33,7 @@ use Livewire\WithPagination;
  */
 final class ListarProyectos extends Page
 {
+    use FilaDeArranque;
     use WithPagination;
 
     protected static string $resource = ProyectoResource::class;

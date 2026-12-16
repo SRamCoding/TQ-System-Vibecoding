@@ -3036,3 +3036,29 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.7: Plan de compras sigue, sin caja propia; y un requerimiento de varios proyectos
   lleva una sola aprobación (MV-217 y MV-218)»
+
+### MV-219 · 2026-12-16 · Un solo techo: filtros, buscador y botones a la misma altura
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 4, con una captura de Requerimientos) «no hagas eso, procura que se
+  maneje solo una línea: el botón Nuevo requerimiento debería ir a la misma altura del buscador y del filtro, un
+  solo techo… aplícalo para todo».
+- **Decisión:** En toda portada o lista, la columna de filtros, el buscador y los botones empiezan a la misma
+  altura. Los botones van a la derecha del buscador, de su mismo alto (44 px): el principal relleno, los demás en
+  contorno y lo que no cabe en un menú «⋯». Las fichas no cambian.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.4: un solo techo en todas las portadas y listas, sin textos bajo el título
+  (MV-219 y MV-220)»
+
+### MV-220 · 2026-12-16 · Sin textos bajo el título en portadas y listas
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 4) «y quita esos textos que pusiste, eso no».
+- **Decisión:** En portadas y listas no va ninguna frase ni cuenta bajo el título; si la cifra importa, va en un
+  filtro, una cifra o el botón. Se quedan las líneas con datos del registro en las fichas, el saludo del Inicio y el
+  rol y la fecha de Mi tablero. Completa MV-039.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.4: un solo techo en todas las portadas y listas, sin textos bajo el título
+  (MV-219 y MV-220)»

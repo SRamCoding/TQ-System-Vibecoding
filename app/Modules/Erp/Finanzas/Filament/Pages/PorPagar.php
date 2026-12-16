@@ -12,6 +12,7 @@ use App\Modules\Erp\Finanzas\Services\LectorDeNotas;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -39,6 +40,7 @@ use RuntimeException;
 final class PorPagar extends Base
 {
     use AccionesFacturaProveedor;
+    use FilaDeArranque;
     use TieneDeDondeSale;
 
     protected static ?string $slug = 'por-pagar';
@@ -165,7 +167,15 @@ final class PorPagar extends Base
 
     protected function getHeaderActions(): array
     {
-        return [$this->registrarGastoAction(), ...$this->accionesDeProveedor(), $this->notasCreditoAction()];
+        // MV-219: la factura, rellena; el gasto y el aviso de las notas de crédito, en contorno; leer el XML, en «⋯».
+        $p = collect($this->accionesDeProveedor())->keyBy(fn (Action $a): ?string => $a->getName());
+
+        return array_values(array_filter([$p->pull('compra'), $this->registrarGastoAction(), $this->notasCreditoAction(), ...$p->values()->all()]));
+    }
+
+    protected function secundariasALaVista(): int
+    {
+        return $this->notasCreditoAction()->isVisible() ? 2 : 1;
     }
 
     /**

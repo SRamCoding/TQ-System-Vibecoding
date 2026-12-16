@@ -46,11 +46,6 @@ final class PortadaProceso extends Page
         return Proceso::from($this->proceso)->nombre();
     }
 
-    public function getSubheading(): string
-    {
-        return Proceso::from($this->proceso)->descripcion().'.';
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema->components([

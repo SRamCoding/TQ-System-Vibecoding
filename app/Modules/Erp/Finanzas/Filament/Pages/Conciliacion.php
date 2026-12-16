@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\ConciliacionService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -23,6 +24,8 @@ use RuntimeException;
  */
 final class Conciliacion extends Page
 {
+    use FilaDeArranque;
+
     protected static ?string $slug = 'conciliacion';
 
     protected static ?string $title = 'Conciliación bancaria';

@@ -1,6 +1,6 @@
 {{--
     Observación 23.4 (MV-203): Almacén › Herramientas (lienzo `abastecer-herramientas-ordenes/Herramientas.dc.html`).
-    Las pestañas de Almacén con «Nueva herramienta»; los filtros en una columna a la izquierda (Estado con su cantidad,
+    Las pestañas de Almacén; los filtros en una columna a la izquierda (Estado con su cantidad,
     Dónde está, Categoría, Avisos) y, a la derecha, el buscador, el orden y las tarjetas de alto libre con su pie de páginas.
 --}}
 @php
@@ -13,7 +13,7 @@
     {!! \App\Modules\Nucleo\Services\LineasSolucionService::estilos() !!}
     @include('compras::herramientas.estilos')
     <div class="tq-hr">
-        @include('almacen::pestanas', ['actual' => 'herramientas', 'boton' => $this->nuevaAction])
+        @include('almacen::pestanas', ['actual' => 'herramientas'])
 
         <div class="tq-hr-cuerpo">
             <aside class="tq-hr-filtros" aria-label="Filtros">
@@ -53,7 +53,7 @@
             </aside>
 
             <section style="min-width: 0">
-                <div class="tq-hr-barra-arriba">
+                <div class="tq-hr-barra-arriba tq-arranque">
                     <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                         <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por nombre, código, marca o serie" aria-label="Buscar herramienta" />
                     </x-filament::input.wrapper>
@@ -64,6 +64,7 @@
                             @endforeach
                         </x-filament::input.select>
                     </x-filament::input.wrapper>
+                    @if ($this->nuevaAction->isVisible())<div class="tq-arranque-botones">{{ $this->nuevaAction }}</div>@endif
                 </div>
                 <p class="tq-hr-suave" style="font-size: 12px; margin-bottom: 10px">{{ $d['total'] }} {{ $d['total'] === 1 ? 'herramienta' : 'herramientas' }} · {{ $d['conFoto'] }} con foto</p>
                 <div class="tq-hr-marco"><div class="tq-hr-grilla">

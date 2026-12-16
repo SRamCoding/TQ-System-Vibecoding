@@ -11,6 +11,7 @@ use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\PersonalEnProyectosService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\TareoService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -42,6 +43,7 @@ use RuntimeException;
  */
 final class Asignacion extends Page
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas;
     use PanelFichaLaboral {
         fichaAction as protected fichaLaboralAction;
@@ -99,11 +101,6 @@ final class Asignacion extends Page
         $this->vista = $this->vista === 'tareo' ? 'tareo' : 'personas';
         $this->semana = CarbonImmutable::parse($this->semana ?? Calendario::hoy())->startOfWeek()->toDateString();
         $this->abrirSemana();
-    }
-
-    public function getSubheading(): ?string
-    {
-        return null;
     }
 
     private function lunes(): CarbonImmutable

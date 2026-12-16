@@ -8,6 +8,7 @@ use App\Modules\Nucleo\Excepciones\CruceSinControl;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
 use App\Modules\Nucleo\Filament\Clusters\Seguridad;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\SelectoresSeguridad;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
@@ -44,6 +45,8 @@ use Spatie\Permission\Models\Role;
  */
 final class RolesPermisos extends Page
 {
+    use FilaDeArranque;
+
     public const PERMISO = 'roles.gestionar';
 
     protected static ?string $cluster = Seguridad::class;

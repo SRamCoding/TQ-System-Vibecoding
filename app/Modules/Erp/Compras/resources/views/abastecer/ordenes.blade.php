@@ -49,9 +49,11 @@
             </aside>
 
             <section class="tq-ab-col">
+                <div class="tq-arranque">
                 <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                     <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por número, proveedor, requerimiento o producto" aria-label="Buscar orden" />
                 </x-filament::input.wrapper>
+                </div>
                 <p class="tq-ab-suave" style="font-size: 0.85rem">
                     {{ $d['cuantas'] }} {{ $d['cuantas'] === 1 ? 'orden' : 'órdenes' }} · {{ $soles($d['total']) }} sin IGV
                 </p>

@@ -6,7 +6,6 @@
         <style>
             .tq-fz-libros { display: grid; grid-template-columns: 1fr auto auto; gap: 0.25rem 0.9rem; font-size: 0.84rem; align-items: baseline; }
         </style>
-        <p class="tq-fz-sub" style="margin: 0">Archivos CSV que abren en Excel (separados por punto y coma, con tildes); cada fila lleva su cuenta contable: ventas 12121 / 40111 / 70321, compras 60xx-63xx / 40111 / 42121, caja y bancos 10411 / 1013.</p>
         <div class="tq-fz-rejilla" data-col="3">
             @foreach ($meses as $m)
                 <article class="tq-fz-tarjeta" data-tono="{{ $m['exportado'] ? 'verde' : 'ambar' }}" wire:key="mes-{{ $m['mes'] }}">

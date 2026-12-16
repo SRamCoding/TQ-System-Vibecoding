@@ -7,6 +7,8 @@
             @foreach (['todos' => 'Todos', 'vencen' => 'Vencen en 30 días', 'este_mes' => 'Pago este mes'] as $clave => $nombre)
                 <button type="button" class="tq-fz-chip" aria-pressed="{{ $this->filtro === $clave ? 'true' : 'false' }}" wire:click="filtrar('{{ $clave }}')">{{ $nombre }} {{ $cuentas[$clave] }}</button>
             @endforeach
+            <span style="flex: 1"></span>
+            @include('nucleo::filament.arranque.botones')
         </div>
         <div class="tq-fz-rejilla">
             @forelse ($servicios as $sv)

@@ -12,6 +12,7 @@ use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\SugerenciasService;
 use App\Modules\Erp\Compras\Services\TableroAbastecerService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Models\User;
 use Carbon\CarbonImmutable;
@@ -40,6 +41,7 @@ use RuntimeException;
  */
 final class ListarRequerimientos extends ListRecords
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas;
 
     protected static string $resource = RequerimientoResource::class;
@@ -73,11 +75,6 @@ final class ListarRequerimientos extends ListRecords
     public function getTitle(): string
     {
         return 'Requerimientos';
-    }
-
-    public function getSubheading(): string
-    {
-        return 'Qué pidió cada obra, con qué órdenes se está comprando y cuánto falta';
     }
 
     public function getMaxContentWidth(): Width

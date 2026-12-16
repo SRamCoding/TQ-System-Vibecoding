@@ -13,6 +13,7 @@ use App\Modules\Crm\Oportunidades\Services\OportunidadesService;
 use App\Modules\Erp\Presupuestos\Filament\Resources\Presupuestos\Pages\VerPresupuesto;
 use App\Modules\Erp\Presupuestos\Services\PresupuestosService;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Portada\Facetas;
 use Filament\Actions\Action;
@@ -33,6 +34,7 @@ use Throwable;
  */
 final class ListarCotizaciones extends Page
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
 
     private const POR_PAGINA = 8;

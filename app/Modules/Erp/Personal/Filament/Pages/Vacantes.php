@@ -8,6 +8,7 @@ use App\Modules\Erp\Personal\Services\DesgloseCifrasPersonal;
 use App\Modules\Erp\Personal\Services\NecesidadesService;
 use App\Modules\Erp\Personal\Services\PersonalService;
 use App\Modules\Erp\Personal\Services\PersonasService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -35,6 +36,7 @@ use RuntimeException;
  */
 final class Vacantes extends Page
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas;
     use TieneDeDondeSale;
 

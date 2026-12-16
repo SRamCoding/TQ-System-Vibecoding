@@ -83,7 +83,7 @@ final class IncompatibilidadResource extends Resource
             ->columns([
                 TextColumn::make('permisoA.name')->label('Permiso')->formatStateUsing(fn (string $state): string => PermisosLegibles::etiqueta($state)),
                 TextColumn::make('permisoB.name')->label('Incompatible con')->formatStateUsing(fn (string $state): string => PermisosLegibles::etiqueta($state)),
-                TextColumn::make('motivo')->label('Motivo')->wrap(),
+                TextColumn::make('motivo')->label('Motivo')->wrap()->searchable(),
                 TextColumn::make('conflictos_abiertos')->label('Conflictos abiertos'),
             ])
             ->recordActions([

@@ -48,6 +48,7 @@ use Filament\Navigation\NavigationBuilder;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -150,6 +151,9 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.animacion-tablas')->render())
             // MV-044: al navegar, lo que navega se queda quieto y solo se desliza la marca de lo elegido.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.navegacion-interna')->render())
+            // MV-219: un solo techo: los botones de una lista van en la fila del buscador (también en las tablas de Filament).
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.arranque.estilos')->render())
+            ->renderHook(TablesRenderHook::TOOLBAR_END, fn (): string => ($p = Livewire::current()) !== null && method_exists($p, 'arranqueEnTabla') && $p->arranqueEnTabla() ? view('nucleo::filament.arranque.botones', ['tqPagina' => $p])->render() : '')
             // MV-035: arriba de cada pantalla de un proceso, su barra de cajas y su frase.
             ->renderHook(PanelsRenderHook::PAGE_START, fn (): string => rescue(fn (): string => ($u = $this->usuario()) !== null && ($datos = app(NavegacionService::class)->procesoDeRuta($u, BarraModulos::rutaActual())) !== null ? view('nucleo::filament.procesos.pestanas', ['datos' => $datos])->render() : '', ''))
             // Plan 1.4ab: la escala de letra del prototipo de Proyectos y la línea fina bajo la barra superior.

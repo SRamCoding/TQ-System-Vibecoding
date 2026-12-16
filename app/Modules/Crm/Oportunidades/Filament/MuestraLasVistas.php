@@ -9,6 +9,7 @@ use App\Modules\Crm\Licitaciones\Filament\Resources\Licitaciones\LicitacionResou
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Crm\Oportunidades\Services\DesgloseCifrasOportunidades;
 use App\Modules\Crm\Oportunidades\Services\ResumenOportunidad;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
@@ -22,6 +23,7 @@ use Livewire\Attributes\Locked;
  */
 trait MuestraLasVistas
 {
+    use FilaDeArranque;
     use TieneDeDondeSale;
 
     /** Observación 19.3 (MV-173): cada cifra de arriba abre su «De dónde sale». */
@@ -65,6 +67,8 @@ trait MuestraLasVistas
         return View::make('oportunidades::vistas.cabecera')->viewData(fn (): array => [
             'pestanas' => VistasDeOportunidades::pestanas(static::vista()),
             'cifras' => $this->cifras,
+            // MV-219: Mis oportunidades y Línea de tiempo tienen buscador: ahí va «+ Nuevo».
+            'conBotones' => ! in_array(static::vista(), [VistasDeOportunidades::TARJETAS, VistasDeOportunidades::LINEA_DE_TIEMPO], true),
         ]);
     }
 

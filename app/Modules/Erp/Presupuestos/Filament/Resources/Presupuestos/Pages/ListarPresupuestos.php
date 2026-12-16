@@ -13,6 +13,7 @@ use App\Modules\Erp\Presupuestos\Services\FiltrosPresupuestos;
 use App\Modules\Erp\Presupuestos\Services\PortadaPresupuestos;
 use App\Modules\Erp\Proyectos\Filament\Resources\Proyectos\Pages\VerProyecto;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Portada\Facetas;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
@@ -31,6 +32,7 @@ use Livewire\Attributes\Url;
  */
 final class ListarPresupuestos extends Page
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas; // MV-191: ocho tarjetas por página, con el pie común (`?pagina=`).
 
     private const POR_PAGINA = 8;

@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class ServiciosRecurrentes extends Base
 {
+    use FilaDeArranque;
+
     protected static ?string $slug = 'servicios-recurrentes';
 
     protected static ?string $title = 'Servicios recurrentes';

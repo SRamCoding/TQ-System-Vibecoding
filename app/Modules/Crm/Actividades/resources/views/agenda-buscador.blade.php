@@ -31,6 +31,7 @@
         .tq-agb-cargando { font-size: 12px; color: var(--gray-500); }
         mark.tq-agb-marca { background: color-mix(in oklab, var(--warning-300) 55%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
     </style>
+    <div class="tq-arranque">
     <div class="tq-agb-campo" x-data>
         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.08 3.08a.75.75 0 1 1-1.06 1.06l-3.08-3.08A7 7 0 0 1 2 9Z" clip-rule="evenodd"/></svg>
         <input type="text" aria-label="Buscar en tu agenda" wire:model.live.debounce.250ms="buscar" data-esc-borra placeholder="Buscar por asunto, lo que pasó, oportunidad o empresa…" autocomplete="off"
@@ -38,6 +39,8 @@
         @if ($this->buscar !== '')
             <button type="button" wire:click="$set('buscar', '')" aria-label="Borrar la búsqueda">✕</button>
         @endif
+    </div>
+        @include('nucleo::filament.arranque.botones')
     </div>
     <div class="tq-agb-chips" role="group" aria-label="Qué ver">
         @foreach (ActividadesService::VISTAS as $clave => $nombre)

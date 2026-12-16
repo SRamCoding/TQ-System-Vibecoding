@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Resources\Parties\Pages;
 
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Resources\Parties\PartyResource;
 use App\Modules\Nucleo\Models\Party;
 use App\Modules\Nucleo\Seguridad\GrupoSensible;
@@ -30,6 +31,8 @@ use Livewire\Attributes\Url;
  */
 final class ListarParties extends ListRecords
 {
+    use FilaDeArranque;
+
     protected static string $resource = PartyResource::class;
 
     protected static ?string $title = 'Personas y empresas';

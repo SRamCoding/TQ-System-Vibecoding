@@ -9,6 +9,7 @@ use App\Modules\Erp\Valorizaciones\Services\DesgloseCifrasSubcontratos;
 use App\Modules\Erp\Valorizaciones\Services\SubcontratosService;
 use App\Modules\Erp\Valorizaciones\Services\ValorizacionesService;
 use App\Modules\Nucleo\Filament\Concerns\AbreHojaEnVentana;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Models\User;
@@ -36,6 +37,7 @@ class Subcontratos extends Page
 {
     use AbreHojaEnVentana;
     use AccionesDeSubcontrato;
+    use FilaDeArranque;
     use PaginaDeTarjetas;
     use TieneDeDondeSale;
 
@@ -238,7 +240,8 @@ class Subcontratos extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('nuevo')->label('Nuevo subcontrato')->icon('heroicon-o-plus')->color('gray')->visible(fn (): bool => self::puedeGestionar())->slideOver()
+            $this->valorizarAction(),
+            Action::make('nuevo')->label('Nuevo subcontrato')->icon('heroicon-o-plus')->visible(fn (): bool => self::puedeGestionar())->slideOver()
                 ->schema([
                     Select::make('proyecto')->label('Proyecto')->required()->live()->options(fn (): array => DB::table('proyectos as p')->join('estados as e', 'e.id', '=', 'p.estado_id')->where('e.codigo', 'en_ejecucion')->selectRaw("p.id, p.codigo || ' · ' || p.nombre AS t")->pluck('t', 'p.id')->all()),
                     TextInput::make('subcontratista')->label('Subcontratista')->required(),
@@ -258,7 +261,6 @@ class Subcontratos extends Page
                 ->action(fn (array $data) => app(ValorizacionesService::class)->crearSubcontrato((int) $data['proyecto'], $data['subcontratista'], $data['objeto'], (string) $data['adelanto'], (string) $data['retencion'],
                     array_map(fn (array $a): array => ['partida' => (int) $a['partida'], 'monto' => (string) $a['monto'], 'descripcion' => $a['descripcion'] ?? null], array_values($data['alcance'])),
                     ['ruc' => $data['ruc'] ?? null, 'contacto' => $data['contacto'] ?? null, 'fecha_firma' => $data['fecha_firma'] ?? null, 'plazo_hasta' => $data['plazo_hasta'] ?? null])),
-            $this->valorizarAction(),
         ];
     }
 }

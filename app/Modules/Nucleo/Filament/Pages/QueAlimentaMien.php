@@ -39,11 +39,6 @@ final class QueAlimentaMien extends Page
         return $u instanceof User && $u->can('roles.gestionar');
     }
 
-    public function getSubheading(): string
-    {
-        return 'Cada módulo declara sus tipos de pendiente; Mien los junta para cada persona. Un tipo en cero no es un error: hoy no hay nada de eso.';
-    }
-
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {

@@ -6,6 +6,7 @@ namespace App\Modules\Erp\Postventa\Filament\Pages;
 
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Erp\Postventa\Services\PostventaService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -31,6 +32,7 @@ use RuntimeException;
 /** MVP rápido (t6-postventa): la bandeja de tickets, ordenada por vencimiento del nivel de servicio, no por creación. */
 final class Tickets extends Page implements HasTable
 {
+    use FilaDeArranque;
     use InteractsWithTable;
 
     protected static ?string $slug = 'postventa';
@@ -48,13 +50,6 @@ final class Tickets extends Page implements HasTable
         return $u instanceof User && $u->can(PostventaService::PERMISO_VER);
     }
 
-    public function getSubheading(): string
-    {
-        $vencer = DB::table('tickets_postventa')->whereNotIn('estado', ['resuelto', 'cerrado'])->where('vence_at', '<', Calendario::ahora()->addHours(4))->count();
-
-        return "{$vencer} por vencer su SLA en 4 horas o vencidos";
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema->components([EmbeddedTable::make()]);
@@ -65,12 +60,14 @@ final class Tickets extends Page implements HasTable
         $ahora = Calendario::ahora();
 
         return $table
-            ->records(fn (?array $filters): array => DB::table('tickets_postventa as t')->join('cuentas as c', 'c.id', '=', 't.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')
+            ->searchable()->searchPlaceholder('Buscar ticket, cliente o equipo')
+            ->records(fn (?array $filters, ?string $search): array => DB::table('tickets_postventa as t')->join('cuentas as c', 'c.id', '=', 't.cuenta_id')->join('parties as p', 'p.id', '=', 'c.party_id')
                 ->when(($v = $filters['vista']['value'] ?? 'abiertos') === 'abiertos', fn ($q) => $q->whereNotIn('t.estado', ['resuelto', 'cerrado']))
                 ->when($v === 'mios', fn ($q) => $q->where('t.responsable_user_id', auth()->id())->whereNotIn('t.estado', ['resuelto', 'cerrado']))
                 ->when($v === 'por_vencer', fn ($q) => $q->whereNotIn('t.estado', ['resuelto', 'cerrado'])->where('t.vence_at', '<', $ahora->addHours(4)))
                 ->when($v === 'fabricante', fn ($q) => $q->where('t.estado', 'con_fabricante'))
                 ->when($v === 'cerrados', fn ($q) => $q->whereIn('t.estado', ['resuelto', 'cerrado']))
+                ->when(filled($search), fn ($q) => $q->whereRaw("unaccent(t.codigo || ' ' || p.razon_social || ' ' || coalesce(t.equipo, '') || ' ' || coalesce(t.reclamo, '')) ILIKE unaccent(?)", ['%'.trim((string) $search).'%']))
                 ->orderBy('t.vence_at')->get(['t.*', 'p.razon_social as cliente'])->map(fn (object $t): array => ['__key' => (string) $t->id, ...(array) $t])->all())
             ->paginated(false)
             // Observación 10.4: clic en un ticket abre su ficha (soluciones anteriores, RMA, visitas y encuesta).
@@ -98,7 +95,7 @@ final class Tickets extends Page implements HasTable
                         'resuelto', 'cerrado' => 'success', 'con_fabricante' => 'info', default => 'warning'
                     }),
             ])
-            ->filters([SelectFilter::make('vista')->label('Ver')->default('abiertos')->options(['abiertos' => 'Abiertos', 'mios' => 'Míos', 'por_vencer' => 'Por vencer SLA', 'fabricante' => 'Con fabricante', 'cerrados' => 'Cerrados'])->query(fn ($q) => $q)])
+            ->filters([SelectFilter::make('vista')->label('Ver')->default('abiertos')->options(fn (): array => ['abiertos' => 'Abiertos', 'mios' => 'Míos', 'por_vencer' => 'Vencidos o por vencer en 4 horas ('.DB::table('tickets_postventa')->whereNotIn('estado', ['resuelto', 'cerrado'])->where('vence_at', '<', $ahora->addHours(4))->count().')', 'fabricante' => 'Con fabricante', 'cerrados' => 'Cerrados'])->query(fn ($q) => $q)])
             ->recordActions([
                 Action::make('visita')->label('Visita')->color('gray')->hidden(fn (array $record): bool => in_array($record['estado'], ['resuelto', 'cerrado', 'por_cotizar'], true))
                     ->fillForm(fn (): array => ['fecha' => Calendario::hoy(), 'materiales' => 0])
@@ -121,7 +118,6 @@ final class Tickets extends Page implements HasTable
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('rastreo')->label('Rastrear serie')->icon('heroicon-o-magnifying-glass')->color('gray')->url(fn (): string => Rastreo::getUrl()),
             Action::make('nuevo')->label('Nuevo ticket')->icon('heroicon-o-plus')->visible(fn (): bool => auth()->user()?->can(PostventaService::PERMISO_ATENDER) ?? false)->slideOver()
                 ->schema([
                     // Observación 10.1: se elige la serie y se ve al instante si está en garantía, de qué proyecto es y quién lo instaló.
@@ -162,6 +158,7 @@ final class Tickets extends Page implements HasTable
                         Notification::make()->danger()->title($e->getMessage())->send();
                     }
                 }),
+            Action::make('rastreo')->label('Rastrear serie')->icon('heroicon-o-magnifying-glass')->color('gray')->url(fn (): string => Rastreo::getUrl()),
         ];
     }
 }

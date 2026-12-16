@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Filament\Resources\Incompatibilidades\Pages;
 
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Resources\Incompatibilidades\IncompatibilidadResource;
 use App\Modules\Nucleo\Models\IncompatibilidadPermisos;
 use Filament\Resources\Pages\ListRecords;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class ListarIncompatibilidades extends ListRecords
 {
+    use FilaDeArranque;
+
     protected static string $resource = IncompatibilidadResource::class;
 
     protected static ?string $title = 'Permisos incompatibles';

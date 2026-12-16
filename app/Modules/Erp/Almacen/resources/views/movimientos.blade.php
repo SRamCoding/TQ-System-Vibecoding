@@ -35,7 +35,7 @@
         .tq-pf-resumen .tq-mov-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 14px 18px; flex: 1 1 100%; }
         .tq-pf-resumen .tq-mov-cifras b { font-size: 20px; }
     </style>
-    @include('almacen::pestanas', ['actual' => 'movimientos', 'botones' => true])
+    @include('almacen::pestanas', ['actual' => 'movimientos'])
 
     <div class="tq-pf">
         <aside class="tq-pf-lado" aria-label="Filtros">
@@ -74,6 +74,12 @@
         </aside>
 
         <div class="tq-pf-centro">
+            <div class="tq-pf-barra tq-arranque">
+                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar ítem, serie o documento (OC, REQ, guía)" aria-label="Buscar movimiento" /></x-filament::input.wrapper>
+                <x-filament::button color="gray" icon="heroicon-o-arrow-down-tray" wire:click="exportar" :disabled="$d['cuantos'] === 0">Exportar</x-filament::button>
+                @include('almacen::botones')
+            </div>
+
             <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen del periodo">
                 <div class="chicas tq-mov-cifras">
                     <button type="button" wire:click="mountAction('deDondeSale', { clave: 'entro' })"><small>Entró {{ $cuando }}</small><b @if ((float) $fr['entro']['monto'] > 0) style="color: var(--pf-verde)" @endif>{{ (float) $fr['entro']['monto'] > 0 ? '+ ' : '' }}{{ $soles($fr['entro']['monto']) }}</b><em>en {{ $fr['entro']['docs'] }} {{ $fr['entro']['docs'] === 1 ? 'recepción' : 'recepciones' }}</em></button>
@@ -82,11 +88,6 @@
                     <button type="button" wire:click="mountAction('deDondeSale', { clave: 'ajustes' })"><small>Ajustes por conteo</small><b>{{ (float) $fr['ajustes']['monto'] < 0 ? '− ' : '' }}{{ $soles($fr['ajustes']['monto']) }}</b><em>{{ $fr['ajustes']['docs'] === 0 ? 'sin ajustes' : 'en '.$fr['ajustes']['docs'].' '.($fr['ajustes']['docs'] === 1 ? 'conteo' : 'conteos') }}</em></button>
                 </div>
             </section>
-
-            <div class="tq-pf-barra">
-                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar ítem, serie o documento (OC, REQ, guía)" aria-label="Buscar movimiento" /></x-filament::input.wrapper>
-                <x-filament::button color="gray" icon="heroicon-o-arrow-down-tray" wire:click="exportar" :disabled="$d['cuantos'] === 0">Exportar</x-filament::button>
-            </div>
 
             @if ($d['cuantos'] === 0)
                 <div class="tq-pf-caja tq-pf-vacio">No hay movimientos con estos filtros en el periodo.</div>

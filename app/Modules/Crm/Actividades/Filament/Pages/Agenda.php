@@ -9,6 +9,7 @@ use App\Modules\Crm\Actividades\Services\ActividadesService;
 use App\Modules\Crm\Oportunidades\Filament\Resources\Oportunidades\Pages\VerOportunidad;
 use App\Modules\Crm\Oportunidades\Models\Oportunidad;
 use App\Modules\Nucleo\Buscador\Resaltar;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Models\User;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -43,6 +44,7 @@ use RuntimeException;
  */
 final class Agenda extends Page implements HasTable
 {
+    use FilaDeArranque;
     use InteractsWithTable;
 
     protected static ?string $slug = 'agenda';
@@ -93,14 +95,6 @@ final class Agenda extends Page implements HasTable
         return $u instanceof User && $u->can(ActividadesService::PERMISO_VER);
     }
 
-    public function getSubheading(): ?string
-    {
-        $sin = count($this->sinProximaAccion());
-        $vencidas = Actividad::query()->where('responsable_user_id', auth()->id())->where('es_realizada', false)->where('fecha', '<', CarbonImmutable::parse(Calendario::hoy(), 'America/Lima'))->count();
-
-        return trim(($vencidas > 0 ? "{$vencidas} vencidas · " : '').($sin > 0 ? "{$sin} oportunidades sin próxima acción" : 'Todas tus oportunidades tienen próxima acción'));
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema->components([
@@ -118,11 +112,17 @@ final class Agenda extends Page implements HasTable
             ->orderBy('fecha_cierre_estimada')->pluck('nombre', 'id')->all();
     }
 
+    /** MV-219: los botones van junto al buscador propio de la agenda, no en la barra de la tabla. */
+    public function arranqueEnTabla(): bool
+    {
+        return false;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             self::registrar(null, fn () => $this->resetTable())->label('Registrar actividad')->icon('heroicon-o-plus'),
-            Action::make('programar')->label('Programar las que faltan')->icon('heroicon-o-bell-alert')->color('warning')
+            Action::make('programar')->label(fn (): string => 'Programar las que faltan ('.count($this->sinProximaAccion()).')')->icon('heroicon-o-bell-alert')->color('warning')
                 ->visible(fn (): bool => $this->sinProximaAccion() !== [])
                 ->modalHeading('Oportunidades sin próxima acción')->modalSubmitAction(false)->modalCancelActionLabel('Cerrar')
                 ->modalContent(fn () => view('actividades::sin-proxima', ['oportunidades' => $this->sinProximaAccion()])),

@@ -17,7 +17,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 
 /**
@@ -59,17 +58,6 @@ final class Cobranzas extends Comprobantes
     public function content(Schema $schema): Schema
     {
         return $schema->components([View::make('finanzas::cobranzas')->viewData(fn (): array => ['d' => app(CobranzaService::class)->cifras()]), EmbeddedTable::make()]);
-    }
-
-    public function getSubheading(): string
-    {
-        $hoy = Calendario::hoy();
-        $por = DB::table('comprobantes')->where('clase', 'venta')->where('estado', 'por_cobrar');
-        $total = (clone $por)->sum('saldo');
-        $vencido = (clone $por)->where('vencimiento', '<', $hoy)->sum('saldo');
-        $n = (clone $por)->where('vencimiento', '<', $hoy)->count();
-
-        return 'Por cobrar S/ '.self::s($total).' · vencido S/ '.self::s($vencido)." ({$n} ".($n === 1 ? 'factura' : 'facturas').').';
     }
 
     public function table(Table $table): Table

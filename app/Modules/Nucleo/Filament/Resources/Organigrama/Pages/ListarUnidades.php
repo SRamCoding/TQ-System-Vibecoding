@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Filament\Resources\Organigrama\Pages;
 
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Resources\Organigrama\UnidadOrganizativaResource;
 use App\Modules\Nucleo\Filament\SelectoresSeguridad;
 use Filament\Actions\Action;
@@ -13,6 +14,8 @@ use Filament\Resources\Pages\ListRecords;
 
 final class ListarUnidades extends ListRecords
 {
+    use FilaDeArranque;
+
     protected static string $resource = UnidadOrganizativaResource::class;
 
     protected static ?string $title = 'Organigrama';

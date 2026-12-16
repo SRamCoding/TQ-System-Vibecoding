@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Filament\Resources\Usuarios\Pages;
 
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Resources\Usuarios\UsuarioResource;
 use App\Modules\Nucleo\Filament\SelectoresSeguridad;
 use Filament\Actions\Action;
@@ -13,6 +14,8 @@ use Filament\Resources\Pages\ListRecords;
 
 final class ListarUsuarios extends ListRecords
 {
+    use FilaDeArranque;
+
     protected static string $resource = UsuarioResource::class;
 
     protected static ?string $title = 'Usuarios';

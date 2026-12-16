@@ -121,10 +121,6 @@
         <div class="tq-pe-cuerpo">
             <aside class="tq-pe-filtros" aria-label="Filtros">
                 <div class="tq-pe-filtros-cab"><span>Filtros</span><button type="button" class="tq-pe-limpiar" wire:click="limpiar" @disabled(! $hayFiltros)>Limpiar</button></div>
-                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
-                    <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar persona" aria-label="Buscar persona" />
-                </x-filament::input.wrapper>
-
                 <div class="tq-pe-grupo" role="radiogroup" aria-label="Proyecto">
                     <h3>Proyecto</h3>
                     <button type="button" class="tq-pe-proy" role="radio" aria-checked="{{ $this->proyecto === null ? 'true' : 'false' }}" wire:click="elegirProyecto(null)">
@@ -184,6 +180,13 @@
             </aside>
 
             <section style="display: flex; flex-direction: column; gap: 1rem; min-width: 0">
+                {{-- MV-219: el buscador y los botones, al mismo techo que los filtros. --}}
+                <div class="tq-arranque">
+                    <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
+                        <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar persona" aria-label="Buscar persona" />
+                    </x-filament::input.wrapper>
+                    @include('nucleo::filament.arranque.botones')
+                </div>
                 {{-- La cabecera: el proyecto elegido o el resumen de todos; se queda en las dos vistas. --}}
                 <div class="tq-pe-cab">
                     <div class="tq-pe-cab-fila">
@@ -191,7 +194,6 @@
                             @if ($c['todos'])
                                 <div class="tq-pe-cab-sup">{{ $c['sub'] }}</div>
                                 <h2>{{ $c['titulo'] }}</h2>
-                                <div class="tq-pe-cab-sub">Quién está en cada obra esta semana y cuánto cuesta</div>
                             @else
                                 <div class="tq-pe-cab-sup">
                                     <code>{{ $c['codigo'] }}</code> · {{ $c['cliente'] }}

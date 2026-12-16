@@ -48,9 +48,12 @@
     </style>
 
     <div @class(['tq-catalogos-detras' => $abierto !== null]) x-data="{ q: '', normalizar: (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim() }">
+        <div class="tq-arranque">
         <x-filament::input.wrapper class="tq-catalogos-buscar" prefix-icon="heroicon-o-magnifying-glass">
             <x-filament::input type="search" x-model="q" placeholder="Buscar rol o permiso…" aria-label="Buscar rol o permiso" />
         </x-filament::input.wrapper>
+            @include('nucleo::filament.arranque.botones')
+        </div>
 
         <section class="tq-catalogos-grupo">
             <h2 class="tq-catalogos-grupo-titulo">Roles</h2>

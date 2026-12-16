@@ -50,13 +50,6 @@ final class SolicitudesPermiso extends Page implements HasTable
         return auth()->user()?->can(RolesPermisos::PERMISO) ?? false;
     }
 
-    public function getSubheading(): string
-    {
-        $n = DB::table('solicitudes_permiso')->where('estado', 'pendiente')->count();
-
-        return self::administra() ? "{$n} pendientes" : '';
-    }
-
     public function content(Schema $schema): Schema
     {
         return $schema->components([EmbeddedTable::make()]);

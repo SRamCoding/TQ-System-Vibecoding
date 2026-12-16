@@ -189,11 +189,26 @@ ventana o un panel abiertos: **todo lo que se desplace de lado** (tabla ancha, c
 `overflow-x: auto`** para que el gesto lo respete. El «atrás / adelante» por gesto del navegador queda desactivado en
 esas pantallas (`overscroll-behavior-x: none`).
 
+## Un solo techo: la fila de arranque (MVP, observación 25.4)
+
+MV-219 y MV-220. Toda portada o lista **arranca con una sola fila**: la columna de filtros de la izquierda, el buscador
+y el botón principal empiezan a la **misma altura**. Los botones van a la derecha del buscador, de su mismo alto (44 px);
+el buscador se angosta lo que haga falta. Con más de un botón, el principal va relleno, los demás en contorno y los que
+no caben en un menú «⋯». Las franjas de cifras van debajo de la fila, dentro del contenido; si ocupan todo el ancho de la
+página, van arriba y la fila empieza debajo.
+
+**Bajo el título no va ningún texto**, ni frase ni cuenta: la cifra que importa va en un filtro, en una cifra o en el
+botón. Las fichas sí llevan su línea de datos (código, cliente, estado), y su encabezado es el del documento.
+
+Para que lo nuevo nazca así: la página usa el trait `FilaDeArranque` y declara sus botones en `getHeaderActions()`, la
+principal primero. Con vista propia, la barra del buscador lleva la clase `tq-arranque` y termina con
+`@include('nucleo::filament.arranque.botones')`; con una tabla de Filament, los botones salen solos en su barra.
+
 ## Filtros verticales: siempre a la izquierda (MVP, observación 22.7)
 
 MV-199. Cuando una pantalla tiene una columna de filtros vertical, va **siempre a la izquierda** del contenido, en todo
 el sistema (como Proyectos, Contratos, Subcontratos y Personal en proyectos): arriba «Filtros» con «Limpiar» a la
-derecha, el buscador y los grupos con su título en versalitas y la cantidad de cada opción; en pantallas angostas pasa
+derecha y los grupos con su título (el buscador va en la fila de arranque, MV-219) en versalitas y la cantidad de cada opción; en pantallas angostas pasa
 arriba del contenido. Un grupo de elección única (proyecto, semana) usa puntos redondos; uno de varias, casillas. Los
 filtros, la vista y la página van en la dirección.
 

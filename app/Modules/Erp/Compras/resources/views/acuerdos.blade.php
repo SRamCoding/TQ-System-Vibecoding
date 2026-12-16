@@ -57,6 +57,14 @@
         </aside>
 
         <div class="tq-pf-centro">
+            <div class="tq-pf-barra tq-arranque">
+                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar ítem o proveedor" aria-label="Buscar acuerdo" /></x-filament::input.wrapper>
+                <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
+                    @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
+                </x-filament::input.select></x-filament::input.wrapper>
+                @include('nucleo::filament.arranque.botones')
+            </div>
+
             <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen de los acuerdos">
                 <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'ahorro' })">
                     <span class="v largo" @if ((float) $r['ahorro'] > 0) data-tono="verde" @endif>{{ $soles($r['ahorro']) }}</span>
@@ -68,13 +76,6 @@
                     <button type="button" wire:click="mountAction('deDondeSale', { clave: 'vencen' })"><small>Vencen en 30 días</small><b @if ($r['vencen'] > 0) style="color: var(--pf-ambar)" @endif>{{ $r['vencen'] }}</b><em>{{ $r['vencen'] === 0 ? 'ninguno por ahora' : ($r['vencen'] === 1 ? 'conviene renovarlo' : 'conviene renovarlos') }}</em></button>
                 </div>
             </section>
-
-            <div class="tq-pf-barra">
-                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar ítem o proveedor" aria-label="Buscar acuerdo" /></x-filament::input.wrapper>
-                <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
-                    @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
-                </x-filament::input.select></x-filament::input.wrapper>
-            </div>
 
             @if ($d['pagina']['items'] === [])
                 <div class="tq-pf-caja tq-pf-vacio">{{ $d['hay'] ? 'Ningún acuerdo con estos filtros.' : 'Todavía no hay acuerdos de precio.' }}</div>

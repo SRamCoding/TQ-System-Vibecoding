@@ -37,7 +37,6 @@
         .tq-pv-mas { margin-top: 0.15rem; font-size: 0.8125rem; font-weight: 500; color: var(--pv-acento); }
         .tq-pv-barra { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
         .tq-pv-barra .tq-pv-buscar { flex: 1 1 16rem; }
-        .tq-pv-control { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--gray-500); }
         .tq-pv-resumen { margin: 0.6rem 0 1rem; font-size: 0.8125rem; color: var(--pv-suave); }
         .tq-pv-seccion + .tq-pv-seccion { margin-top: 1.4rem; }
         .tq-pv-seccion h2 { display: flex; gap: 0.5rem; align-items: baseline; margin: 0 0 0.6rem; font-size: 0.875rem; font-weight: 600; }
@@ -137,13 +136,12 @@
     </aside>
 
     <section>
-        <div class="tq-pv-barra">
+        <div class="tq-pv-barra tq-arranque">
             <div class="tq-pv-buscar">
                 <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                     <x-filament::input type="search" wire:model.live.debounce.400ms="buscar" :placeholder="$portada['buscador']" :aria-label="$portada['buscador']" />
                 </x-filament::input.wrapper>
             </div>
-            <label class="tq-pv-control">Agrupar
                 <x-filament::input.wrapper>
                     <x-filament::input.select wire:model.live="agrupar" aria-label="Agrupar">
                         @foreach ($portada['agrupaciones'] as $valor => $etiqueta)
@@ -151,8 +149,6 @@
                         @endforeach
                     </x-filament::input.select>
                 </x-filament::input.wrapper>
-            </label>
-            <label class="tq-pv-control">Ordenar
                 <x-filament::input.wrapper>
                     <x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
                         @foreach ($portada['ordenes'] as $valor => $etiqueta)
@@ -160,7 +156,7 @@
                         @endforeach
                     </x-filament::input.select>
                 </x-filament::input.wrapper>
-            </label>
+            @include('nucleo::filament.arranque.botones')
         </div>
         <p class="tq-pv-resumen" data-resumen>{{ $portada['resumen'] }}</p>
 

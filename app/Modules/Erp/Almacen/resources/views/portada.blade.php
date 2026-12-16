@@ -33,7 +33,7 @@
         .tq-stk-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--pf-suave); }
         .tq-stk-leyenda i { display: inline-block; width: 18px; height: 8px; margin-inline-end: 6px; border-radius: 99px; }
     </style>
-    @include('almacen::pestanas', ['actual' => 'stock', 'botones' => true])
+    @include('almacen::pestanas', ['actual' => 'stock'])
 
     <div class="tq-pf">
         <aside class="tq-pf-lado" aria-label="Filtros">
@@ -67,6 +67,14 @@
         </aside>
 
         <div class="tq-pf-centro">
+            <div class="tq-pf-barra tq-arranque">
+                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por código, ítem o serie" aria-label="Buscar ítem" /></x-filament::input.wrapper>
+                <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
+                    @foreach ($C::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
+                </x-filament::input.select></x-filament::input.wrapper>
+                @include('almacen::botones')
+            </div>
+
             <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen del almacén">
                 <button type="button" class="grande" style="flex-basis: 260px" wire:click="mountAction('deDondeSale', { clave: 'valor' })">
                     <span class="v largo">{{ $soles($c['valor']) }}</span>
@@ -80,12 +88,6 @@
                 </div>
             </section>
 
-            <div class="tq-pf-barra">
-                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por código, ítem o serie" aria-label="Buscar ítem" /></x-filament::input.wrapper>
-                <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
-                    @foreach ($C::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
-                </x-filament::input.select></x-filament::input.wrapper>
-            </div>
             <p class="tq-stk-chico">{{ $d['cuantos'] }} {{ $d['cuantos'] === 1 ? 'ítem' : 'ítems' }} en {{ $d['actual']['nombre'] ?? 'el almacén' }}</p>
 
             @if ($d['pagina']['items'] === [])

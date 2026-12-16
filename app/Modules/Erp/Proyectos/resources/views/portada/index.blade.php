@@ -102,7 +102,7 @@
         </aside>
 
         <section>
-            <div class="tq-pp-barra">
+            <div class="tq-pp-barra tq-arranque">
                 <div class="tq-pp-buscar">
                     <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                         <x-filament::input type="search" wire:model.live.debounce.400ms="buscar" placeholder="Buscar por nombre, código o cliente…" aria-label="Buscar proyectos" />
@@ -115,6 +115,7 @@
                         @endforeach
                     </x-filament::input.select>
                 </x-filament::input.wrapper>
+                @include('nucleo::filament.arranque.botones')
             </div>
 
             <p class="tq-pp-cli" style="margin-bottom: 0.75rem">{{ $pagina->total() }} de {{ $total }} proyectos</p>

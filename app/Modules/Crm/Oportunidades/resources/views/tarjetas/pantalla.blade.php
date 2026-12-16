@@ -130,7 +130,7 @@
     </aside>
 
     <section>
-        <div class="tq-op-barra">
+        <div class="tq-op-barra tq-arranque">
             <div class="tq-op-buscar">
                 <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                     <x-filament::input type="search" wire:model.live.debounce.400ms="buscar" placeholder="Buscar por nombre, código o entidad…" aria-label="Buscar oportunidades" />
@@ -143,6 +143,7 @@
                     @endforeach
                 </x-filament::input.select>
             </x-filament::input.wrapper>
+            @include('nucleo::filament.arranque.botones')
         </div>
 
         @if ($tarjetas === [] && $porCalificar === [])

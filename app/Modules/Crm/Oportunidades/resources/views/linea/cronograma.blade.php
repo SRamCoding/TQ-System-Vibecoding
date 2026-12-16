@@ -49,11 +49,13 @@
     </style>
 
     {{-- Filtros (como los de Tickets de ayuda, sin textos explicativos) y «Ordenar por». --}}
-    <div class="tq-linea-barra">
-        <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" style="min-width: 15rem">
+    <div class="tq-arranque">
+        <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
             <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar oportunidad o cliente" aria-label="Buscar oportunidad o cliente" />
         </x-filament::input.wrapper>
-        <span class="tq-linea-sep" aria-hidden="true"></span>
+        @include('nucleo::filament.arranque.botones')
+    </div>
+    <div class="tq-linea-barra">
         @foreach (D::VENCIMIENTOS as $clave => $texto)
             <button type="button" class="tq-linea-chip" aria-pressed="{{ $this->vencimiento === $clave ? 'true' : 'false' }}" wire:click="poner('vencimiento', '{{ $clave }}')">{{ $texto }}</button>
         @endforeach

@@ -17,8 +17,6 @@
         .dark .tq-co { --co-elev: var(--tq-superficie-elevada, #3A3731); --co-borde: var(--tq-borde, #45413A); --co-suave: var(--tq-texto-suave, #A8ADB4);
             --co-coral: color-mix(in oklch, #F2A58C calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #F2A58C)); --co-ambar: var(--tq-ambar);
             --co-verde: color-mix(in oklch, #8FD3A5 calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, #8FD3A5)); }
-        .tq-co-filtros { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
-        @media (max-width: 900px) { .tq-co-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
         .tq-co-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
         .tq-co-chip { font-size: 0.8rem; padding: 0.2rem 0.8rem; border-radius: 9999px; border: 1px solid var(--co-borde); background: transparent; color: var(--co-suave); cursor: pointer; white-space: nowrap; }
         .tq-co-chip[data-activo] { color: var(--primary-600); border-color: color-mix(in oklab, var(--primary-600) 55%, transparent); background: color-mix(in oklab, var(--primary-600) 8%, transparent); font-weight: 600; }
@@ -40,7 +38,7 @@
         @media (prefers-reduced-motion: reduce) { .tq-co-tarjeta { transition: none; } }
     </style>
 
-    <div class="tq-co-filtros">
+    <div class="tq-co-filtros tq-arranque">
         <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
             <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por nombre o DNI" aria-label="Buscar por nombre o DNI" />
         </x-filament::input.wrapper>
@@ -64,6 +62,7 @@
                 @foreach ($op['proyectos'] as $id => $codigo)<option value="{{ $id }}">{{ $codigo }}</option>@endforeach
             </x-filament::input.select>
         </x-filament::input.wrapper>
+        @include('nucleo::filament.arranque.botones')
     </div>
 
     <div class="tq-co-chips" role="group" aria-label="Ver">

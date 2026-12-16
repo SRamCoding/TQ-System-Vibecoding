@@ -48,11 +48,6 @@ final class ListarOrdenes extends ListRecords
         return 'Órdenes de compra';
     }
 
-    public function getSubheading(): string
-    {
-        return 'Qué le pedimos a cada proveedor y en qué va';
-    }
-
     public function getMaxContentWidth(): Width
     {
         return Width::SevenExtraLarge;

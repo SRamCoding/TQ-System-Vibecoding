@@ -12,6 +12,7 @@ use App\Modules\Erp\Finanzas\Services\LectorDeNotas;
 use App\Modules\Erp\Finanzas\Services\TesoreriaService;
 use App\Modules\Erp\Presupuestos\Services\PresupuestoEmpresaService;
 use App\Modules\Erp\Presupuestos\Services\RubrosEmpresaService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
@@ -35,6 +36,7 @@ use Livewire\Attributes\Url;
  */
 final class Fondos extends Base
 {
+    use FilaDeArranque;
     use TieneDeDondeSale;
 
     protected static ?string $slug = 'fondos';

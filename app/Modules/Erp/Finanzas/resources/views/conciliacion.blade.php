@@ -14,9 +14,10 @@
         .tq-con th { text-align: start; font-size: 12px; font-weight: 600; color: var(--gray-500); padding: 10px 14px; border-bottom: 1px solid var(--tq-borde, var(--gray-200)); }
         .tq-con td { padding: 10px 14px; border-bottom: 1px solid var(--tq-borde, var(--gray-100)); vertical-align: middle; }
     </style>
-    @if ($e)
-        <p style="font-size: 14px"><b>Estado de cuenta · {{ $e->cuenta }}</b> <span style="color: var(--gray-500)">· subido {{ \Carbon\CarbonImmutable::parse($e->created_at)->setTimezone('America/Lima')->format('d/m H:i') }} · {{ $e->total }} abonos · {{ $e->solas }} unidos solos</span></p>
-    @endif
+    <div class="tq-arranque">
+        <p style="font-size: 14px">@if ($e)<b>Estado de cuenta · {{ $e->cuenta }}</b> <span style="color: var(--gray-500)">· subido {{ \Carbon\CarbonImmutable::parse($e->created_at)->setTimezone('America/Lima')->format('d/m H:i') }} · {{ $e->total }} abonos · {{ $e->solas }} unidos solos</span>@endif</p>
+        @include('nucleo::filament.arranque.botones')
+    </div>
     <div class="tq-con" style="overflow-x: auto">
         <table>
             <thead><tr><th>Fecha</th><th>Movimiento del banco</th><th style="text-align: end">Monto</th><th>Se une con</th><th>Cómo</th><th></th></tr></thead>

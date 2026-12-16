@@ -6,9 +6,7 @@ namespace App\Modules\Erp\Postventa\Filament\Pages;
 
 use App\Modules\Erp\Postventa\Services\PostventaService;
 use App\Modules\Nucleo\Models\User;
-use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
-use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
@@ -35,13 +33,6 @@ final class Suscripciones extends Page implements HasTable
         $u = Filament::auth()->user();
 
         return $u instanceof User && $u->can(PostventaService::PERMISO_VER);
-    }
-
-    public function getSubheading(): string
-    {
-        $n = DB::table('suscripciones')->where('renovacion', '<=', CarbonImmutable::parse(Calendario::hoy())->addDays(60)->toDateString())->count();
-
-        return "{$n} por renovar en 60 días";
     }
 
     public function content(Schema $schema): Schema

@@ -100,9 +100,6 @@
         $puntos = ['' => 'var(--c-morado)', 'en_curso' => '#16A34A', 'planificada' => '#6B8DE3', 'terminada' => '#9CA3AF'];
     @endphp
     {{-- Observación 24.1 (MV-207, lienzo `campanias-portada/Campanias.dc.html`): todo el control a la izquierda. --}}
-    @if ($puede)
-        <div style="display: flex; justify-content: flex-end; margin-bottom: -4px"><x-filament::button size="sm" icon="heroicon-o-plus" wire:click="mountAction('nueva')">Nueva campaña</x-filament::button></div>
-    @endif
     <div class="tq-pf">
         <aside class="tq-pf-lado">
             <nav class="tq-pf-caja tq-pf-vistas" role="tablist" aria-label="Vista" aria-orientation="vertical">
@@ -146,6 +143,14 @@
         <div class="tq-pf-centro">
     @if ($this->seccion === 'campanias' && $retorno !== null)
         @php $c = $retorno['cifras']; $rt = $c['retorno']; @endphp
+        <div class="tq-pf-barra tq-arranque">
+            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar campaña" aria-label="Buscar campaña" /></x-filament::input.wrapper>
+            <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
+                @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
+            </x-filament::input.select></x-filament::input.wrapper>
+            @if ($puede)<div class="tq-arranque-botones"><x-filament::button icon="heroicon-o-plus" wire:click="mountAction('nueva')">Nueva campaña</x-filament::button></div>@endif
+        </div>
+
         {{-- Una sola franja de resumen: el retorno del periodo en grande y cuatro cifras chicas, cada una con su «De dónde sale». --}}
         <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen {{ $S::TEXTO_PERIODO[$periodo] }}">
             <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'retorno' })" title="{{ $c['esperado'] === null ? 'Ver de dónde sale' : 'De lo que sigue abierto se espera + '.$veces($c['esperado']) }}">
@@ -165,13 +170,6 @@
                 <button type="button" wire:click="mountAction('deDondeSale', { clave: 'ganado' })"><small>Ganado</small><b>{{ $soles($c['ganado']) }}</b><em>en {{ $c['proyectos'] }} {{ $c['proyectos'] === 1 ? 'proyecto' : 'proyectos' }}</em></button>
             </div>
         </section>
-
-        <div class="tq-pf-barra">
-            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar campaña" aria-label="Buscar campaña" /></x-filament::input.wrapper>
-            <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
-                @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
-            </x-filament::input.select></x-filament::input.wrapper>
-        </div>
 
         @if ($pagina['items'] === [])
             <div class="tq-pf-caja tq-pf-vacio">{{ $retorno['tarjetas'] === [] ? 'Ninguna campaña '.$S::TEXTO_PERIODO[$periodo].'.' : 'Ninguna campaña con estos filtros.' }}</div>

@@ -8,18 +8,15 @@
     {{-- MV-074 (observación 7.1): sin las pestañas Por calificar · Oportunidades · Licitaciones; todo va en la lista. --}}
     <style>
         .tq-vistas { display: flex; flex-direction: column; gap: 0.75rem; }
-        /* Observación 8.4: los botones de la página (+ Nueva oportunidad…) a la derecha, en la fila de las pestañas. */
-        @media (min-width: 1024px) {
-            .fi-page-header-main-ctn:has(.tq-vistas) { position: relative; }
-            .fi-page-header-main-ctn:has(.tq-vistas) > .fi-header { position: absolute; top: 0.15rem; right: 0; z-index: 2; }
-            .tq-vistas-pestanas { padding-inline-end: 22rem; }
-        }
+        /* MV-219: en las vistas sin buscador, «+ Nuevo» va en la fila de las pestañas; en las demás, en la del buscador. */
+        .tq-vistas-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
         /* En el celular las pestañas se desplazan dentro de su caja, nunca la página; con Tab, el foco se ve (paso 10). */
         .tq-vistas-pestanas { max-width: 100%; overflow-x: auto; }
         .tq-vistas-pestanas .fi-tabs-item:focus-visible { outline: 2px solid var(--primary-600); outline-offset: -2px; }
         .dark .tq-vistas-pestanas .fi-tabs-item:focus-visible { outline-color: var(--primary-400); }
     </style>
 
+    <div class="tq-vistas-fila">
     <x-filament::tabs label="Vistas de Oportunidades" contained class="tq-vistas-pestanas">
         @foreach ($pestanas as $pestana)
             <x-filament::tabs.item tag="a" data-tq-interna :href="$pestana['url']" :active="$pestana['activa']" data-vista="{{ $pestana['clave'] }}">
@@ -27,6 +24,8 @@
             </x-filament::tabs.item>
         @endforeach
     </x-filament::tabs>
+    @if ($conBotones)@include('nucleo::filament.arranque.botones')@endif
+    </div>
 
     {{-- Observación 19.4 (MV-171): las cifras con el estilo de los tableros (sin borde ni raya; título chico, número grande). --}}
     @include('nucleo::filament.tablero.estilos')

@@ -34,7 +34,7 @@
     </style>
 
     <div class="tq-salud-arriba">
-        <span>Cada recuadro se revisa al abrir la pantalla.</span>
+        <span></span>
         <x-filament::link :href="url(config('pulse.path', 'pulse'))" icon="heroicon-m-chart-bar" target="_blank" data-tq-salud="pulse">
             Ver Pulse: errores, pedidos y consultas lentas
         </x-filament::link>

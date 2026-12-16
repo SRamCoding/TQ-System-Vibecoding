@@ -61,9 +61,12 @@
             </aside>
 
             <section class="tq-ab-col">
+                <div class="tq-arranque">
                 <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                     <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar requerimiento, producto u orden" aria-label="Buscar requerimiento" />
                 </x-filament::input.wrapper>
+                    @include('nucleo::filament.arranque.botones')
+                </div>
                 <div style="display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap">
                     <h2 style="font-size: 1.15rem; font-weight: 600">{{ $d['titulo'] }}</h2>
                     <span class="tq-ab-suave" style="font-size: 0.85rem">{{ $d['cuantos'] }} {{ $d['cuantos'] === 1 ? 'requerimiento' : 'requerimientos' }}@if ($d['porOrdenar'] > 0) · <span class="tq-ab-ambar">{{ $d['porOrdenar'] }} {{ $d['porOrdenar'] === 1 ? 'producto' : 'productos' }} sin ordenar del todo</span>@endif</span>

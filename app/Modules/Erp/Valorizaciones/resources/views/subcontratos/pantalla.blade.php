@@ -78,7 +78,7 @@
             </aside>
 
             <section style="min-width: 0">
-                <div class="tq-sc-barra-arriba">
+                <div class="tq-sc-barra-arriba tq-arranque">
                     <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
                         <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Subcontratista, objeto, código o contrato" aria-label="Buscar subcontratos" />
                     </x-filament::input.wrapper>
@@ -89,6 +89,7 @@
                             @endforeach
                         </x-filament::input.select>
                     </x-filament::input.wrapper>
+                    @include('nucleo::filament.arranque.botones')
                 </div>
                 <p class="tq-sc-suave" style="font-size: 13px; margin-bottom: 4px">{{ $d['total'] }} de {{ count($d['todos']) }} subcontratos</p>
                 <div class="tq-sc-grilla">

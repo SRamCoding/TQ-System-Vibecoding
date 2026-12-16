@@ -68,14 +68,16 @@
             <button type="button" class="tq-tb-tarjeta tq-tb-cifra" data-cifra="libres" wire:click="mountAction('deDondeSale', { clave: 'libres' })"><span class="t">Libres hoy</span><span class="n">{{ $n['cifras']['libres'] }}</span></button>
         </div></div>
 
+        <div class="tq-arranque">
+            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
+                <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar categoría o proyecto" aria-label="Buscar por categoría o proyecto" />
+            </x-filament::input.wrapper>
+            @include('nucleo::filament.arranque.botones')
+        </div>
         <div class="tq-ds-barra-filtros">
             @foreach (\App\Modules\Erp\Personal\Services\NecesidadesService::ESTADOS as $clave => $nombre)
                 <button type="button" class="tq-ds-chip" @if ($this->filtro === $clave) data-activo aria-pressed="true" @else aria-pressed="false" @endif wire:click="filtrar('{{ $clave }}')">{{ $nombre }} {{ $n['cuentas'][$clave] }}</button>
             @endforeach
-            <span style="flex: 1"></span>
-            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass" style="min-width: 15rem">
-                <x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Categoría o proyecto" aria-label="Buscar por categoría o proyecto" />
-            </x-filament::input.wrapper>
         </div>
 
         @foreach ($n['avisos'] as $aviso)<div class="tq-ds-sub tq-ds-coral">{{ $aviso }}</div>@endforeach

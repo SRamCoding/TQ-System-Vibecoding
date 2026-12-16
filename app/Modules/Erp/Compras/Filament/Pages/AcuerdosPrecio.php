@@ -9,6 +9,7 @@ use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
 use App\Modules\Erp\Compras\Services\PortadaAcuerdosService;
 use App\Modules\Erp\Compras\Services\PreciosService;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -34,6 +35,7 @@ use RuntimeException;
  */
 final class AcuerdosPrecio extends Page
 {
+    use FilaDeArranque;
     use PaginaDeTarjetas;
     use TieneDeDondeSale;
 
@@ -74,11 +76,6 @@ final class AcuerdosPrecio extends Page
     public function getMaxContentWidth(): Width
     {
         return Width::Full;
-    }
-
-    public function getSubheading(): string
-    {
-        return 'Se aplican solos al crear la orden con ese proveedor e ítem.';
     }
 
     public function limpiar(): void

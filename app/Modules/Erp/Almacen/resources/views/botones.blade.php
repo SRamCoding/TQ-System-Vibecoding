@@ -1,5 +1,5 @@
-{{-- MV-214: los botones de Almacén, arriba a la derecha de Stock y Movimientos. --}}
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
+{{-- MV-214: los botones de Almacén, en la fila del buscador de Stock y Movimientos (MV-219). --}}
+<div class="tq-arranque-botones">
     <x-filament-actions::group button color="gray" label="Más acciones" icon="heroicon-m-chevron-down" icon-position="after" dropdown-placement="bottom-end"
         :actions="[$this->devolucionObraAction, $this->transferirAction, $this->consumirAction, $this->contarAction, $this->kitAction, $this->devolverProveedorAction, $this->venderAction, $this->serieAction]" />
     <x-filament::button color="gray" icon="heroicon-o-truck" tag="a" href="/requerimientos" wire:navigate>Despachar a obra</x-filament::button>

@@ -44,14 +44,16 @@
             <button type="button" class="tq-fz-cifra" wire:click="mountAction('deDondeSale', { clave: 'pagado' })" data-tono="verde"><span>Pagado este mes</span><b>S/ {{ number_format((float) $cifras['pagado']['monto'], 2) }}</b><small>{{ $cifras['pagado']['n'] }} {{ $cifras['pagado']['n'] === 1 ? 'pago' : 'pagos' }}</small></button>
         </div>
 
+        <div class="tq-arranque">
+            <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass">
+                <x-filament::input type="search" wire:model.live.debounce.350ms="buscar" placeholder="Buscar proveedor, número o proyecto" aria-label="Buscar facturas" />
+            </x-filament::input.wrapper>
+            @include('nucleo::filament.arranque.botones')
+        </div>
         <div class="tq-fz-filtros">
             @foreach (['todas' => 'Todas', 'vencidas' => 'Vencidas', 'por_vencer' => 'Por vencer', 'no_cuadra' => 'No cuadra'] as $clave => $nombre)
                 <button type="button" class="tq-fz-chip" aria-pressed="{{ $this->filtro === $clave ? 'true' : 'false' }}" wire:click="filtrar('{{ $clave }}')">{{ $nombre }} {{ $cuentas[$clave] }}</button>
             @endforeach
-            <label class="tq-fz-buscar">
-                <x-filament::icon icon="heroicon-o-magnifying-glass" class="h-4 w-4" style="width: 1rem; height: 1rem; color: var(--fz-suave)" />
-                <input type="search" wire:model.live.debounce.350ms="buscar" placeholder="Proveedor, número o proyecto…" aria-label="Buscar facturas">
-            </label>
         </div>
 
         <div class="tq-fz-tablero">

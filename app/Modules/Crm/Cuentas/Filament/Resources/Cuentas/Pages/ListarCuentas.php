@@ -10,6 +10,7 @@ use App\Modules\Crm\Cuentas\Models\Cuenta;
 use App\Modules\Crm\Cuentas\Services\PortadaCuentas;
 use App\Modules\Nucleo\Excepciones\ErrorDeNegocio;
 use App\Modules\Nucleo\Filament\AccionFilament;
+use App\Modules\Nucleo\Filament\Concerns\FilaDeArranque;
 use App\Modules\Nucleo\RegistroAcciones\EjecutorAcciones;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -34,6 +35,8 @@ use Livewire\Attributes\Url;
  */
 final class ListarCuentas extends ListRecords
 {
+    use FilaDeArranque;
+
     protected static string $resource = CuentaResource::class;
 
     protected static ?string $title = 'Cuentas';
