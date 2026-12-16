@@ -7,7 +7,10 @@ namespace App\Modules\Erp\Compras\Filament\Pages;
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\PortadaAcuerdosService;
 use App\Modules\Erp\Compras\Services\PreciosService;
+use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
+use App\Modules\Nucleo\Filament\Concerns\TieneDeDondeSale;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -18,15 +21,22 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
 use RuntimeException;
 
 /**
  * Observación 10.2 (lienzo `abastecer/Entregas.dc.html`, MV-109): los acuerdos de precio. Un precio fijo por ítem con un
  * proveedor hasta una fecha; se aplica solo al crear la orden con ese proveedor e ítem. Aviso en Mien un mes antes.
+ * Observación 24.3 (MV-209, lienzo `acuerdos-precio/AcuerdosPrecio.dc.html`): filtros a la izquierda, franja de resumen y
+ * una tarjeta por acuerdo, con Renovar y Terminar.
  */
 final class AcuerdosPrecio extends Page
 {
+    use PaginaDeTarjetas;
+    use TieneDeDondeSale;
+
     protected static ?string $slug = 'acuerdos-precio';
 
     protected static ?string $title = 'Acuerdos de precio';
@@ -40,24 +50,66 @@ final class AcuerdosPrecio extends Page
         return Compras::puede(ComprasService::PERMISO_VER);
     }
 
-    public function getSubheading(): string
-    {
-        $vigentes = array_filter($this->acuerdos(), fn (array $a): bool => $a['vigente']);
+    #[Url(as: 'estado', except: '')]
+    public string $estado = '';
 
-        return count($vigentes).' '.(count($vigentes) === 1 ? 'acuerdo vigente' : 'acuerdos vigentes').'. Se aplican solos al crear la orden con ese proveedor e ítem.';
+    /** @var list<string> */
+    #[Url(as: 'proveedor', except: [])]
+    public array $proveedores = [];
+
+    /** @var list<string> */
+    #[Url(as: 'linea', except: [])]
+    public array $lineas = [];
+
+    /** @var list<string> */
+    #[Url(as: 'aviso', except: [])]
+    public array $avisos = [];
+
+    #[Url(as: 'buscar', except: '')]
+    public string $buscar = '';
+
+    #[Url(as: 'orden', except: 'vencen')]
+    public string $orden = 'vencen';
+
+    public function getMaxContentWidth(): Width
+    {
+        return Width::Full;
     }
 
-    /** @return list<array<string, mixed>> */
-    public function acuerdos(): array
+    public function getSubheading(): string
     {
-        return app(PreciosService::class)->acuerdos();
+        return 'Se aplican solos al crear la orden con ese proveedor e ítem.';
+    }
+
+    public function limpiar(): void
+    {
+        $this->reset('estado', 'proveedores', 'lineas', 'avisos', 'buscar');
+        $this->volverAPagina1();
+    }
+
+    protected function desglose(array $arguments): ?array
+    {
+        return app(PortadaAcuerdosService::class)->desglose((string) ($arguments['clave'] ?? ''));
+    }
+
+    /** @return array<string, mixed> */
+    public function datos(): array
+    {
+        $s = app(PortadaAcuerdosService::class);
+        $todas = $s->tarjetas();
+        $f = $s->filtrar($todas, ['estado' => $this->estado, 'proveedores' => $this->proveedores, 'lineas' => $this->lineas, 'avisos' => $this->avisos, 'buscar' => $this->buscar, 'orden' => $this->orden]);
+
+        return [...$f, 'resumen' => $s->resumen($todas), 'pagina' => $this->paginarTarjetas($f['tarjetas'], 9, 'acuerdos'), 'hay' => $todas !== [],
+            'conFiltros' => $this->estado !== '' || $this->proveedores !== [] || $this->lineas !== [] || $this->avisos !== [] || $this->buscar !== '', 'puede' => Compras::puede(PreciosService::PERMISO_ACUERDOS)];
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('nuevo')->label('Nuevo acuerdo')->icon('heroicon-o-plus')->visible(fn (): bool => Compras::puede(PreciosService::PERMISO_ACUERDOS))
-                ->fillForm(fn (): array => ['desde' => Calendario::hoy(), 'hasta' => CarbonImmutable::parse(Calendario::hoy())->addYear()->toDateString()])
+                ->modalHeading(fn (array $arguments): string => isset($arguments['renovar']) ? 'Renovar acuerdo' : 'Nuevo acuerdo')
+                // Observación 24.3 (MV-209): «Renovar» abre este mismo formulario con el proveedor, el ítem y el precio de antes.
+                ->fillForm(fn (array $arguments): array => $this->inicial(isset($arguments['renovar']) ? (int) $arguments['renovar'] : null))
                 ->schema([
                     Select::make('proveedor')->label('Proveedor')->required()->searchable()->options(fn (): array => app(AbastecerService::class)->proveedores()),
                     Select::make('producto')->label('Ítem')->required()->searchable()
@@ -87,13 +139,36 @@ final class AcuerdosPrecio extends Page
         ];
     }
 
+    /**
+     * Los valores con que abre «Nuevo acuerdo»: en blanco por un año o, al renovar, los del acuerdo anterior desde el día
+     * siguiente a su fin (hoy, si ya venció) y por el mismo tiempo que duró.
+     *
+     * @return array<string, mixed>
+     */
+    private function inicial(?int $renovar): array
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $a = $renovar === null ? null : DB::table('acuerdos_precio')->where('id', $renovar)->first();
+
+        if ($a === null) {
+            return ['desde' => $hoy->toDateString(), 'hasta' => $hoy->addYear()->toDateString()];
+        }
+
+        $fin = CarbonImmutable::parse($a->vigente_hasta);
+        $desde = $fin->addDay()->max($hoy);
+
+        return ['proveedor' => $a->proveedor_party_id, 'producto' => $a->producto_id, 'precio' => bcadd((string) $a->precio, '0', 2), 'nota' => $a->nota,
+            'desde' => $desde->toDateString(), 'hasta' => $desde->addDays((int) CarbonImmutable::parse($a->vigente_desde)->diffInDays($fin))->toDateString()];
+    }
+
     public function terminarAction(): Action
     {
         return Action::make('terminar')->label('Terminar')->color('danger')->size('sm')->link()->requiresConfirmation()
             ->modalDescription('Deja de aplicarse en las órdenes nuevas; las órdenes que ya lo usaron no cambian.')
             ->visible(fn (): bool => Compras::puede(PreciosService::PERMISO_ACUERDOS))
-            ->action(function (array $arguments): void {
-                app(PreciosService::class)->terminarAcuerdo((int) $arguments['acuerdo']);
+            ->schema([TextInput::make('motivo')->label('Motivo (opcional)')->maxLength(200)->placeholder('Mejor precio en otro proveedor')])
+            ->action(function (array $arguments, array $data): void {
+                app(PreciosService::class)->terminarAcuerdo((int) $arguments['acuerdo'], blank($data['motivo'] ?? null) ? null : (string) $data['motivo']);
                 Notification::make()->success()->title('Acuerdo terminado.')->send();
             });
     }

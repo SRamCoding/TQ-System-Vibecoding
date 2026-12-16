@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v4, vigésima tercera tanda; la v1 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v5
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,8 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-209** (ficha) · Acuerdos de precio como portada: filtros a la izquierda, franja de resumen y una tarjeta por acuerdo con su vigencia, Renovar y Terminar. Reemplaza la tabla de MV-109; lo que hace un acuerdo no cambia.
 
 - **MV-027** (cruza módulos) · «Oferta de proveedor» (OFP-001); «cotización» solo para lo que Techquk ofrece a sus clientes.
 - **MV-028** (negocio) · Control de herramientas propias en Abastecer; solo dónde está.
@@ -42,6 +44,18 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **Acuerdos de precio** (v5, MV-209, `/acuerdos-precio`, lienzo `acuerdos-precio/AcuerdosPrecio.dc.html`; reemplaza la
+  tabla descrita abajo): a la izquierda, Estado (Todos, Vigente, Vence pronto, Por empezar —solo si hay—, Vencido,
+  Terminado), Proveedor, Línea de solución y Avisos (Vencen en 30 días, Sin usar), con su cantidad. Franja: lo comprado
+  este año con precio de acuerdo (en N órdenes), Vigentes (con N proveedores) y Vencen en 30 días (ámbar, «conviene
+  renovarlo»); cada cifra con su «De dónde sale». Buscador (ítem, código o proveedor) y orden (Vencen primero, Más
+  usados). Tarjetas, nueve por página: ítem y proveedor; estado (verde, ámbar, azul por empezar, coral, gris y atenuada);
+  precio con «por unidad/metro…»; barra de «Desde …» a «hasta …» con «Quedan 196 días», «Vence en 12 días», «Venció hace
+  16 días: las órdenes nuevas usan el último precio» o «Terminado por … el … · motivo»; «Usado en N órdenes · S/ …» o
+  «Todavía sin usar». **Renovar** abre el mismo formulario de «Nuevo acuerdo» con proveedor, ítem, precio y nota de
+  antes, desde el día siguiente al fin (hoy, si ya venció) y por el mismo tiempo; si ya hay uno que lo sigue, dice «ya
+  renovado desde el …» y no ofrece Renovar. **Terminar** pide confirmar y un motivo opcional.
 
 - **Inicio:** cajas «Requerimientos», «Órdenes» y «Almacén» en el área ERP.
 - **Requerimientos** `/requerimientos` (MV-206, lienzo `abastecer-herramientas-ordenes/Requerimientos.dc.html`):
@@ -183,6 +197,9 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Operaciones
 
+- **Terminar acuerdo** (v5, MV-209): acuerdo y motivo (opcional, hasta 200). Guarda el motivo, la fecha y quién.
+- **Renovar acuerdo** (v5, MV-209): es «Nuevo acuerdo» con los valores del anterior; el anterior no se toca.
+
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
 | Nuevo requerimiento | proyecto, para qué, fecha de necesidad, líneas (tipo, ítem, descripción, unidad, cantidad, imputación, precio estimado) | al menos una línea | `REQ-AAAA-NNNN` en borrador |
@@ -222,6 +239,8 @@ disponible; de baja (sin operación todavía, solo en la demo).
 
 ## Datos
 
+- (v5, MV-209) `acuerdos_precio`: `motivo_fin` (hasta 200), `terminado_el` (fecha) y `terminado_por` (usuario).
+
 Tablas nuevas: `tipos_compra` (los doce del v4 como filas: bien para proyecto, importación, servicio puntual,
 subcontrato, servicio con vigencia, garantía financiera, viáticos y caja chica, bien para la empresa, alquiler de
 equipo, servicios profesionales, software y licencias, combustible y peajes; con su atención: recepción o conformidad),
@@ -256,6 +275,12 @@ conector RJ45, entra un gabinete: sube S/ 2,000.10), enlaces con entrega vencida
 orden y los pernos del Almacén Central.
 
 ## Reglas y números
+
+- **Estado de un acuerdo** (v5, MV-209): terminado si alguien lo terminó; vencido si pasó su fecha de fin; por empezar si
+  todavía no llega su inicio; vence pronto si le quedan 30 días o menos; si no, vigente. El aviso de Mien usa los mismos
+  30 días.
+- **Usado y comprado con un acuerdo** (v5): órdenes distintas y suma de sus líneas, solo aprobadas o recibidas (antes
+  contaba también borradores). La franja suma las de este año.
 
 Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas de Valle Norte»** (PRY-2026-0003):
 
@@ -319,6 +344,8 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Supuestos sin confirmar
 
+- (v5, MV-209) Al renovar, el plazo propuesto es el mismo que duró el acuerdo anterior. El motivo de terminar es opcional. «Por empezar» es un estado que no estaba en el pedido: aparece cuando se renueva antes de que venza.
+
 - La reserva de stock es solo del Almacén Central y al costo promedio; no hay almacenes de obra ni números de serie.
 - La orden toma el tipo de la primera línea adjudicada (un cuadro mezcla bien y servicio en una sola orden).
 - Desde qué monto el cuadro comparativo es obligatorio queda por validar (el v4 lo pregunta): hoy hay órdenes directas.
@@ -364,6 +391,8 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   (este ya está dentro de lo comprometido).
 
 ## Atajos tomados
+
+- (v5, MV-209) Los estados y filtros de acuerdos se calculan en memoria sobre todos los acuerdos. El seeder de casos inserta acuerdos directo en la base y marca con uno la línea de una orden que ya existía.
 
 - Estados como texto; sin acciones registradas ni bloqueo optimista en pantallas.
 - El almacén vive dentro del módulo de Compras.
@@ -417,6 +446,8 @@ Portadas y ficha del requerimiento (MV-206): `Compras/Services/TableroAbastecerS
 `resources/views/abastecer/{requerimientos,requerimiento-ficha,ordenes,proyectos,estilos}.blade.php`.
 
 ## Cambios desde la versión anterior
+
+- **v5** (vigésima cuarta tanda): Acuerdos de precio como portada con tarjetas (MV-209).
 
 - **v4** (vigésima tercera tanda):
   - **Categorías de herramienta (MV-204):** la lista fija de tipos sale del código; nueva lista en Directorio y

@@ -2893,3 +2893,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.2: Recursos humanos con su ícono propio, un hombre y una mujer (MV-208)»
+
+### MV-209 · 2026-12-16 · Acuerdos de precio con la forma de las demás portadas: filtros, franja y tarjetas
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 3) «en los acuerdos de precios es un submódulo de abastecer, ¿qué
+  propuesta me das?»; vista la propuesta, «sí».
+- **Decisión:** columna de filtros a la izquierda (Estado con su cantidad, Proveedor, Línea de solución, Avisos:
+  Vencen en 30 días y Sin usar), buscador y orden (Vencen primero, por defecto; Más usados), una franja de resumen y
+  una tarjeta por acuerdo, de tres en fila: ítem y proveedor, estado en pastilla, precio pactado en grande con su
+  unidad, vigencia como barra con lo que queda, cuánto se usó, y los botones Renovar (vence pronto o venció: abre
+  «Nuevo acuerdo» con el mismo proveedor, ítem y precio, desde el día siguiente) y Terminar. Lo que hace un acuerdo no
+  cambia. El ahorro frente al precio promedio, que Sebastián también aprobó, se registra aparte cuando confirme de qué
+  sale ese promedio. Reemplaza la tabla de MV-109.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.3: Acuerdos de precio con filtros a la izquierda, franja de resumen y tarjetas con
+  Renovar y Terminar (MV-209)»

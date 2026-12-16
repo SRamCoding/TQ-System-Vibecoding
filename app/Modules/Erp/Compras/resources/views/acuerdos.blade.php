@@ -1,42 +1,109 @@
-{{-- Observación 10.2 (lienzo `abastecer/Entregas.dc.html`, MV-109): los acuerdos de precio con cuántas veces se usaron. --}}
+{{--
+    Observación 24.3 (MV-209, lienzo `acuerdos-precio/AcuerdosPrecio.dc.html`): los acuerdos de precio con filtros a la
+    izquierda, una franja de resumen y una tarjeta por acuerdo, de tres en fila: ítem y proveedor, estado, precio pactado,
+    vigencia como barra con lo que queda, cuánto se usó y los botones Renovar y Terminar. Reemplaza la tabla de MV-109.
+--}}
 @php
+    $S = \App\Modules\Erp\Compras\Services\PortadaAcuerdosService::class;
+    $d = $this->datos();
+    $r = $d['resumen'];
     $soles = fn ($m) => 'S/ '.number_format((float) $m, 2);
-    $tono = fn (string $hex) => 'color-mix(in oklch, '.$hex.' calc(100% - var(--tq-tinte-leve, 0%)), var(--tq-tinte, '.$hex.'))';
-    $acuerdos = $this->acuerdos();
+    $tonos = ['vigente' => 'verde', 'vence_pronto' => 'ambar', 'por_empezar' => 'azul', 'vencido' => 'coral', 'terminado' => ''];
+    $puntos = ['' => 'var(--pf-acento)', 'vigente' => '#16A34A', 'vence_pronto' => '#D97706', 'por_empezar' => '#6B8DE3', 'vencido' => '#E0614F', 'terminado' => '#9CA3AF'];
 @endphp
 <x-filament-panels::page>
+    @include('nucleo::filament.portada-estilos')
     <style>
-        .tq-acu { background: var(--tq-superficie, white); border: 1px solid var(--tq-borde, var(--gray-200)); border-radius: 14px; overflow: hidden; }
-        .dark .tq-acu { background: var(--tq-superficie, var(--gray-900)); border-color: var(--tq-borde, rgb(255 255 255 / .1)); }
-        .tq-acu table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-        .tq-acu th { text-align: start; font-size: 12px; font-weight: 600; color: var(--gray-500); padding: 10px 14px; border-bottom: 1px solid var(--tq-borde, var(--gray-200)); white-space: nowrap; }
-        .tq-acu td { padding: 11px 14px; border-bottom: 1px solid var(--tq-borde, var(--gray-100)); vertical-align: top; }
-        .tq-acu tr:last-child td { border-bottom: 0; }
-        .tq-acu .num { text-align: end; }
-        .tq-acu-tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 1px 7px; margin-inline-start: 6px; }
+        .tq-acu { padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: transform .15s, box-shadow .15s; }
+        .tq-acu:hover { box-shadow: 0 8px 24px color-mix(in oklab, var(--pf-acento) 14%, transparent); transform: translateY(-2px); }
+        .tq-acu[data-estado="terminado"] { opacity: .7; }
+        .tq-acu-cab { display: flex; gap: 10px; align-items: flex-start; }
+        .tq-acu-item { font-size: 16px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+        .tq-acu-chico { font-size: 12px; color: var(--pf-suave); }
+        .tq-acu-precio { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .tq-acu-vig { height: 6px; margin-top: 4px; border-radius: 99px; background: var(--pf-fondo); overflow: hidden; }
+        .tq-acu-vig span { display: block; height: 100%; border-radius: 99px; background: #0891B2; }
+        .tq-acu[data-estado="vence_pronto"] .tq-acu-vig span { background: #D97706; }
+        .tq-acu[data-estado="vencido"] .tq-acu-vig span { background: #E0614F; }
+        .tq-acu[data-estado="terminado"] .tq-acu-vig span { background: #9CA3AF; }
+        .tq-acu-queda { margin-top: 4px; font-size: 12px; color: var(--pf-suave); }
+        .tq-acu[data-estado="vence_pronto"] .tq-acu-queda { color: var(--pf-ambar); font-weight: 600; }
+        .tq-acu[data-estado="vencido"] .tq-acu-queda { color: var(--pf-coral); font-weight: 600; }
+        .tq-acu-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--pf-borde); font-size: 13px; color: var(--pf-suave); font-variant-numeric: tabular-nums; }
+        .tq-acu-pie > :first-child { flex: 1; }
     </style>
-    <div class="tq-acu" style="overflow-x: auto">
-        <table>
-            <thead><tr><th>Ítem</th><th>Proveedor</th><th class="num">Precio</th><th>Vigencia</th><th class="num">Usado</th><th class="num">Comprado con el acuerdo</th><th></th></tr></thead>
-            <tbody>
-                @forelse ($acuerdos as $a)
-                    <tr style="{{ $a['vigente'] ? '' : 'opacity: .55' }}">
-                        <td><span style="font-family: ui-monospace, monospace; font-size: 12px; color: var(--gray-500)">{{ $a['producto_codigo'] }}</span><br>{{ $a['producto'] }}</td>
-                        <td>{{ $a['proveedor'] }}@if ($a['nota'])<br><span style="font-size: 12px; color: var(--gray-500)">{{ $a['nota'] }}</span>@endif</td>
-                        <td class="num" style="font-weight: 700">{{ $soles($a['precio']) }}</td>
-                        <td style="white-space: nowrap">hasta {{ str_replace('.', '', \Carbon\CarbonImmutable::parse($a['vigente_hasta'])->locale('es')->translatedFormat('M Y')) }}
-                            @if ($a['vence_pronto'])<span class="tq-acu-tag" style="background: color-mix(in oklab, #E7B416 22%, transparent); color: {{ $tono('#8A6100') }}">vence pronto</span>@endif
-                            @if (! $a['vigente'])<span class="tq-acu-tag" style="background: var(--gray-100); color: var(--gray-600)">{{ $a['activo'] ? 'vencido' : 'terminado' }}</span>@endif
-                        </td>
-                        <td class="num">{{ $a['usos'] }} {{ $a['usos'] === 1 ? 'vez' : 'veces' }}</td>
-                        <td class="num">{{ $soles($a['monto']) }}</td>
-                        <td class="num">@if ($a['vigente']){{ ($this->terminarAction)(['acuerdo' => $a['id']]) }}@endif</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7" style="color: var(--gray-500); padding: 18px">Todavía no hay acuerdos de precio.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="tq-pf">
+        <aside class="tq-pf-lado" aria-label="Filtros">
+            <div class="tq-pf-caja tq-pf-filtros">
+                <div>
+                    <h3>Estado</h3>
+                    @foreach ($d['estados'] as $clave => $op)
+                        <button type="button" class="tq-pf-op" aria-pressed="{{ $this->estado === $clave ? 'true' : 'false' }}" wire:click="$set('estado', '{{ $clave }}')"><span class="p" style="background: {{ $puntos[$clave] }}"></span><span class="t">{{ $op['etiqueta'] }}</span><span class="n">{{ $op['cantidad'] }}</span></button>
+                    @endforeach
+                </div>
+                @foreach ([['Proveedor', 'proveedores'], ['Línea de solución', 'lineas'], ['Avisos', 'avisos']] as [$titulo, $prop])
+                    @continue($d[$prop] === [])
+                    <div>
+                        <h3>{{ $titulo }}</h3>
+                        @foreach ($d[$prop] as $clave => $op)
+                            <label @class(['tq-pf-op', 'tq-cero' => $op['cantidad'] === 0])><x-filament::input.checkbox wire:model.live="{{ $prop }}" value="{{ $clave }}" /><span class="t">{{ $op['etiqueta'] }}</span><span class="n">{{ $op['cantidad'] }}</span></label>
+                        @endforeach
+                    </div>
+                @endforeach
+                @if ($d['conFiltros'])<x-filament::link tag="button" wire:click="limpiar" icon="heroicon-o-x-mark" size="sm">Limpiar filtros</x-filament::link>@endif
+            </div>
+        </aside>
+
+        <div class="tq-pf-centro">
+            <section class="tq-pf-caja tq-pf-resumen" aria-label="Resumen de los acuerdos">
+                <button type="button" class="grande" wire:click="mountAction('deDondeSale', { clave: 'comprado' })">
+                    <span class="v largo">{{ $soles($r['comprado']) }}</span>
+                    <span class="f">Se compró este año con precio de acuerdo, en {{ $r['ordenes'] }} {{ $r['ordenes'] === 1 ? 'orden' : 'órdenes' }}</span>
+                </button>
+                <div class="chicas" style="flex-basis: 300px">
+                    <button type="button" wire:click="mountAction('deDondeSale', { clave: 'vigentes' })"><small>Vigentes</small><b>{{ $r['vigentes'] }} {{ $r['vigentes'] === 1 ? 'acuerdo' : 'acuerdos' }}</b><em>con {{ $r['proveedores'] }} {{ $r['proveedores'] === 1 ? 'proveedor' : 'proveedores' }}</em></button>
+                    <button type="button" wire:click="mountAction('deDondeSale', { clave: 'vencen' })"><small>Vencen en 30 días</small><b @if ($r['vencen'] > 0) style="color: var(--pf-ambar)" @endif>{{ $r['vencen'] }}</b><em>{{ $r['vencen'] === 0 ? 'ninguno por ahora' : ($r['vencen'] === 1 ? 'conviene renovarlo' : 'conviene renovarlos') }}</em></button>
+                </div>
+            </section>
+
+            <div class="tq-pf-barra">
+                <x-filament::input.wrapper prefix-icon="heroicon-o-magnifying-glass"><x-filament::input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar ítem o proveedor" aria-label="Buscar acuerdo" /></x-filament::input.wrapper>
+                <x-filament::input.wrapper><x-filament::input.select wire:model.live="orden" aria-label="Ordenar">
+                    @foreach ($S::ORDENES as $valor => $etiqueta)<option value="{{ $valor }}">{{ $etiqueta }}</option>@endforeach
+                </x-filament::input.select></x-filament::input.wrapper>
+            </div>
+
+            @if ($d['pagina']['items'] === [])
+                <div class="tq-pf-caja tq-pf-vacio">{{ $d['hay'] ? 'Ningún acuerdo con estos filtros.' : 'Todavía no hay acuerdos de precio.' }}</div>
+            @else
+                <div class="tq-pf-tres">
+                    @foreach ($d['pagina']['items'] as $a)
+                        <article class="tq-pf-caja tq-acu" data-estado="{{ $a['estado'] }}" wire:key="acu-{{ $a['id'] }}">
+                            <div class="tq-acu-cab">
+                                <div style="flex: 1; min-width: 0"><div class="tq-acu-item">{{ $a['item'] }}</div><div class="tq-acu-chico" style="margin-top: 2px">{{ $a['proveedor'] }}</div></div>
+                                <span class="tq-pf-pastilla" data-tono="{{ $tonos[$a['estado']] }}">{{ $S::ESTADOS[$a['estado']] }}</span>
+                            </div>
+                            <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap" @if ($a['nota']) title="{{ $a['nota'] }}" @endif>
+                                <span class="tq-acu-precio">{{ $soles($a['precio']) }}</span><span style="font-size: 13px" class="tq-pf-suave">por {{ $a['unidad'] }}</span>
+                            </div>
+                            <div>
+                                <div class="tq-acu-chico" style="display: flex; justify-content: space-between"><span>Desde {{ $a['desde']->format('d/m/Y') }}</span><span>hasta {{ $a['hasta']->format('d/m/Y') }}</span></div>
+                                <div class="tq-acu-vig" aria-hidden="true"><span style="width: {{ $a['pasado'] }}%"></span></div>
+                                <div class="tq-acu-queda">{{ $a['queda'] }}{{ $a['renovado'] !== null && in_array($a['estado'], ['vence_pronto', 'vencido'], true) ? ' · ya renovado desde el '.$a['renovado'] : '' }}</div>
+                            </div>
+                            <div class="tq-acu-pie">
+                                <span>{{ $a['usos'] === 0 ? 'Todavía sin usar' : 'Usado en '.$a['usos'].' '.($a['usos'] === 1 ? 'orden' : 'órdenes').' · '.$soles($a['monto']) }}</span>
+                                @if ($d['puede'])
+                                    @if (in_array($a['estado'], ['vence_pronto', 'vencido'], true) && $a['renovado'] === null)<x-filament::button size="xs" wire:click="mountAction('nuevo', { renovar: {{ $a['id'] }} })">Renovar</x-filament::button>@endif
+                                    @if (in_array($a['estado'], ['vigente', 'vence_pronto', 'por_empezar'], true))<x-filament::button size="xs" color="gray" wire:click="mountAction('terminar', { acuerdo: {{ $a['id'] }} })">Terminar</x-filament::button>@endif
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+            @include('nucleo::filament.paginacion-tarjetas', ['pie' => $d['pagina']['pie']])
+        </div>
     </div>
     <x-filament-actions::modals />
 </x-filament-panels::page>

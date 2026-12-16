@@ -99,7 +99,7 @@ final class PreciosService
 
                 return (array) $a + ['usos' => (clone $usos)->count(), 'monto' => (string) ((clone $usos)->sum('l.subtotal') ?: '0'),
                     'vigente' => $a->activo && $a->vigente_desde <= $hoy && $a->vigente_hasta >= $hoy,
-                    'vence_pronto' => $a->activo && $a->vigente_hasta >= $hoy && $a->vigente_hasta <= CarbonImmutable::parse($hoy)->addMonth()->toDateString()];
+                    'vence_pronto' => $a->activo && $a->vigente_hasta >= $hoy && $a->vigente_hasta <= CarbonImmutable::parse($hoy)->addDays(PortadaAcuerdosService::DIAS_PRONTO)->toDateString()];
             })->all();
     }
 
@@ -122,8 +122,8 @@ final class PreciosService
             'created_by' => auth()->id(), 'created_at' => now()]);
     }
 
-    public function terminarAcuerdo(int $id): void
+    public function terminarAcuerdo(int $id, ?string $motivo = null): void
     {
-        DB::table('acuerdos_precio')->where('id', $id)->update(['activo' => false, 'updated_by' => auth()->id(), 'updated_at' => now()]);
+        DB::table('acuerdos_precio')->where('id', $id)->update(['activo' => false, 'motivo_fin' => $motivo, 'terminado_el' => Calendario::hoy(), 'terminado_por' => auth()->id(), 'updated_by' => auth()->id(), 'updated_at' => now()]);
     }
 }
