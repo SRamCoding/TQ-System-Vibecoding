@@ -88,10 +88,16 @@ Hoy la frase de la pantalla («Qué pidió cada obra, con qué órdenes se está
 1. **Una sola fila de arranque**: la caja de filtros de la izquierda, el buscador y el botón principal empiezan a la
    **misma altura** (el mismo borde de arriba). El botón va a la derecha del buscador, con la misma altura que él
    (44 px), y el buscador se angosta lo que haga falta.
-2. **Sin frase de la pantalla.** Sebastián: «y quita esos textos que pusiste, eso no». Se quitan las frases de
-   descripción que van bajo el título de cada pantalla («Qué pidió cada obra, con qué órdenes se está comprando y
-   cuánto falta» y las demás: hoy son unas 27, todas las que usan `getSubheading`). La pantalla arranca directo con la
-   fila de filtros, buscador y botón.
+2. **Sin frase de la pantalla.** Sebastián: «y quita esos textos que pusiste, eso no». En las portadas y listas no
+   va ningún texto bajo el título: la pantalla arranca directo con la fila de filtros, buscador y botón. Se quitan:
+   - las frases fijas: Requerimientos («Qué pidió cada obra…»), Órdenes («Qué le pedimos a cada proveedor…»), Acuerdos
+     de precio, la portada de cada proceso (su descripción) y «Qué alimenta a Mien»;
+   - las cuentas que van en ese lugar en las listas (Facturas emitidas, Cobranzas, Tickets, Suscripciones, Agenda,
+     Solicitudes de permiso): esa cifra ya se ve en la pantalla (filtros con su cantidad, cifras de arriba) o se pasa
+     ahí si no se ve.
+   **Se quedan** las líneas que son datos del registro en las fichas (código, cliente, estado, correo de un usuario:
+   Ver cuenta, oportunidad, cotización, licitación, presupuesto, factura, ticket, persona, unidad, usuario), el saludo
+   del Inicio y el rol y la fecha de Mi tablero: no son explicación, son el dato.
 3. **Si la pantalla tiene más de un botón** (por ejemplo «Nuevo» y «Exportar»), todos van en esa misma fila, a la
    derecha del buscador: el principal relleno y los demás en contorno; si no caben, los secundarios van a un menú «⋯».
 4. **Para todo el sistema**: toda portada o lista con columna de filtros y buscador (Oportunidades, Proyectos,
