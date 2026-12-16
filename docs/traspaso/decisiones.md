@@ -2955,3 +2955,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 24.6: un requerimiento puede pedir para varios proyectos, con el proyecto en cada
   línea (MV-212)»
+
+### MV-213 · 2026-12-16 · El sistema sugiere los requerimientos, donde se piden
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-24, punto 7) «quiero que el sistema recomiende los requerimientos»; vista la
+  propuesta: «ya, sí me vacila».
+- **Decisión:** al elegir un proyecto en Requerimientos sale arriba «El sistema sugiere pedir · esta semana y la
+  próxima»: una fila por material del presupuesto que falta pedir (mismo cálculo del plan de compras), con su motivo;
+  casillas, «Ahora no» y «Crear requerimiento con estos (N)», que abre el formulario ya lleno. Lo que hay en el
+  Central se despacha, no se compra. Mien avisa los materiales por pedir esta semana. El sistema sugiere y una persona
+  arma y envía: nunca se crea ni se envía solo.
+- **Alcance:** ficha (y un tipo de pendiente nuevo en Mien)
+- **Estado:** vigente
+- **Commit:** el de «Observación 24.7: en Requerimientos el sistema sugiere qué pedir esta semana y la próxima, y
+  avisa en Mien (MV-213)»

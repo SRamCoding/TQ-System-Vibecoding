@@ -379,13 +379,14 @@ final class AbastecerService
             $almacen = app(ComprasService::class)->stockDisponible((int) $r->producto_id);
             $plazo = $this->plazoHabitual((int) $r->producto_id);
             $inicio = CarbonImmutable::parse($r->inicio_previsto ?? $proyecto->fecha_inicio);
-            $compra = $inicio->subDays($plazo)->startOfWeek();
+            $limite = $inicio->subDays($plazo);
+            $compra = $limite->startOfWeek();
             $precio = $this->precioPlan((int) $r->producto_id, (string) $r->precio);
             $comprar = bccomp($almacen, $falta, 3) >= 0 ? '0' : bcsub($falta, $almacen, 3);
 
             $filas[] = ['producto_id' => (int) $r->producto_id, 'codigo' => $r->codigo, 'descripcion' => $r->descripcion, 'und' => $r->und, 'partida_id' => (int) $r->partida_id,
                 'partida' => $r->partida, 'partida_nombre' => $r->partida_nombre, 'necesita' => $necesita, 'pedido' => $pedido, 'falta' => $falta, 'almacen' => $almacen, 'comprar' => $comprar,
-                'inicio' => $inicio, 'con_fecha_propia' => $r->inicio_previsto !== null, 'plazo' => $plazo, 'semana' => $compra->lt($lunesHoy) ? $lunesHoy : $compra, 'tarde' => $compra->lt($lunesHoy),
+                'inicio' => $inicio, 'con_fecha_propia' => $r->inicio_previsto !== null, 'plazo' => $plazo, 'limite' => $limite, 'semana' => $compra->lt($lunesHoy) ? $lunesHoy : $compra, 'tarde' => $limite->lt($this->hoy()->startOfDay()),
                 'precio' => $precio, 'monto' => bcadd(bcmul($falta, $precio, 4), '0.005', 2),
                 'estado' => bccomp($falta, '0', 3) === 0 ? 'pedido' : (bccomp($comprar, '0', 3) === 0 ? 'almacen' : (bccomp($almacen, '0', 3) > 0 ? 'parte' : 'comprar'))];
         }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras\Mien;
 
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\SugerenciasService;
 use App\Modules\Nucleo\Mien\RegistroPendientesMien;
 use App\Modules\Nucleo\Mien\TipoPendiente;
 use App\Modules\Nucleo\Models\User;
@@ -53,5 +55,12 @@ final class PendientesCompras
             fn (User $u): array => ! $u->can(ComprasService::PERMISO_VER) ? [] : DB::table('herramientas as h')->leftJoin('colaboradores as c', 'c.id', '=', 'h.colaborador_id')->where('h.estado', 'en_obra')->where('h.debe_volver', '<', now()->toDateString())->get(['h.*', 'c.nombres'])
                 ->map(fn ($h): array => ['id' => "compras.herramienta:{$h->id}", 'que' => "Pedir la devolución de {$h->nombre}", 'detalle' => "Herramientas · {$h->codigo} · la tiene ".($h->nombres ?? '—').' · debía volver el '.CarbonImmutable::parse($h->debe_volver)->format('d/m'), 'url' => '/almacen/herramientas', 'urgencia' => 'semana', 'desde' => $h->debe_volver])->all(),
             'heroicon-o-wrench', 'herramientas en obra con debe_volver pasado'));
+
+        // Observación 24.7 (MV-213): lo que el plan de compras dice que hay que pedir esta semana (y lo que ya va tarde).
+        $r->declarar(new TipoPendiente('compras.materiales-por-pedir', 'Compras', 'Materiales por pedir', 'Jefe del proyecto, responsable de la partida o Compras', 'Ver',
+            fn (User $u): array => ! $u->can(ComprasService::PERMISO_VER) ? [] : array_map(fn (array $s): array => ['id' => "compras.sugerencia:{$s['proyecto']->id}",
+                'que' => $s['porPedir'].' '.($s['porPedir'] === 1 ? 'material' : 'materiales').' por pedir esta semana', 'detalle' => "Compras · {$s['proyecto']->codigo} · ".Str::limit($s['proyecto']->nombre, 40).($s['tarde'] > 0 ? " · {$s['tarde']} ya ".($s['tarde'] === 1 ? 'va' : 'van').' tarde' : ''),
+                'url' => "/requerimientos?proyecto={$s['proyecto']->id}#sugeridos", 'urgencia' => $s['tarde'] > 0 ? 'urgente' : 'semana', 'desde' => $s['limite']?->toDateString()], app(SugerenciasService::class)->porPersona($u, app(AbastecerService::class))),
+            'heroicon-o-sparkles', 'plan de compras: fecha límite hasta el fin de esta semana'));
     }
 }

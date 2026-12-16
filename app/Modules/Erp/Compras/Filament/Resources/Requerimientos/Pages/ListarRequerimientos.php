@@ -8,7 +8,9 @@ use App\Modules\Crm\Catalogo\Services\CatalogoService;
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
 use App\Modules\Erp\Compras\Models\TipoCompra;
+use App\Modules\Erp\Compras\Services\AbastecerService;
 use App\Modules\Erp\Compras\Services\ComprasService;
+use App\Modules\Erp\Compras\Services\SugerenciasService;
 use App\Modules\Erp\Compras\Services\TableroAbastecerService;
 use App\Modules\Nucleo\Filament\Concerns\PaginaDeTarjetas;
 use App\Modules\Nucleo\Models\User;
@@ -65,6 +67,9 @@ final class ListarRequerimientos extends ListRecords
     #[Url(as: 'q', except: '')]
     public string $buscar = '';
 
+    /** MV-213: los materiales sugeridos que la persona desmarcó. @var list<string> */
+    public array $fuera = [];
+
     public function getTitle(): string
     {
         return 'Requerimientos';
@@ -83,6 +88,7 @@ final class ListarRequerimientos extends ListRecords
     public function elegirProyecto(string $clave): void
     {
         $this->proyecto = $clave;
+        $this->fuera = [];
         $this->volverAPagina1();
     }
 
@@ -105,6 +111,8 @@ final class ListarRequerimientos extends ListRecords
         $lista = $s->filtrarRequerimientos($todos, $f, $this->buscar);
         ['items' => $pagina, 'pie' => $pie] = $this->paginarTarjetas($lista, 6, 'requerimientos');
         $op = $s->opcionesRequerimientos($todos, $f, $this->buscar);
+        // MV-213: el proyecto con materiales por pedir también sale en el filtro, aunque todavía no tenga requerimientos.
+        $op['proyectos'] = $this->conSugerencias($op['proyectos']);
         $elegido = collect($op['proyectos'])->firstWhere('clave', $this->proyecto);
 
         return ['lista' => $pagina, 'pie' => $pie, 'op' => $op, 'cuantos' => count($lista),
@@ -121,17 +129,17 @@ final class ListarRequerimientos extends ListRecords
             Action::make('nuevo')->label('Nuevo requerimiento')->icon('heroicon-o-plus')->slideOver()->modalWidth('5xl')->modalSubmitActionLabel('Guardar en borrador')
                 ->visible(fn (): bool => Compras::puede(ComprasService::PERMISO_REQUERIR))
                 // Observación 24.6 (MV-212): el proyecto va en cada línea; arriba, el que toman «por defecto».
-                ->fillForm(fn (): array => ['proyecto_id' => is_numeric($this->proyecto) && isset($this->proyectosActivos()[(int) $this->proyecto]) ? (int) $this->proyecto : null,
+                ->fillForm(fn (array $arguments): array => $this->sugeridoPara($arguments) ?? ['proyecto_id' => is_numeric($this->proyecto) && isset($this->proyectosActivos()[(int) $this->proyecto]) ? (int) $this->proyecto : null,
                     'lineas' => [$this->lineaNueva(is_numeric($this->proyecto) && isset($this->proyectosActivos()[(int) $this->proyecto]) ? (int) $this->proyecto : null)]])
                 ->schema($this->formularioNuevo())
-                ->action(function (array $data, Action $action): void {
+                ->action(function (array $data, array $arguments, Action $action): void {
                     try {
                         /** @var User $u */
                         $u = auth()->user();
                         $req = app(ComprasService::class)->crearRequerimiento(filled($data['proyecto_id'] ?? null) ? (int) $data['proyecto_id'] : null, $data['descripcion'], filled($data['necesidad'] ?? null) ? CarbonImmutable::parse($data['necesidad']) : null,
                             array_map(fn (array $l): array => [...$l, 'proyecto_id' => filled($l['proyecto_id'] ?? null) ? (int) $l['proyecto_id'] : null,
                                 'centro_costo_id' => filled($l['centro_costo_id'] ?? null) ? (int) $l['centro_costo_id'] : null, 'cantidad' => (string) $l['cantidad'], 'precio_estimado' => filled($l['precio_estimado'] ?? null) ? (string) $l['precio_estimado'] : null,
-                                'partida_control_id' => filled($l['partida_control_id'] ?? null) ? (int) $l['partida_control_id'] : null, 'producto_id' => filled($l['producto_id'] ?? null) ? (int) $l['producto_id'] : null], array_values($data['lineas'])), $u);
+                                'partida_control_id' => filled($l['partida_control_id'] ?? null) ? (int) $l['partida_control_id'] : null, 'producto_id' => filled($l['producto_id'] ?? null) ? (int) $l['producto_id'] : null], array_values($data['lineas'])), $u, $arguments === [] ? null : 'plan');
                     } catch (RuntimeException $e) {
                         Notification::make()->danger()->title($e->getMessage())->send();
                         $action->halt();
@@ -142,6 +150,76 @@ final class ListarRequerimientos extends ListRecords
                     $this->redirect(VerRequerimiento::getUrl(['record' => $req]));
                 }),
         ];
+    }
+
+    /** MV-213: lo que el sistema sugiere pedir en el proyecto elegido, o null si no hay nada o dijo «Ahora no». */
+    public function sugerido(): ?array
+    {
+        if (! is_numeric($this->proyecto) || ! isset($this->proyectosActivos()[(int) $this->proyecto])) {
+            return null;
+        }
+
+        /** @var User $u */
+        $u = auth()->user();
+        $s = app(SugerenciasService::class);
+        $filas = $s->de((int) $this->proyecto, app(AbastecerService::class));
+
+        if ($filas === [] || $s->oculta((int) $this->proyecto, $u, $filas)) {
+            return null;
+        }
+
+        $comprar = array_filter($filas, fn (array $f): bool => ! $f['deAlmacen']);
+
+        return ['filas' => $filas, 'comprar' => count($comprar), 'elegidos' => count(array_filter($comprar, fn (array $f): bool => ! in_array($f['clave'], $this->fuera, true))),
+            'puede' => Compras::puede(ComprasService::PERMISO_REQUERIR)];
+    }
+
+    /** @param  list<array<string, mixed>>  $proyectos */
+    private function conSugerencias(array $proyectos): array
+    {
+        $porClave = collect($proyectos)->keyBy('clave');
+        $s = app(SugerenciasService::class);
+
+        foreach (array_keys($this->proyectosActivos()) as $id) {
+            $n = count(array_filter($s->de($id, app(AbastecerService::class)), fn (array $f): bool => ! $f['deAlmacen']));
+
+            if ($n > 0 || ((string) $id === $this->proyecto && ! $porClave->has((string) $id))) {
+                $p = DB::table('proyectos')->where('id', $id)->first(['codigo', 'nombre']);
+                $porClave->put((string) $id, ($porClave->get((string) $id) ?? ['clave' => (string) $id, 'codigo' => $p->codigo, 'nombre' => $p->nombre, 'cantidad' => 0]) + ['porPedir' => $n]);
+            }
+        }
+
+        // «Todos» arriba, «Gasto directo» al final y los proyectos del más nuevo al más viejo, como siempre.
+        return $porClave->pipe(fn ($c) => $c->where('clave', 'todos')->concat($c->whereNotIn('clave', ['todos', 'directo'])->sortByDesc('codigo'))->concat($c->where('clave', 'directo')))->values()->all();
+    }
+
+    public function alternar(string $clave): void
+    {
+        $this->fuera = in_array($clave, $this->fuera, true) ? array_values(array_diff($this->fuera, [$clave])) : [...$this->fuera, $clave];
+    }
+
+    public function ahoraNo(): void
+    {
+        /** @var User $u */
+        $u = auth()->user();
+        $s = app(SugerenciasService::class);
+        $s->ahoraNo((int) $this->proyecto, $u, $s->de((int) $this->proyecto, app(AbastecerService::class)));
+        Notification::make()->success()->title('Listo: vuelve la próxima semana, o antes si cambia algo.')->send();
+    }
+
+    /** MV-213: «Crear requerimiento con estos» y «Despachar» abren el formulario con las líneas ya puestas. */
+    private function sugeridoPara(array $arguments): ?array
+    {
+        $sugerido = $arguments === [] ? null : $this->sugerido();
+
+        if ($sugerido === null) {
+            return null;
+        }
+
+        $filas = array_values(array_filter($sugerido['filas'], fn (array $f): bool => isset($arguments['despachar']) ? $f['clave'] === $arguments['despachar']
+            : ! $f['deAlmacen'] && ! in_array($f['clave'], $this->fuera, true)));
+
+        return $filas === [] ? null : app(SugerenciasService::class)->formulario((int) $this->proyecto, $filas);
     }
 
     /** @return array<int, string> los proyectos vivos, para pedir */

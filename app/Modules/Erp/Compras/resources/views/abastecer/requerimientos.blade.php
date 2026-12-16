@@ -69,6 +69,8 @@
                     <span class="tq-ab-suave" style="font-size: 0.85rem">{{ $d['cuantos'] }} {{ $d['cuantos'] === 1 ? 'requerimiento' : 'requerimientos' }}@if ($d['porOrdenar'] > 0) · <span class="tq-ab-ambar">{{ $d['porOrdenar'] }} {{ $d['porOrdenar'] === 1 ? 'producto' : 'productos' }} sin ordenar del todo</span>@endif</span>
                 </div>
 
+                @include('compras::abastecer.sugeridos', ['g' => $this->sugerido()])
+
                 @forelse ($d['lista'] as $x)
                     @php($r = $x['r'])
                     <article class="tq-ab-caja" wire:key="r-{{ $r->id }}" data-requerimiento="{{ $r->codigo }}">

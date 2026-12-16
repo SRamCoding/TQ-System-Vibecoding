@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
-- **Estado:** en curso (v6, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v6
+- **Estado:** en curso (v7, vigésima cuarta tanda; la v1 quedó aprobada)
+- **Versión:** v7
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -19,6 +19,8 @@ conformidad del servicio) pasa a ejecutado lo recibido. Desde aquí **el costo d
 no por el gasto de demostración: el tablero de cada proyecto se mueve con las compras reales.
 
 ## Decisiones de Sebastián
+
+- **MV-213** (ficha) · El sistema sugiere qué pedir, en la portada de Requerimientos; una persona arma y envía.
 
 - **MV-212** (cruza módulos) · El requerimiento puede pedir para varios proyectos: el proyecto va en cada línea.
 
@@ -50,6 +52,16 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
   ficha del requerimiento con cifras, productos, sus órdenes, partidas, cuadros e historia.
 
 ## Pantallas y navegación
+
+- **«El sistema sugiere pedir · esta semana y la próxima»** (MV-213, v7, lienzo
+  `abastecer-herramientas-ordenes/RequerimientosSugeridos.dc.html`). Franja en Requerimientos, arriba de las carpetas,
+  solo con un proyecto vivo elegido y si hay algo que sugerir. Fila: casilla (marcada), material y cantidad, partida y
+  nota, y el motivo: ámbar «Ya va tarde: la partida empezó el 14/12» (o «empieza el … y el proveedor tarda N días» si
+  la fecha límite ya pasó), acento «Pedir antes del 19/12: la partida empieza el 26/12 y el proveedor tarda 7 días» o
+  «Pedir la próxima semana, antes del 24/12», gris «Hay 8 en el Almacén Central: se despacha, no se compra» con
+  **Despachar**. Pie: «N de M por comprar elegidos», **Ahora no** y **Crear requerimiento con estos (N)**. «Ver el plan
+  de compras completo ›» abre el plan. El filtro Proyecto muestra «N por pedir» y lista el proyecto aunque aún no tenga
+  requerimientos. Mien: «N materiales por pedir esta semana · N ya van tarde», que abre la franja.
 
 - **Requerimiento de varios proyectos** (MV-212, v6). «Nuevo requerimiento» (panel deslizante): Proyecto por defecto
   (o «Ninguno: gasto directo»; si la portada tiene un proyecto elegido, ese), Se necesita el, Para qué, y las líneas:
@@ -215,6 +227,14 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Operaciones
 
+- **Crear requerimiento con lo sugerido** (v7, MV-213): abre «Nuevo requerimiento» con las líneas elegidas (proyecto,
+  partida, cantidad por comprar, precio del acuerdo, del último o del presupuesto), «Materiales para PC-…» y la fecha
+  en que empieza la primera partida. Queda en borrador, con origen «plan».
+- **Despachar lo sugerido** (v7): abre el mismo formulario con ese material; al aprobarse se reserva en el Central y se
+  despacha como siempre.
+- **Ahora no** (v7): oculta la franja a esa persona, en ese proyecto, hasta la semana siguiente o hasta que cambie un
+  material, su cantidad o su urgencia.
+
 - **Terminar acuerdo** (v5, MV-209): acuerdo y motivo (opcional, hasta 200). Guarda el motivo, la fecha y quién.
 - **Renovar acuerdo** (v5, MV-209): es «Nuevo acuerdo» con los valores del anterior; el anterior no se toca.
 
@@ -257,6 +277,8 @@ disponible; de baja (sin operación todavía, solo en la demo).
 
 ## Datos
 
+- **Sugerencia oculta** (MV-213): persona, proyecto, semana y la huella de lo que se sugería; una por persona y proyecto.
+
 - **Línea del requerimiento** (MV-212): suma `proyecto` (opcional). El proyecto de la cabecera queda solo cuando todas
   las líneas son del mismo; si toca varios, vacío. Lo que ya existía pasó su proyecto a sus líneas.
 
@@ -296,6 +318,11 @@ conector RJ45, entra un gabinete: sube S/ 2,000.10), enlaces con entrega vencida
 orden y los pernos del Almacén Central.
 
 ## Reglas y números
+
+- MV-213: fecha límite = inicio de la partida − plazo habitual del proveedor. Se sugiere lo que falta pedir con fecha
+  límite hasta el domingo de la próxima semana. «Tarde» si la fecha límite ya pasó (antes el plan miraba la semana; hoy
+  los dos usan el día). Si el Central cubre todo lo que falta, se despacha; si cubre una parte, se sugiere comprar el
+  resto y la nota dice cuánto hay.
 
 - MV-212: la partida de una línea tiene que ser del proyecto de esa línea. Al aprobar, se reserva en el Central solo
   lo que es de un proyecto; el despacho, las series y la devolución de obra usan el proyecto de la línea. «Juntar obras»
@@ -369,6 +396,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Supuestos sin confirmar
 
+- MV-213: el aviso de Mien llega al jefe del proyecto, al responsable de alguna partida y también a quien compra.
+- MV-213: el plan de compras conserva su caja en el inicio mientras Sebastián no responda (recomendado: sigue, pero se
+  abre solo desde la franja y desde el proyecto).
+
 - MV-212, aprobación: **una sola aprobación** del requerimiento por quien tiene el permiso de aprobar. Hoy ninguna
   regla de requerimientos depende del proyecto, así que no se pidió firma por obra; si se agrega una, firmarían los de
   cada proyecto que toca. Preguntado a Sebastián, sin respuesta.
@@ -420,6 +451,9 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
   (este ya está dentro de lo comprometido).
 
 ## Atajos tomados
+
+- MV-213: el plan se calcula para cada proyecto vivo al abrir Requerimientos y Mien, sin guardar el resultado. En el
+  repo original, calcularlo una vez al día o al cambiar el presupuesto.
 
 - MV-212: los códigos de los proyectos de un requerimiento se arman con una subconsulta de texto que usan cuatro
   pantallas (Mien, Almacén, Tableros, Buscador). En el repo original, un servicio de Compras que lo devuelva.
