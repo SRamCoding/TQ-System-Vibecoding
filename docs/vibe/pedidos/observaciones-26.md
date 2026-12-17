@@ -190,10 +190,10 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
    (MV-160): Mien dorado, Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Sistema índigo. Fondo del
    color y texto en blanco (o el tono oscuro de la franja si el blanco no se lee, como en el dorado), con el ícono del
    módulo a la izquierda.
-2. **De uno en uno, sin teclado:** con el **clic** y el **clic derecho («anticlic») presionados** y la rueda o dos dedos
-   en el touchpad, se pasa al módulo siguiente o anterior (un módulo por paso, como 26.2). Al soltar, **no se abre el
-   menú del clic derecho** ni se selecciona nada. Interpretación del agente: basta con mantener el clic derecho; si
-   además está el izquierdo, funciona igual. Si Sebastián lo quería distinto, se cambia.
+2. **De uno en uno, sin teclado:** con el **clic izquierdo presionado** y la rueda o dos dedos en el touchpad, se
+   pasa al módulo siguiente o anterior (un módulo por paso, como 26.2). Sebastián lo corrigió: «que sea con clic
+   izquierdo» (no el derecho). Al soltar, no se selecciona texto ni se activa lo que estaba bajo el cursor si hubo
+   desplazamiento; un clic normal, sin rueda, sigue siendo un clic.
 3. **Con Alt, la ventana de módulos (como Alt+Tab de Windows):** al mantener **Alt** un instante (o al girar la rueda
    con Alt presionado) aparece al centro, sobre la pantalla oscurecida, una fila con **los íconos originales de los
    módulos** (los de la barra lateral), cada uno en su recuadro con el color de su franja, en el orden de la barra. El
