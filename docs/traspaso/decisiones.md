@@ -3639,3 +3639,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la navegación)
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.8.11: Shift + dos dedos o Shift + rueda cambia de módulo de uno en uno (MV-257)»
+
+### MV-258 · 2026-12-17 · Un caso de punta a punta creado con los botones: demo:caso-completo
+
+- **Ficha:** `fichas/op-caso-completo.md`
+- **Dijo Sebastián:** (observaciones-26, punto 9) «¿podrías seguir un caso de punta a punta? Créalo en el sistema pero
+  usando las botoneras… y ármame un documento para guiarme y ver lo que está, para saber que sí funciona»; eligió la
+  opción recomendada: un comando que recorre el caso con las mismas acciones que usan los botones, y una guía.
+- **Decisión:** El comando `php artisan demo:caso-completo` recorre el caso de la Municipalidad Distrital de Puerto
+  Arena («Cámaras del parque central») llamando a las acciones registradas, como el usuario de desarrollo; nunca
+  inserta filas por debajo; donde una pantalla no tiene su acción registrada usa el servicio que ella llama y se anota
+  como atajo. Imprime cada paso con ✓ y su cifra o ✗ con la razón y sigue; al final, las direcciones de cada pantalla
+  y la comprobación con las piezas de las pantallas. Todo marcado CASO-DEMO; `--de-nuevo` borra solo eso y lo vuelve a
+  crear, sin migrate:fresh. Margen real esperado S/ 13,700.00 (20.3 %).
+- **Alcance:** cruza módulos (todo el flujo)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.9: demo:caso-completo, un caso de punta a punta con las acciones de los botones
+  (MV-258)»

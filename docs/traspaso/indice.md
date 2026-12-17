@@ -38,6 +38,7 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [op-periodo](fichas/op-periodo.md) | Observaciones 21 | en curso | v1 | — |
 | [r1-partidas-en-tarjetas](fichas/r1-partidas-en-tarjetas.md) | Observaciones 21 | en curso | v1 | — |
 | [r1-lineas-solucion](fichas/r1-lineas-solucion.md) | Observaciones 22 y 23 | en curso | v3 | — |
+| [op-caso-completo](fichas/op-caso-completo.md) | Observaciones 26 | en curso | v1 | — |
 
 ## Registro del repositorio
 
