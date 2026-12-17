@@ -17,3 +17,23 @@ clic normal marca **solo** esa opción. Sebastián: «hazlo como veas convenient
    esta».
 
 Esto es elección del agente, no de Sebastián: va en «Supuestos sin confirmar» de la ficha, no en el registro.
+
+## 2. Alt + deslizar arriba o abajo cambia de módulo (según la barra lateral)
+
+Sebastián: «si presiono Control y con los dos dedos me deslizo para arriba o hacia abajo en el touchpad, o con la
+rueda del ratón, que se cambie de módulo según la barra lateral de la izquierda». Se le explicó que Ctrl + rueda es el
+zoom del navegador y que pellizcar en el touchpad llega como Ctrl + rueda (no se distinguen); eligió la opción
+recomendada: **Alt + deslizar**.
+
+1. **Alt + rueda del ratón, o Alt + dos dedos arriba/abajo en el touchpad:** hacia abajo, el módulo siguiente de la
+   barra lateral; hacia arriba, el anterior. Lleva a la portada de ese módulo. Es el par vertical de MV-198 (dos dedos
+   de lado = submódulos).
+2. **Un módulo por gesto:** hace falta un deslizamiento claro (no un roce) y, tras cambiar, una pausa corta antes de
+   aceptar otro, para que un deslizamiento largo no salte tres módulos.
+3. Mientras cambia, la barra lateral marca el módulo nuevo y aparece un momento su nombre en el centro (el mismo
+   aviso que el gesto de submódulos).
+4. **Sin vuelta:** en el primero, hacia arriba no hace nada; en el último, hacia abajo tampoco.
+5. Solo recorre los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
+6. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
+   su propia barra de desplazamiento o un tablero que se desplaza; ahí Alt + rueda no hace nada especial. Ctrl + rueda
+   y pellizcar siguen siendo el zoom.
