@@ -190,6 +190,14 @@ ventana o un panel abiertos: **todo lo que se desplace de lado** (tabla ancha, c
 `overflow-x: auto`** para que el gesto lo respete. El «atrás / adelante» por gesto del navegador queda desactivado en
 esas pantallas (`overscroll-behavior-x: none`).
 
+## Alt + deslizar entre módulos (MVP, observación 26.2)
+
+MV-241. El par vertical del gesto anterior: **Alt + rueda** (o Alt + dos dedos arriba o abajo) va a la portada del
+módulo siguiente (abajo) o anterior (arriba) de la barra lateral, uno por gesto, sin dar la vuelta, y su nombre aparece
+un momento al centro. Una sola pieza en Núcleo (`procesos/gesto-entre-modulos`), incluida en la navegación interna. No
+actúa en campos, con ventanas o paneles abiertos ni sobre lo que se desplaza por su cuenta (`overflow-y: auto` con
+contenido de sobra). Ctrl + rueda queda para el zoom.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la

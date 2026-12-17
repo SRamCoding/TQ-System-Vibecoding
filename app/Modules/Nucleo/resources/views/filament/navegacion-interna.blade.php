@@ -182,3 +182,4 @@
     })()
 </script>
 @include('nucleo::filament.procesos.gesto-entre-submodulos')
+@include('nucleo::filament.procesos.gesto-entre-modulos')

@@ -3357,3 +3357,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda barra que filtra)
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.5: la barra de antigüedad de Cobranzas mide cuántos clientes abre cada tramo (MV-240)»
+
+### MV-241 · 2026-12-17 · Alt + deslizar arriba o abajo cambia de módulo según la barra lateral
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 2) «si presiono Control y con los dos dedos me deslizo para arriba o
+  hacia abajo en el touchpad, o con la rueda del ratón, que se cambie de módulo según la barra lateral de la
+  izquierda»; se le explicó que Ctrl + rueda es el zoom del navegador y que pellizcar llega como Ctrl + rueda, y
+  eligió la opción recomendada: Alt + deslizar.
+- **Decisión:** Alt + rueda del ratón, o Alt + dos dedos arriba o abajo en el pad: hacia abajo el módulo siguiente de
+  la barra lateral, hacia arriba el anterior, a su portada. Un módulo por gesto (deslizamiento claro y una pausa corta
+  tras cambiar). Sin vuelta: en el primero hacia arriba no hace nada, en el último hacia abajo tampoco. Solo los
+  módulos que la persona ve, en su orden. Mientras cambia, la barra marca el módulo nuevo y su nombre aparece un
+  momento al centro. No actúa con una ventana o un panel abiertos, en un campo de texto ni sobre una lista o tablero
+  que se desplaza por su cuenta. Ctrl + rueda y pellizcar siguen siendo el zoom. Es el par vertical de MV-198.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.2: Alt + rueda cambia de módulo según la barra lateral (MV-241)»

@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v51 (Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v52 (Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-241** (cruza módulos) · Alt + rueda o Alt + dos dedos arriba/abajo cambia al módulo siguiente o anterior de la
+  barra lateral, uno por gesto, sin vuelta; no actúa en campos, ventanas, paneles ni listas que se desplazan; Ctrl +
+  rueda sigue siendo zoom.
 - **MV-239** (cruza módulos) · Ctrl + clic en una opción de un filtro de varias opciones la alterna sola (nada
   marcado = todas: deja todas menos esa); el clic normal no cambia; «Todas menos X» con «Limpiar» en el grupo.
 - **MV-238** (cruza módulos) · Toda la tarjeta o fila abre lo suyo (los botones de adentro no); si es una ficha,
@@ -115,6 +118,12 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Cambiar de módulo con Alt + deslizar** (v52, MV-241): en cualquier pantalla, Alt + rueda (o Alt + dos dedos en
+  vertical) lleva a la portada del módulo siguiente (abajo) o anterior (arriba) de la barra lateral, en el orden y con
+  los módulos que la persona ve. Umbral de 60 px acumulados, un cambio por gesto y 700 ms de espera antes de aceptar
+  otro. En el primero o el último no da la vuelta. Al cambiar, la barra marca el módulo nuevo y su nombre aparece al
+  centro casi un segundo. Sin efecto dentro de campos, con ventana al centro o panel abiertos, o sobre algo que se
+  desplaza por su cuenta; con Alt la página no se desplaza.
 - **Filtros como segmentadores** (v51, MV-239): en toda columna de filtros, Ctrl + clic (Cmd en Mac) en una opción
   de un grupo de varias la alterna sola; con nada marcado deja marcadas todas menos esa. Al pasar el mouse, el aviso
   «Ctrl + clic: todas menos esta» y el enlace «solo» (ver supuestos). Si quedan todas menos una, arriba de las
@@ -461,6 +470,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-241:** el umbral (60 px), la espera tras cambiar (700 ms) y el aviso al centro (casi un segundo, azul noche)
+  son del agente. Si no hay módulo marcado (el inicio), Alt + abajo va al primero y Alt + arriba no hace nada.
 - **Observación 26.1 (elección del agente, Sebastián: «hazlo como veas conveniente»):** en Excel y Power BI el clic
   normal marca solo esa opción; aquí no: el clic normal sigue sumando y quitando (la casilla de siempre), Ctrl + clic
   es el atajo de MV-239 y, para «solo esta» sin atajos, al pasar el mouse aparece a la derecha de la opción un enlace
@@ -557,6 +568,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-241:** el gesto lee la barra lateral del HTML (`li[data-tq-barra]`, la marcada con `fi-active`) en
+  `nucleo::filament.procesos.gesto-entre-modulos`; el repo original lo hace con la lista de módulos del usuario que ya
+  tiene el frontend.
 - **MV-239:** el atajo vive en el navegador (`nucleo::filament.filtros-segmentador`): reconoce un grupo por las
   casillas con valor de un mismo componente y la misma propiedad dentro de una columna de filtros, y fija la lista
   entera en el componente. El repo original lo hace como una pieza del componente de filtros, no adivinándolo.
@@ -615,6 +629,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v52** (2026-12-17): Alt + rueda cambia de módulo, MV-241.
 - **v51** (2026-12-17): Ctrl + clic en los filtros de varias opciones alterna solo esa (MV-239).
 - **v50** (2026-12-17): toda la tarjeta abre lo suyo; «‹ Volver a <portada>» en las fichas (MV-238).
 - **v49** (2026-12-17): los submódulos encogidos suben a la cabecera; deja de haber franja pegada (MV-237, reemplaza
