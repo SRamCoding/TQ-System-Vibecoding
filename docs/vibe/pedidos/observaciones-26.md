@@ -74,3 +74,23 @@ inventados). Ficha: `t5-finanzas` (hoy `/facturas-emitidas` es una lista con «F
    origen queda como facturado», **Cancelar** y **Confirmar N facturas**.
 7. La sugerencia de origen es una regla (mismo RUC, mismo monto, origen listo para facturar), no IA: la persona
    siempre confirma. La consulta a SUNAT en el demo deja resultados ya puestos (regla 7 de AGENTS.md).
+
+## 4. La ficha de la factura
+
+Clic en una fila de Facturas emitidas (26.3). Sebastián: «sí, me gusta». Lienzo: `lienzos/cobranzas/FichaFactura.dc.html`
+(la factura del hospital, S/ 142,300.00). Reemplaza la ficha de MV-110 en cómo se ve; lo que ya hace se conserva.
+
+1. **Encabezado:** «‹ Volver a Facturas emitidas» (25.11), «Factura F001-…» con sus etiquetas (estado en SUNAT y de
+   cobranza), cliente (enlace a su ficha de Cobranzas), RUC, emisión y crédito. Botones: **PDF**, **XML y CDR**,
+   **«Corregir o vender ▾»** (menú: Nota de crédito, total o parcial con motivo; Nota de débito, intereses o un cargo
+   pactado; Vender la factura (factoring), con su descuento; **Dar de baja**, en coral, anula ante SUNAT con motivo) y
+   **+ Registrar cobro**.
+2. **Cuatro cifras:** Total facturado (base + IGV), **Llegará a la cuenta** (ya sin retención o detracción), Cobrado y
+   **Vence** (fecha y en cuántos días).
+3. **De dónde sale:** el origen (valorización, hito, servicio mensual, venta directa…) con su contrato, el proyecto
+   (enlace), el avance y «Ver la valorización» (o el origen que sea).
+4. **Lo que dice la factura:** sus líneas (en una valorización, las partidas del mes) y la escalera base · IGV · total
+   · retención o detracción · llega.
+5. **Columna derecha:** **Su cobranza** con la misma tira de 5 fases de 25.9 (lo hecho claro, lo en curso parpadea) y
+   la frase del siguiente paso, más «Ver en Cobranzas ›»; **Notas de crédito y débito** (o «Ninguna…»); **Historial**
+   (XML subido, aceptada por SUNAT, entregada, cambios del MEF, cobros).

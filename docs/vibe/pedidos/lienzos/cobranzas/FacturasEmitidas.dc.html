@@ -95,7 +95,7 @@ a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
 <span>Factura</span><span>Cliente</span><span>De dónde sale</span><span>Emisión</span><span style="text-align: right">Total</span><span>SUNAT</span><span>Cobranza</span>
 </div>
 <sc-for list="{{ facturas }}" as="f" hint-placeholder-count="10">
-<a href="#" class="fila" style="display: grid; grid-template-columns: 130px minmax(0, 1.6fr) minmax(0, 1.3fr) 80px 120px 150px 100px; gap: 12px; padding: 11px 16px; align-items: center; color: #18181B; border-bottom: 1px solid rgba(9,9,11,.05); font-size: 13px">
+<a href="FichaFactura.dc.html" class="fila" style="display: grid; grid-template-columns: 130px minmax(0, 1.6fr) minmax(0, 1.3fr) 80px 120px 150px 100px; gap: 12px; padding: 11px 16px; align-items: center; color: #18181B; border-bottom: 1px solid rgba(9,9,11,.05); font-size: 13px">
 <span style="font-weight: 600; font-variant-numeric: tabular-nums">{{ f.num }}</span>
 <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ f.cliente }}</span>
 <span style="min-width: 0; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ f.origen }}</span>
