@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barra del proceso dentro de la cabecera</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; width: 1400px; height: 700px; box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font-size: 22px">Al bajar, las cajas encogidas suben a la cabecera, a la altura del logo</h1>
+<p style="margin: 4px 0 0; color: #5B6170; font-size: 13px">Ya no hay una segunda franja debajo de la cabecera: los nombres de los submódulos ocupan el espacio entre el logo y el buscador. Al volver arriba, regresan las cajas con su ícono.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; flex: 1; min-height: 0">
+<sc-for list="{{ paneles }}" as="p" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; min-height: 0">
+<div style="font-size: 13px; font-weight: 600; color: #374151">{{ p.titulo }}</div>
+<div style="flex: 1; background: #F5F6FA; border-radius: 12px; overflow: hidden; border: 1px solid rgba(9,9,11,.12); box-shadow: 0 8px 24px rgba(1,0,111,.08); display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 14px; height: 54px; background: #fff; border-bottom: 1px solid rgba(9,9,11,.09); box-shadow: {{ p.sombra }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+<b style="letter-spacing: .1em; color: #01006F; font-size: 15px; flex: none">TECHQUK</b>
+<sc-if value="{{ p.arriba }}" hint-placeholder-val="{{ true }}"><span style="flex: 1"></span></sc-if>
+<sc-if value="{{ p.abajo }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-width: 0; display: flex; gap: 5px; margin-left: 8px">
+<sc-for list="{{ subs }}" as="s" hint-placeholder-count="6">
+<span style="flex: 1 1 0; min-width: 0; text-align: center; border-radius: 8px; padding: 5px 3px; font-size: 11px; font-weight: 600; line-height: 1.15; display: grid; place-items: center; height: 34px; box-sizing: border-box; background: {{ s.bg }}; color: {{ s.fg }}; border: 1px solid {{ s.borde }}">{{ s.nombre }}</span>
+</sc-for>
+</div>
+</sc-if>
+<span style="display: flex; align-items: center; gap: 6px; border: 1px solid rgba(9,9,11,.12); border-radius: 9px; padding: 0 9px; height: 32px; color: #5B6170; font-size: 12px; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>{{ p.buscar }}</span>
+<span style="width: 30px; height: 30px; border-radius: 8px; background: #E0F7FB; display: grid; place-items: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"></path></svg></span>
+<span style="width: 30px; height: 30px; border-radius: 50%; background: #18181B; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none">DD</span>
+</div>
+
+<sc-if value="{{ p.arriba }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; padding: 12px 14px 6px">
+<sc-for list="{{ subs }}" as="s" hint-placeholder-count="6">
+<span style="flex: 1 1 0; min-width: 0; text-align: center; border-radius: 10px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; line-height: 1.2; background: {{ s.bg }}; color: {{ s.fg }}; border: 1px solid {{ s.borde }}"><span style="width: 26px; height: 26px; border-radius: 7px; background: {{ s.icoBg }}"></span>{{ s.nombre }}</span>
+</sc-for>
+</div>
+<div style="padding: 8px 16px 0; font-weight: 700; font-size: 16px">Almacén</div>
+</sc-if>
+
+<div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ filas }}" as="f" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 30px 1fr 70px 110px; gap: 10px; align-items: center; background: #fff; border: 1px solid rgba(9,9,11,.07); border-radius: 9px; padding: 8px 10px">
+<span style="width: 26px; height: 26px; border-radius: 7px; background: #E0F7FB"></span>
+<span style="height: 8px; border-radius: 99px; background: #E5E7EB; width: {{ f.w }}"></span>
+<span style="height: 8px; border-radius: 99px; background: #E5E7EB"></span>
+<span style="height: 8px; border-radius: 99px; background: #B3E5EE"></span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ p.abajo }}" hint-placeholder-val="{{ false }}"><div style="margin: 0 14px; font-size: 12px; color: #5B6170">Una sola franja fija arriba: logo, submódulos, buscador y avisos. Clic en un nombre va a ese submódulo.</div></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const N = ['Requerimientos', 'Órdenes de compra', 'Almacén', 'Acuerdos de precio', 'Proveedores', 'Subcontratos'];
+    const subs = N.map(n => { const on = n === 'Almacén'; return { nombre: n, bg: on ? '#01006F' : '#fff', fg: on ? '#fff' : '#18181B', borde: on ? '#01006F' : 'rgba(9,9,11,.10)', icoBg: on ? 'rgba(255,255,255,.25)' : '#E0F7FB' }; });
+    const paneles = [
+      { titulo: '1 · Arriba de la página (como hoy)', arriba: true, abajo: false, buscar: 'Buscar…  Ctrl K', sombra: 'none' },
+      { titulo: '2 · Al bajar: los nombres suben a la cabecera', arriba: false, abajo: true, buscar: 'Ctrl K', sombra: '0 4px 12px rgba(9,9,11,.08)' }
+    ];
+    const filas = ['62%', '48%', '70%', '55%', '66%', '44%', '58%', '50%'].map(w => ({ w }));
+    return { subs, paneles, filas };
+  }
+}
+</script>
+</body>
+</html>

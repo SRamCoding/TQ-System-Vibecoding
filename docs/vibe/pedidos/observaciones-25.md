@@ -242,3 +242,22 @@ suma lo de abajo). Lo que Sebastián pidió en el camino:
    Problema de liquidez). Botones de un toque, y al final de cada una **«+ Otra» / «+ Otro motivo»** que agrega a la
    lista sin salir. Viven en Directorio › Listas, grupo **Cobranza** (25.7). Si es promesa de pago, la fecha dice
    «Prometió pagar el»; si no, «Próximo paso el». El motivo queda guardado para medir después por qué pagan tarde.
+
+## 10. Al bajar, los submódulos suben a la cabecera, a la altura del logo (en todo el sistema)
+
+Sebastián, sobre 25.1 ya construido (MV-222): «me gusta que los submódulos se achaten quitando los logos cuando baje,
+pero que se pongan arriba del todo, a la misma altura del logo… me refiero a todo el sistema». Confirmado con el
+lienzo `lienzos/barra-proceso/BarraEnCabecera.dc.html`: «sí es eso, allí acomoda para que no se superponga al
+buscador o los demás». **Reemplaza la franja pegada de 25.1.**
+
+1. **Al bajar no hay segunda franja:** las cajas encogidas (solo el nombre, sin ícono, con el resaltado del submódulo
+   en el que estás) pasan a la **misma fila de la cabecera**, entre el logo TECHQUK y el buscador. La cabecera queda
+   fija y con su sombra; clic en un nombre lleva a ese submódulo.
+2. **Al volver arriba del todo**, los nombres salen de la cabecera y vuelven las cajas grandes con su ícono (como hoy).
+3. **Nunca se superponen** con el logo, el buscador, la campana ni el avatar. Si no caben, en este orden:
+   a) el buscador se encoge a la lupa con «Ctrl K»;
+   b) los nombres se parten en dos líneas dentro de su caja (alto fijo, letra no menor a 11 px);
+   c) si aún no caben (pantalla angosta o proceso con muchos submódulos), quedan visibles el actual y los vecinos que
+      entren, y el resto va a un botón «Más ▾» al final de la fila.
+4. **En todos los procesos** (la barra es la misma pieza para todos), incluido Mien y Directorio. En el celular, la
+   fila de nombres se desliza de lado en vez de partirse.
