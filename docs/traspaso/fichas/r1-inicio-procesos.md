@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v54 (el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v55 (ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,10 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-248** (cruza módulos) · Manda sobre MV-241, MV-246 y MV-247 donde se cruzan: de uno en uno con el clic derecho
+  presionado + rueda o dos dedos (sin menú del clic derecho); Alt abre la ventana de módulos tipo Alt+Tab con los
+  íconos originales en el color de su franja (rueda, dedos o flechas mueven la marca, soltar Alt va, Esc cancela); el
+  aviso al cambiar lleva el color de la franja y el ícono. Colores e íconos salen del registro de procesos.
 - **MV-247** (cruza módulos) · Alt + deslizar sigue la mano: hacia abajo, el módulo de abajo, con la rueda y con el
   touchpad (que se invierte porque con el desplazamiento natural llega al revés). Respaldo en el menú del avatar:
   «Gesto entre módulos con el touchpad: como mis dedos / al revés», por persona.
@@ -134,6 +138,14 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
     él se invierte el sentido. En el menú del avatar, «Gesto entre módulos con el touchpad: como mis dedos» (o «al
     revés»): un clic cambia a la otra, se guarda por persona y vale al momento; también está en Mis preferencias ›
     Navegación.
+  - **Manda MV-248 (observación 26.8):** el cambio de uno en uno es con el **clic derecho presionado** + rueda o dos
+    dedos (un módulo por gesto; al soltar, sin menú del clic derecho ni selección). **Alt** abre la **ventana de
+    módulos** (como Alt+Tab): mantenido 300 ms, o Alt + rueda, dos dedos o ← →; los íconos de la barra en el color de su
+    franja sobre la pantalla oscurecida, el actual marcado (más grande, borde blanco y su nombre debajo), una ayuda
+    abajo («Rueda, dos dedos o ← → para elegir · suelta Alt para ir · Esc para quedarte»). La rueda, los dedos y las
+    flechas mueven la marca (sigue la mano, da la vuelta); soltar Alt (o Enter) lleva al marcado; Esc o un clic fuera
+    cierran sin cambiar; clic en un ícono lleva. Varias filas si no caben. El aviso al cambiar lleva el color de la
+    franja y el ícono del módulo.
 - **Filtros como segmentadores** (v51, MV-239): en toda columna de filtros, Ctrl + clic (Cmd en Mac) en una opción
   de un grupo de varias la alterna sola; con nada marcado deja marcadas todas menos esa. Al pasar el mouse, el aviso
   «Ctrl + clic: todas menos esta» y el enlace «solo» (ver supuestos). Si quedan todas menos una, arriba de las
@@ -483,6 +495,12 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-248:** basta con mantener el clic derecho (si además está el izquierdo funciona igual; lo dice la observación
+  como interpretación del agente). Alt + ← → abre la ventana y mueve la marca, así que con Alt ya no sirven para atrás
+  / adelante del navegador. Enter con la ventana abierta también lleva; un clic fuera la cierra. La ventana aparece a
+  los 300 ms de mantener Alt. En Windows el menú del clic derecho llega al soltar y se bloquea; en Linux y Mac llega
+  al presionar, antes del gesto, y no se puede evitar. Dorado de Mien: oklch 0.80 de claridad con la croma más alta
+  que admite la pantalla y la tinta oscura de su paleta.
 - **MV-247:** cómo se reconoce el touchpad: el primer evento del gesto llega en píxeles y es chico (menos de 50), con
   decimales o con algo de lado, o en Chrome cumple wheelDeltaY = −3 × deltaY; la rueda llega en líneas o en saltos
   grandes y enteros. Se decide una vez por gesto. «Como mis dedos» supone el desplazamiento natural (el de Windows por
@@ -585,6 +603,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-248:** la ventana y el aviso se arman en el navegador copiando el ícono (SVG) y el color de cada módulo de la
+  barra lateral (`data-tq-fondo` y `data-tq-tinta`, calculados en `BarraModulos::colores` desde `AcentoDeFranja`); sin
+  pruebas automáticas, se probó en Chromium sin pantalla (Alt con rueda, flechas, Esc, Alt rápido, clic derecho +
+  rueda, touchpad simulado).
 - **MV-247:** el reconocimiento de rueda o touchpad es una heurística en el navegador, sin pruebas en distintos
   equipos; la preferencia viaja a la página como una variable global al cargarla y el menú la actualiza con una línea
   de JavaScript.
@@ -636,6 +658,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Dónde está en el código
 
+- **MV-248:** `procesos/gesto-entre-modulos.blade.php` (una pieza: clic derecho + rueda, ventana con Alt, aviso) y
+  `BarraModulos::colores` (el color de la franja de cada módulo en la barra).
 - Largo de las listas (MV-221): `Nucleo/Filament/Paginacion.php`; las tarjetas lo usan por `PaginaDeTarjetas` y las
   tablas por `AppServiceProvider` y su pie en `resources/views/vendor/filament/components/pagination/`.
 - Fila de arranque (MV-219): `Nucleo/Filament/Concerns/FilaDeArranque.php` y
@@ -649,6 +673,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v55** (2026-12-17): ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la
+  franja, MV-248.
 - **v54** (2026-12-17): el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247.
 - **v53** (2026-12-17): Alt + deslizar entre módulos da la vuelta, MV-246.
 - **v52** (2026-12-17): Alt + rueda cambia de módulo, MV-241.

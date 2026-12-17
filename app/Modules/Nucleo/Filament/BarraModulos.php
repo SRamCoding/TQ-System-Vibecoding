@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Filament;
 
 use App\Modules\Nucleo\Models\User;
+use App\Modules\Nucleo\Navegacion\AcentoDeFranja;
 use App\Modules\Nucleo\Navegacion\CajaModulo;
+use App\Modules\Nucleo\Navegacion\EstacionDeLaApariencia;
+use App\Modules\Nucleo\Navegacion\Franja;
+use App\Modules\Nucleo\Navegacion\Oklch;
 use App\Modules\Nucleo\Services\NavegacionService;
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationBuilder;
@@ -34,10 +38,11 @@ final class BarraModulos
         }
 
         $ocultos = $navegacion->ocultos($usuario);
+        $estacion = EstacionDeLaApariencia::para($usuario);
         $grupos = array_map(
             fn (array $seccion): NavigationGroup => NavigationGroup::make($seccion['franja']->etiqueta())
                 ->extraSidebarAttributes(['data-tq-area' => $seccion['franja']->areaDeColor()->value])
-                ->items(array_map(fn (CajaModulo $caja): NavigationItem => self::item($caja, in_array($caja->clave, $ocultos, true), $usuario), $seccion['cajas'])),
+                ->items(array_map(fn (CajaModulo $caja): NavigationItem => self::item($caja, in_array($caja->clave, $ocultos, true), $usuario, self::colores($seccion['franja'], $estacion)), $seccion['cajas'])),
             $navegacion->porFranja($permitidos),
         );
 
@@ -50,7 +55,28 @@ final class BarraModulos
         return self::usuario() === null ? '' : Livewire::mount(FlechaBarraLateral::class);
     }
 
-    private static function item(CajaModulo $caja, bool $oculto, User $usuario): NavigationItem
+    /**
+     * Observación 26.8 (MV-248): el color de la franja del módulo para el aviso al cambiar y la ventana de módulos: el
+     * tono que lleva texto blanco (AcentoDeFranja, ya medido para AA). Mien, dorado de verdad con la tinta oscura de su
+     * propia paleta (el blanco no se lee sobre el dorado).
+     *
+     * @return array{fondo: string, tinta: string}
+     */
+    public static function colores(Franja $franja, mixed $estacion): array
+    {
+        $paleta = AcentoDeFranja::paleta($franja->areaDeColor(), 'claro', $estacion);
+
+        if ($franja !== Franja::Personal) {
+            return ['fondo' => $paleta[600], 'tinta' => '#fff'];
+        }
+
+        [, , $matiz] = AcentoDeFranja::tono($franja->areaDeColor(), 'claro', $estacion, 'claro');
+
+        return ['fondo' => sprintf('oklch(0.800 %.3F %.1F)', min(0.15, Oklch::cromaMaxima(0.80, $matiz)), $matiz), 'tinta' => $paleta[900]];
+    }
+
+    /** @param  array{fondo: string, tinta: string}  $colores */
+    private static function item(CajaModulo $caja, bool $oculto, User $usuario, array $colores): NavigationItem
     {
         $ruta = self::ruta($caja->url);
 
@@ -63,6 +89,8 @@ final class BarraModulos
             ->extraAttributes(array_filter([
                 'data-modulo' => $caja->clave,
                 'data-tq-barra' => true,
+                'data-tq-fondo' => $colores['fondo'],
+                'data-tq-tinta' => $colores['tinta'],
                 'class' => $oculto ? 'tq-oculto' : null,
             ]));
     }

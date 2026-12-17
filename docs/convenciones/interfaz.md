@@ -205,6 +205,21 @@ gesto distingue el touchpad de la rueda por cómo llegan los saltos (la rueda en
 preferencia de la persona «Gesto entre módulos con el touchpad: como mis dedos / al revés», en el menú del avatar y en
 Mis preferencias, por si su touchpad no usa el desplazamiento natural.
 
+**Manda la observación 26.8 (MV-248)** donde se cruza con lo anterior:
+
+- **De uno en uno:** con el **clic derecho presionado** (con o sin el izquierdo) y la rueda o dos dedos, el módulo
+  siguiente o anterior, uno por gesto. Al soltar no se abre el menú del clic derecho ni queda nada seleccionado.
+- **Con Alt, la ventana de módulos** (como Alt+Tab): mantener Alt un instante (300 ms), o girar la rueda o pulsar ← →
+  con Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de la barra lateral en el color de su franja, en
+  su orden; el módulo actual marcado (más grande, con borde y su nombre debajo). La rueda, los dos dedos y las flechas
+  mueven la marca (sigue la mano, da la vuelta); al soltar Alt se va al marcado; Esc cierra sin cambiar; clic en un
+  ícono también lleva. Muchos módulos pasan a varias filas; nunca sale de la pantalla. Alt solo y soltado rápido no hace
+  nada (ni el menú del navegador). Alt + rueda ya no cambia de módulo directamente.
+- **El aviso al cambiar** lleva el color de la franja del módulo (Mien dorado con tinta oscura; los demás con el tono
+  que lleva texto blanco) y su ícono a la izquierda.
+- Los módulos, su orden, ícono y color salen de la barra lateral (la arma el registro de procesos; cada módulo lleva
+  `data-tq-fondo` y `data-tq-tinta`): nada se escribe a mano en la pieza.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la

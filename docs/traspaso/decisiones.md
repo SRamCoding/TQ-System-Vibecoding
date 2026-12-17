@@ -3372,7 +3372,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   momento al centro. No actúa con una ventana o un panel abiertos, en un campo de texto ni sobre una lista o tablero
   que se desplaza por su cuenta. Ctrl + rueda y pellizcar siguen siendo el zoom. Es el par vertical de MV-198.
 - **Alcance:** cruza módulos (toda la navegación)
-- **Estado:** reemplazada por MV-246 (la vuelta) y MV-247 (el sentido con el touchpad)
+- **Estado:** reemplazada por MV-246 (la vuelta), MV-247 (el sentido con el touchpad) y MV-248 (Alt abre la ventana de módulos; de uno en uno con el clic derecho)
 - **Commit:** el de «Tanda 26.2: Alt + rueda cambia de módulo según la barra lateral (MV-241)»
 
 ### MV-242 · 2026-12-17 · Facturas emitidas: «Listo para facturar», la lista por estado en SUNAT y Subir XML
@@ -3481,3 +3481,25 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.2: Alt + deslizar entre módulos sigue la mano y el touchpad se puede invertir
   desde el avatar (MV-247)»
+
+### MV-248 · 2026-12-17 · Cambiar de módulo: de uno en uno con el clic derecho y la ventana de módulos con Alt; el aviso en el color de la franja
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8) «el color del recuadro con el nombre del módulo que aparece… si toca
+  Mien debería ser dorado, y así para todos con su respectivo color»; «para desplazarse linealmente, con clic más
+  anticlic más desplazarse; pero para que aparezca esa ventana tipo cuando te mueves entre apps en Windows, eso se
+  activa con Alt… que aparezcan los íconos originales».
+- **Decisión:** Manda sobre MV-241, MV-246 y MV-247 donde se cruzan; lo demás sigue (sigue la mano, da la vuelta, solo
+  los módulos de la persona, no actúa en campos, ventanas o paneles). El aviso con el nombre del módulo lleva el color
+  de la franja de ese módulo (Mien dorado, Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Sistema
+  índigo), texto blanco o el tono oscuro de la franja si el blanco no se lee, y el ícono del módulo a la izquierda.
+  Con el clic y el clic derecho presionados y la rueda o dos dedos se pasa al módulo siguiente o anterior, uno por
+  paso, sin abrir el menú del clic derecho. Con Alt aparece al centro, sobre la pantalla oscurecida, la fila de los
+  íconos originales de los módulos en el color de su franja, el actual marcado; la rueda, los dos dedos o ← → mueven
+  la marca; al soltar Alt se va al marcado, Esc cierra sin cambiar y clic en un ícono también lleva; con muchos
+  módulos, dos filas; Alt solo soltado rápido no hace nada. Una sola pieza para todos los procesos; colores e íconos
+  salen del registro de procesos.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso en el
+  color de la franja (MV-248)»
