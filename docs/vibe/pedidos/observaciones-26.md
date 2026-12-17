@@ -35,7 +35,16 @@ recomendada: **Alt + deslizar**.
 4. **Da la vuelta** (Sebastián: «si estoy en el último módulo, Sistema, y bajo con la rueda o el pad, que pase al
    primero, y lo mismo del primero al último»): desde el último, hacia abajo va al primero; desde el primero, hacia
    arriba va al último.
-5. Solo recorre los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
+5. **Dirección según la mano, no según el desplazamiento** (Sebastián: «con el pad está al revés: si doy para abajo me
+   sube, no quiero eso»). En el touchpad, Windows trae el desplazamiento «natural» (deslizar los dedos hacia abajo sube
+   la página), así que el navegador recibe lo contrario de lo que hace la mano. Regla: **mover la mano hacia abajo
+   lleva al módulo de abajo** en la barra lateral, con la rueda (girarla hacia uno) y con el touchpad (dos dedos hacia
+   abajo).
+   - El sistema distingue la rueda del touchpad por cómo llegan los saltos (la rueda da saltos grandes y parejos, de
+     100 o 120; el touchpad da muchos pasos chicos y continuos) e **invierte el sentido solo para el touchpad**.
+   - Como respaldo, en el menú de la persona (avatar) una opción «Gesto entre módulos con el touchpad: como mis dedos /
+     al revés», guardada por persona, por si su touchpad no usa el desplazamiento natural.
+6. Solo recorre los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
 6. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
    su propia barra de desplazamiento o un tablero que se desplaza; ahí Alt + rueda no hace nada especial. Ctrl + rueda
    y pellizcar siguen siendo el zoom.
