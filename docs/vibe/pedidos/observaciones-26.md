@@ -229,5 +229,11 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
    los 12 módulos caben en una fila y ↑ ↓ no hacen nada; cuando no quepan (más módulos o pantalla angosta), las islas
    bajan a una segunda fila y ↑ ↓ funcionan entre filas (y dan la vuelta de la última a la primera). Las indicaciones
    de abajo muestran ← → ↑ ↓.
+10. **En el touchpad no sirve «clic + dos dedos»** (Sebastián: «cuando presiono clic izquierdo y me desplazo para
+    arriba o abajo no me hace caso»): mientras el pad está apretado, Windows toma el movimiento como arrastre y no manda
+    el desplazamiento al navegador, así que no se puede arreglar desde la página. Se le preguntó y eligió la
+    recomendada: **en el touchpad se usa Alt + dos dedos** (la ventana de módulos: mantener Alt, deslizar para elegir,
+    soltar Alt para entrar). El **clic izquierdo + rueda** queda solo para el ratón. Las indicaciones y el aviso dicen
+    «con el touchpad: Alt + dos dedos». El ítem 2 de este punto se lee así.
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
