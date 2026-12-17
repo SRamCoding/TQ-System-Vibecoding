@@ -3328,3 +3328,18 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.11: toda la tarjeta abre lo suyo y la ficha lleva «‹ Volver a …» con los filtros
   (MV-238)»
+
+### MV-239 · 2026-12-17 · Ctrl + clic en un filtro alterna solo esa opción, como los segmentadores de Excel y Power BI
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 12) «presionando Control más clic, si es la primera vez y ninguna otra
+  opción está marcada, que no se marque lo que presionaste pero sí las otras; y si ya están seleccionadas otras
+  opciones, que solamente desmarque la opción seleccionada»; y: «ese mecanismo ya es conocido, ese es el que quiero».
+- **Decisión:** En todo filtro de varias opciones del sistema (las casillas de la columna izquierda), Ctrl + clic
+  (Cmd en Mac) alterna solo esa opción entendiendo que nada marcado es «todas»: con nada marcado, quedan todas menos
+  esa; con algo marcado, la quita si está y la pone si no está. El clic normal no cambia. Al pasar el mouse, el aviso
+  «Ctrl + clic: todas menos esta»; si quedan todas menos una, el grupo lo dice («Todas menos Cámaras») con su
+  «Limpiar». No aplica a filtros de una sola opción.
+- **Alcance:** cruza módulos (todos los filtros)
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.12: Ctrl + clic en un filtro alterna solo esa opción (MV-239)»

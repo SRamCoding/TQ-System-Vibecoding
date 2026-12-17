@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v50 (toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v51 (Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-239** (cruza módulos) · Ctrl + clic en una opción de un filtro de varias opciones la alterna sola (nada
+  marcado = todas: deja todas menos esa); el clic normal no cambia; «Todas menos X» con «Limpiar» en el grupo.
 - **MV-238** (cruza módulos) · Toda la tarjeta o fila abre lo suyo (los botones de adentro no); si es una ficha,
   misma pestaña y «‹ Volver a <portada>» que regresa con filtros, página y lugar; si es una ventana al centro, sin
   «Volver».
@@ -113,6 +115,10 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Filtros como segmentadores** (v51, MV-239): en toda columna de filtros, Ctrl + clic (Cmd en Mac) en una opción
+  de un grupo de varias la alterna sola; con nada marcado deja marcadas todas menos esa. Al pasar el mouse, el aviso
+  «Ctrl + clic: todas menos esta» y el enlace «solo» (ver supuestos). Si quedan todas menos una, arriba de las
+  opciones: «Todas menos <opción>» y «Limpiar».
 - **Abrir y volver** (v50, MV-238): en toda portada, el clic en cualquier parte de una tarjeta o fila abre su ficha
   o su ventana; los botones, enlaces y campos de adentro hacen lo suyo. Al pasar el mouse se levanta 1 px, el borde
   toma el color del área y aparece la mano. Ctrl+clic, Shift+clic o la rueda abren la ficha en otra pestaña. Las
@@ -455,6 +461,12 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **Observación 26.1 (elección del agente, Sebastián: «hazlo como veas conveniente»):** en Excel y Power BI el clic
+  normal marca solo esa opción; aquí no: el clic normal sigue sumando y quitando (la casilla de siempre), Ctrl + clic
+  es el atajo de MV-239 y, para «solo esta» sin atajos, al pasar el mouse aparece a la derecha de la opción un enlace
+  chico **«solo»** que deja marcada únicamente esa.
+- **MV-239:** el «Todas menos <opción>» va como una línea arriba de las opciones del grupo, no en el título del grupo
+  (el título cambia de forma en cada pantalla).
 - **MV-238:** las tarjetas sin nada que abrir (Acuerdos de precio, Servicios recurrentes, los leads por calificar,
   las suscripciones) se quedan como están. Los paneles que se deslizan desde un lado (Personas, Fondos, Por pagar,
   versiones de cotizaciones) cuentan como ventana: sin «Volver». Si a la portada no se entró antes en esa pestaña,
@@ -545,6 +557,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-239:** el atajo vive en el navegador (`nucleo::filament.filtros-segmentador`): reconoce un grupo por las
+  casillas con valor de un mismo componente y la misma propiedad dentro de una columna de filtros, y fija la lista
+  entera en el componente. El repo original lo hace como una pieza del componente de filtros, no adivinándolo.
 - **MV-238:** la portada «como estaba» se recuerda en el navegador (almacenamiento de la pestaña: dirección y altura
   por cada pantalla), no en el servidor. El «Volver» lo pone el panel arriba de toda ficha que declara a qué portada
   vuelve.
@@ -600,6 +615,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v51** (2026-12-17): Ctrl + clic en los filtros de varias opciones alterna solo esa (MV-239).
 - **v50** (2026-12-17): toda la tarjeta abre lo suyo; «‹ Volver a <portada>» en las fichas (MV-238).
 - **v49** (2026-12-17): los submódulos encogidos suben a la cabecera; deja de haber franja pegada (MV-237, reemplaza
   MV-222).

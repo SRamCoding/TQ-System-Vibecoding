@@ -237,6 +237,15 @@ derecha y los grupos con su título (el buscador va en la fila de arranque, MV-2
 arriba del contenido. Un grupo de elección única (proyecto, semana) usa puntos redondos; uno de varias, casillas. Los
 filtros, la vista y la página van en la dirección.
 
+## Filtros de varias opciones: como segmentadores (MVP, observaciones 25.12 y 26.1)
+
+MV-239. En todo grupo de casillas de la columna de filtros: el **clic normal** marca o desmarca esa opción y suma a las
+que ya estén; **Ctrl + clic** (Cmd en Mac) alterna solo esa entendiendo que nada marcado es «todas» (con nada marcado,
+quedan todas menos esa); al pasar el mouse aparece **«solo»** a la derecha, que deja únicamente esa. Si quedan todas
+menos una, el grupo dice «Todas menos <opción>» con «Limpiar». Lo hace `nucleo::filament.filtros-segmentador` para toda
+casilla con `value` y `wire:model.live` dentro de una columna de filtros (`aside` o con «filtro» en su clase o su
+etiqueta): una pantalla nueva no hace nada más.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los

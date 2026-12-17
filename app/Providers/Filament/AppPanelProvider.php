@@ -145,6 +145,8 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.capas')->render())
             // Observación 15.3 (MV-131): Ctrl + clic o la rueda abren en otra pestaña lo que no es un <a> (filas, tarjetas).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.enlaces')->render())
+            // Observaciones 25.12 y 26.1: Ctrl + clic y «solo» en los filtros de varias opciones.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.filtros-segmentador')->render())
             // Plan 1.3d: fondo propio de la barra superior y estado guardado de la barra lateral.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.navegacion')->render())
             // MV-041: al filtrar u ordenar, las filas de toda tabla o lista se mueven en vez de cambiar de golpe.
