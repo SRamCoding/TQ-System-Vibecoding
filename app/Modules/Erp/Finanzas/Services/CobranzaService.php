@@ -8,7 +8,9 @@ use App\Modules\Erp\Finanzas\Models\Comprobante;
 use App\Modules\Erp\Finanzas\Models\Factoring;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
 use App\Modules\Erp\Tableros\Services\MetasEmpresa;
+use App\Modules\Nucleo\Enums\Catalogo;
 use App\Modules\Nucleo\Imputacion\MomentoImputacion;
+use App\Modules\Nucleo\Services\EdicionCatalogosService;
 use App\Modules\Nucleo\Services\EmpresaService;
 use App\Modules\Nucleo\Services\ImputacionService;
 use App\Modules\Nucleo\Services\ParametrosService;
@@ -18,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -320,10 +323,45 @@ final class CobranzaService
     /** @return array<int, string> */
     public function motivosDeNoPago(): array
     {
-        return DB::table('motivos_no_pago')->where('es_activo', true)->orderBy('nombre')->pluck('nombre', 'id')->all();
+        return DB::table('motivos_no_pago')->where('es_activo', true)->orderBy('id')->pluck('nombre', 'id')->all();
     }
 
-    public function gestionar(int $comprobanteId, string $tipo, string $nota, CarbonImmutable $fecha, ?CarbonImmutable $compromiso = null, ?string $monto = null, ?int $motivo = null): void
+    /**
+     * Observación 25.9: «+ Otra» / «+ Otro motivo» agrega a la lista sin salir de la pantalla (la misma lista de
+     * Directorio › Listas › Cobranza). Si ya existe con ese nombre, la devuelve. Da el código (tipo) o el id (motivo).
+     */
+    public function agregarALista(string $lista, string $nombre): string
+    {
+        $nombre = mb_substr(trim(preg_replace('/\s+/', ' ', $nombre) ?? ''), 0, 60);
+
+        if ($nombre === '') {
+            throw new RuntimeException('Escribe el nombre.');
+        }
+
+        $catalogo = $lista === 'tipos' ? Catalogo::TiposGestion : Catalogo::MotivosNoPago;
+        $tabla = $catalogo->value;
+        $ya = DB::table($tabla)->whereRaw('lower(unaccent(nombre)) = lower(unaccent(?))', [$nombre])->first(['id', 'codigo', 'es_activo']);
+
+        if ($ya !== null) {
+            DB::table($tabla)->where('id', $ya->id)->update(['es_activo' => true]);
+
+            return $lista === 'tipos' ? (string) $ya->codigo : (string) $ya->id;
+        }
+
+        $base = trim(mb_substr(trim(preg_replace('/[^a-z0-9]+/', '_', Str::lower(Str::ascii($nombre))) ?? '', '_'), 0, 16), '_') ?: 'otro';
+        $base = preg_match('/^[a-z]/', $base) ? $base : 'g_'.$base;
+        $codigo = $base;
+
+        for ($i = 2; DB::table($tabla)->where('codigo', $codigo)->exists(); $i++) {
+            $codigo = $base.'_'.$i;
+        }
+
+        $id = app(EdicionCatalogosService::class)->crear($catalogo, $codigo, ['nombre' => $nombre]);
+
+        return $lista === 'tipos' ? $codigo : (string) $id;
+    }
+
+    public function gestionar(int $comprobanteId, string $tipo, string $nota, CarbonImmutable $fecha, ?CarbonImmutable $compromiso = null, ?string $monto = null, ?int $motivo = null, ?CarbonImmutable $proximo = null): void
     {
         if ($tipo !== 'recordatorio' && ! array_key_exists($tipo, $this->tiposDeGestion())) {
             throw new RuntimeException('Tipo de gestión desconocido.');
@@ -339,7 +377,7 @@ final class CobranzaService
 
         DB::table('cobranza_gestiones')->insert(['comprobante_id' => $comprobanteId, 'fecha' => $fecha->toDateString(), 'tipo' => $tipo, 'nota' => mb_substr(trim($nota), 0, 300),
             'compromiso_fecha' => $compromiso?->toDateString(), 'compromiso_monto' => $tipo === 'compromiso' ? $monto : null, 'compromiso_estado' => $tipo === 'compromiso' ? 'pendiente' : null, 'motivo_no_pago_id' => $motivo,
-            'created_by' => auth()->id(), 'created_at' => now()]);
+            'proximo_fecha' => $tipo === 'compromiso' ? null : $proximo?->toDateString(), 'created_by' => auth()->id(), 'created_at' => now()]);
     }
 
     public function gestiones(int $comprobanteId): array
@@ -445,9 +483,9 @@ final class CobranzaService
     }
 
     /** Días promedio de cobro (emisión a cobro) de lo cobrado en 12 meses; de un cliente si se da. */
-    public function diasPromedio(?string $ruc = null, ?string $razon = null): ?int
+    public function diasPromedio(?string $ruc = null, ?string $razon = null, ?bool $publico = null): ?int
     {
-        $d = DB::query()->fromSub($this->consultaDiasCobro($ruc, $razon), 't')->avg('d');
+        $d = DB::query()->fromSub($this->consultaDiasCobro($ruc, $razon, $publico), 't')->avg('d');
 
         return $d === null ? null : (int) round((float) $d);
     }
@@ -462,9 +500,11 @@ final class CobranzaService
      * Observación 19.3: lo cobrado en 12 meses, una fila por factura con `d` = días de la emisión al primer cobro (la base de
      * `diasPromedio` y de su «De dónde sale»).
      */
-    public function consultaDiasCobro(?string $ruc = null, ?string $razon = null): Builder
+    public function consultaDiasCobro(?string $ruc = null, ?string $razon = null, ?bool $publico = null): Builder
     {
-        return DB::table('comprobantes as c')->join('movimientos_caja as m', fn ($j) => $j->on('m.comprobante_id', '=', 'c.id')->where('m.tipo', '=', 'ingreso'))
+        return DB::table('comprobantes as c')
+            // Observación 25.9: «Tardan en pagar» separa el Estado (contrato público) de los privados.
+            ->when($publico !== null, fn ($w) => $w->whereRaw($publico ? 'exists (select 1 from contratos k where k.id = c.contrato_id and k.es_publico)' : 'not exists (select 1 from contratos k where k.id = c.contrato_id and k.es_publico)'))->join('movimientos_caja as m', fn ($j) => $j->on('m.comprobante_id', '=', 'c.id')->where('m.tipo', '=', 'ingreso'))
             ->where('c.clase', 'venta')->where('c.estado', 'cobrado')->where('c.tipo', '!=', 'nota_credito')->where('c.emision', '>=', $this->hoy()->subYear()->toDateString())
             ->when($ruc !== null, fn ($w) => $w->where('c.ruc', $ruc))->when($ruc === null && $razon !== null, fn ($w) => $w->where('c.razon_social', $razon))
             ->groupBy('c.id', 'c.emision')->selectRaw('min(m.fecha) - c.emision as d');

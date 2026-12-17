@@ -36,7 +36,7 @@ final class FinanzasServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\FacturasEmitidas::class, Filament\Pages\Cobranzas::class, Filament\Pages\FichaFactura::class, Filament\Pages\Conciliacion::class, Filament\Pages\PorPagar::class, Filament\Pages\CajaBancos::class, Filament\Pages\Fondos::class, Resultados::class, Filament\Pages\ExportarContador::class, Filament\Pages\ServiciosRecurrentes::class]);
+        $this->app->make(RegistroPantallas::class)->registrar('app', paginas: [Filament\Pages\FacturasEmitidas::class, Filament\Pages\Cobranzas::class, Filament\Pages\FichaFactura::class, Filament\Pages\FichaCliente::class, Filament\Pages\Conciliacion::class, Filament\Pages\PorPagar::class, Filament\Pages\CajaBancos::class, Filament\Pages\Fondos::class, Resultados::class, Filament\Pages\ExportarContador::class, Filament\Pages\ServiciosRecurrentes::class]);
     }
 
     public function boot(): void

@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v10 (observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v11 (observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,10 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-231 a MV-236** (observaciones-25, punto 9) · Cobranzas por cliente (tarjetas, sin barra en la tarjeta),
+  vistas Por cliente · Por etapa en caja vertical con sus filtros, el ámbar solo para «se está demorando» (barra de
+  antigüedad en turquesas y coral), la tira de 5 fases con la fase en curso parpadeando, la ficha del cliente y
+  Registrar gestión con las dos listas y su «+ Otra».
 - **MV-227** (cruza módulos) · Los tipos de gestión de cobranza y los motivos de no pago son listas de Directorio ›
   Listas › Cobranza.
 - **MV-190** (ficha) · «Margen por proyecto» con tarjetas livianas en tres columnas (sin barra, sin borde de color, sin la línea vendido/costo) y un detalle que explica dónde se fue el margen: frase, tres cifras y «Del margen presupuestado al real» en puntos de margen, con lo aprendido de casos parecidos y el pie «Abrir proyecto» · «Anotar lo aprendido». Reemplaza las tarjetas y el panel de MV-140.
@@ -42,6 +46,19 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Pantallas y navegación
 
+- **Cobranzas** `/cobranzas` (observación 25.9, MV-231 a MV-234; reemplaza la lista de facturas de MV-021). Filtros
+  a la izquierda: caja de vistas (Por cliente · Por etapa) y Tipo de cliente, Antigüedad, Gestión, Moneda, con su
+  cantidad; arriba buscador (cliente, factura, expediente SIAF), «+ Registrar cobro» (elige la factura, fecha y
+  cuenta) y «Enviar estados de cuenta» (el PDF de cada cliente). Franja del dinero: «S/ X nos deben · S/ Y ya
+  vencieron», barra de antigüedad por días desde la emisión (0–30, 31–60, 61–90, más de 90; cada tramo filtra), y
+  Entra esta semana, Cobrado este mes, Tardan en pagar (Estado · privados); cada cifra abre su «De dónde sale». Por
+  cliente: tarjetas (3 por fila, 9 por página) con tira de fases (públicos y consorcios), siguiente paso con su tono
+  y botones Registrar gestión (abre la ficha en el formulario) y Estado de cuenta. Por etapa: cinco columnas. La
+  dirección guarda vista, filtros, búsqueda y página. - **Ficha del cliente** `/cobranzas/cliente/{clave}` (MV-235;
+  la clave es el RUC, o RUC-c{contrato} si se factura vía consorcio). Miga a Cobranzas; encabezado con tipo, RUC,
+  agente de retención y contacto principal; «Enviar estado de cuenta» y «+ Registrar cobro» (solo sus facturas);
+  cuatro cifras; facturas desplegables (la más antigua abierta) con «Abrir la factura» para marcar fase, requisitos,
+  notas y factoring; a la derecha Registrar gestión (MV-236) y la línea de tiempo.
 - **Inicio (MV-016, MV-021, MV-139):** v8 (MV-162): «¿Cuánto se ganó?» ya no es caja de Techquk: es la sección
   «Margen por proyecto» al final de «Así va Techquk» (ver `op-techquk.md`); «Facturas emitidas» y «Cobranzas» en Facturación y
   cobranza; v6 (MV-125): en Finanzas, cinco cajas: «Por pagar», «Caja y bancos», «Fondos y rendiciones», «Servicios
@@ -186,6 +203,11 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Operaciones
 
+- **Registrar gestión (ficha del cliente, MV-236):** factura (si tiene varias), tipo (lista, un toque), motivo
+  (lista, opcional, un toque lo quita), qué pasó (obligatorio), fecha: si es promesa «Prometió pagar el»
+  (obligatoria; la promesa es por el saldo de la factura), si no «Próximo paso el» (se guarda como próximo paso). «+
+  Otra» / «+ Otro motivo»: nombre (hasta 60); si ya existe uno igual (sin tildes ni mayúsculas) lo reactiva y lo
+  elige; si no, lo crea con un código hecho del nombre y lo deja elegido.
 - **Registrar gestión** (v10, MV-227): gestión (de la lista, solo las activas), fecha, **por qué no pagan**
   (opcional, de la lista), qué pasó y, si es compromiso, fecha y monto. El motivo se lee junto a la gestión: «No
   paga por: falta la conformidad».
@@ -205,6 +227,9 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Datos
 
+- `cobranza_gestiones.proximo_fecha` (fecha, opcional): el próximo paso de una gestión que no es promesa. Las listas
+  `tipos_gestion` y `motivos_no_pago` nacen con los nombres del lienzo («Nota» y «Reclamo por el trabajo» quedan
+  inactivos).
 - **Listas nuevas** (MV-227): `tipos_gestion` (Llamada, Correo, Visita, Nota, Compromiso de pago) y
   `motivos_no_pago` (6). «Compromiso de pago» y «Llamada» son del sistema: no se desactivan ni se borran. La gestión
   guarda el código de su tipo y, si lo tiene, el motivo.
@@ -218,6 +243,19 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Reglas y números
 
+- **Siguiente paso (MV-233):** público con requisito que falta y sin girar → coral «Trabada: falta …»; promesa
+  vencida sin cobro → coral «Promesa incumplida: dijo que pagaba el …»; girado → verde «Girado … el depósito llega
+  en 1 a 3 días»; promesa vigente → turquesa «Prometió pagar el …»; en la entidad, ámbar si la fase pasa su
+  tolerancia: sin conformidad 15 días desde la emisión, conformidad sin entregar 5 días, entregada sin devengar 20
+  días, devengada sin girar 5 días; privado vencido → ámbar «Venció hace N días · última gestión …»; privado al día
+  → gris «Todavía no vence». El cliente toma el paso de su factura más antigua. - **Etapa:** coral → Vencido o
+  trabado; promesa vigente → Con promesa; público sin factura entregada → Por entregar la factura; público entregada
+  → En trámite en la entidad; privado vencido → Vencido o trabado; privado al día → Por vencer. - **Entra esta
+  semana:** lo girado por el Estado (saldo) más las promesas con fecha hasta el domingo (monto prometido). **Cobrado
+  este mes:** abonos de facturas de venta desde el día 1 (cuenta facturas, no movimientos). **Tardan en pagar:** el
+  promedio de siempre (emisión al primer cobro, 12 meses), y por separado el Estado (contrato público) y los
+  privados. Lo que está en dólares cuenta en soles al tipo de cambio de la factura. - **Llegará a la cuenta:** por
+  factura, lo que llega (total + notas − detracción − retención − penalidad − garantía) menos lo ya cobrado.
 - **Del margen presupuestado al real en puntos (v9, MV-190):** cada causa (de `causas()`: partidas que se pasaron o
   ahorraron, gastos generales, penalidad, adendas, costo fuera de partidas) vale −monto ÷ venta presupuestada × 100
   puntos. Como el margen al cierre se mide sobre la venta vigente (o lo facturado), lo que no cuadra por el cambio de
@@ -274,6 +312,12 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- (25.9) La antigüedad de la barra se cuenta desde la emisión (así los cuatro tramos suman toda la deuda); «ya
+  vencieron» sí usa el vencimiento. La tolerancia de cada fase antes del ámbar (15, 5, 20 y 5 días) la puse yo.
+  «Paga en promedio» se mide desde la emisión, no desde la conformidad como decía el lienzo (no se guarda la fecha
+  de conformidad de lo ya cobrado de forma pareja). Una cartera vía consorcio es un cliente aparte («vía el
+  consorcio»). «Registrar gestión» en la tarjeta abre la ficha del cliente en el formulario, no una ventana. «Enviar
+  estados de cuenta» lista el PDF de cada cliente: el envío por correo no está.
 - **MV-227:** los seis motivos de no pago con que nace la lista los puso el agente: sin presupuesto o calendario de
   pagos, falta la conformidad, factura o expediente observado, cambio de autoridades, el cliente no tiene liquidez,
   reclamo por el trabajo. Todavía no hay un resumen de cartera por motivo.
@@ -320,6 +364,11 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Atajos tomados
 
+- (25.9) La cartera por cliente se arma en memoria leyendo cada factura por cobrar (fases, requisitos y gestiones
+  por factura): sin consultas agrupadas. Los privados de la demo usan la serie F002 insertada directo (sin
+  contrato). «+ Otra» crea el elemento de la lista con el servicio de edición de catálogos sin bloqueo de versión ni
+  permiso propio de listas (basta el de facturar). Faltaba registrar las listas de Cobranza en el mapa de modelos:
+  por eso no se podían agregar desde Listas (corregido).
 - **MV-227:** la gestión guarda el código del tipo como texto, sin llave a su lista; borrar un tipo usado no lo
   impide la base (se lee con su código).
 - **MV-154:** la curva se dibuja en el navegador con SVG hecho a mano (sin librería de gráficos); la proyección se
@@ -356,6 +405,9 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v11** (2026-12-17, MV-231 a MV-236): Cobranzas por cliente (tarjetas, franja del dinero, Por etapa), la ficha
+  del cliente y Registrar gestión con las dos listas y «+ Otra»; las listas toman los nombres del lienzo; la gestión
+  guarda el próximo paso.
 - **v10** (2026-12-16): listas de cobranza y motivo de no pago en la gestión (MV-227).
 - **v9** (observaciones-21, punto 13, MV-190): tarjetas de «Margen por proyecto» en tres columnas y livianas; el panel
   pasa a ser el detalle con frase, tres cifras, la cascada en puntos de margen, lo aprendido y el pie fijo. Auditoría: en

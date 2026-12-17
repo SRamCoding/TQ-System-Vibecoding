@@ -3196,3 +3196,100 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.8: una sola fuente de productos, Almacén › Productos, con su ficha única y el
   alta corta (MV-228 a MV-230)»
+
+### MV-231 · 2026-12-17 · Cobranzas por cliente, no por factura
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) «quiero que esta parte sea de lo mejor que hay en el sistema en el sentido de
+  UI, y sobre todo que abarque todos los procesos que se manejan en Techquk y más aún para entidades privadas,
+  públicas, etc.»; tarjetas por cliente, no por factura; quitó la barra de antigüedad de la tarjeta («confundía con
+  la tira»).
+- **Decisión:** La portada de Cobranzas es una tarjeta por cliente (3 por fila, página de 9): nombre que abre su
+  ficha, una línea (cuántas facturas, contrato, crédito o consorcio), etiqueta del tipo (Entidad pública, Privado,
+  Consorcio), lo que debe y los días de la más antigua (coral si venció); sin barra de antigüedad en la tarjeta.
+  Botones Registrar gestión y Estado de cuenta. La lista de facturas por cobrar deja de ser la portada; la ficha de
+  cada factura sigue igual.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»
+
+### MV-232 · 2026-12-17 · Vistas Por cliente · Por etapa en caja vertical, con los filtros debajo
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) probó el interruptor arriba y dijo «como antes está mejor».
+- **Decisión:** A la izquierda la caja de vistas vertical (Por cliente · Por etapa) y debajo los filtros: Tipo de
+  cliente (Todos, Entidad pública, Privado, Consorcio), Antigüedad (Toda la deuda, 0–30, 31–60, 61–90, Más de 90),
+  Gestión (Sin gestionar, Con promesa de pago, Promesa incumplida, Trabado por un requisito) y Moneda. Arriba, un
+  solo techo: buscador (cliente, factura o expediente SIAF), «Enviar estados de cuenta» y «+ Registrar cobro». Por
+  etapa: cinco columnas (Por entregar la factura, En trámite en la entidad, Por vencer, Con promesa, Vencido o
+  trabado) con su cantidad, su total y una tarjeta chica por cliente.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»
+
+### MV-233 · 2026-12-17 · El ámbar solo dice «atención, se está demorando»
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) preguntó qué significaba el ámbar de la barra de antigüedad; quedó solo para
+  «atención».
+- **Decisión:** La barra de antigüedad va sin ámbar: 0–30 turquesa claro, 31–60 turquesa medio, 61–90 turquesa
+  oscuro, más de 90 coral; cada tramo filtra al tocarlo. El siguiente paso lleva su color: verde (el dinero ya
+  viene), ámbar (atención: se está demorando), coral (trabado o promesa incumplida), turquesa (promesa o paso al
+  día), gris (todavía no vence).
+- **Alcance:** cruza módulos (regla de color)
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»
+
+### MV-234 · 2026-12-17 · La tira de 5 fases en la entidad, con la fase en curso parpadeando
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) «lo que ya se hizo el azul claro… lo que se está haciendo ese azul intenso pero
+  que parpadee, como que está en ejecución»; los cinco nombres no caben.
+- **Decisión:** En entidades públicas y consorcios, la tarjeta lleva la tira Conformidad · Factura entregada ·
+  Devengado · Girado · Pagado: lo hecho en turquesa claro, la fase en ejecución en turquesa intenso que parpadea
+  suave (quieta si el equipo pide menos movimiento), lo que falta en gris. Debajo solo el nombre de la fase en curso
+  y «paso N de 5». Con varias facturas: «La más antigua · en curso: X» y una línea «+ N facturas: …» con dónde van
+  las demás.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»
+
+### MV-235 · 2026-12-17 · La ficha del cliente en Cobranzas
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) desde el nombre del cliente: sus facturas, el expediente, los requisitos, de lo
+  facturado a lo que llega y las gestiones.
+- **Decisión:** Miga hasta Cobranzas; nombre, tipo, RUC, si es agente de retención y el contacto; cifras Nos debe ·
+  Llegará a la cuenta · Cobrado este año · Paga en promedio en N días. Facturas por cobrar desplegables: fases con
+  su fecha («en curso» la que parpadea), expediente SIAF con «Consultar en el MEF», requisitos entregados o que
+  faltan y «De lo facturado a lo que llega». A la derecha, Registrar gestión y la línea de tiempo de gestiones con
+  los cambios de fase.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»
+
+### MV-236 · 2026-12-17 · Registrar gestión con las dos listas y «+ Otra» sin salir
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-25, punto 9, lienzos `cobranzas/Cobranzas.dc.html` y
+  `cobranzas/FichaCliente.dc.html`) «que [la tesorera] pueda agregar razones o acciones y que eso esté en una
+  lista».
+- **Decisión:** Registrar gestión muestra los Tipos de gestión (Llamada, Correo, Visita, Promesa de pago, Reclamo) y
+  los Motivos de no pago (Trámite interno de la entidad, Falta un requisito, Sin presupuesto o sin saldo, Cambio de
+  funcionario, Factura observada, Problema de liquidez) como botones de un toque; al final de cada una «+ Otra» / «+
+  Otro motivo» agrega a la lista (Directorio › Listas › Cobranza) sin salir. Si es promesa de pago la fecha dice
+  «Prometió pagar el»; si no, «Próximo paso el». El motivo queda guardado en cada gestión.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
+  cliente (MV-231 a MV-236)»

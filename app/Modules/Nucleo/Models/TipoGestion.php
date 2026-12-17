@@ -22,8 +22,8 @@ class TipoGestion extends Model implements ElementoCatalogo
 {
     use ConAuditoria, EsCatalogo;
 
-    /** Con el que nace; el compromiso es del sistema: pide fecha y monto. */
-    public const array INICIALES = ['llamada' => 'Llamada', 'correo' => 'Correo', 'visita' => 'Visita', 'nota' => 'Nota', 'compromiso' => 'Compromiso de pago'];
+    /** Con lo que nace (observación 25.9, lienzo de la ficha del cliente); el compromiso es del sistema: pide fecha y monto. */
+    public const array INICIALES = ['llamada' => 'Llamada', 'correo' => 'Correo', 'visita' => 'Visita', 'compromiso' => 'Promesa de pago', 'reclamo' => 'Reclamo'];
 
     protected $table = 'tipos_gestion';
 

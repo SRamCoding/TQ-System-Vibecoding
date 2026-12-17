@@ -22,7 +22,7 @@ class MotivoNoPago extends Model implements ElementoCatalogo
 {
     use ConAuditoria, EsCatalogo;
 
-    public const array INICIALES = ['sin_presupuesto' => 'Sin presupuesto o calendario de pagos', 'falta_conformidad' => 'Falta la conformidad', 'observada' => 'Factura o expediente observado', 'cambio_autoridades' => 'Cambio de autoridades', 'sin_liquidez' => 'El cliente no tiene liquidez', 'reclamo' => 'Reclamo por el trabajo'];
+    public const array INICIALES = ['tramite_interno' => 'Trámite interno de la entidad', 'falta_conformidad' => 'Falta un requisito', 'sin_presupuesto' => 'Sin presupuesto o sin saldo', 'cambio_autoridades' => 'Cambio de funcionario', 'observada' => 'Factura observada', 'sin_liquidez' => 'Problema de liquidez'];
 
     protected $table = 'motivos_no_pago';
 

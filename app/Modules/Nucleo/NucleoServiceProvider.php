@@ -266,6 +266,7 @@ use App\Modules\Nucleo\Models\ModuloOculto;
 use App\Modules\Nucleo\Models\MomentoVisto;
 use App\Modules\Nucleo\Models\Moneda;
 use App\Modules\Nucleo\Models\Motivo;
+use App\Modules\Nucleo\Models\MotivoNoPago;
 use App\Modules\Nucleo\Models\NivelGobierno;
 use App\Modules\Nucleo\Models\Notificacion;
 use App\Modules\Nucleo\Models\OrdenAplicacion;
@@ -295,6 +296,7 @@ use App\Modules\Nucleo\Models\TipoAdjunto;
 use App\Modules\Nucleo\Models\TipoCambio;
 use App\Modules\Nucleo\Models\TipoDocumento;
 use App\Modules\Nucleo\Models\TipoDocumentoIdentidad;
+use App\Modules\Nucleo\Models\TipoGestion;
 use App\Modules\Nucleo\Models\TipoMotivo;
 use App\Modules\Nucleo\Models\TipoPenalidad;
 use App\Modules\Nucleo\Models\TipoTrabajo;
@@ -1203,6 +1205,8 @@ final class NucleoServiceProvider extends ServiceProvider
             'origen_comercial' => OrigenComercial::class,
             'nivel_gobierno' => NivelGobierno::class,
             'rubro' => Rubro::class,
+            'tipo_gestion' => TipoGestion::class, // MV-227 (faltaba: la lista no guardaba)
+            'motivo_no_pago' => MotivoNoPago::class,
             'moneda' => Moneda::class,
             'parametro' => Parametro::class,
             'plantilla' => Plantilla::class,

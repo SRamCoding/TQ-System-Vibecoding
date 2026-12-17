@@ -30,6 +30,7 @@ final readonly class DesgloseCifrasCobranzas
             'por_cobrar', 'vencido', 'mes' => $this->deFacturas($clave, $c, $hoy, $ficha),
             'garantias' => $this->garantias($s, $c, $ficha),
             'dias' => $this->dias($s, $c, $ficha),
+            'debe', 'vencida', 'semana', 'cobrado' => $this->deCartera($clave, $hoy, $ficha),
             default => null,
         };
     }
@@ -95,5 +96,49 @@ final readonly class DesgloseCifrasCobranzas
                 $c['dias'] !== null && $c['dias'] > $c['meta'] ? 'Está '.($c['dias'] - $c['meta']).' días sobre la meta.' : '')
             ->filas(['Cliente · factura', 'Emitida', 'Total', 'Tardó'], $filas)
             ->alcance('emitidas en los últimos 12 meses y ya cobradas', 'sin notas de crédito', 'meta de «Metas del año»')->arreglo();
+    }
+
+    /**
+     * Observación 25.9: la franja del dinero de la portada por cliente (CarteraClientesService, el mismo cálculo): nos
+     * deben, ya vencieron, entra esta semana y cobrado este mes. Los dólares cuentan en soles al tipo de cambio de la factura.
+     */
+    private function deCartera(string $clave, CarbonImmutable $hoy, \Closure $ficha): array
+    {
+        $cartera = app(CarteraClientesService::class);
+
+        if ($clave === 'cobrado') {
+            $filas = $cartera->cobrosDelMes();
+            $total = array_reduce($filas, fn (string $t, array $f): string => bcadd($t, (string) $f['monto'], 2), '0.00');
+
+            return Desglose::de('Cobrado este mes', 'S/ '.Desglose::n($total))
+                ->cuenta(count($filas).' '.(count($filas) === 1 ? 'abono' : 'abonos').' · Σ = S/ '.Desglose::n($total))
+                ->porque('Suma de los abonos de facturas de venta que entraron a la cuenta desde el 1 de '.$hoy->translatedFormat('F').' hasta hoy.')
+                ->filas(['Cliente · factura', 'Fecha', 'Abono'], array_map(fn (array $f): array => ['url' => $ficha((int) $f['id']), 'accion' => 'Ver ficha', 'tono' => '',
+                    'celdas' => [mb_strimwidth((string) $f['razon_social'], 0, 34, '…').' · '.$f['serie_numero'], CarbonImmutable::parse($f['fecha'])->format('d/m/Y'), Desglose::n($f['monto'])]], $filas), ['Total', '', 'S/ '.Desglose::n($total)])
+                ->alcance('abonos en caja', 'montos en soles')->arreglo();
+        }
+
+        $fin = $hoy->endOfWeek()->toDateString();
+        $todas = $cartera->facturasAbiertas();
+        $filas = array_values(array_filter($todas, fn (array $f): bool => match ($clave) {
+            'vencida' => $f['vencida'],
+            'semana' => ($f['publico'] && $f['hecho'] === 3) || ($f['promesa'] !== null && $f['promesa']->compromiso_fecha <= $fin),
+            default => true,
+        }));
+        $monto = fn (array $f): string => $clave === 'semana' && ! ($f['publico'] && $f['hecho'] === 3) ? bcadd((string) ($f['promesa']->compromiso_monto ?? $f['soles']), '0', 2) : $f['soles'];
+        usort($filas, fn (array $a, array $b): int => bccomp($monto($b), $monto($a), 2));
+        $total = array_reduce($filas, fn (string $t, array $f): string => bcadd($t, $monto($f), 2), '0.00');
+        $n = count($filas);
+
+        return Desglose::de(['debe' => 'Nos deben', 'vencida' => 'Ya vencieron', 'semana' => 'Entra esta semana'][$clave], 'S/ '.Desglose::n($total))
+            ->cuenta($n.' '.($n === 1 ? 'factura' : 'facturas').' · Σ = S/ '.Desglose::n($total))
+            ->porque(match ($clave) {
+                'debe' => 'Suma del saldo de las facturas emitidas que aún no se cobran (las de dólares, en soles al tipo de cambio de la factura).',
+                'vencida' => 'Suma del saldo de las facturas por cobrar cuyo vencimiento ya pasó.',
+                default => 'Lo que el Estado ya giró (llega en 1 a 3 días) y las promesas de pago con fecha hasta el domingo, por el monto prometido.',
+            })
+            ->filas(['Cliente · factura', 'Siguiente paso', 'Monto'], array_map(fn (array $f): array => ['url' => $ficha($f['id']), 'accion' => 'Ver ficha', 'tono' => $f['tono'] === 'coral' ? 'coral' : '',
+                'celdas' => [mb_strimwidth($f['razon_social'], 0, 34, '…').' · '.$f['serie'], $f['paso'], Desglose::n($monto($f))]], $filas), ['Total', '', 'S/ '.Desglose::n($total)])
+            ->alcance('facturas emitidas por cobrar', 'sin notas de crédito', 'montos con IGV, en soles')->arreglo();
     }
 }
