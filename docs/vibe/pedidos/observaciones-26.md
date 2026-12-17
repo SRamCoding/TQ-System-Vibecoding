@@ -223,5 +223,11 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
    página apenas oscurecida, islas con el tinte claro de su franja, íconos en el color fuerte de su franja sobre
    cuadrados blancos, textos oscuros. El elegido se ve igual en los dos (degradado de su color, aro y resplandor).
    Lienzo del claro: `lienzos/modulos-alt/VentanaModulosClaro.dc.html` (la misma pieza con `modo="claro"`).
+9. **Flechas en las cuatro direcciones** (Sebastián: «que permita navegar con las flechas también, y hay arriba y abajo;
+   quizás hoy no, pero si agregaran más módulos, pues sí»): con Alt presionado, **← →** mueven al ícono anterior o
+   siguiente (dan la vuelta) y **↑ ↓** pasan a la fila de arriba o de abajo, al ícono más cercano en esa columna. Hoy
+   los 12 módulos caben en una fila y ↑ ↓ no hacen nada; cuando no quepan (más módulos o pantalla angosta), las islas
+   bajan a una segunda fila y ↑ ↓ funcionan entre filas (y dan la vuelta de la última a la primera). Las indicaciones
+   de abajo muestran ← → ↑ ↓.
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
