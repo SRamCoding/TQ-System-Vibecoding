@@ -261,3 +261,20 @@ buscador o los demás». **Reemplaza la franja pegada de 25.1.**
       entren, y el resto va a un botón «Más ▾» al final de la fila.
 4. **En todos los procesos** (la barra es la misma pieza para todos), incluido Mien y Directorio. En el celular, la
    fila de nombres se desliza de lado en vez de partirse.
+
+## 11. Entrar a una ficha con clic en cualquier parte de la tarjeta, y volver de forma clara (en todo el sistema)
+
+Sebastián, sobre Cobranzas: «cualquier clic sobre la tarjeta debe redirigirte, y cuando esté ya en esa pestaña debe
+haber una forma intuitiva de volver». Lienzos actualizados en `lienzos/cobranzas/`.
+
+1. **Toda la tarjeta abre la ficha**, no solo el nombre: al pasar el mouse se levanta un poco, el borde toma el color
+   del área y el cursor es la mano. Los botones de adentro (Registrar gestión, Estado de cuenta…) hacen lo suyo y no
+   abren la ficha (un botón nunca va dentro de un enlace: la tarjeta se arma con el enlace en su cuerpo y los botones
+   fuera, o con el clic que se detiene en el botón). Ctrl+clic la abre en otra pestaña del navegador.
+2. **La ficha se abre en la misma pestaña**, no en una nueva.
+3. **Volver:** arriba a la izquierda de la ficha, antes del título, un botón **«‹ Volver a <portada>»** (aquí «Volver
+   a Cobranzas»). Lleva a la portada **como estaba**: los mismos filtros, la misma página y el mismo lugar de la lista
+   (como ya hace la ficha de una campaña con `volver`). La miga sigue y la flecha «atrás» del navegador hace lo mismo.
+4. **Para todo el sistema:** toda portada de tarjetas o filas que abre una ficha sigue estas tres reglas
+   (Oportunidades, Proyectos, Marketing, Requerimientos, Órdenes, Herramientas, Almacén › Productos, Cobranzas…).
+   Va a `docs/convenciones/interfaz.md`.

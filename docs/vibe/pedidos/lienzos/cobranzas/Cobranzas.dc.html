@@ -13,7 +13,8 @@
 body{margin:0;background:#F5F6FA}
 a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
 .op:hover{background:#E0F7FB}
-.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10)}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);border-color:rgba(8,145,178,.45)!important;transform:translateY(-1px)}
+.card{transition:box-shadow .15s,transform .15s}
 .seg{cursor:pointer;border:0;padding:0}.seg:hover{filter:brightness(.92)}
 .btn2:hover{background:#E0F7FB}
 .ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
@@ -106,8 +107,9 @@ a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
 <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="6">
 <div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: box-shadow .15s; display: flex; flex-direction: column; gap: 12px">
+<a href="FichaCliente.dc.html" aria-label="Abrir la ficha de {{ c.nombre }}" style="display: flex; flex-direction: column; gap: 12px; color: inherit; text-decoration: none; cursor: pointer">
 <div style="display: flex; gap: 10px; align-items: flex-start">
-<div style="flex: 1; min-width: 0"><a href="FichaCliente.dc.html" style="font-weight: 650; font-size: 15px; line-height: 1.25; color: #18181B">{{ c.nombre }}</a><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ c.sub }}</div></div>
+<div style="flex: 1; min-width: 0"><span style="font-weight: 650; font-size: 15px; line-height: 1.25; color: #18181B">{{ c.nombre }}</span><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ c.sub }}</div></div>
 <span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: {{ c.tipoBg }}; color: {{ c.tipoFg }}">{{ c.tipo }}</span>
 </div>
 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
@@ -128,6 +130,7 @@ a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
 <span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: {{ c.pasoDot }}"></span>
 <span style="font-size: 13px; line-height: 1.35; color: #18181B">{{ c.paso }}</span>
 </div>
+</a>
 <div style="display: flex; gap: 8px; border-top: 1px solid rgba(9,9,11,.07); padding-top: 10px">
 <button class="btn2" style="flex: 1; font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; min-height: 40px; cursor: pointer">Registrar gestión</button>
 <button class="btn2" style="flex: 1; font: inherit; font-size: 13px; font-weight: 500; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.12); border-radius: 9px; min-height: 40px; cursor: pointer">Estado de cuenta</button>
