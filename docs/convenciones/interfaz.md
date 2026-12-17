@@ -193,7 +193,7 @@ esas pantallas (`overscroll-behavior-x: none`).
 ## Alt + deslizar entre módulos (MVP, observación 26.2)
 
 MV-241. El par vertical del gesto anterior: **Alt + rueda** (o Alt + dos dedos arriba o abajo) va a la portada del
-módulo siguiente (abajo) o anterior (arriba) de la barra lateral, uno por gesto, sin dar la vuelta, y su nombre aparece
+módulo siguiente (abajo) o anterior (arriba) de la barra lateral, uno por gesto, dando la vuelta (del último al primero y del primero al último, MV-246), y su nombre aparece
 un momento al centro. Una sola pieza en Núcleo (`procesos/gesto-entre-modulos`), incluida en la navegación interna. No
 actúa en campos, con ventanas o paneles abiertos ni sobre lo que se desplaza por su cuenta (`overflow-y: auto` con
 contenido de sobra). Ctrl + rueda queda para el zoom.

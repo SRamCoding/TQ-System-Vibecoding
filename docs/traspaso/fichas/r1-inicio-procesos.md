@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v52 (Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v53 (Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,8 +16,10 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-246** (cruza módulos) · Alt + deslizar entre módulos da la vuelta: del último hacia abajo al primero y del
+  primero hacia arriba al último. Reemplaza a MV-241 en ese punto; lo demás de MV-241 sigue vigente.
 - **MV-241** (cruza módulos) · Alt + rueda o Alt + dos dedos arriba/abajo cambia al módulo siguiente o anterior de la
-  barra lateral, uno por gesto, sin vuelta; no actúa en campos, ventanas, paneles ni listas que se desplazan; Ctrl +
+  barra lateral, uno por gesto, con vuelta (MV-246); no actúa en campos, ventanas, paneles ni listas que se desplazan; Ctrl +
   rueda sigue siendo zoom.
 - **MV-239** (cruza módulos) · Ctrl + clic en una opción de un filtro de varias opciones la alterna sola (nada
   marcado = todas: deja todas menos esa); el clic normal no cambia; «Todas menos X» con «Limpiar» en el grupo.
@@ -121,7 +123,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 - **Cambiar de módulo con Alt + deslizar** (v52, MV-241): en cualquier pantalla, Alt + rueda (o Alt + dos dedos en
   vertical) lleva a la portada del módulo siguiente (abajo) o anterior (arriba) de la barra lateral, en el orden y con
   los módulos que la persona ve. Umbral de 60 px acumulados, un cambio por gesto y 700 ms de espera antes de aceptar
-  otro. En el primero o el último no da la vuelta. Al cambiar, la barra marca el módulo nuevo y su nombre aparece al
+  otro. Da la vuelta (MV-246): desde el último, hacia abajo va al primero; desde el primero, hacia arriba va al último. Al cambiar, la barra marca el módulo nuevo y su nombre aparece al
   centro casi un segundo. Sin efecto dentro de campos, con ventana al centro o panel abiertos, o sobre algo que se
   desplaza por su cuenta; con Alt la página no se desplaza.
 - **Filtros como segmentadores** (v51, MV-239): en toda columna de filtros, Ctrl + clic (Cmd en Mac) en una opción
@@ -629,6 +631,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v53** (2026-12-17): Alt + deslizar entre módulos da la vuelta, MV-246.
 - **v52** (2026-12-17): Alt + rueda cambia de módulo, MV-241.
 - **v51** (2026-12-17): Ctrl + clic en los filtros de varias opciones alterna solo esa (MV-239).
 - **v50** (2026-12-17): toda la tarjeta abre lo suyo; «‹ Volver a <portada>» en las fichas (MV-238).

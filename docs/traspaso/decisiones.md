@@ -3372,7 +3372,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   momento al centro. No actúa con una ventana o un panel abiertos, en un campo de texto ni sobre una lista o tablero
   que se desplaza por su cuenta. Ctrl + rueda y pellizcar siguen siendo el zoom. Es el par vertical de MV-198.
 - **Alcance:** cruza módulos (toda la navegación)
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-246
 - **Commit:** el de «Tanda 26.2: Alt + rueda cambia de módulo según la barra lateral (MV-241)»
 
 ### MV-242 · 2026-12-17 · Facturas emitidas: «Listo para facturar», la lista por estado en SUNAT y Subir XML
@@ -3453,3 +3453,15 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.7: Valorizaciones con una tarjeta por contrato y su ficha mes a mes (MV-245)»
+
+### MV-246 · 2026-12-17 · Alt + deslizar entre módulos da la vuelta
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 2.4) «si estoy en el último módulo, Sistema, y bajo con la rueda o el
+  pad, que pase al primero, y lo mismo del primero al último».
+- **Decisión:** Reemplaza a MV-241 solo en la vuelta; lo demás de MV-241 sigue igual. Desde el último módulo de la
+  barra lateral, Alt + deslizar hacia abajo va al primero; desde el primero, hacia arriba va al último. Sigue siendo
+  un módulo por gesto, solo entre los que la persona ve y en su orden.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.2: Alt + deslizar entre módulos da la vuelta (MV-246)»

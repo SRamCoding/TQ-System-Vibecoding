@@ -1,10 +1,10 @@
 {{--
-    Observación 26.2 (MV-241): Alt + rueda del ratón, o Alt + dos dedos arriba o abajo en el pad, cambia de módulo
+    Observación 26.2 (MV-241, con la vuelta de MV-246): Alt + rueda del ratón, o Alt + dos dedos arriba o abajo en el pad, cambia de módulo
     según la barra lateral: hacia abajo el siguiente, hacia arriba el anterior, a la portada de ese módulo. Es el par
     vertical del gesto de submódulos (MV-198, dos dedos de lado).
     - Un módulo por gesto: hace falta un deslizamiento claro (UMBRAL px) y, tras cambiar, una pausa (ESPERA ms) antes de
       aceptar otro; un deslizamiento largo no salta tres módulos.
-    - Sin vuelta: en el primero, hacia arriba no hace nada; en el último, hacia abajo tampoco.
+    - Da la vuelta (MV-246): desde el último, hacia abajo va al primero; desde el primero, hacia arriba va al último.
     - Recorre solo los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
     - No actúa con una ventana al centro o un panel abiertos, ni con el cursor en un campo de texto o sobre algo que se
       desplaza por su cuenta (una lista con su barra, un tablero). Ctrl + rueda y pellizcar siguen siendo el zoom.
@@ -52,10 +52,11 @@
 
         const cambiar = (hacia) => {
             const lista = modulos()
-            if (lista.length === 0) return false
+            const n = lista.length
+            if (n < 2) return false
             const i = lista.findIndex((li) => li.classList.contains('fi-active'))
-            const j = i < 0 ? (hacia > 0 ? 0 : -1) : i + hacia
-            if (j < 0 || j >= lista.length) return false // sin vuelta
+            // Da la vuelta (MV-246): del último al primero y del primero al último.
+            const j = i < 0 ? (hacia > 0 ? 0 : n - 1) : (i + hacia + n) % n
             const destino = lista[j]
             lista.forEach((li) => li.classList.toggle('fi-active', li === destino))
             avisar(destino.querySelector('.fi-sidebar-item-label')?.textContent.trim() ?? '')
