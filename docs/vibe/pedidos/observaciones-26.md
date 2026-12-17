@@ -203,5 +203,20 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
    - **Al soltar Alt** se va al módulo marcado. **Esc** cierra sin cambiar. Clic en un ícono también lleva.
    - Si hay muchos módulos, la fila pasa a dos filas; nunca sale de la pantalla.
    - Alt solo y soltado rápido, sin moverse, no hace nada (y no debe abrir el menú del navegador).
+5. **Diseño de la ventana (Sebastián eligió la propuesta A y pidió «algo más creativo, más bonito»; lienzo
+   `lienzos/modulos-alt/VentanaModulos.dc.html`):** vidrio oscuro sobre la página difuminada; arriba «Ir a · mantén
+   Alt y apunta con el ratón» y, a la derecha, «Estás en <módulo>» con un punto que brilla. Los módulos van en
+   **islas por franja** (Lo tuyo dorado, Estratégicos lavanda, Misionales turquesa, De apoyo morado, Plataforma
+   índigo), cada isla con su tinte, su borde y su etiqueta con un punto que brilla; los íconos originales en el tono
+   claro de su franja, sobre un cuadrado de vidrio. Un punto blanco bajo el módulo en el que estás. Abajo, el
+   **elegido en grande**: su ícono, su nombre, su franja en su color y su descripción; a la derecha, cómo se usa.
+6. **El ratón manda** (Sebastián: «con Alt presionado solo que permita mantener esa ventana, pero el ratón manda qué
+   ícono se anima, se resalta… quiero las animaciones ahí»): mientras Alt está presionado la ventana se queda; **pasar
+   el ratón** sobre un ícono lo elige (la rueda, los dedos y las flechas también siguen sirviendo); **al soltar Alt**
+   se entra al elegido; un clic también entra.
+7. **Animaciones:** la ventana entra con un fundido y un pequeño crecimiento; el ícono elegido **se levanta, flota
+   suave arriba y abajo**, se rellena con el degradado de su color con aro blanco y resplandor que **late**, un **anillo
+   que se expande** a su alrededor, y su dibujo da un **saltito con giro** al ser elegido; el resto queda un poco
+   apagado. Con «reducir movimiento» del equipo, nada se mueve: queda resaltado y quieto.
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
