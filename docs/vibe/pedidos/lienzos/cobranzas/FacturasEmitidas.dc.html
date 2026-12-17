@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Facturas emitidas · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.op:hover{background:#E0F7FB}
+.fila:hover{background:#F0FAFC}
+.btn2:hover{background:#E0F7FB}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1180px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <span style="color: #18181B; font-weight: 500">Facturas emitidas</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<h1 style="margin: 0 0 16px; font-size: 22px">Facturas emitidas</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Estado en SUNAT</div>
+<sc-for list="{{ estados }}" as="e" hint-placeholder-count="5">
+<button class="op" onClick="{{ e.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ e.bg }}; color: {{ e.fg }}; font-weight: {{ e.peso }}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ e.dot }}"></span>{{ e.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ e.n }}</span></button>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">De dónde sale</div>
+<sc-for list="{{ origenes }}" as="o" hint-placeholder-count="6">
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">{{ o.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ o.n }}</span></label>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Cobranza</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Por cobrar<span style="margin-left: auto; font-size: 12px; color: #5B6170">7</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Cobrada<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Emitida en</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="radio" name="mes" checked style="accent-color: #0891B2; margin: 0">Diciembre 2026</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="radio" name="mes" style="accent-color: #0891B2; margin: 0">Últimos 3 meses</label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="radio" name="mes" style="accent-color: #0891B2; margin: 0">Este año</label>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 0 12px; min-height: 44px; box-sizing: border-box">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar factura, cliente, proyecto o valorización" aria-label="Buscar factura, cliente, proyecto o valorización" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">Nota de crédito</button>
+<a href="SubirXml.dc.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; background: #01006F; color: #fff; border-radius: 10px; padding: 0 16px; min-height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>Subir XML</a>
+</div>
+
+<div style="display: flex; gap: 10px; align-items: center; background: #FEF5F4; border: 1px solid rgba(194,54,43,.3); border-radius: 12px; padding: 12px 14px; flex-wrap: wrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2362B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"></path></svg>
+<div style="flex: 1 1 300px; font-size: 13px"><b style="font-weight: 600">SUNAT rechazó la F001-000912</b> de Inmobiliaria Torre Mar S.A.C.: el RUC del cliente no coincide con el de la guía. Hasta corregirla, esa venta no existe y no se cobra.</div>
+<button style="font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #B4352B; border: 1px solid rgba(194,54,43,.45); border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">Corregir</button>
+</div>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px">
+<h2 style="margin: 0; font-size: 16px">Listo para facturar</h2>
+<span style="color: #374151">3 por facturar · <b style="font-weight: 650; color: #0E7490">S/ 117,054.00</b> ya ganados que todavía no se piden</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ listos }}" as="l" hint-placeholder-count="4">
+<div style="border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: {{ l.bg }}">
+<span style="align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #E0F7FB; color: #0E7490">{{ l.origen }}</span>
+<div style="font-weight: 600; font-size: 13px; line-height: 1.3">{{ l.cliente }}</div>
+<div style="font-size: 17px; font-weight: 700">{{ l.monto }}</div>
+<div style="font-size: 12px; color: #5B6170; flex: 1">{{ l.desde }}</div>
+<sc-if value="{{ l.ya }}" hint-placeholder-val="{{ true }}"><a href="SubirXml.dc.html" class="btn2" style="text-align: center; font-size: 13px; font-weight: 600; color: #0E7490; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; padding: 8px 0; background: #fff">Subir su XML</a></sc-if>
+<sc-if value="{{ l.prog }}" hint-placeholder-val="{{ false }}"><div style="text-align: center; font-size: 12px; color: #5B6170; border: 1px dashed rgba(9,9,11,.18); border-radius: 9px; padding: 8px 0">Programada</div></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Facturado en diciembre</div><div style="font-weight: 700; font-size: 18px">S/ 179,420.00</div><div style="font-size: 12px; color: #5B6170">5 facturas aceptadas</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Notas de crédito del mes</div><div style="font-weight: 700; font-size: 18px">S/ 0.00</div><div style="font-size: 12px; color: #5B6170">1 en noviembre</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Detracción por llegar</div><div style="font-weight: 700; font-size: 18px">S/ 3,456.00</div><div style="font-size: 12px; color: #5B6170">a la cuenta del Banco de la Nación</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Con problemas en SUNAT</div><div style="font-weight: 700; font-size: 18px; color: #B4352B">2</div><div style="font-size: 12px; color: #5B6170">1 rechazada · 1 observada</div></div>
+</section>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05); overflow-x: auto">
+<div style="min-width: 840px">
+<div style="display: grid; grid-template-columns: 130px minmax(0, 1.6fr) minmax(0, 1.3fr) 80px 120px 150px 100px; gap: 12px; padding: 10px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170; border-bottom: 1px solid rgba(9,9,11,.08)">
+<span>Factura</span><span>Cliente</span><span>De dónde sale</span><span>Emisión</span><span style="text-align: right">Total</span><span>SUNAT</span><span>Cobranza</span>
+</div>
+<sc-for list="{{ facturas }}" as="f" hint-placeholder-count="10">
+<a href="#" class="fila" style="display: grid; grid-template-columns: 130px minmax(0, 1.6fr) minmax(0, 1.3fr) 80px 120px 150px 100px; gap: 12px; padding: 11px 16px; align-items: center; color: #18181B; border-bottom: 1px solid rgba(9,9,11,.05); font-size: 13px">
+<span style="font-weight: 600; font-variant-numeric: tabular-nums">{{ f.num }}</span>
+<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ f.cliente }}</span>
+<span style="min-width: 0; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ f.origen }}</span>
+<span style="color: #5B6170">{{ f.fecha }}</span>
+<span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ f.totalColor }}">{{ f.total }}</span>
+<span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: {{ f.sBg }}; color: {{ f.sFg }}">{{ f.sunat }}</span></span>
+<span style="font-size: 12px; color: {{ f.cColor }}">{{ f.cobro }}</span>
+</a>
+</sc-for>
+<div style="padding: 10px 16px; font-size: 13px; color: #5B6170; text-align: center">{{ cuenta }}</div>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { estado: null }; }
+  renderVals() {
+    const S = { 'Aceptada': ['#F2FAF5', '#166534', '#16A34A'], 'Con observaciones': ['#FFF8EB', '#92400E', '#D97706'], 'Rechazada': ['#FEF5F4', '#B4352B', '#C2362B'], 'Anulada': ['#F1F3F8', '#5B6170', '#9CA3AF'] };
+    const F = [
+      ['F001-000921', 'Hospital Regional Norte Andino', 'Valorización 3 · CONTR-2026-011', '15 dic', 'S/ 142,300.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000920', 'Clínica Los Algarrobos S.A.C.', 'Mantenimiento de diciembre', '12 dic', 'S/ 4,720.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000919', 'Agroexportadora Valle Verde S.A.C.', 'Venta directa · guía T001-000345', '10 dic', 'S/ 9,440.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000912', 'Inmobiliaria Torre Mar S.A.C.', 'Hito 1 · instalación de cámaras', '9 dic', 'S/ 12,980.00', 'Rechazada', 'No se cobra'],
+      ['F001-000903', 'Municipalidad Distrital de Las Palmeras', 'Adicional 1 · CONTR-2026-014', '2 dic', 'S/ 17,600.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000901', 'Universidad Nacional del Pacífico Norte', 'Hito 2 · red de datos', '1 dic', 'US$ 1,450.00', 'Con observaciones', 'Por cobrar'],
+      ['FC01-000014', 'Clínica Los Algarrobos S.A.C.', 'Nota de crédito a la F001-000887', '28 nov', '− S/ 1,180.00', 'Aceptada', 'Aplicada'],
+      ['F001-000894', 'Municipalidad Distrital de Las Palmeras', 'Valorización 3 · CONTR-2026-014', '24 nov', 'S/ 23,600.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000871', 'Municipalidad Distrital de Las Palmeras', 'Valorización 2 · CONTR-2026-014', '6 oct', 'S/ 55,200.00', 'Aceptada', 'Por cobrar'],
+      ['F001-000860', 'Gobierno Regional de Costa Norte', 'Hito 1 · vía Consorcio Vigilancia Costa Norte', '20 oct', 'S/ 52,155.00', 'Aceptada', 'Cobrada']
+    ];
+    const st = this.state;
+    const vis = F.filter(f => !st.estado || f[5] === st.estado);
+    const facturas = vis.map(f => ({ num: f[0], cliente: f[1], origen: f[2], fecha: f[3], total: f[4], sunat: f[5], cobro: f[6],
+      sBg: S[f[5]][0], sFg: S[f[5]][1], totalColor: f[4].startsWith('−') ? '#B4352B' : '#18181B',
+      cColor: f[6] === 'Cobrada' ? '#166534' : f[6] === 'No se cobra' ? '#B4352B' : '#5B6170' }));
+    const estados = [null, 'Aceptada', 'Con observaciones', 'Rechazada', 'Anulada'].map(e => {
+      const on = st.estado === e;
+      return { nombre: e || 'Todas', dot: e ? S[e][2] : '#0E7490', n: e ? F.filter(f => f[5] === e).length : F.length, bg: on ? '#E0F7FB' : 'transparent', fg: on ? '#0E7490' : '#18181B', peso: on ? 600 : 400, pick: () => this.setState({ estado: e }) };
+    });
+    const origenes = [['Valorización', 3], ['Hito con conformidad', 3], ['Servicio mensual', 1], ['Venta directa', 1], ['Adicional', 1], ['Adelanto', 0]].map(([nombre, n]) => ({ nombre, n }));
+    const listos = [
+      { origen: 'Valorización 4', cliente: 'Hospital Regional Norte Andino', monto: 'S/ 48,260.00', desde: 'Aprobada hace 2 días', ya: true, prog: false, bg: '#fff' },
+      { origen: 'Hito 2', cliente: 'EPS Agua del Norte S.A.', monto: 'S/ 61,950.00', desde: 'Acta de conformidad del 12 de diciembre', ya: true, prog: false, bg: '#fff' },
+      { origen: 'Venta directa', cliente: 'Agroexportadora Valle Verde S.A.C.', monto: 'S/ 6,844.00', desde: 'Entregado el 14 de diciembre · guía T001-000351', ya: true, prog: false, bg: '#fff' },
+      { origen: 'Servicio mensual', cliente: 'Clínica Los Algarrobos S.A.C.', monto: 'S/ 4,720.00', desde: 'Mantenimiento de enero · se factura el 1 de enero', ya: false, prog: true, bg: '#FAFBFC' }
+    ];
+    return { facturas, estados, origenes, listos, cuenta: vis.length + (vis.length === 1 ? ' factura' : ' facturas') + ' · página 1 de 1' };
+  }
+}
+</script>
+</body>
+</html>

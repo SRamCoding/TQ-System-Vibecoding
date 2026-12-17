@@ -37,3 +37,40 @@ recomendada: **Alt + deslizar**.
 6. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
    su propia barra de desplazamiento o un tablero que se desplaza; ahí Alt + rueda no hace nada especial. Ctrl + rueda
    y pellizcar siguen siendo el zoom.
+
+## 3. Facturación y cobranza › Facturas emitidas: «Listo para facturar», la lista por estado en SUNAT y Subir XML
+
+Sebastián sigue mejorando Facturación y cobranza (25.9 fue Cobranzas). Se le explicó de qué trata y el flujo (nace algo
+facturable → se emite en el facturador → se sube el XML → al confirmar pasa a Cobranzas y el origen queda facturado →
+si algo salió mal, nota de crédito o baja con motivo). Vio los lienzos y dijo: **«ya esa propuesta está bien, me
+gusta»**. Lienzos: `lienzos/cobranzas/FacturasEmitidas.dc.html` y `lienzos/cobranzas/SubirXml.dc.html` (datos
+inventados). Ficha: `t5-finanzas` (hoy `/facturas-emitidas` es una lista con «Facturar valorización»: se reemplaza).
+
+1. **Portada, un solo techo (25.4):** filtros a la izquierda: **Estado en SUNAT** (Todas, Aceptada, Con observaciones,
+   Rechazada, Anulada, con su punto de color), **De dónde sale** (Valorización, Hito con conformidad, Servicio
+   mensual, Venta directa, Adicional, Adelanto), **Cobranza** (Por cobrar, Cobrada), **Emitida en** (este mes,
+   últimos 3 meses, este año). Arriba: buscador (factura, cliente, proyecto o valorización), **Nota de crédito** y
+   **Subir XML** (el principal).
+2. **Aviso en coral** por cada factura **rechazada** por SUNAT, arriba de todo: número, cliente, el motivo que devuelve
+   SUNAT, «hasta corregirla, esa venta no existe y no se cobra» y el botón **Corregir**.
+3. **«Listo para facturar»:** cuántas y cuánto suman («S/ X ya ganados que todavía no se piden») y una tarjeta por
+   cada cosa facturable que aún no tiene factura: valorización aprobada, hito con acta de conformidad, venta directa
+   entregada con guía, adicional, adelanto. Cada una con su origen, cliente, monto, desde cuándo y **«Subir su XML»**.
+   El **servicio mensual** que todavía no toca facturar aparece como **«Programada»** con su fecha.
+4. **Cuatro cifras:** Facturado en el mes (solo aceptadas; las de dólares al tipo de cambio del día de emisión), Notas
+   de crédito del mes, **Detracción por llegar** (a la cuenta del Banco de la Nación) y **Con problemas en SUNAT**
+   (rechazadas y observadas).
+5. **La lista en filas** (son muchas: página de 20, 25.2): Factura (o nota), Cliente, De dónde sale, Emisión, Total
+   (una nota de crédito en rojo y con «−»), **SUNAT** (etiqueta: verde aceptada, ámbar con observaciones, coral
+   rechazada, gris anulada) y **Cobranza** (Por cobrar, Cobrada, Aplicada para una nota, «No se cobra» si fue
+   rechazada). Clic en la fila: la ficha de la factura (25.11), que se diseña después.
+6. **Subir XML, ventana al centro** (25.11: se cierra con X, Esc o clic afuera): zona para **arrastrar uno o varios
+   XML** (el PDF es opcional: si no se sube, el sistema arma uno). Un bloque por XML con: el archivo y su estado en
+   SUNAT; **lo que dice el XML** (cliente, RUC, emisión, base, IGV 18 %, total); **de dónde sale, sugerido**: en verde
+   si coincide cliente y monto («mismo cliente y mismo monto que la valorización aprobada hace 2 días»), en ámbar si
+   el monto no coincide, con la diferencia y tres opciones: **es una parte del hito** (queda el resto por facturar),
+   **es el hito completo con descuento** (pide el motivo) o **es de otro origen**; y **cuánto llega** («retiene
+   S/ X (3 %); a la cuenta llegan S/ Y», o la detracción). Pie: «Al confirmar, cada factura pasa a Cobranzas y su
+   origen queda como facturado», **Cancelar** y **Confirmar N facturas**.
+7. La sugerencia de origen es una regla (mismo RUC, mismo monto, origen listo para facturar), no IA: la persona
+   siempre confirma. La consulta a SUNAT en el demo deja resultados ya puestos (regla 7 de AGENTS.md).

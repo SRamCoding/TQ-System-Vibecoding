@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Subir XML de facturas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#01006F;text-decoration:none}
+.btn2:hover{background:#E0F7FB}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 960px; background: rgba(9,9,11,.42); display: flex; align-items: flex-start; justify-content: center; padding: 40px 20px; box-sizing: border-box">
+<div role="dialog" aria-label="Subir XML de facturas" style="width: 100%; max-width: 940px; background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(9,9,11,.25); overflow: hidden">
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid rgba(9,9,11,.08)">
+<h1 style="margin: 0; font-size: 18px; flex: 1">Subir XML de facturas</h1>
+<a href="FacturasEmitidas.dc.html" aria-label="Cerrar" style="width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: #374151"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</div>
+
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="border: 2px dashed rgba(8,145,178,.45); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; background: #F0FAFC">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0891B2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+<div style="flex: 1; font-size: 13px"><b style="font-weight: 600">Arrastra aquí uno o varios XML</b> del facturador, o <span style="color: #0E7490; font-weight: 600; text-decoration: underline">elígelos</span>. El PDF es opcional: el sistema arma uno si no lo subes.</div>
+<span style="font-size: 12px; color: #5B6170">2 leídos</span>
+</div>
+
+<sc-for list="{{ xmls }}" as="x" hint-placeholder-count="2">
+<div style="border: 1px solid {{ x.borde }}; border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #FAFBFC; border-bottom: 1px solid rgba(9,9,11,.06); flex-wrap: wrap">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"></path></svg>
+<span style="font-weight: 600">{{ x.archivo }}</span>
+<span style="margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #F2FAF5; color: #166534">SUNAT: aceptada</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 14px">
+<div style="flex: 1 1 280px; min-width: 0">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170; margin-bottom: 6px">Lo que dice el XML</div>
+<div style="font-weight: 600">{{ x.cliente }}</div>
+<div style="font-size: 12px; color: #5B6170; margin-bottom: 8px">RUC {{ x.ruc }} · emitida el {{ x.fecha }}</div>
+<sc-for list="{{ x.montos }}" as="m" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; font-weight: {{ m.peso }}; border-top: {{ m.linea }}"><span>{{ m.c }}</span><span style="font-variant-numeric: tabular-nums">{{ m.v }}</span></div>
+</sc-for>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6170">De dónde sale (sugerido)</div>
+<div style="border-radius: 10px; padding: 10px 12px; background: {{ x.sugBg }}; display: flex; gap: 10px; align-items: flex-start">
+<span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: {{ x.sugDot }}"></span>
+<div style="font-size: 13px"><b style="font-weight: 600">{{ x.origen }}</b><div style="color: #374151">{{ x.porque }}</div></div>
+</div>
+<sc-if value="{{ x.difiere }}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Qué es esta diferencia" style="display: flex; flex-direction: column; gap: 6px">
+<label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="radio" name="dif" checked style="accent-color: #0891B2; margin: 0">Es una parte del hito: quedan S/ 950.00 por facturar</label>
+<label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="radio" name="dif" style="accent-color: #0891B2; margin: 0">Es el hito completo con descuento (pide el motivo)</label>
+<label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="radio" name="dif" style="accent-color: #0891B2; margin: 0">Es de otro origen…</label>
+</div>
+</sc-if>
+<div style="font-size: 12px; color: #5B6170">{{ x.llega }}</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid rgba(9,9,11,.08); background: #FAFBFC; flex-wrap: wrap">
+<span style="flex: 1; font-size: 13px; color: #374151">Al confirmar, cada factura pasa a Cobranzas y su origen queda como facturado.</span>
+<a href="FacturasEmitidas.dc.html" class="btn2" style="font-weight: 600; color: #374151; border: 1px solid rgba(9,9,11,.14); border-radius: 10px; padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; background: #fff">Cancelar</a>
+<a href="FacturasEmitidas.dc.html" style="font-weight: 600; color: #fff; background: #01006F; border-radius: 10px; padding: 0 18px; min-height: 44px; display: inline-flex; align-items: center">Confirmar 2 facturas</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = (rows) => rows.map(([c, v], i) => ({ c, v, peso: i === rows.length - 1 ? 700 : 400, linea: i === rows.length - 1 ? '1px solid rgba(9,9,11,.1)' : '0' }));
+    const xmls = [
+      { archivo: 'F001-000922.xml', cliente: 'Hospital Regional Norte Andino', ruc: '20539184726', fecha: '17 de diciembre',
+        montos: m([['Base', 'S/ 40,898.31'], ['IGV (18 %)', 'S/ 7,361.69'], ['Total', 'S/ 48,260.00']]),
+        origen: 'Valorización 4 · CONTR-2026-011', porque: 'Mismo cliente y mismo monto que la valorización aprobada hace 2 días.',
+        sugBg: '#F2FAF5', sugDot: '#16A34A', borde: 'rgba(9,9,11,.1)', difiere: false,
+        llega: 'Agente de retención: retiene S/ 1,447.80 (3 %). A la cuenta llegan S/ 46,812.20.' },
+      { archivo: 'F001-000923.xml', cliente: 'EPS Agua del Norte S.A.', ruc: '20480327615', fecha: '17 de diciembre',
+        montos: m([['Base', 'S/ 51,694.92'], ['IGV (18 %)', 'S/ 9,305.08'], ['Total', 'S/ 61,000.00']]),
+        origen: 'Hito 2 · CONTR-2026-009 · S/ 61,950.00', porque: 'Mismo cliente, pero el monto no coincide: faltan S/ 950.00. ¿Qué es?',
+        sugBg: '#FFF8EB', sugDot: '#D97706', borde: 'rgba(217,119,6,.45)', difiere: true,
+        llega: 'Agente de retención: retiene S/ 1,830.00 (3 %). A la cuenta llegan S/ 59,170.00.' }
+    ];
+    return { xmls };
+  }
+}
+</script>
+</body>
+</html>
