@@ -72,6 +72,8 @@ Resultado de la corrida del 17/12/2026: 17 ✓ de 20. Lo que falta en el sistema
 
 - **Tareo (paso 11):** no hay categoría de personal de S/ 62.00 la hora (van de 12.00 a 55.00) ni pantalla para
   crearla o cambiar su costo; PC-03 queda en 0 y el costo real en S/ 44,500.00.
+  Anotado en `docs/vibe/ideas-para-despues.md` (Recursos humanos y tareo): sin decidir si se construye aquí en una
+  tanda siguiente o queda para el repo original.
 - **Cobros (pasos 16 y 19):** a un contrato público en soles el sistema le aplica detracción del 4 % (S/ 1,911.60 y
   S/ 1,274.40) en vez de la retención del 3 % del agente de retención; espera S/ 45,878.40 y S/ 30,585.60, el abono del
   banco no coincide y la factura queda por cobrar.

@@ -34,3 +34,12 @@ lee para dejar listos los puntos de extensión que cada pedido ya menciona.
 - **Formularios de anuncios de Meta (Instagram y Facebook) y de TikTok** que entran solos como leads, con su canal y
   campaña (necesitan conectar las cuentas de anuncios de Techquk). La entrada de leads de la observación 9.3 ya
   sirve de punto de extensión.
+
+## Recursos humanos y tareo
+
+- **Crear y cambiar las tarifas por hora del personal** (las categorías: Técnico S/ 18.00, Ayudante S/ 12.00,
+  Especialista S/ 35.00, Desarrollador S/ 45.00, Jefe de proyecto S/ 55.00). Hoy vienen fijas de la migración y no hay
+  pantalla para agregar una ni cambiar su costo; lo mostró `demo:caso-completo` (observación 26.9): el tareo de
+  150 h × S/ 62.00 del caso de Puerto Arena no se puede hacer. **Sin decidir** (Sebastián, 17/12/2026: «va anotando que
+  si se puede crear tarifas de horas, en el repo no sé o como siguiente tanda no sé»): si se construye aquí en una
+  tanda siguiente o se deja para el repo original.
