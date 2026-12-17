@@ -292,8 +292,9 @@ seleccionadas otras opciones, que solamente desmarque la opción seleccionada».
 1. **Nada marcado + Ctrl+clic en una opción** → se marcan **todas las demás**, y esa queda sin marcar («todas menos
    esta»).
 2. **Ya hay marcadas + Ctrl+clic en una marcada** → se desmarca **solo esa**; las demás siguen igual.
-3. **Supuesto:** ya hay marcadas + Ctrl+clic en una **no** marcada → se marca, como un clic normal. (Sebastián no lo
-   dijo; si prefiere otra cosa, se cambia.)
+3. Ya hay marcadas + Ctrl+clic en una **no** marcada → se agrega. Sebastián: «ese mecanismo ya es conocido, ese es el
+   que quiero». Es el de los segmentadores de Excel y Power BI: sin filtro es lo mismo que «todas», y **Ctrl+clic
+   alterna solo esa opción** (la quita si está, la pone si no está). Los casos 1 y 2 salen de esa misma regla.
 4. El clic normal no cambia. En Mac vale Cmd en lugar de Ctrl.
 5. Para que se descubra: al pasar el mouse sobre una opción, un aviso chico «Ctrl + clic: todas menos esta». Si el
    resultado es «todas menos una», el encabezado del filtro lo dice («Línea: todas menos Cámaras»), con su «Limpiar».
