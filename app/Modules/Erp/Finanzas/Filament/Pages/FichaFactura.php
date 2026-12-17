@@ -7,6 +7,7 @@ namespace App\Modules\Erp\Finanzas\Filament\Pages;
 use App\Modules\Erp\Finanzas\Models\Comprobante;
 use App\Modules\Erp\Finanzas\Services\CarteraClientesService;
 use App\Modules\Erp\Finanzas\Services\CobranzaService;
+use App\Modules\Erp\Finanzas\Services\FacturasEmitidasService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\LectorXmlFactura;
 use App\Modules\Nucleo\Tiempo\Calendario;
@@ -76,21 +77,34 @@ final class FichaFactura extends Page
     {
         $c = $this->c();
 
-        return (['nota_credito' => 'Nota de crédito ', 'nota_debito' => 'Nota de débito '][$c->tipo] ?? '').$c->serie_numero.' · '.$c->razon_social;
+        return (['nota_credito' => 'Nota de crédito ', 'nota_debito' => 'Nota de débito '][$c->tipo] ?? 'Factura ').$c->serie_numero;
     }
 
-    public function getSubheading(): string
+    /** Observación 26.4 (MV-243): el título con sus etiquetas: el estado en SUNAT y el de cobranza. */
+    public function getHeading(): HtmlString
     {
         $c = $this->c();
-        $hoy = CarbonImmutable::parse(Calendario::hoy());
-        $dias = (int) $hoy->diffInDays($c->vencimiento, false);
-        $estado = $c->estado === 'por_cobrar' ? ($dias < 0 ? 'vencida hace '.abs($dias).' d' : ($dias === 0 ? 'vence hoy' : "vence en {$dias} d")) : (Comprobantes::ESTADOS[$c->estado] ?? $c->estado);
-        $proyecto = $c->proyecto_id === null ? null : DB::table('proyectos')->where('id', $c->proyecto_id)->value('codigo');
+        $svc = app(FacturasEmitidasService::class);
+        [$nombre, $tono] = FacturasEmitidasService::SUNAT[$c->estado_sunat] ?? ['—', 'gris'];
+        [$clave, $cobro] = $svc->cobranza((object) $c->getAttributes());
+        $color = ['verde' => ['#F2FAF5', '#166534'], 'ambar' => ['#FFF8EB', '#92400E'], 'coral' => ['#FEF5F4', '#B4352B'], 'gris' => ['#F1F3F8', '#5B6170']];
+        $pastilla = fn (string $t, string $tono): string => '<span style="font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:'.$color[$tono][0].';color:'.$color[$tono][1].';letter-spacing:0">'.e($t).'</span>';
 
-        return 'S/ '.number_format((float) $c->total, 2).' con IGV · emitida el '.$c->emision->format('d/m/Y').' · '.$estado.($proyecto ? " · {$proyecto}" : '').($c->cedida ? ' · cedida (factoring)' : '');
+        return new HtmlString('<span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">'.e($this->getTitle()).' '.$pastilla('SUNAT: '.mb_strtolower($nombre), $tono)
+            .' '.$pastilla($cobro, ['cobrada' => 'verde', 'no_se_cobra' => 'coral', 'por_cobrar' => 'gris'][$clave] ?? 'gris').'</span>');
     }
 
-    private function puedeCobrar(): bool
+    public function getSubheading(): HtmlString
+    {
+        $c = $this->c();
+        $clave = CarteraClientesService::claveDe((object) ($c->getAttributes() + ['consorcio' => $c->contrato_id ? DB::table('contratos')->where('id', $c->contrato_id)->value('consorcio') : null]));
+        $cliente = $c->estado === 'por_cobrar' ? '<a href="'.e(FichaCliente::getUrl(['clave' => $clave])).'" wire:navigate style="color:#0E7490;font-weight:600">'.e($c->razon_social).'</a>' : e($c->razon_social);
+        $credito = (int) $c->emision->diffInDays($c->vencimiento);
+
+        return new HtmlString($cliente.' · RUC '.e((string) $c->ruc).' · emitida el '.FacturasEmitidasService::fechaLarga(CarbonImmutable::parse($c->emision)).($c->tipo === 'factura' ? ' · crédito a '.$credito.' días' : ''));
+    }
+
+    public function puedeCobrar(): bool
     {
         return Base::puede(FinanzasService::PERMISO_FACTURAR);
     }
@@ -113,15 +127,26 @@ final class FichaFactura extends Page
         $cuenta = fn () => Select::make('cuenta')->label('Cuenta')->options(array_combine(FinanzasService::CUENTAS, FinanzasService::CUENTAS))->default(FinanzasService::CUENTAS[0])->required();
 
         return [
-            Action::make('cobrar')->label('Registrar cobro')->icon('heroicon-o-banknotes')->color('success')
+            // Observación 26.4 (MV-243): PDF, XML y CDR, «Corregir o vender ▾» y «+ Registrar cobro» (el principal, a la derecha).
+            Action::make('pdf')->label('PDF')->color('gray')->outlined()->url(fn (): string => route('finanzas.factura.pdf', ['comprobante' => $this->comprobante]), shouldOpenInNewTab: true),
+            Action::make('xml')->label('XML y CDR')->color('gray')->outlined()->url(fn (): string => route('finanzas.factura.xml', ['comprobante' => $this->comprobante])),
+            ActionGroup::make([
+                $this->notaAction()->label('Nota de crédito')->icon('heroicon-o-document-minus')->fillForm(fn (): array => ['tipo' => 'nota_credito', 'motivo' => 'descuento', 'emision' => Calendario::hoy()])
+                    ->modalHeading('Nota de crédito')->tooltip('Baja el monto (total o parcial), con motivo'),
+                $this->notaAction()->name('notaDebito')->label('Nota de débito')->icon('heroicon-o-document-plus')->fillForm(fn (): array => ['tipo' => 'nota_debito', 'motivo' => 'correccion', 'emision' => Calendario::hoy()])
+                    ->modalHeading('Nota de débito')->tooltip('Sube el monto: intereses o un cargo pactado'),
+                $this->factoringAction()->tooltip('Cobrar ya a una financiera, con su descuento'),
+                $this->bajaAction(),
+            ])->label('Corregir o vender ▾')->icon(null)->button()->color('info')->outlined()
+                ->visible(fn (): bool => $this->puedeCobrar() && $this->c()->tipo === 'factura' && $this->c()->estado_sunat !== 'anulada'),
+            Action::make('cobrar')->label('+ Registrar cobro')->color('primary')
                 ->visible(fn (): bool => $this->puedeCobrar() && $this->c()->estado === 'por_cobrar' && ! $this->c()->cedida && $this->c()->tipo !== 'nota_credito')
+                ->modalHeading('Registrar cobro')
                 ->modalDescription(fn (): string => 'Llega a la cuenta corriente S/ '.number_format((float) app(CobranzaService::class)->desglose($this->c())['llega'], 2).'; la detracción, a su cuenta del Banco de la Nación.')
                 ->fillForm(fn (): array => ['fecha' => Calendario::hoy(), 'cuenta' => FinanzasService::CUENTAS[0]])
                 ->schema([DatePicker::make('fecha')->label('Fecha del abono')->required()->format('Y-m-d'), $cuenta()])
                 ->action(fn (array $data) => $this->hacer(fn () => app(FinanzasService::class)->cobrar($this->comprobante, CarbonImmutable::parse($data['fecha']), $data['cuenta']), 'Cobro registrado.')),
             ActionGroup::make([
-                $this->notaAction(),
-                $this->factoringAction(),
                 Action::make('cerrarCesion')->label('La entidad pagó al banco')->icon('heroicon-o-check-badge')
                     ->visible(fn (): bool => $this->puedeCobrar() && $this->c()->cedida && $this->c()->estado === 'por_cobrar')
                     ->modalDescription('La factura queda cobrada y entra lo que el banco había retenido.')
@@ -139,8 +164,18 @@ final class FichaFactura extends Page
                     ->fillForm(fn (): array => ['responsable' => $this->c()->responsable_user_id])
                     ->schema([Select::make('responsable')->label('Responsable')->options(fn (): array => DB::table('users')->orderBy('name')->pluck('name', 'id')->all())->searchable()->required()])
                     ->action(fn (array $data) => $this->hacer(fn () => $this->c()->update(['responsable_user_id' => (int) $data['responsable']]), 'Responsable asignado.')),
-            ])->label('Más')->icon('heroicon-o-ellipsis-vertical')->button()->color('gray'),
+            ])->label('Más')->icon('heroicon-o-ellipsis-horizontal')->iconButton()->color('gray'),
         ];
+    }
+
+    /** «Dar de baja» (en coral): anula la factura ante SUNAT con su motivo; su origen vuelve a «Listo para facturar». */
+    private function bajaAction(): Action
+    {
+        return Action::make('baja')->label('Dar de baja')->icon('heroicon-o-no-symbol')->color('danger')->tooltip('Anula la factura ante SUNAT, con motivo')
+            ->modalHeading('Dar de baja la factura')->modalSubmitActionLabel('Dar de baja')
+            ->modalDescription('Se comunica la baja a SUNAT. La factura deja de cobrarse y lo que la originó vuelve a «Listo para facturar». Si ya tiene cobros, corrígela con una nota de crédito.')
+            ->schema([TextInput::make('motivo')->label('Motivo')->required()->maxLength(200)->placeholder('Se emitió con el RUC equivocado')])
+            ->action(fn (array $data) => $this->hacer(fn () => app(FacturasEmitidasService::class)->darDeBaja($this->comprobante, $data['motivo']), 'Factura dada de baja.'));
     }
 
     private function notaAction(): Action

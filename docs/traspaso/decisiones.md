@@ -3399,3 +3399,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** ficha
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML (MV-242)»
+
+### MV-243 · 2026-12-17 · La ficha de la factura: «Corregir o vender ▾», de dónde sale, la escalera, su cobranza y el historial
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-26, punto 4, lienzo `cobranzas/FichaFactura.dc.html`) «sí, me gusta».
+- **Decisión:** La ficha de la factura se ve como el lienzo (lo que ya hacía MV-110 se conserva): «‹ Volver a Facturas
+  emitidas», «Factura F001-…» con sus etiquetas de SUNAT y de cobranza, cliente (enlace a su ficha de Cobranzas), RUC,
+  emisión y crédito; botones PDF, XML y CDR, «Corregir o vender ▾» (nota de crédito total o parcial con motivo; nota
+  de débito; vender la factura con su descuento; Dar de baja en coral, anula ante SUNAT con motivo) y «+ Registrar
+  cobro». Cuatro cifras: total facturado, llegará a la cuenta, cobrado y vence. De dónde sale con su contrato,
+  proyecto, avance y enlace al origen; lo que dice la factura con sus líneas y la escalera base · IGV · total ·
+  retención o detracción · llega. A la derecha: su cobranza con la tira de 5 fases de 25.9 y la frase del siguiente
+  paso, «Ver en Cobranzas ›»; notas de crédito y débito; historial.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.4: la ficha de la factura con «Corregir o vender», la escalera, su cobranza y el
+  historial (MV-243)»

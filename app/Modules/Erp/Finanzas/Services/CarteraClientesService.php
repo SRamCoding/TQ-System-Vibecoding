@@ -70,6 +70,15 @@ final class CarteraClientesService
             ->filter(fn (object $c): bool => $clave === null || self::claveDe($c) === $clave)->values();
     }
 
+    /** Observación 26.4: la tira de fases y el siguiente paso de una sola factura por cobrar (para su ficha); null si no está por cobrar. */
+    public function deFactura(int $id): ?array
+    {
+        $c = DB::table('comprobantes as c')->leftJoin('contratos as k', 'k.id', '=', 'c.contrato_id')->where('c.id', $id)
+            ->first(['c.*', 'k.codigo as contrato', 'k.es_publico', 'k.consorcio', 'k.participacion_pct', 'k.cliente_party_id']);
+
+        return $c === null || $c->estado !== 'por_cobrar' || $c->tipo === 'nota_credito' ? null : $this->factura($c);
+    }
+
     /** El cliente es su RUC; lo que se factura por un consorcio es una cartera aparte («vía el consorcio»). */
     public static function claveDe(object $c): string
     {

@@ -23,6 +23,8 @@ use App\Modules\Nucleo\RegistroParametros\DefinicionParametro;
 use App\Modules\Nucleo\RegistroParametros\RegistroParametros;
 use App\Modules\Nucleo\Reglas\RegistroReglas;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
+use App\Modules\Nucleo\Services\EmpresaService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -69,6 +71,22 @@ final class FinanzasServiceProvider extends ServiceProvider
 
             return Storage::disk('adjuntos')->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
         })->whereNumber('gasto');
+        // Observación 26.4: el PDF (representación impresa) y el XML de una factura de venta, desde su ficha.
+        Route::middleware(['web', 'auth'])->get('finanzas/factura/{comprobante}/pdf', function (int $comprobante) {
+            abort_unless(auth()->user()?->can(FinanzasService::PERMISO_VER), 403);
+            $c = Models\Comprobante::query()->where('clase', 'venta')->findOrFail($comprobante);
+            $pdf = Pdf::loadView('finanzas::pdf.factura', ['c' => $c, 'empresa' => app(EmpresaService::class)->datos(),
+                'notas' => DB::table('comprobantes')->where('referencia_id', $c->id)->get()])->setPaper('a4');
+
+            return response($pdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="'.$c->serie_numero.'.pdf"']);
+        })->whereNumber('comprobante')->name('finanzas.factura.pdf');
+        Route::middleware(['web', 'auth'])->get('finanzas/factura/{comprobante}/xml', function (int $comprobante) {
+            abort_unless(auth()->user()?->can(FinanzasService::PERMISO_VER), 403);
+            $c = Models\Comprobante::query()->where('clase', 'venta')->findOrFail($comprobante);
+
+            return response(app(Services\FacturasEmitidasService::class)->xmlDe($c), 200, ['Content-Type' => 'application/xml',
+                'Content-Disposition' => 'attachment; filename="'.$c->serie_numero.'.xml"']);
+        })->whereNumber('comprobante')->name('finanzas.factura.xml');
         $this->app->make(RegistroTarjetasResumen::class)->registrar(new TarjetaResultado);
         $p = $this->app->make(RegistroPermisos::class);
         $p->declarar(FinanzasService::PERMISO_VER, 'Ver comprobantes, pagos, caja y resultados');

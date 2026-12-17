@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v13 (observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML, MV-242; v12: observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240; v11: observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v14 (observaciones-26, punto 4: la ficha de la factura, MV-243; v13: observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML, MV-242; v12: observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240; v11: observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,9 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-243** (ficha) · La ficha de la factura como el lienzo: «Corregir o vender ▾» (nota de crédito, nota de débito,
+  factoring, Dar de baja), cuatro cifras, de dónde sale, la escalera, su cobranza con la tira de 5 fases, las notas y
+  el historial. Conserva lo de MV-110.
 - **MV-242** (ficha) · Facturas emitidas: aviso coral de las rechazadas, «Listo para facturar», cuatro cifras, la
   lista en filas con SUNAT y Cobranza, y «Subir XML» con lectura de varios XML, origen sugerido por regla y tres
   opciones si el monto no coincide. Reemplaza «Facturar valorización».
@@ -55,7 +58,7 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   a la izquierda: caja de vistas (Por cliente · Por etapa) y Tipo de cliente, Antigüedad, Gestión, Moneda, con su
   cantidad; arriba buscador (cliente, factura, expediente SIAF), «+ Registrar cobro» (elige la factura, fecha y
   cuenta) y «Enviar estados de cuenta» (el PDF de cada cliente). Franja del dinero: «S/ X nos deben · S/ Y ya
-  vencieron», barra de antigüedad por días desde la emisión (0–30, 31–60, 61–90, más de 90; cada tramo filtra), y
+  vencieron», barra de antigüedad por días desde la emisión (0–30, 31–60, 61–90, más de 90; cada tramo filtra y su ancho es cuántos clientes abre, MV-240), y
   Entra esta semana, Cobrado este mes, Tardan en pagar (Estado · privados); cada cifra abre su «De dónde sale». Por
   cliente: tarjetas (3 por fila, 9 por página) con tira de fases (públicos y consorcios), siguiente paso con su tono
   y botones Registrar gestión (abre la ficha en el formulario) y Estado de cuenta. Por etapa: cinco columnas. La
@@ -181,20 +184,25 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 - **Fondos y rendiciones** `/rendiciones`: subtítulo con cada fondo abierto (entregado, rendido, saldo); tabla de
   gastos (fondo y responsable, fecha, gasto con comprobante y «leído de la foto por IA, revisar», imputación, monto,
   estado) con Aprobar y Observar. Botones: Entregar fondo, Registrar gasto, Rendir fondo.
-- **Ficha de la factura** (MV-110; `/factura/{id}`; clic en una factura de Facturas emitidas o de Cobranzas). Título
-  «serie · cliente»; subtítulo con total, emisión, vencimiento (o estado), proyecto y «cedida». Botón «Registrar cobro»
-  (fecha y cuenta; dice cuánto llega). «Más»: nota de crédito o débito, vender la factura (factoring), «La entidad pagó
-  al banco», cobrar la garantía retenida, estado de cuenta del cliente (PDF), responsable. Cuatro cajas:
-  - **Dónde está el pago en la entidad** (solo contratos públicos): «Devengado hace 6 días · falta girar», expediente SIAF
-    y cuándo se anotó; «Consultar en el MEF» (otra pestaña) con año, unidad ejecutora y expediente para copiar (MV-112); los cinco pasos con su fecha (clic en un paso lo marca); «Marcar fase» (expediente, unidad ejecutora que se guarda en el contrato, fase,
-    fecha; vacía la quita).
-  - **Requisitos para cobrar:** cada uno con ✓ o «!» y en coral si falta, su nota y si tiene archivo; «Actualizar»
-    (entregado, nota, archivo); «+ Requisito»; «Plantilla del contrato» (uno por línea, para las próximas facturas).
-  - **De lo facturado a lo que llega:** factura con IGV, notas, detracción, retención del IGV, penalidad, garantía
-    retenida y «Llega a la cuenta corriente»; la cesión si la hay; «Descuentos de la entidad» (penalidad propuesta
-    desde el contrato, detalle, «retiene el 10 % de garantía»).
-  - **Gestión de cobranza:** fecha, tipo y nota; los compromisos con monto, fecha y estado (pendiente, venció sin
-    pago, cumplido, incumplido); «Registrar gestión» y «Compromiso».
+- **Ficha de la factura** (MV-243 sobre MV-110; `/factura/{id}`; clic en una fila de Facturas emitidas, en una factura
+  de Cobranzas o de la ficha del cliente). Arriba «‹ Volver a …»; título «Factura F001-…» con sus etiquetas (SUNAT:
+  aceptada/con observaciones/rechazada/anulada y la de cobranza); debajo el cliente (enlace a su ficha de Cobranzas si
+  está por cobrar), RUC, «emitida el …» y «crédito a N días». Botones: **PDF** (representación impresa, otra pestaña),
+  **XML y CDR** (descarga el XML), **«Corregir o vender ▾»** (Nota de crédito, Nota de débito, Vender la factura
+  (factoring), **Dar de baja** en coral, con motivo), **+ Registrar cobro** (el principal) y «⋯» (La entidad pagó al
+  banco, cobrar la garantía retenida, estado de cuenta del cliente, responsable).
+  - **Cuatro cifras:** Total facturado (base + IGV), Llegará a la cuenta («ya sin la retención del 3 %» o la detracción),
+    Cobrado («sin cobros todavía»), Vence (fecha y «en N días» o «venció hace N días», en coral).
+  - **Izquierda:** **De dónde sale** (la valorización con su mes, su aprobación, contrato, proyecto, avance acumulado y
+    «Ver la valorización»; o el hito, servicio o venta con «Ver el contrato»); **Lo que dice la factura** (en una
+    valorización, sus partidas del mes y el reajuste y amortizaciones; si no, su línea) y la escalera Base · IGV ·
+    Total facturado · − notas, detracción, retención, penalidad, garantía · Llega a la cuenta, con «Descuentos de la
+    entidad»; **Requisitos para cobrar** y **Gestión de cobranza** (como en MV-110).
+  - **Derecha:** **Su cobranza** con la tira de 5 fases de 25.9 (lo hecho claro, lo en curso parpadea; clic en una fase
+    la marca), la frase del siguiente paso con su color (la misma de Cobranzas) y «Ver en Cobranzas ›»; desplegable
+    «Dónde está el pago en la entidad (SIAF)» con el MEF y «Marcar fase». **Notas de crédito y débito** (o «Ninguna…»).
+    **Historial**, lo último arriba: XML subido o emitida, aceptada/observada/rechazada por SUNAT, las fases del SIAF,
+    las gestiones, los cobros y las notas.
 - **Cobranzas** (MV-110): cifras (por cobrar, vencido, garantías retenidas, cobrarás este mes con el siguiente, días
   promedio de cobro contra la meta); barra de antigüedad por tramos (al día, 1–30, 31–60, 61–90, +90) y tabla por
   cliente (te debe, vencido, tarda en pagar); clic en un tramo o cliente filtra la tabla («ver todas»). La tabla suma la
@@ -211,6 +219,12 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Operaciones
 
+- **Dar de baja (MV-243):** motivo (obligatorio, hasta 200). Solo una factura no anulada y sin cobros ni notas (si los
+  tiene: «corrígela con una nota de crédito»). Queda «Anulada» en SUNAT y en cobranza, saldo cero, con el motivo; su
+  origen vuelve a «Listo para facturar» (la valorización a «aprobada»; el hito, adicional o servicio a «listo»,
+  restando lo facturado).
+- **PDF y XML (MV-243):** el PDF es la representación impresa armada con los datos de la factura; «XML y CDR» descarga
+  el XML armado con sus datos.
 - **Subir XML (MV-242):** archivos XML (uno o varios, arrastrados o elegidos; PDF opcional). Por cada uno se lee
   número, cliente (RUC y razón social del adquiriente), emisión, moneda, base, IGV y total, y se consulta su estado en
   SUNAT. No se acepta un número ya registrado. De dónde sale: sugerido por regla; si el monto difiere, la persona
@@ -354,6 +368,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- **MV-243:** «XML y CDR» descarga un XML armado con los datos guardados (el XML original y la constancia CDR no se
+  guardan todavía); el desplegable del SIAF (con el MEF y «Marcar fase») queda bajo la tira, y cada fase de la tira
+  también se marca con un clic. «Ver la valorización» lleva a las valorizaciones del contrato.
 - **MV-242:** «Emitida en» arranca en «últimos 3 meses» (con «este mes» la lista se ve casi vacía a mitad de mes); los
   nombres del lienzo se cambiaron por los del demo existente para que cuadren con Cobranzas (el hospital es el
   Hospital Regional de Valle Norte; la municipalidad, Los Laureles).
@@ -415,6 +432,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Atajos tomados
 
+- **MV-243:** la ficha arma sus cifras, líneas, escalera e historial en `FacturasEmitidasService::ficha` leyendo
+  varias tablas por vista; el historial se reconstruye de las fechas (no hay bitácora propia de la factura); el
+  siguiente paso reutiliza el cálculo de Cobranzas (`CarteraClientesService::deFactura`).
 - **MV-242:** la sugerencia de origen y lo listo para facturar se recalculan leyendo las tablas en cada vista (sin
   índice ni caché); el XML se lee en memoria y lo leído vive en la página hasta confirmar (no hay borrador guardado);
   el estado SUNAT es una cadena, no un catálogo; el validador sin credenciales responde «aceptada» simulada.
@@ -460,6 +480,7 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v14** (2026-12-17): observaciones-26, punto 4: la ficha de la factura, MV-243.
 - **v13** (2026-12-17): observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y
   Subir XML, MV-242.
 - **v12** (2026-12-17): observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240.
