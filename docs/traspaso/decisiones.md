@@ -3434,3 +3434,22 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.6: Conciliación bancaria con cada movimiento y su pareja, los cargos y la diferencia
   (MV-244)»
+
+### MV-245 · 2026-12-17 · Valorizaciones: una tarjeta por contrato y su ficha mes a mes
+
+- **Ficha:** `fichas/t4-valorizaciones.md`
+- **Dijo Sebastián:** (observaciones-26, punto 7, lienzos `cobranzas/Valorizaciones.dc.html` y
+  `cobranzas/FichaContratoVal.dc.html`) «ya está bien».
+- **Decisión:** Valorizaciones tiene portada: filtros (valorización del mes, avance frente al plazo con ±2 puntos,
+  línea de solución), buscador y «+ Nueva valorización», cuatro cifras (aprobadas por facturar, presentadas esperando
+  a la entidad con su vencimiento, borradores del mes, adelantos por amortizar) y una tarjeta por contrato (2 por
+  fila, toda la tarjeta abre su ficha) con la barra de avance y la marca de lo programado a hoy, la valorización del
+  mes con la tira de 5 fases (Borrador, Presentada, Aprobada, Facturada, Cobrada) y la frase del siguiente paso (coral
+  si la obra va atrasada: riesgo de penalidad). La ficha del contrato: «‹ Volver a Valorizaciones», obra, contrato,
+  entidad, firma, plazo y enlace al proyecto; Registrar adelanto y «+ Valorización de <mes>»; cuatro cifras (monto,
+  valorizado, adelanto directo con su carta fianza, cobrado); el gráfico «Avance frente al plazo» mes a mes; y las
+  valorizaciones desplegables (la más reciente abierta) con su avance por partida, «Del avance al neto» e «Ir a
+  facturarla» si está aprobada. El cálculo no cambia.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.7: Valorizaciones con una tarjeta por contrato y su ficha mes a mes (MV-245)»

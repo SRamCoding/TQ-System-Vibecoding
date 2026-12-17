@@ -6,6 +6,8 @@ namespace App\Modules\Erp\Valorizaciones\Services;
 
 use App\Modules\Erp\Contratos\Models\Contrato;
 use App\Modules\Erp\Contratos\Services\ContratosService;
+use App\Modules\Erp\Finanzas\Services\CarteraClientesService;
+use App\Modules\Erp\Finanzas\Services\FacturasEmitidasService;
 use App\Modules\Erp\Presupuestos\Services\FormulaPolinomicaService;
 use App\Modules\Erp\Presupuestos\Services\PartidasService;
 use App\Modules\Erp\Valorizaciones\Models\Subcontrato;
@@ -17,6 +19,7 @@ use App\Modules\Nucleo\Numeracion\FormatoNumeracion;
 use App\Modules\Nucleo\Services\ImputacionService;
 use App\Modules\Nucleo\Services\NumeracionService;
 use App\Modules\Nucleo\Tiempo\Calendario;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -31,6 +34,19 @@ final readonly class ValorizacionesService
     public const string PERMISO_VER = 'erp.valorizaciones.ver';
 
     public const string PERMISO_GESTIONAR = 'erp.valorizaciones.gestionar';
+
+    /** Observación 26.7 (MV-245): las cinco fases de una valorización, como la tira de 25.9. */
+    public const array FASES = ['Borrador', 'Presentada', 'Aprobada', 'Facturada', 'Cobrada'];
+
+    /** Cuántas fases lleva hechas cada estado (−1: en borrador; 4: cobrada, todas hechas). */
+    public const array HECHAS = ['borrador' => -1, 'presentada' => 1, 'aprobada' => 2, 'facturada' => 3, 'cobrada' => 4];
+
+    public const array ESTADOS = ['borrador' => 'Borrador', 'presentada' => 'Presentada', 'aprobada' => 'Aprobada, por facturar', 'facturada' => 'Facturada', 'cobrada' => 'Cobrada'];
+
+    public const array RITMOS = ['adelantada' => ['Adelantada', '#16A34A'], 'a_tiempo' => ['A tiempo', '#0891B2'], 'atrasada' => ['Atrasada', '#C2362B']];
+
+    /** Días que tiene la entidad para aprobar una valorización presentada (supuesto del MVP). */
+    public const int DIAS_APROBACION = 15;
 
     /** El precio contractual (sin IGV) de cada partida del presupuesto vigente: su parcial × (venta ÷ costo directo). */
     public function partidasContractuales(Contrato $c): array
@@ -65,7 +81,8 @@ final readonly class ValorizacionesService
     {
         $dado = (string) (DB::table('contrato_adelantos')->where('contrato_id', $contratoId)->where('tipo', $tipo)->sum('monto') ?: '0');
         $col = $tipo === 'directo' ? 'amortizacion_directo' : 'amortizacion_materiales';
-        $amortizado = (string) (DB::table('valorizaciones')->where('contrato_id', $contratoId)->where('estado', 'aprobada')->sum($col) ?: '0');
+        // Observación 26.7: lo amortizado cuenta desde que la valorización deja el borrador (también presentada y facturada).
+        $amortizado = (string) (DB::table('valorizaciones')->where('contrato_id', $contratoId)->where('estado', '<>', 'borrador')->sum($col) ?: '0');
 
         return bcsub($dado, $amortizado, 2);
     }
@@ -140,7 +157,274 @@ final readonly class ValorizacionesService
     /** Aprueba: queda lista para su comprobante por el neto (flujo 4, tramo 5). */
     public function aprobar(int $valorizacionId): void
     {
-        Valorizacion::query()->whereKey($valorizacionId)->where('estado', 'borrador')->update(['estado' => 'aprobada', 'aprobada_at' => Calendario::ahora()]);
+        Valorizacion::query()->whereKey($valorizacionId)->whereIn('estado', ['borrador', 'presentada'])->update(['estado' => 'aprobada', 'aprobada_at' => Calendario::ahora()]);
+    }
+
+    /** Observación 26.7 (MV-245): el borrador se presenta a la entidad; desde ese día corre su plazo para aprobarla. */
+    public function presentar(int $valorizacionId): void
+    {
+        $n = Valorizacion::query()->whereKey($valorizacionId)->where('estado', 'borrador')->update(['estado' => 'presentada', 'presentada_at' => Calendario::ahora()]);
+
+        if ($n === 0) {
+            throw new RuntimeException('Solo se presenta una valorización en borrador.');
+        }
+    }
+
+    /**
+     * Observación 26.7 (MV-245, lienzo `cobranzas/Valorizaciones.dc.html`): la portada. Una tarjeta por contrato que
+     * valoriza (los vigentes o culminados con al menos una valorización), con su avance frente a lo programado a hoy y la
+     * valorización del mes (la última) con su tira de fases y el siguiente paso; los filtros y las cuatro cifras.
+     *
+     * @param  array{estado?: ?string, ritmos?: list<string>, lineas?: list<string>, buscar?: string}  $f
+     * @return array<string, mixed>
+     */
+    public function tablero(array $f = []): array
+    {
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $todos = [];
+
+        foreach (Contrato::query()->whereIn('estado', ['vigente', 'culminado'])->whereIn('id', DB::table('valorizaciones')->select('contrato_id'))->orderBy('codigo')->get() as $c) {
+            $todos[] = $this->resumen($c, $hoy);
+        }
+
+        $buscar = mb_strtolower(trim((string) ($f['buscar'] ?? '')));
+        $pasa = fn (array $t, array $sin = []): bool => (in_array('estado', $sin, true) || ($f['estado'] ?? null) === null || $t['estado'] === $f['estado'])
+            && (in_array('ritmos', $sin, true) || ($f['ritmos'] ?? []) === [] || in_array($t['ritmo'], $f['ritmos'], true))
+            && (in_array('lineas', $sin, true) || ($f['lineas'] ?? []) === [] || in_array((string) $t['linea_id'], $f['lineas'], true))
+            && ($buscar === '' || str_contains(mb_strtolower($t['codigo'].' '.$t['entidad'].' '.$t['obra']), $buscar));
+        $cuenta = fn (string $campo, string $sin): array => array_count_values(array_map(fn (array $t): string => (string) $t[$campo], array_filter($todos, fn (array $t): bool => $pasa($t, [$sin]))));
+        $lineas = [];
+
+        foreach ($todos as $t) {
+            if ($t['linea_id'] !== null) {
+                $lineas[(string) $t['linea_id']] = $t['linea'];
+            }
+        }
+
+        asort($lineas);
+        $vals = DB::table('valorizaciones as v')->join('contratos as c', 'c.id', '=', 'v.contrato_id')->whereIn('c.estado', ['vigente', 'culminado'])->get(['v.*']);
+        $aprobadas = $vals->where('estado', 'aprobada');
+        $presentadas = $vals->where('estado', 'presentada');
+        $vence = $presentadas->map(fn ($v) => CarbonImmutable::parse($v->presentada_at ?? $v->updated_at)->addDays(self::DIAS_APROBACION))->sort()->first();
+        $conAdelanto = 0;
+        $porAmortizar = '0';
+
+        foreach (DB::table('contrato_adelantos')->distinct()->pluck('contrato_id') as $id) {
+            $x = bcadd($this->porAmortizar((int) $id, 'directo'), $this->porAmortizar((int) $id, 'materiales'), 2);
+
+            if (bccomp($x, '0', 2) > 0) {
+                $porAmortizar = bcadd($porAmortizar, $x, 2);
+                $conAdelanto++;
+            }
+        }
+
+        $conIgv = fn ($col): string => array_reduce($col->all(), fn (string $a, $v): string => bcadd($a, $this->conIgv((string) $v->neto), 2), '0');
+
+        return [
+            'tarjetas' => array_values(array_filter($todos, fn (array $t): bool => $pasa($t))),
+            'total' => count($todos),
+            'cuentas' => ['estado' => $cuenta('estado', 'estado'), 'ritmo' => $cuenta('ritmo', 'ritmos'), 'linea' => $cuenta('linea_id', 'lineas')],
+            'lineas' => $lineas,
+            'cifras' => [
+                'aprobadas' => $conIgv($aprobadas), 'nAprobadas' => $aprobadas->count(),
+                'presentadas' => $conIgv($presentadas), 'nPresentadas' => $presentadas->count(), 'vence' => $vence,
+                'borradores' => $vals->where('estado', 'borrador')->count(), 'hasta' => $hoy->addMonthNoOverflow()->startOfMonth()->addDays(4),
+                'porAmortizar' => $porAmortizar, 'conAdelanto' => $conAdelanto,
+            ],
+        ];
+    }
+
+    /** El neto con IGV: lo que dice la factura (el mismo cálculo de «Listo para facturar»). */
+    public function conIgv(string $neto): string
+    {
+        return bcadd($neto, bcadd(bcmul($neto, '0.18', 4), '0.005', 2), 2);
+    }
+
+    /** La venta sin IGV del contrato: la base del avance. */
+    private function venta(Contrato $c): string
+    {
+        return bcdiv(app(ContratosService::class)->montoVigente($c), '1.18', 2);
+    }
+
+    /** Lo que debería llevar a una fecha: el plazo transcurrido, en línea recta (no hay cronograma valorizado). */
+    private function programado(Contrato $c, CarbonImmutable $al): float
+    {
+        $inicio = CarbonImmutable::parse($c->fecha_inicio);
+        $dias = max(1, (int) $c->plazo_dias);
+
+        return round(max(0, min(100, $inicio->diffInDays($al, false) / $dias * 100)), 1);
+    }
+
+    /** @return array{0: string, 1: float} el ritmo (adelantada, a_tiempo, atrasada) y la diferencia en puntos */
+    public static function ritmo(float $avance, float $plazo): array
+    {
+        $d = round($avance - $plazo, 1);
+
+        return [$d > 2 ? 'adelantada' : ($d < -2 ? 'atrasada' : 'a_tiempo'), $d];
+    }
+
+    /** El estado que se ve: una facturada cuya factura ya se cobró es «cobrada». */
+    private function estadoDe(object $v): array
+    {
+        $f = DB::table('comprobantes')->where('valorizacion_id', $v->id)->where('clase', 'venta')->where('tipo', 'factura')->where('estado', '<>', 'anulado')->orderByDesc('id')->first(['id', 'serie_numero', 'estado', 'total', 'saldo']);
+        $cobro = $f === null ? null : DB::table('movimientos_caja')->where('comprobante_id', $f->id)->where('tipo', 'ingreso')->max('fecha');
+
+        return [$v->estado === 'facturada' && $f !== null && $f->estado === 'cobrado' ? 'cobrada' : $v->estado, $f, $cobro];
+    }
+
+    /**
+     * La frase del siguiente paso y su tono (verde, ámbar, coral, turquesa), como en Cobranzas.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function paso(object $v, string $estado, ?object $f, ?string $cobro, string $ritmo, CarbonImmutable $hoy): array
+    {
+        $hace = function ($d) use ($hoy): string {
+            $n = (int) CarbonImmutable::parse($d)->startOfDay()->diffInDays($hoy);
+
+            return $n === 0 ? 'hoy' : ($n === 1 ? 'ayer' : "hace {$n} días");
+        };
+        $riesgo = $ritmo === 'atrasada' ? '. La obra va atrasada: riesgo de penalidad' : '';
+
+        return match ($estado) {
+            'borrador' => [($v->avance > 0 ? 'Borrador listo: revisa y preséntalo a la entidad' : 'Borrador: falta cargar el avance de sus partidas').$riesgo, $riesgo === '' ? 'tq' : 'mal'],
+            'presentada' => (function () use ($v, $hoy, $hace, $riesgo): array {
+                $desde = CarbonImmutable::parse($v->presentada_at ?? $v->updated_at);
+                $vence = $desde->addDays(self::DIAS_APROBACION);
+
+                return ['Presentada '.$hace($desde).': la entidad tiene hasta el '.FacturasEmitidasService::fechaLarga($vence).' para aprobarla'.$riesgo,
+                    $riesgo !== '' ? 'mal' : ($vence->lessThan($hoy) ? 'warn' : 'tq')];
+            })(),
+            'aprobada' => ['Aprobada '.($v->aprobada_at ? $hace($v->aprobada_at) : '').': ya está en «Listo para facturar»', 'ok'],
+            'facturada' => (function () use ($f): array {
+                $c = $f === null ? null : app(CarteraClientesService::class)->deFactura((int) $f->id);
+
+                return ['Facturada ('.($f->serie_numero ?? '—').')'.($c === null ? '' : ' · '.mb_lcfirst($c['paso'])),
+                    ['verde' => 'ok', 'ambar' => 'warn', 'coral' => 'mal'][$c['tono'] ?? ''] ?? 'tq'];
+            })(),
+            'cobrada' => ['Cobrada'.($cobro ? ' el '.FacturasEmitidasService::fechaLarga($cobro) : ''), 'ok'],
+            default => ['', 'tq'],
+        };
+    }
+
+    /** @return array<string, mixed> la tarjeta de un contrato */
+    private function resumen(Contrato $c, CarbonImmutable $hoy): array
+    {
+        $venta = $this->venta($c);
+        $vals = DB::table('valorizaciones')->where('contrato_id', $c->id)->orderBy('numero')->get();
+        $avance = $venta > 0 ? round((float) bcdiv(bcmul((string) $vals->sum('avance'), '100', 4), $venta, 4), 1) : 0.0;
+        $plazo = $this->programado($c, $hoy);
+        [$ritmo, $d] = self::ritmo($avance, $plazo);
+        $ultima = $vals->last();
+        [$estado, $f, $cobro] = $this->estadoDe($ultima);
+        [$paso, $tono] = $this->paso($ultima, $estado, $f, $cobro, $ritmo, $hoy);
+        $op = DB::table('oportunidades')->where('id', $c->oportunidad_id)->value('linea_solucion_id');
+
+        return [
+            'id' => $c->id, 'codigo' => $c->codigo, 'entidad' => (string) DB::table('parties')->where('id', $c->cliente_party_id)->value('razon_social'),
+            'obra' => (string) (DB::table('proyectos')->where('id', $c->proyecto_id)->value('nombre') ?? $c->objeto), 'monto' => app(ContratosService::class)->montoVigente($c),
+            'avance' => $avance, 'plazo' => $plazo, 'ritmo' => $ritmo, 'puntos' => abs($d),
+            'linea_id' => $op, 'linea' => $op === null ? null : DB::table('lineas_solucion')->where('id', $op)->value('nombre'),
+            'val' => 'Valorización '.$ultima->numero.' · '.FacturasEmitidasService::mes(CarbonImmutable::parse($ultima->periodo.'-01')).(in_array($estado, ['borrador'], true) && (float) $ultima->neto <= 0 ? '' : ' · S/ '.number_format((float) $this->conIgv((string) $ultima->neto), 2)),
+            'estado' => $estado === 'cobrada' ? 'facturada' : $estado, 'estadoReal' => $estado, 'hechas' => self::HECHAS[$estado] ?? -1, 'paso' => $paso, 'tono' => $tono,
+        ];
+    }
+
+    /**
+     * Observación 26.7 (MV-245, lienzo `cobranzas/FichaContratoVal.dc.html`): la ficha del contrato. Cabecera, cuatro
+     * cifras, la curva «Avance frente al plazo» mes a mes y las valorizaciones (la más reciente primero) con su avance
+     * por partida y «Del avance al neto». Lee lo que `armar` ya calculó: aquí no se recalcula nada.
+     *
+     * @return array<string, mixed>
+     */
+    public function ficha(int $contratoId): ?array
+    {
+        $c = Contrato::query()->find($contratoId);
+
+        if ($c === null) {
+            return null;
+        }
+
+        $hoy = CarbonImmutable::parse(Calendario::hoy());
+        $r = $this->resumen($c, $hoy);
+        $venta = $this->venta($c);
+        $monto = $r['monto'];
+        $valorizado = bcdiv(bcmul($monto, (string) $r['avance'], 4), '100', 2);
+        $vals = DB::table('valorizaciones')->where('contrato_id', $c->id)->orderBy('numero')->get();
+        $inicio = CarbonImmutable::parse($c->fecha_inicio);
+        $fin = $inicio->addDays((int) $c->plazo_dias);
+        $adelanto = (string) (DB::table('contrato_adelantos')->where('contrato_id', $c->id)->where('tipo', 'directo')->sum('monto') ?: '0');
+        $fianza = DB::table('contrato_garantias')->where('contrato_id', $c->id)->where('tipo', 'adelanto')->orderByDesc('vencimiento')->value('vencimiento');
+        $cobrado = '0';
+        $nCobradas = 0;
+        $lista = [];
+        $previo = [];
+        $acum = '0';
+
+        foreach ($vals as $v) {
+            [$estado, $f, $cobro] = $this->estadoDe($v);
+            [$paso, $tono] = $this->paso($v, $estado, $f, $cobro, $r['ritmo'], $hoy);
+
+            if ($f !== null) {
+                $cobrado = bcadd($cobrado, bcsub((string) $f->total, (string) $f->saldo, 2), 2);
+                $nCobradas += $estado === 'cobrada' ? 1 : 0;
+            }
+
+            $acum = bcadd($acum, (string) $v->avance, 2);
+            $partidas = [];
+
+            foreach (DB::table('valorizacion_lineas')->where('valorizacion_id', $v->id)->orderBy('codigo')->get() as $l) {
+                $partidas[] = ['nombre' => $l->codigo.' · '.$l->descripcion, 'precio' => (string) $l->total, 'antes' => $previo[$l->codigo] ?? '0', 'mes' => (string) $l->porcentaje, 'monto' => (string) $l->monto];
+                $previo[$l->codigo] = bcadd($previo[$l->codigo] ?? '0', (string) $l->porcentaje, 2);
+            }
+
+            $neto = (string) $v->neto;
+            $escalera = [['Avance del mes', (string) $v->avance, '']];
+            $escalera[] = ['Reajuste (K = '.rtrim(rtrim(number_format((float) $v->factor, 4, '.', ''), '0'), '.').')', (string) $v->reajuste, bccomp((string) $v->reajuste, '0', 2) >= 0 ? '+' : '−'];
+            $pctDirecto = DB::table('contrato_adelantos')->where('contrato_id', $c->id)->where('tipo', 'directo')->value('porcentaje');
+
+            foreach ([['amortizacion_directo', 'Amortización del adelanto'.($pctDirecto ? ' ('.rtrim(rtrim((string) $pctDirecto, '0'), '.').' %)' : '')], ['amortizacion_materiales', 'Amortización de materiales'], ['retencion', 'Retención de garantía']] as [$col, $txt]) {
+                if (bccomp((string) $v->{$col}, '0', 2) > 0) {
+                    $escalera[] = [$txt, (string) $v->{$col}, '−'];
+                }
+            }
+
+            $escalera[] = ['Penalidad', (string) $v->penalidad, bccomp((string) $v->penalidad, '0', 2) > 0 ? '−' : ''];
+            $escalera[] = ['Neto (sin IGV)', $neto, '='];
+            $escalera[] = ['IGV (18 %)', bcsub($this->conIgv($neto), $neto, 2), '+'];
+
+            $lista[] = [
+                'id' => $v->id, 'numero' => $v->numero, 'nombre' => 'Valorización '.$v->numero.' · '.FacturasEmitidasService::mes(CarbonImmutable::parse($v->periodo.'-01')),
+                'periodo' => $v->periodo, 'pct' => $venta > 0 ? round((float) bcdiv(bcmul((string) $v->avance, '100', 4), $venta, 4), 1) : 0,
+                'acum' => $venta > 0 ? round((float) bcdiv(bcmul($acum, '100', 4), $venta, 4), 1) : 0, 'estado' => $estado, 'hechas' => self::HECHAS[$estado] ?? -1,
+                'paso' => $paso, 'tono' => $tono, 'neto' => $this->conIgv($neto), 'partidas' => $partidas, 'escalera' => $escalera, 'factura' => $f,
+            ];
+        }
+
+        // La curva: por mes desde el inicio hasta el fin del plazo, lo que debería llevar y lo que lleva (acumulado).
+        $curva = [];
+        $mes = $inicio->startOfMonth();
+        $acumMes = '0';
+
+        while ($mes->lessThanOrEqualTo($fin->startOfMonth()) && count($curva) < 24) {
+            $finMes = $mes->endOfMonth()->startOfDay();
+            $acumMes = bcadd($acumMes, (string) $vals->where('periodo', $mes->format('Y-m'))->sum('avance'), 2);
+            $llega = $mes->lessThanOrEqualTo($hoy->startOfMonth());
+            $curva[] = ['mes' => mb_convert_case(mb_substr(FacturasEmitidasService::mes($mes), 0, 3), MB_CASE_TITLE), 'anio' => $mes->year,
+                'plan' => $this->programado($c, $finMes->greaterThan($fin) ? $fin : $finMes), 'real' => $llega && $venta > 0 ? round((float) bcdiv(bcmul($acumMes, '100', 4), $venta, 4), 1) : null];
+            $mes = $mes->addMonthNoOverflow();
+        }
+
+        $siguiente = $vals->isEmpty() ? $hoy->startOfMonth() : CarbonImmutable::parse($vals->last()->periodo.'-01')->addMonthNoOverflow();
+
+        return [
+            'contrato' => $c, 'r' => $r, 'proyecto_id' => $c->proyecto_id, 'firma' => $c->fecha_firma, 'fin' => $fin,
+            'monto' => $monto, 'valorizado' => $valorizado, 'faltan' => bcsub($monto, $valorizado, 2),
+            'adelanto' => $adelanto, 'porAmortizar' => $this->porAmortizar($c->id, 'directo'), 'fianza' => $fianza,
+            'cobrado' => $cobrado, 'nCobradas' => $nCobradas, 'nVals' => $vals->count(),
+            'curva' => $curva, 'vals' => array_reverse($lista), 'siguiente' => $siguiente,
+            'hayBorrador' => $vals->contains(fn ($v) => $v->estado === 'borrador'),
+        ];
     }
 
     /**

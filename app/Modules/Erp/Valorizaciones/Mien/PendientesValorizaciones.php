@@ -15,10 +15,10 @@ final class PendientesValorizaciones
 {
     public static function declarar(RegistroPendientesMien $r): void
     {
-        $r->declarar(new TipoPendiente('valorizaciones.borrador', 'Valorizaciones', 'Valorizaciones por aprobar', 'Quien gestiona valorizaciones (erp.valorizaciones.gestionar)', 'Revisar',
+        $r->declarar(new TipoPendiente('valorizaciones.borrador', 'Valorizaciones', 'Valorizaciones por presentar', 'Quien gestiona valorizaciones (erp.valorizaciones.gestionar)', 'Revisar',
             fn (User $u): array => ! $u->can(ValorizacionesService::PERMISO_GESTIONAR) ? [] : DB::table('valorizaciones as v')->join('contratos as c', 'c.id', '=', 'v.contrato_id')->where('v.estado', 'borrador')->orderBy('v.created_at')->get(['v.*', 'c.codigo'])
-                ->map(fn ($v): array => ['id' => "valorizaciones.borrador:{$v->id}", 'que' => "Aprobar la valorización {$v->numero} de {$v->codigo}", 'detalle' => "Valorizaciones · periodo {$v->periodo} · neto ".TipoPendiente::soles($v->neto),
-                    'url' => '/valorizaciones', 'urgencia' => 'semana', 'desde' => $v->created_at])->all(),
+                ->map(fn ($v): array => ['id' => "valorizaciones.borrador:{$v->id}", 'que' => "Presentar la valorización {$v->numero} de {$v->codigo}", 'detalle' => "Valorizaciones · periodo {$v->periodo} · neto ".TipoPendiente::soles($v->neto),
+                    'url' => '/valorizaciones?contrato='.$v->contrato_id, 'urgencia' => 'semana', 'desde' => $v->created_at])->all(),
             'heroicon-o-calculator', 'valorizaciones.estado = borrador'));
 
         $r->declarar(new TipoPendiente('valorizaciones.sin-facturar', 'Facturación y cobranza', 'Valorizaciones aprobadas sin facturar', 'Quien factura (erp.finanzas.facturar)', 'Facturar',

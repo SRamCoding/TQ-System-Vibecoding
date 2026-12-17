@@ -338,7 +338,7 @@ final readonly class ContratosService
         $facturado = (string) (DB::table('comprobantes')->where('contrato_id', $c->id)->where('clase', 'venta')->where('estado', '!=', 'anulado')->sum('subtotal') ?: '0');
 
         return ['monto_final' => $final, 'reajustes' => bcadd($reajustes, '0', 2), 'facturado' => bcadd($facturado, '0', 2), 'saldo' => bcsub($final, $facturado, 2),
-            'bloqueo' => DB::table('valorizaciones')->where('contrato_id', $c->id)->where('estado', 'borrador')->exists() ? 'Hay una valorización en borrador: apruébala antes de liquidar.' : null];
+            'bloqueo' => DB::table('valorizaciones')->where('contrato_id', $c->id)->whereIn('estado', ['borrador', 'presentada'])->exists() ? 'Hay una valorización en borrador o presentada: que se apruebe antes de liquidar.' : null];
     }
 
     public function liquidar(int $contratoId, CarbonImmutable $fecha): array

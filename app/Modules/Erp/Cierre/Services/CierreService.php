@@ -51,9 +51,9 @@ final readonly class CierreService
             return ['que' => 'Facturas de proveedor retenidas', 'detalle' => $n === 0 ? 'ninguna' : "{$n}", 'resuelto' => $n === 0, 'bloquea' => true];
         });
         $v->registrar('valorizaciones', function (int $id): array {
-            $n = DB::table('valorizaciones as v')->join('contratos as c', 'c.id', '=', 'v.contrato_id')->where('c.proyecto_id', $id)->where('v.estado', 'borrador')->count();
+            $n = DB::table('valorizaciones as v')->join('contratos as c', 'c.id', '=', 'v.contrato_id')->where('c.proyecto_id', $id)->whereIn('v.estado', ['borrador', 'presentada'])->count();
 
-            return ['que' => 'Valorizaciones en borrador', 'detalle' => $n === 0 ? 'ninguna' : "{$n}", 'resuelto' => $n === 0, 'bloquea' => true];
+            return ['que' => 'Valorizaciones en borrador o presentadas', 'detalle' => $n === 0 ? 'ninguna' : "{$n}", 'resuelto' => $n === 0, 'bloquea' => true];
         });
         $v->registrar('venta', function (int $id): array {
             $n = DB::table('comprobantes')->where('proyecto_id', $id)->where('clase', 'venta')->where('estado', '!=', 'anulado')->count();

@@ -1,7 +1,7 @@
 # Ficha · Valorizaciones y subcontratos (flujo 10)
 
-- **Estado:** en curso (v4, observaciones-22; la v1 quedó aprobada)
-- **Versión:** v4
+- **Estado:** en curso (v5, observaciones-26; la v1 quedó aprobada)
+- **Versión:** v5 (observaciones-26, punto 7: portada de tarjetas y ficha del contrato mes a mes, MV-245; v4: observaciones-22)
 - **Tramo de la ruta:** T4
 - **Aprobada (v1):** 2026-11-20 · etiqueta `aprobado/t4-valorizaciones-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-10.md` (pasos 1 a 3); `parte-8-criterios-aceptacion.md` (F10).
@@ -18,6 +18,9 @@ pasa a ejecutado en las partidas del alcance.
 
 ## Decisiones de Sebastián
 
+- **MV-245** (ficha) · Valorizaciones con portada de tarjetas por contrato (avance frente al plazo, valorización del
+  mes con la tira de 5 fases y su siguiente paso) y la ficha del contrato con cifras, curva mes a mes y valorizaciones
+  desplegables con su avance por partida y «Del avance al neto». El cálculo no cambia.
 - **MV-210** (cruza módulos) · Subcontratos con su ícono propio: la hoja con tres esquinas dobladas y su tachuela (`tq-hoja-tachuela`), en lugar de la llave con el destornillador.
 
 - **MV-194** (cruza módulos: Contratos, Subcontratos y la pieza de cintas) · Subcontratos como «la hoja engrapada a su contrato»: tres esquinas dobladas, gancho con «Depende de CONTR-… ›», membrete con cintas, recuadro «% PAGADO», barra en capas, filtros a la izquierda y la ficha completa en una ventana al centro (`/subcontratos/{id}`). Reemplaza la tarjeta, el panel deslizante y la ficha aparte de MV-072.
@@ -29,11 +32,30 @@ pasa a ejecutado en las partidas del alcance.
 ## Pantallas y navegación
 
 - **Inicio:** cajas «Valorizaciones» y «Subcontratos» (ERP).
-- **Valorizaciones** `/valorizaciones?contrato=…`: subtítulo con el contrato, el adelanto directo y lo que falta
-  amortizar. Tabla: val. y periodo, avance, reajuste (K debajo), amortización directa, de materiales, retención,
-  penalidad, **neto a facturar** y estado («Aprobada · por facturar»). Botones: Contrato, Registrar adelanto, Nueva
-  valorización (panel con el porcentaje del periodo de cada partida, su precio contractual y lo ya valorizado); en cada
-  borrador, «Aprobar y habilitar factura».
+- **Valorizaciones** (MV-245; Facturación y cobranza › Valorizaciones, `/valorizaciones`): un solo techo (25.4).
+  Filtros: Valorización del mes (Todas, Borrador, Presentada, Aprobada por facturar, Facturada), **Avance frente al
+  plazo** (Adelantada, A tiempo, Atrasada) y Línea de solución. Arriba el buscador (contrato, entidad u obra) y **+ Nueva
+  valorización** (elige el contrato y abre su ficha con la ventana de la valorización). Cuatro cifras: Aprobadas por
+  facturar (con IGV, con enlace a Facturas emitidas), Presentadas esperando a la entidad (y el día en que vence su
+  plazo), Borradores del mes (se presentan hasta el 5 del mes siguiente) y Adelantos por amortizar (en N contratos).
+  - **Una tarjeta por contrato que valoriza** (2 por fila; toda la tarjeta abre su ficha): código, entidad, obra y monto;
+    barra de avance con una marca de lo que debería llevar a hoy y «Adelantada / A tiempo / Atrasada N puntos»; la
+    valorización del mes (la última) con la tira de 5 fases (Borrador, Presentada, Aprobada, Facturada, Cobrada: lo
+    hecho claro, lo en curso parpadea), «En curso: …» y «paso N de 5»; la frase del siguiente paso con su color.
+- **Ficha del contrato** (`/valorizaciones?contrato=…`): «‹ Volver a Valorizaciones»; título de la obra; debajo
+  contrato, entidad, firmado el, plazo hasta y «ver el proyecto». Botones **+ Valorización de <mes>** (el siguiente al
+  de la última; el panel de siempre con el porcentaje de cada partida) y **Registrar adelanto**.
+  - **Cuatro cifras:** Monto del contrato (con IGV); Valorizado (% y cuánto falta); Adelanto directo (por amortizar y
+    cuándo vence su carta fianza); Cobrado (N de M valorizaciones).
+  - **«Avance frente al plazo»** mes a mes, del mes de inicio al del fin del plazo: barra gris lo que debería llevar a
+    fin de mes, barra turquesa lo que lleva (coral suave si quedó más de 2 puntos por debajo); el ritmo al lado del título.
+  - **Valorizaciones, mes a mes**, desplegables (la más reciente abierta): nombre y mes, avance del mes y acumulado, tira
+    de fases con su frase, **Neto a facturar** (con IGV). Abierta: **Avance por partida** (partida, precio
+    contractual, % antes, % este mes, monto) y **«Del avance al neto»** (avance del mes, + reajuste con su K, −
+    amortización del adelanto con su %, − de materiales y − retención si las hay, − penalidad, neto sin IGV, + IGV, =
+    neto a facturar con IGV). Botón según la fase: **Presentar a la entidad** (borrador), **La entidad la aprobó**
+    (presentada), **Ir a facturarla** (aprobada: a Facturas emitidas, donde está en «Listo para facturar») o **Ver la
+    factura** (facturada o cobrada).
 - **Subcontratos** `/subcontratos` (v3, MV-194). Botones: Nuevo subcontrato (proyecto, subcontratista, RUC, contacto,
   objeto, adelanto %, retención %, firmado el, plazo hasta, alcance: partida, descripción propia opcional y monto),
   Valorización del subcontratista.
@@ -79,6 +101,11 @@ pasa a ejecutado en las partidas del alcance.
 
 ## Operaciones
 
+- **Presentar a la entidad (MV-245):** sin campos; solo un borrador. Queda presentada con la fecha de hoy.
+- **La entidad la aprobó (MV-245):** sin campos; desde presentada (o borrador). Queda aprobada y aparece en «Listo
+  para facturar».
+- **+ Nueva valorización desde la portada (MV-245):** contrato (vigente); lleva a su ficha con el panel de la
+  valorización abierto.
 | Operación | Campos | Valida | Qué produce |
 |---|---|---|---|
 | Registrar adelanto | tipo (directo o materiales), monto sin IGV, % de amortización, fecha | — | adelanto del contrato |
@@ -95,6 +122,8 @@ pasa a ejecutado en las partidas del alcance.
 
 ## Datos
 
+- **MV-245:** la valorización guarda cuándo se presentó; su estado puede ser borrador, presentada, aprobada o
+  facturada («cobrada» sale de su factura).
 Tablas nuevas `contrato_adelantos`, `valorizaciones` (contrato, número, periodo, periodo base, avance, factor K,
 reajuste, amortizaciones, retención, penalidad, neto, estado), `valorizacion_lineas` (código y descripción de la
 partida del presupuesto, total contractual, % y monto), `subcontratos`, `subcontrato_alcance` (origen de su
@@ -111,6 +140,19 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Reglas y números
 
+- **MV-245 · Fases:** borrador → presentada (al presentarla; desde ese día la entidad tiene 15 días para aprobarla)
+  → aprobada → facturada (al emitir su factura) → cobrada (su factura quedó cobrada; no es un estado guardado). La
+  presentada, como el borrador, impide liquidar el contrato y cerrar el proyecto.
+- **MV-245 · Avance frente al plazo:** avance = suma del avance de sus valorizaciones (todas) ÷ venta sin IGV del
+  contrato; debería llevar = días desde el inicio ÷ plazo en días (en línea recta, tope 100 %). Adelantada si va más de
+  2 puntos por encima, atrasada si más de 2 por debajo; si va atrasada, la frase del siguiente paso dice «riesgo de
+  penalidad» y va en coral. Valorizado (con IGV) = monto del contrato × avance.
+- **MV-245 · Por amortizar** (corrección): lo amortizado cuenta desde que la valorización deja el borrador (presentada,
+  aprobada y facturada); antes solo contaba las aprobadas y, al facturarse, el adelanto volvía a quedar por amortizar.
+- **MV-245 · Demo:** CONTR-2026-0001 con su valorización 4 (oct) presentada el 8 de diciembre (la entidad tiene hasta el
+  23), atrasado 13.3 puntos (69.6 % contra 82.9 %), carta fianza del adelanto CF-2026-00312 hasta el 31 de enero; su
+  valorización 3 es la F001-00000016 (girada) y la 2 está cobrada. CONTR-2025-0003 con la valorización 3 (nov) en
+  borrador que completa el 100 % (a tiempo). CONTR-2025-0002 con su valorización 1 aprobada (en «Listo para facturar»).
 - Precio contractual de una partida = su parcial del presupuesto vigente × (monto vigente del contrato ÷ 1.18 ÷ costo
   directo). Reajuste = avance × (K − 1) (ficha `t2-formula-polinomica`).
 - P8 (CONTR-2026-0001), adelanto directo 100,064.00 al 10 %: val. 1 (jul) avance 94,206.86, K 1.0092, reajuste 866.70,
@@ -135,6 +177,11 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Supuestos sin confirmar
 
+- **MV-245:** la entidad tiene 15 días calendario para aprobar una valorización presentada; lo programado es en línea
+  recta sobre el plazo (no hay cronograma valorizado); una tarjeta solo aparece cuando el contrato ya tiene una
+  valorización (los contratos por hitos, como CONTR-2026-0003, no salen); los borradores se presentan hasta el 5 del
+  mes siguiente; la carta fianza que se muestra es la garantía de tipo «adelanto» del contrato; «La entidad la aprobó»
+  la marca quien gestiona valorizaciones; se dejó de ofrecer el botón «Contrato» (se elige desde la portada).
 - El avance se ingresa como porcentaje por partida (no metrado), sobre el presupuesto vigente.
 - La base de la fórmula es el mes anterior a la firma del contrato.
 - La amortización del adelanto directo es el % del avance hasta agotarlo; la de materiales se escribe a mano.
@@ -166,6 +213,9 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Atajos tomados
 
+- **MV-245:** el avance, el ritmo, la curva y la frase del siguiente paso se calculan al pintar
+  (`ValorizacionesService::tablero` y `ficha`), una consulta por contrato y por valorización; «cobrada» se deduce de
+  la factura; el siguiente paso de una facturada reutiliza el de Cobranzas.
 - Estados como texto; sin acciones registradas; consultas directas en las pantallas.
 - El subcontratista va por nombre (sin ficha de proveedor).
 - «Pagada» del subcontrato se pone a mano en la demo (Tesorería, tramo 5); también `retencion_pagada` del terminado.
@@ -179,6 +229,9 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Dónde está en el código
 
+- **MV-245:** `ValorizacionesService` (FASES, HECHAS, tablero, ficha, presentar, conIgv), la página
+  `ValorizacionesDeContrato` con su vista `valorizaciones::valorizaciones`, demo en
+  `Demo/ValorizacionesTableroSeeder`; migración `2026_12_17_700001_valorizacion_presentada`.
 `app/Modules/Erp/Valorizaciones/` (provider, migración, `Services/ValorizacionesService.php`,
 `Filament/Pages/ValorizacionesDeContrato.php` y `Subcontratos.php`); datos en `DemoSeeder::tramo4()`. v2:
 `Services/SubcontratosService.php`, `Acciones/LiberarRetencion.php`, `AccionesDeSubcontrato.php`, vistas
@@ -189,6 +242,7 @@ Estado `en_ejecucion` | `terminado` | `anulado`.
 
 ## Cambios desde la versión anterior
 
+- **v5** (2026-12-17): observaciones-26, punto 7: portada de tarjetas y ficha del contrato mes a mes, MV-245.
 - **v4** (MV-210): ícono propio de Subcontratos en su caja, su pantalla y el buscador.
 
 - **v2** (observaciones-6, MV-072): `/subcontratos` pasa de tabla a bandeja + tarjetas con barra apilada, alarma de

@@ -66,6 +66,7 @@ final class DatabaseSeeder extends Seeder
         $this->call(Demo\CobranzaClientesSeeder::class); // Observación 25.9: Cobranzas por cliente
         $this->call(Demo\FacturasEmitidasSeeder::class); // Observación 26.3: Facturas emitidas
         $this->call(Demo\ConciliacionSeeder::class); // Observación 26.6: Conciliación bancaria
+        $this->call(Demo\ValorizacionesTableroSeeder::class); // Observación 26.7: Valorizaciones
         $this->call(Demo\PostventaCasosSeeder::class);
         $this->call(Demo\PersonasCasosSeeder::class);
         $this->call(Demo\FichasLaboralesCasosSeeder::class);
