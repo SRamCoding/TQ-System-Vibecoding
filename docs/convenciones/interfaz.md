@@ -198,6 +198,13 @@ un momento al centro. Una sola pieza en Núcleo (`procesos/gesto-entre-modulos`)
 actúa en campos, con ventanas o paneles abiertos ni sobre lo que se desplaza por su cuenta (`overflow-y: auto` con
 contenido de sobra). Ctrl + rueda queda para el zoom.
 
+**Sigue la mano (MV-247):** mover la mano hacia abajo lleva al módulo de abajo, con la rueda (girarla hacia uno) y con
+el touchpad (dos dedos hacia abajo). Como el touchpad con desplazamiento natural le llega al navegador al revés, el
+gesto distingue el touchpad de la rueda por cómo llegan los saltos (la rueda en líneas o en saltos grandes y parejos de
+100 o 120; el touchpad en pasos chicos y continuos) e invierte el sentido solo en el touchpad. El respaldo es la
+preferencia de la persona «Gesto entre módulos con el touchpad: como mis dedos / al revés», en el menú del avatar y en
+Mis preferencias, por si su touchpad no usa el desplazamiento natural.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la

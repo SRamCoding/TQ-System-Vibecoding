@@ -37,6 +37,7 @@ use App\Modules\Nucleo\Saludo\LogoTechquk;
 use App\Modules\Nucleo\Services\ConfiguracionInicialService;
 use App\Modules\Nucleo\Services\GranMomentoService;
 use App\Modules\Nucleo\Services\NavegacionService;
+use App\Modules\Nucleo\Services\PreferenciasUsuarioService;
 use App\Modules\Nucleo\Tiempo\Calendario;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -45,6 +46,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationBuilder;
+use Filament\Notifications\Notification;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -58,6 +60,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Component;
 use Livewire\Livewire;
 
 /**
@@ -194,6 +197,17 @@ final class AppPanelProvider extends PanelProvider
                 // Plan 1.4g, D6: todas las preferencias en una pantalla.
                 'mis-preferencias' => fn (): Action => Action::make('misPreferencias')->label('Mis preferencias')
                     ->icon('heroicon-o-adjustments-vertical')->url(fn (): string => MisPreferencias::getUrl()),
+                // Observación 26.2 (MV-247): el sentido del gesto entre módulos con el touchpad; un clic cambia al otro.
+                'gesto-touchpad' => fn (): Action => Action::make('gestoTouchpad')
+                    ->label(fn (): string => 'Gesto entre módulos con el touchpad: '.(self::gestoTouchpad() === 'reves' ? 'al revés' : 'como mis dedos'))
+                    ->icon('heroicon-o-arrows-up-down')
+                    ->action(function (Component $livewire): void {
+                        $nuevo = self::gestoTouchpad() === 'reves' ? 'dedos' : 'reves';
+                        app(PreferenciasUsuarioService::class)->cambiar(auth()->user(), 'navegacion.gesto_touchpad', $nuevo);
+                        $livewire->js('window.tqGestoTouchpad = '.json_encode($nuevo));
+                        Notification::make()->success()->title('Gesto con el touchpad: '.($nuevo === 'reves' ? 'al revés' : 'como mis dedos'))
+                            ->body('Prueba Alt + dos dedos hacia abajo: debe llevarte al módulo de abajo.')->send();
+                    }),
                 // Plan 1.4i: solo en el equipo del desarrollador, con las tres llaves (D7); en cualquier otro lado no se ve.
                 'modo-desarrollo' => fn (): Action => BarraDesarrollo::accionDelMenu(),
             ])
@@ -234,6 +248,14 @@ final class AppPanelProvider extends PanelProvider
     }
 
     /** El agradecimiento del aniversario, o nada. Es decoración: si falla, no sale (D8). */
+    /** Observación 26.2 (MV-247): «dedos» (por defecto) o «reves». */
+    private static function gestoTouchpad(): string
+    {
+        $u = auth()->user();
+
+        return $u instanceof User ? app(PreferenciasUsuarioService::class)->opcion($u, 'navegacion.gesto_touchpad') : 'dedos';
+    }
+
     private function agradecimiento(): string
     {
         return rescue(function (): string {

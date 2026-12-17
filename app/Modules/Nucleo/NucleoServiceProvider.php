@@ -1093,6 +1093,11 @@ final class NucleoServiceProvider extends ServiceProvider
             // (siempre angosta) y se recuerda aquí; una cuenta nueva empieza con la barra visible.
             DefinicionPreferencia::siNo(GrupoPreferencia::Navegacion, 'barra_lateral', 'Barra lateral visible',
                 'La flecha junto al logo la muestra u oculta.', true)->soloEnEscritorio()->sinMostrar(),
+            // Observación 26.2 (MV-247): el gesto Alt + deslizar con el touchpad sigue los dedos; «al revés» es el respaldo
+            // para el touchpad que no usa el desplazamiento natural. También se cambia desde el menú del avatar.
+            DefinicionPreferencia::opcion(GrupoPreferencia::Navegacion, 'gesto_touchpad', 'Gesto entre módulos con el touchpad',
+                'Alt + dos dedos arriba o abajo cambia de módulo. Si con el touchpad va al revés de tus dedos, elige «Al revés».',
+                'dedos', ['dedos' => 'Como mis dedos', 'reves' => 'Al revés'])->soloEnEscritorio(),
             // MV-049: ya no se elige qué módulos ver («Módulos de la barra» se quitó).
             // MV-159: sin «Ancho de la barra»: la barra lateral es siempre angosta.
         );

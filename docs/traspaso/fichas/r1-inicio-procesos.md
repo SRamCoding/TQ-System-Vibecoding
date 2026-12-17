@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v53 (Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v54 (el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-247** (cruza módulos) · Alt + deslizar sigue la mano: hacia abajo, el módulo de abajo, con la rueda y con el
+  touchpad (que se invierte porque con el desplazamiento natural llega al revés). Respaldo en el menú del avatar:
+  «Gesto entre módulos con el touchpad: como mis dedos / al revés», por persona.
 - **MV-246** (cruza módulos) · Alt + deslizar entre módulos da la vuelta: del último hacia abajo al primero y del
   primero hacia arriba al último. Reemplaza a MV-241 en ese punto; lo demás de MV-241 sigue vigente.
 - **MV-241** (cruza módulos) · Alt + rueda o Alt + dos dedos arriba/abajo cambia al módulo siguiente o anterior de la
@@ -126,6 +129,11 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
   otro. Da la vuelta (MV-246): desde el último, hacia abajo va al primero; desde el primero, hacia arriba va al último. Al cambiar, la barra marca el módulo nuevo y su nombre aparece al
   centro casi un segundo. Sin efecto dentro de campos, con ventana al centro o panel abiertos, o sobre algo que se
   desplaza por su cuenta; con Alt la página no se desplaza.
+  - **Sigue la mano (MV-247):** mano hacia abajo, módulo de abajo, con la rueda y con el touchpad. El touchpad se
+    reconoce por sus pasos chicos y continuos (y la rueda por llegar en líneas o en saltos grandes y parejos) y solo en
+    él se invierte el sentido. En el menú del avatar, «Gesto entre módulos con el touchpad: como mis dedos» (o «al
+    revés»): un clic cambia a la otra, se guarda por persona y vale al momento; también está en Mis preferencias ›
+    Navegación.
 - **Filtros como segmentadores** (v51, MV-239): en toda columna de filtros, Ctrl + clic (Cmd en Mac) en una opción
   de un grupo de varias la alterna sola; con nada marcado deja marcadas todas menos esa. Al pasar el mouse, el aviso
   «Ctrl + clic: todas menos esta» y el enlace «solo» (ver supuestos). Si quedan todas menos una, arriba de las
@@ -427,6 +435,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Operaciones
 
+- **Gesto con el touchpad (MV-247):** desde el menú del avatar, sin campos: alterna entre «como mis dedos» (por
+  defecto) y «al revés»; se guarda en las preferencias de la persona (Navegación, solo en escritorio) y el gesto lo
+  usa sin recargar.
 Ninguna nueva: se reubican pantallas. Los permisos de siempre deciden qué cajas internas ve cada persona.
 
 | Operación | Campos | Valida | Qué produce |
@@ -472,6 +483,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-247:** cómo se reconoce el touchpad: el primer evento del gesto llega en píxeles y es chico (menos de 50), con
+  decimales o con algo de lado, o en Chrome cumple wheelDeltaY = −3 × deltaY; la rueda llega en líneas o en saltos
+  grandes y enteros. Se decide una vez por gesto. «Como mis dedos» supone el desplazamiento natural (el de Windows por
+  defecto); «al revés» no invierte.
 - **MV-241:** el umbral (60 px), la espera tras cambiar (700 ms) y el aviso al centro (casi un segundo, azul noche)
   son del agente. Si no hay módulo marcado (el inicio), Alt + abajo va al primero y Alt + arriba no hace nada.
 - **Observación 26.1 (elección del agente, Sebastián: «hazlo como veas conveniente»):** en Excel y Power BI el clic
@@ -570,6 +585,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-247:** el reconocimiento de rueda o touchpad es una heurística en el navegador, sin pruebas en distintos
+  equipos; la preferencia viaja a la página como una variable global al cargarla y el menú la actualiza con una línea
+  de JavaScript.
 - **MV-241:** el gesto lee la barra lateral del HTML (`li[data-tq-barra]`, la marcada con `fi-active`) en
   `nucleo::filament.procesos.gesto-entre-modulos`; el repo original lo hace con la lista de módulos del usuario que ya
   tiene el frontend.
@@ -631,6 +649,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v54** (2026-12-17): el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247.
 - **v53** (2026-12-17): Alt + deslizar entre módulos da la vuelta, MV-246.
 - **v52** (2026-12-17): Alt + rueda cambia de módulo, MV-241.
 - **v51** (2026-12-17): Ctrl + clic en los filtros de varias opciones alterna solo esa (MV-239).

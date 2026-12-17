@@ -5,6 +5,11 @@
     - Un módulo por gesto: hace falta un deslizamiento claro (UMBRAL px) y, tras cambiar, una pausa (ESPERA ms) antes de
       aceptar otro; un deslizamiento largo no salta tres módulos.
     - Da la vuelta (MV-246): desde el último, hacia abajo va al primero; desde el primero, hacia arriba va al último.
+    - Sigue la mano (MV-247): mover la mano hacia abajo lleva al módulo de abajo. La rueda (girarla hacia uno) llega
+      hacia abajo; el touchpad con desplazamiento natural llega al revés, así que solo para el touchpad se invierte. Se
+      distinguen por cómo llegan los saltos: la rueda en líneas o en saltos grandes y parejos (100, 120); el touchpad en
+      pasos chicos y continuos. Respaldo: la preferencia de la persona `navegacion.gesto_touchpad` (como mis dedos / al
+      revés), por si su touchpad no usa el desplazamiento natural.
     - Recorre solo los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
     - No actúa con una ventana al centro o un panel abiertos, ni con el cursor en un campo de texto o sobre algo que se
       desplaza por su cuenta (una lista con su barra, un tablero). Ctrl + rueda y pellizcar siguen siendo el zoom.
@@ -16,6 +21,7 @@
     @media (prefers-reduced-motion: reduce) { .tq-gesto-modulo { animation-duration: 1ms; animation-delay: 700ms; } }
 </style>
 <script>
+    window.tqGestoTouchpad = @js(auth()->check() ? app(\App\Modules\Nucleo\Services\PreferenciasUsuarioService::class)->opcion(auth()->user(), 'navegacion.gesto_touchpad') : 'dedos');
     (() => {
         if (window.tqGestoEntreModulos) return
         window.tqGestoEntreModulos = true
@@ -23,7 +29,7 @@
         const UMBRAL = 60 // px verticales acumulados con Alt
         const ESPERA = 700 // ms después de un cambio sin aceptar otro
         const PAUSA_FIN = 220 // ms sin eventos de la rueda = el gesto terminó
-        let gesto = null // { y, bloqueado, hecho, reloj }
+        let gesto = null // { y, bloqueado, hecho, reloj, pad }
         let quieto = 0 // hasta cuándo no se acepta otro cambio
 
         const enCampo = (el) => !! el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], .ProseMirror')
@@ -41,6 +47,15 @@
         }
         const modulos = () => [...document.querySelectorAll('.fi-main-sidebar li[data-tq-barra]')]
             .filter((li) => li.querySelector('a[href]'))
+
+        // ¿Touchpad o rueda? (MV-247) La rueda llega en líneas o en saltos grandes y parejos; el touchpad, en pasos chicos,
+        // a veces con decimales o de lado. En Chrome, el touchpad cumple además wheelDeltaY = −3 × deltaY.
+        const esTouchpad = (e) => {
+            if (e.deltaMode !== 0) return false
+            if (e.wheelDeltaY && e.wheelDeltaY === -3 * e.deltaY) return true
+            const y = Math.abs(e.deltaY)
+            return y < 50 || ! Number.isInteger(Math.round(y * 100) / 100) || Math.abs(e.deltaX) > 0
+        }
 
         const avisar = (nombre) => {
             document.querySelectorAll('.tq-gesto-modulo').forEach((el) => el.remove())
@@ -69,7 +84,7 @@
             if (! e.altKey || e.ctrlKey || e.metaKey) return
             const factor = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1)
             if (gesto === null) {
-                gesto = { y: 0, hecho: false, reloj: null, bloqueado: enCampo(e.target) || hayVentana() || desplazaSolo(e.target) }
+                gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpad(e), bloqueado: enCampo(e.target) || hayVentana() || desplazaSolo(e.target) }
             }
             clearTimeout(gesto.reloj)
             gesto.reloj = setTimeout(() => { gesto = null }, PAUSA_FIN)
@@ -80,7 +95,10 @@
             gesto.y += e.deltaY * factor
             if (Math.abs(gesto.y) >= UMBRAL && Math.abs(gesto.y) > 1.5 * Math.abs(e.deltaX * factor)) {
                 gesto.hecho = true
-                if (cambiar(Math.sign(gesto.y))) quieto = Date.now() + ESPERA
+                // Sigue la mano (MV-247): en el touchpad (desplazamiento natural) llega al revés de los dedos; «al revés»
+                // en las preferencias es para el touchpad que no lo usa.
+                const hacia = Math.sign(gesto.y) * (gesto.pad && window.tqGestoTouchpad !== 'reves' ? -1 : 1)
+                if (cambiar(hacia)) quieto = Date.now() + ESPERA
             }
         }, { passive: false })
     })()

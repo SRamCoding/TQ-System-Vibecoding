@@ -3372,7 +3372,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   momento al centro. No actúa con una ventana o un panel abiertos, en un campo de texto ni sobre una lista o tablero
   que se desplaza por su cuenta. Ctrl + rueda y pellizcar siguen siendo el zoom. Es el par vertical de MV-198.
 - **Alcance:** cruza módulos (toda la navegación)
-- **Estado:** reemplazada por MV-246
+- **Estado:** reemplazada por MV-246 (la vuelta) y MV-247 (el sentido con el touchpad)
 - **Commit:** el de «Tanda 26.2: Alt + rueda cambia de módulo según la barra lateral (MV-241)»
 
 ### MV-242 · 2026-12-17 · Facturas emitidas: «Listo para facturar», la lista por estado en SUNAT y Subir XML
@@ -3465,3 +3465,19 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la navegación)
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.2: Alt + deslizar entre módulos da la vuelta (MV-246)»
+
+### MV-247 · 2026-12-17 · Alt + deslizar entre módulos sigue la mano, también con el touchpad
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 2.5) «con el pad está al revés: si doy para abajo me sube, no quiero
+  eso».
+- **Decisión:** Reemplaza a MV-241 en el sentido del gesto. Mover la mano hacia abajo lleva al módulo de abajo en la
+  barra lateral, con la rueda (girarla hacia uno) y con el touchpad (dos dedos hacia abajo). El sistema distingue la
+  rueda (saltos grandes y parejos, de 100 o 120) del touchpad (muchos pasos chicos y continuos) e invierte el sentido
+  solo para el touchpad, porque con el desplazamiento natural le llega al revés. Como respaldo, en el menú de la
+  persona (avatar), «Gesto entre módulos con el touchpad: como mis dedos / al revés», guardada por persona, por si su
+  touchpad no usa el desplazamiento natural.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.2: Alt + deslizar entre módulos sigue la mano y el touchpad se puede invertir
+  desde el avatar (MV-247)»
