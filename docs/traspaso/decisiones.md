@@ -3575,3 +3575,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.8: la ventana de módulos con Alt como el lienzo, claro u oscuro, el ratón elige y
   flechas en cuatro direcciones (MV-250 a MV-253)»
+
+### MV-254 · 2026-12-17 · Arrastre vertical con el clic izquierdo: un módulo por arrastre
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.10) «cuando presiono clic izquierdo y me desplazo para arriba o abajo
+  no me hace caso»; ofrecido Alt + dos dedos, respondió «en el touchpad, clic izquierdo más dos dedos».
+- **Decisión:** Amplía MV-249 (no lo reemplaza: clic izquierdo + rueda sigue igual). Con el pad apretado, Windows no
+  manda rueda sino arrastre; por eso también cuenta el arrastre vertical con el clic izquierdo apretado: unos 60 px en
+  vertical, casi sin moverse de lado; hacia abajo, el módulo de abajo, sin invertir el sentido; un módulo por
+  arrastre; da la vuelta. No cuenta si empieza sobre texto que se puede seleccionar, un campo, un enlace, un botón,
+  algo que se arrastra o una barra de desplazamiento; sí sobre fondos, espacios vacíos, encabezados y la barra
+  lateral. Al cumplirse se cancela la selección empezada y aparece el aviso del módulo. Alt + dos dedos sigue
+  sirviendo.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8.10: el arrastre vertical con el clic izquierdo cambia de módulo (touchpad: clic
+  + dos dedos) (MV-254)»

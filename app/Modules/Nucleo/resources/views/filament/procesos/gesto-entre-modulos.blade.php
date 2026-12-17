@@ -7,6 +7,8 @@
     - De uno en uno: con el clic izquierdo presionado y la rueda o dos dedos en el touchpad, el módulo siguiente o
       anterior, uno por gesto (Sebastián: «que sea con clic izquierdo»). Si hubo desplazamiento, al soltar no queda
       texto seleccionado ni se activa lo que estaba bajo el cursor; un clic sin rueda sigue siendo un clic.
+    - Arrastre vertical con el clic izquierdo (MV-254): en el touchpad, clic + dos dedos llega como arrastre; unos 60 px
+      en vertical sobre fondos, encabezados o la barra lateral pasan un módulo (sin invertir) y dan la vuelta.
     - Con Alt, la ventana de módulos (como Alt+Tab): mantener Alt un instante, o girar la rueda o mover las flechas con
       Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de los módulos en el color de su franja; el actual
       marcado. La rueda, los dos dedos o ← → mueven la marca; al soltar Alt se va al marcado; Esc cierra sin cambiar;
@@ -172,12 +174,52 @@
         let usado = false // durante esta presión se cambió de módulo: al soltar, ni selección ni clic
         let gesto = null // { y, pad, hecho, reloj }
         let quieto = 0
+        let arrastre = null // { x, y, hecho, barra }: el arrastre vertical con el clic izquierdo
 
-        const soltar = () => { izquierdo = false; document.documentElement.classList.remove('tq-sin-seleccion') }
+        // ¿El arrastre puede ser el gesto? No sobre texto que se puede seleccionar, un campo, un enlace, un botón, algo que
+        // se arrastra o una barra de desplazamiento; sí sobre fondos, espacios vacíos, encabezados y la barra lateral.
+        const arrastrable = (e) => {
+            const t = e.target
+            if (! t?.closest) return false
+            if (t.closest('.fi-main-sidebar')) return true
+            if (t.closest('a[href], button, [role="button"], label, summary, [draggable="true"], [x-sort], [x-sortable], [wire\\:sortable], [data-sortable], .fi-ta-reorder-handle')) return false
+            // Sobre la barra de desplazamiento de algo que se desplaza.
+            if (t.clientWidth && (e.offsetX > t.clientWidth || e.offsetY > t.clientHeight)) return false
+            // Sobre texto: el punto cae dentro de las letras de un texto que se puede seleccionar.
+            const r = document.caretRangeFromPoint?.(e.clientX, e.clientY)
+            const nodo = r?.startContainer
+            if (nodo?.nodeType === 3 && nodo.textContent.trim() !== '') {
+                const el = nodo.parentElement
+                if (el && getComputedStyle(el).userSelect !== 'none') {
+                    const rango = document.createRange(); rango.selectNodeContents(nodo)
+                    if ([...rango.getClientRects()].some((c) => e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom)) return false
+                }
+            }
+            return true
+        }
+
+        const soltar = () => { izquierdo = false; arrastre = null; document.documentElement.classList.remove('tq-sin-seleccion') }
         window.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return
             usado = false
             izquierdo = ! enCampo(e.target) && ! hayVentana() && ! e.target?.closest?.('.tq-alt-fondo')
+            arrastre = izquierdo && arrastrable(e) ? { x: e.clientX, y: e.clientY, hecho: false, barra: !! e.target.closest('.fi-main-sidebar') } : null
+        }, true)
+        // Arrastre vertical con el clic izquierdo apretado (MV-254): en el touchpad, clic + dos dedos llega así, no como
+        // rueda. Unos 60 px en vertical, casi sin moverse de lado: un módulo por arrastre, sigue la mano, da la vuelta.
+        window.addEventListener('mousemove', (e) => {
+            if (arrastre === null || arrastre.hecho || ! (e.buttons & 1)) return
+            const dy = e.clientY - arrastre.y
+            const dx = Math.abs(e.clientX - arrastre.x)
+            if (dx > 24 && dx > Math.abs(dy) / 2) { arrastre = null; return } // va de lado: no es el gesto
+            if (Math.abs(dy) < UMBRAL || dx > Math.abs(dy) / 3) return
+            arrastre.hecho = true
+            usado = true
+            window.getSelection()?.removeAllRanges()
+            document.documentElement.classList.add('tq-sin-seleccion')
+            const lista = modulos()
+            if (lista.length < 2) return
+            ir(lista[vecino(actual(lista), Math.sign(dy), lista.length)])
         }, true)
         window.addEventListener('mouseup', (e) => {
             if (e.button !== 0) return
@@ -187,7 +229,8 @@
         // El clic que llega al soltar no activa nada si hubo desplazamiento.
         window.addEventListener('click', (e) => { if (usado && e.button === 0) { e.preventDefault(); e.stopPropagation(); usado = false } }, true)
         window.addEventListener('selectstart', (e) => { if (usado) e.preventDefault() }, true)
-        window.addEventListener('dragstart', (e) => { if (izquierdo && usado) e.preventDefault() }, true)
+        // En la barra lateral, el enlace no se arrastra como enlace: el arrastre es el gesto.
+        window.addEventListener('dragstart', (e) => { if (izquierdo && (usado || arrastre?.barra)) e.preventDefault() }, true)
         window.addEventListener('blur', () => { soltar(); cerrar(false) })
 
         // ── La ventana de módulos con Alt (MV-250, como el lienzo) ───────────────────────────────────────────────────

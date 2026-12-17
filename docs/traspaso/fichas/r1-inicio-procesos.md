@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v58 (la ventana de módulos con Alt como el lienzo, MV-250 a MV-253; v57: el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248); v56: de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v59 (arrastre vertical con el clic izquierdo, MV-254; v58: la ventana de módulos con Alt como el lienzo, MV-250 a MV-253; v57: el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248); v56: de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-254** (cruza módulos) · El arrastre vertical con el clic izquierdo apretado (unos 60 px, casi sin moverse de
+  lado) pasa un módulo, sin invertir y con vuelta; no sobre texto, campos, enlaces, botones, arrastrables ni barras de
+  desplazamiento.
 - **MV-250** (cruza módulos) · La ventana de módulos con Alt como el lienzo: islas por franja, el elegido abajo en
   grande, animaciones; datos del registro de procesos.
 - **MV-251** (cruza módulos) · Con Alt presionado la ventana se queda y el ratón elige; soltar Alt o un clic entra;
@@ -136,6 +139,10 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Arrastre vertical (MV-254):** con el clic izquierdo apretado, arrastrar unos 60 px hacia abajo sobre un fondo, un
+  encabezado o la barra lateral pasa al módulo de abajo (hacia arriba, al de arriba), uno por arrastre y con vuelta;
+  aparece el aviso del módulo y no queda texto seleccionado. Sobre texto, enlaces, botones, campos o tarjetas que se
+  arrastran, el arrastre hace lo de siempre.
 - **Ventana de módulos (MV-250 a MV-253):** al mantener Alt un instante, o con Alt + rueda, aparece sobre la página
   difuminada. Arriba «Ir a · mantén Alt y apunta con el ratón» y «Estás en <módulo>». Al centro, una isla por franja
   (Personal, Estratégicos, Misionales, De Apoyo, Plataforma) con los íconos de sus módulos; un punto bajo el módulo
@@ -512,6 +519,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-254:** en la barra lateral cuenta también sobre los nombres de los módulos (que son enlaces), porque la barra
+  entera es «barra lateral»; si el arrastre se cumple, ese enlace no se abre.
+- **MV-254:** «casi sin moverse de lado» = el movimiento lateral no pasa de un tercio del vertical; si se va de lado
+  más de 24 px y más de la mitad del vertical, ese arrastre deja de contar.
 - **MV-250:** las etiquetas de las islas usan los nombres del registro de franjas («Personal», «De Apoyo»,
   «Plataforma»), no los del lienzo («Lo tuyo», «De apoyo»), porque la ventana no escribe textos a mano.
 - **MV-250:** los tonos del lienzo (dorado, turquesa, azul noche, morado, índigo) salen de la paleta de cada franja
@@ -626,6 +637,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-254:** «texto que se puede seleccionar» se decide en el navegador mirando si el punto donde empieza el arrastre
+  cae sobre las letras de un texto con selección permitida; las cosas que se arrastran se reconocen por sus marcas
+  (`draggable`, ordenables de tablero y de tabla).
 - **MV-250:** la ventana se arma en el navegador desde el bloque JSON de `ModulosDelGesto`; el modo se toma de la
   clase `dark` del documento al abrirla (si cambia mientras está abierta, no se repinta).
 - **MV-248 (aviso):** la página lleva en un bloque JSON los módulos visibles de la persona (`ModulosDelGesto`: nombre,
@@ -707,6 +721,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v59** (2026-12-17): arrastre vertical con el clic izquierdo, MV-254.
 - **v58** (2026-12-17): la ventana de módulos con Alt como el lienzo, MV-250 a MV-253.
 - **v57** (2026-12-17): el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248).
 - **v56** (2026-12-17): de uno en uno con el clic izquierdo + rueda, MV-249.

@@ -227,6 +227,10 @@ ratón elige mientras Alt está presionado; ← → con vuelta, ↑ ↓ entre fi
 «reducir movimiento». Los datos (nombre, ícono, descripción, franja y colores) los da `ModulosDelGesto`, del registro de
 procesos: nunca se escriben en la vista.
 
+**Arrastre vertical (MV-254):** en el touchpad, clic izquierdo + dos dedos llega como arrastre, no como rueda: unos
+60 px en vertical con el clic apretado, sobre fondos, encabezados o la barra lateral, pasan un módulo (sin invertir, con
+vuelta). No cuenta sobre texto seleccionable, campos, enlaces, botones, arrastrables ni barras de desplazamiento.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la
