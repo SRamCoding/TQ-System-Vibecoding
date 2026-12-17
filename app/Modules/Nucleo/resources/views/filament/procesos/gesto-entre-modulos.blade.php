@@ -10,6 +10,8 @@
     - Arrastre vertical con el clic izquierdo (MV-254): en el touchpad, clic + dos dedos llega como arrastre; unos 60 px
       en vertical sobre fondos, encabezados o la barra lateral pasan un módulo (sin invertir) y dan la vuelta. Se
       escucha con pointermove (MV-255).
+    - Shift + dos dedos o Shift + rueda (MV-257): de uno en uno, como el clic + rueda; con Shift el navegador manda el
+      desplazamiento en deltaX, así que se toma el eje con movimiento. Sobre algo que se desplaza de lado, no actúa.
     - Con Alt, la ventana de módulos (como Alt+Tab): mantener Alt un instante, o girar la rueda o mover las flechas con
       Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de los módulos en el color de su franja; el actual
       marcado. La rueda, los dos dedos o ← → mueven la marca; al soltar Alt se va al marcado; Esc cierra sin cambiar;
@@ -104,6 +106,24 @@
         const enCampo = (el) => !! el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], .ProseMirror')
         const hayVentana = () => !! document.querySelector('.fi-modal-open, .fi-modal-window:not([style*="display: none"]) .fi-modal-content')
         // Algo que se desplaza por su cuenta (no la página): una lista con su barra, un tablero, un panel.
+        // Algo bajo el cursor que se desplaza de lado (una tabla ancha): ahí Shift + rueda lo desplaza (MV-257).
+        const desplazaDeLado = (el) => {
+            for (let n = el; n && n !== document.body && n !== document.documentElement && n.nodeType === 1; n = n.parentElement) {
+                if (n.scrollWidth > n.clientWidth + 1) {
+                    const ox = getComputedStyle(n).overflowX
+                    if (ox === 'auto' || ox === 'scroll') return true
+                }
+            }
+            return false
+        }
+        // ¿Touchpad o rueda?, mirando el eje que trae el movimiento (con Shift llega de lado).
+        const esTouchpadEje = (e, deLado) => {
+            if (! deLado) return esTouchpad({ deltaMode: e.deltaMode, deltaY: e.deltaY, deltaX: 0, wheelDeltaY: e.wheelDeltaY })
+            if (e.deltaMode !== 0) return false
+            if (e.wheelDeltaX && e.wheelDeltaX === -3 * e.deltaX) return true
+            const x = Math.abs(e.deltaX)
+            return x < 50 || ! Number.isInteger(Math.round(x * 100) / 100)
+        }
         const desplazaSolo = (el) => {
             for (let n = el; n && n !== document.body && n !== document.documentElement && n.nodeType === 1; n = n.parentElement) {
                 if (n.closest('.fi-main-sidebar')) return false
@@ -322,7 +342,8 @@
             const uso = el('div', 'u')
             const u1 = el('span'); u1.append('apunta con el ratón, o rueda, dos dedos o flechas ', kbd('←'), ' ', kbd('→'), ' ', kbd('↑'), ' ', kbd('↓'), ' para elegir')
             const u2 = el('span'); u2.append('suelta ', kbd('Alt'), ' para entrar · ', kbd('Esc'), ' para quedarte')
-            uso.append(u1, u2)
+            const u3 = el('span'); u3.append(kbd('Shift'), ' + dos dedos: de uno en uno')
+            uso.append(u1, u2, u3)
             pie.append(el('span', 'g'), desc, uso)
 
             caja.append(cab, islas, pie); fondo.append(caja)
@@ -414,6 +435,32 @@
                     mover(Math.sign(acumulado) * sentido(pad))
                     acumulado = 0
                     ultimoPaso = ahora
+                }
+                return
+            }
+
+            // Con Shift: de uno en uno (MV-257), con las mismas reglas que el clic + rueda. Con Shift el navegador manda el
+            // desplazamiento de lado (deltaX): se toma el eje que traiga movimiento. Sobre algo que se desplaza de lado
+            // (una tabla ancha), Shift + rueda sigue desplazándolo y no cambia de módulo.
+            if (e.shiftKey && ! (e.buttons & 1)) {
+                const deLado = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+                const v = (deLado ? e.deltaX : e.deltaY) * factor
+                if (gesto === null) {
+                    const bloqueo = enCampo(e.target) || hayVentana() || desplazaDeLado(e.target)
+                    gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpadEje(e, deLado), bloqueado: bloqueo }
+                }
+                clearTimeout(gesto.reloj)
+                gesto.reloj = setTimeout(() => { gesto = null }, PAUSA_FIN)
+                if (gesto.bloqueado) return
+                e.preventDefault()
+                if (gesto.hecho || Date.now() < quieto) return
+                gesto.y += v
+                if (Math.abs(gesto.y) >= UMBRAL) {
+                    gesto.hecho = true
+                    const lista = modulos()
+                    if (lista.length < 2) return
+                    const destino = lista[vecino(actual(lista), Math.sign(gesto.y) * sentido(gesto.pad), lista.length)]
+                    if (ir(destino)) quieto = Date.now() + ESPERA
                 }
                 return
             }

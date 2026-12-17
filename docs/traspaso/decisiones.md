@@ -3622,3 +3622,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la navegación)
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.8.10: sin modo de prueba; el gesto queda con rueda y arrastre (MV-256)»
+
+### MV-257 · 2026-12-17 · Shift + dos dedos o Shift + rueda: de uno en uno
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.11) probó clic izquierdo + dos dedos en su touchpad y «no funciona»;
+  propuso Fn, «porque está al lado de la tecla Windows». Fn no llega al navegador; preguntado, eligió la recomendada:
+  Shift.
+- **Decisión:** Con Shift + dos dedos en el touchpad o Shift + rueda en el ratón se pasa al módulo de arriba o de
+  abajo, con las mismas reglas que el clic + rueda: sigue a la mano (en el touchpad se invierte, con la opción del
+  menú del avatar), un módulo por gesto, da la vuelta, aparece el aviso y no actúa en campos, ventanas ni paneles.
+  Como con Shift el navegador manda el desplazamiento de lado, se toma el eje que traiga movimiento. Sobre algo que se
+  desplaza de lado (una tabla ancha), Shift + rueda lo sigue desplazando y no cambia de módulo. Se quedan el clic +
+  rueda, el arrastre con el clic y Alt + dos dedos; las indicaciones de la ventana suman «Shift + dos dedos: de uno en
+  uno».
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8.11: Shift + dos dedos o Shift + rueda cambia de módulo de uno en uno (MV-257)»

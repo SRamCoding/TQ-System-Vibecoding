@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v61 (sin modo de prueba de gestos, MV-256; v60: clic izquierdo + dos dedos por rueda o arrastre y modo de prueba, MV-255; v59: arrastre vertical con el clic izquierdo, MV-254; v58: la ventana de módulos con Alt como el lienzo, MV-250 a MV-253; v57: el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248); v56: de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v62 (Shift + dos dedos o Shift + rueda de uno en uno, MV-257; v61: sin modo de prueba de gestos, MV-256; v60: clic izquierdo + dos dedos por rueda o arrastre y modo de prueba, MV-255; v59: arrastre vertical con el clic izquierdo, MV-254; v58: la ventana de módulos con Alt como el lienzo, MV-250 a MV-253; v57: el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248); v56: de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,8 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-257** (cruza módulos) · Shift + dos dedos o Shift + rueda cambia de módulo de uno en uno, con las reglas del
+  clic + rueda; sobre una tabla ancha la desplaza de lado y no cambia.
 - **MV-256** (cruza módulos) · Sin modo de prueba de gestos: el umbral de 60 px queda como está (reemplaza esa parte
   de MV-255).
 - **MV-255** (cruza módulos) · Clic izquierdo apretado + dos dedos se reconoce por rueda o por arrastre vertical
@@ -143,6 +145,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Shift + dos dedos / Shift + rueda (MV-257):** en cualquier pantalla, con Shift apretado, dos dedos hacia abajo en
+  el touchpad (o la rueda hacia abajo) pasa al módulo de abajo; uno por gesto, con vuelta y aviso. En la ventana de
+  Alt, la ayuda suma «Shift + dos dedos: de uno en uno».
 - **Modo de prueba de gestos (MV-255, retirado por MV-256; ya no existe):** abrir cualquier pantalla con `?gestos=prueba` muestra abajo a la
   derecha un recuadro con los eventos que llegan y si el gesto se cumplió o por qué no; sigue al cambiar de pantalla
   en la misma pestaña y se quita con `?gestos=no`. No va al repo original: sirve para ajustar el umbral con el
@@ -527,6 +532,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-257:** con Shift, Alt o el clic apretado, el deslizar de lado entre submódulos (MV-198) ya no actúa, para que
+  no choque con el cambio de módulo (con Shift el navegador manda el movimiento de lado y abría la pestaña hermana).
 - **MV-256:** el umbral de 60 px y «casi sin moverse de lado» (lateral hasta un tercio del vertical) no se probaron
   con el touchpad de Sebastián, solo con eventos simulados.
 - **MV-255:** el arrastre con el dedo en una pantalla táctil no cuenta (ahí arrastrar es desplazar); solo ratón,
@@ -649,6 +656,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-257:** si es touchpad o rueda se decide con el mismo criterio de MV-247 pero sobre el eje que trae el
+  movimiento.
 - **MV-255:** el modo de prueba vive en la misma pieza del navegador y se recuerda en la pestaña; hay que quitarlo
   cuando el umbral quede fijo.
 - **MV-254:** «texto que se puede seleccionar» se decide en el navegador mirando si el punto donde empieza el arrastre
@@ -735,6 +744,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v62** (2026-12-17): Shift + dos dedos o Shift + rueda de uno en uno, MV-257.
 - **v61** (2026-12-17): sin modo de prueba de gestos, MV-256.
 - **v60** (2026-12-17): clic izquierdo + dos dedos por rueda o arrastre y modo de prueba, MV-255.
 - **v59** (2026-12-17): arrastre vertical con el clic izquierdo, MV-254.

@@ -62,7 +62,8 @@
         }
 
         window.addEventListener('wheel', (e) => {
-            if (! document.querySelector('.tq-proceso') || e.ctrlKey) return
+            // Shift + rueda, Alt + rueda y clic + rueda son del cambio de módulo (MV-257): aquí no.
+            if (! document.querySelector('.tq-proceso') || e.ctrlKey || e.shiftKey || e.altKey || (e.buttons & 1)) return
             const factor = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerWidth : 1)
             if (gesto === null) {
                 gesto = { x: 0, y: 0, hecho: false, reloj: null,

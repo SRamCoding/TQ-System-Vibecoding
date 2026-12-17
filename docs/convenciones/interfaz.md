@@ -231,6 +231,10 @@ procesos: nunca se escriben en la vista.
 60 px en vertical con el clic apretado, sobre fondos, encabezados o la barra lateral, pasan un módulo (sin invertir, con
 vuelta). No cuenta sobre texto seleccionable, campos, enlaces, botones, arrastrables ni barras de desplazamiento.
 
+**Shift + dos dedos o Shift + rueda (MV-257):** de uno en uno, como el clic + rueda. Con Shift el navegador manda el
+movimiento de lado (deltaX): se usa el eje que traiga movimiento. Sobre algo que se desplaza de lado no actúa, y el
+deslizar entre submódulos ignora la rueda con Shift, Alt o el clic apretado.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la
