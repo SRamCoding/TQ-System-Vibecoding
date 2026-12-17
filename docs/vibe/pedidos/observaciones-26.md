@@ -256,3 +256,41 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
       también. Las indicaciones de la ventana suman «Shift + dos dedos: de uno en uno».
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
+
+## 9. Un caso de punta a punta creado con los botones: `php artisan demo:caso-completo`
+
+Sebastián: «¿podrías seguir un caso de punta a punta? Créalo en el sistema pero usando las botoneras… y ármame un
+documento para guiarme y ver lo que está, para saber que sí funciona». Se le preguntó cómo (el agente de diseño no
+tiene acceso a su app) y eligió la opción recomendada: **un comando que recorre el caso con las mismas acciones que
+usan los botones, y una guía**. La guía (con las cifras exactas y los 20 pasos) está en claude.ai: «Caso de punta a
+punta: cámaras del parque de Puerto Arena».
+
+1. **El comando** `php artisan demo:caso-completo` ejecuta el caso **llamando a las acciones registradas** (las mismas
+   clases que ejecutan los botones: `CrearCuenta`, `CrearOportunidad`, `CalificarOportunidad`, `CrearPresupuesto`,
+   `AgregarPartidaPresupuesto`, `CrearCotizacion`, `EnlazarPresupuestoCotizacion`, `EmitirCotizacion`,
+   `AceptarCotizacion`, `GanarOportunidad`, las del contrato, requerimiento, cuadro comparativo, orden, recepción,
+   tareo, factura de proveedor, pago, valorización, subir XML, cobro, conciliación y cierre), como el usuario de
+   desarrollo y con sus permisos. **Nunca** inserta filas por debajo: si un paso falla en el comando, fallaría en la
+   pantalla. Si una pantalla no tiene su acción registrada (lógica todavía en Filament), se anota como atajo y se usa
+   el servicio que llama esa pantalla.
+2. **Salida:** cada paso numerado como en la guía, con ✓ y la cifra que dejó («9 · Órdenes: S/ 29,300.00 y
+   S/ 12,400.00 · comprometido S/ 41,700.00 ✓») o ✗ con el error; al final, las URL de cada pantalla del caso
+   (oportunidad, presupuesto, cotización, proyecto, contrato, requerimiento, órdenes, almacén, tareo, por pagar,
+   valorizaciones, facturas, cobranzas, conciliación) y la tabla de la comprobación final.
+3. **El caso** (datos inventados, todo marcado `CASO-DEMO`): Municipalidad Distrital de Puerto Arena (entidad, agente
+   de retención), oportunidad «Cámaras del parque central», línea Videovigilancia. Presupuesto de costo
+   S/ 54,000.00: 01 Cámaras y grabación S/ 30,000.00, 02 Red y energía S/ 12,000.00, 03 Instalación y pruebas
+   S/ 9,000.00 (mano de obra), gastos generales S/ 3,000.00. Cotización aceptada S/ 67,500.00 sin IGV (margen 20 %);
+   contrato S/ 79,650.00 con IGV, con carta fianza. Real: orden 1 (12 cámaras IP × S/ 1,850.00 + grabador
+   S/ 7,100.00 = S/ 29,300.00), orden 2 S/ 12,400.00 (excede la partida 02 en 3.3 %: se aprueba con motivo), tareo
+   150 h × S/ 62.00 = S/ 9,300.00 en la partida 03, gastos generales S/ 2,800.00 (comisión de la carta fianza por Por
+   pagar y movilidad por una rendición). Costo real S/ 53,800.00. Valorización 1 (60 %, neto S/ 47,790.00, retención
+   S/ 1,433.70, llega S/ 46,356.30) y 2 (40 %, S/ 31,860.00, retención S/ 955.80, llega S/ 30,904.20); cada una con su
+   factura por XML de ejemplo (en el repo, generado por el comando, estado SUNAT ya sembrado) y su cobro conciliado con
+   un estado de cuenta de ejemplo. Cierre con lo aprendido. **Margen real S/ 13,700.00 (20.3 %).**
+4. `--de-nuevo` borra **solo** lo marcado `CASO-DEMO` (en orden inverso, por los servicios de anular donde existan) y
+   lo vuelve a crear; no toca nada más ni hace `migrate:fresh`.
+5. Las cifras de la comprobación final las calcula la misma pieza que usan las pantallas («Resultado real», «Margen por
+   proyecto»): el comando no las recalcula a su modo.
+6. Si un paso no se puede hacer porque falta algo en el sistema, el comando lo dice (✗ con la razón) y sigue con lo que
+   pueda; eso es justo lo que Sebastián quiere saber.
