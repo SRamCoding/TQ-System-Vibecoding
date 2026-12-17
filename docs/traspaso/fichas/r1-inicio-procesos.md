@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v48 (Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v49 (los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-237** (cruza módulos) · Reemplaza la franja de MV-222: al bajar, los nombres de los submódulos suben a la
+  fila de la cabecera entre el logo y el buscador; si no caben, el buscador queda en la lupa, luego dos líneas,
+  luego «Más ▾»; en el celular se deslizan de lado.
 - **MV-228** (ficha `t3-compras`) · Directorio y catálogos queda con Personas y empresas · Listas · Organigrama.
 - **MV-226** (ficha) · Directorio › Listas en una sola pantalla: buscador y todas las cajas por tema con su
   cantidad, motivos incluidos; sin columna izquierda.
@@ -107,6 +110,14 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Barra encogida en la cabecera** (v49, MV-237, reemplaza la franja de MV-222): cuando de las cajas grandes solo
+  queda a la vista el tramo del nombre, las mismas cajas, solo con el nombre y la actual rellena con el color de la
+  franja, se fijan en la fila de la cabecera, entre el logo y el buscador (de borde a borde de ese hueco). La
+  cabecera toma sombra. Si no caben: el buscador pasa a la lupa con «Ctrl K»; luego los nombres en dos líneas (11
+  px, alto fijo); luego quedan la actual y sus vecinas (cada caja al menos 92 px) y el resto en «Más ▾» (menú con
+  esos submódulos). Bajo 640 px de ancho no se parte: la fila se desliza de lado con la actual a la vista. Bajo 1024
+  px la cabecera no muestra el logo y la fila empieza en el borde. La frase y el nombre del proceso se esconden bajo
+  la cabecera al pasar. Al volver arriba, todo vuelve como estaba.
 - **Listas** (v47, MV-226) `/listas`: buscador al centro (560 px) y, debajo, las cajas por grupo: Comercio y pagos ·
   Personas y lugares · Proyectos y obras · Abastecer · Cobranza · Documentos y archivos · Calendario y saludo ·
   Motivos. Cada caja: ícono, nombre y cantidad («24 activas», «4 motivos»). Al presionar una, su tabla se abre en el
@@ -430,6 +441,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-237:** Mien no tiene barra de cajas (su mesa de trabajo es otra pantalla), así que ahí no hay nada que subir;
+  Directorio y los demás usan la misma pieza. El ancho mínimo de una caja antes de mandar las demás a «Más ▾» (92
+  px) lo puse yo.
 - **MV-226:** la ruta de las pantallas propias dice «Directorio › Listas › …», sin «Catálogos» en medio (el punto 6
   lo pedía, pero con el punto 7 ya no existe una pestaña Catálogos). Los nombres de las listas de motivos son los
   que ya tenía el sistema, no los del lienzo («Para anular un documento»), porque hay una por documento.
@@ -513,6 +527,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-237:** el acomodo se mide en el navegador con las posiciones del logo y del buscador (la tira se fija sobre
+  la cabecera con su propia capa, por encima de ella), no con un hueco reservado dentro de la cabecera.
 - **MV-221:** casi todas las listas traen todo de la base y cortan la página en memoria; en el repo original la
   página la corta la consulta.
 - **MV-219:** la barra del buscador se repite en cada pantalla y solo comparte el estilo y los botones; en el repo
@@ -563,6 +579,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v49** (2026-12-17): los submódulos encogidos suben a la cabecera; deja de haber franja pegada (MV-237, reemplaza
+  MV-222).
 - **v48** (2026-12-16): Directorio pierde «Catálogo de productos»; una caja puede abrirse con uno de dos permisos
   (Almacén, con el suyo o con el de ver el catálogo) (MV-228).
 - **v47** (2026-12-16): Listas en una sola cuadrícula (MV-226).

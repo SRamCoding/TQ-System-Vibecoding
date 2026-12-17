@@ -190,11 +190,14 @@ ventana o un panel abiertos: **todo lo que se desplace de lado** (tabla ancha, c
 `overflow-x: auto`** para que el gesto lo respete. El «atrás / adelante» por gesto del navegador queda desactivado en
 esas pantallas (`overscroll-behavior-x: none`).
 
-## La barra del proceso, encogida al bajar (MVP, observación 25.1)
+## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
-MV-222. Al bajar, las cajas del proceso se encogen y quedan fijas bajo la barra superior, solo con el nombre y con la
-actual rellena. Está en la barra misma (`procesos/pestanas`): ninguna pantalla hace nada. Lo que se quede fijo al bajar
-(`position: sticky`) usa `top: var(--tq-techo, 5rem)`, para acomodarse debajo de ella.
+MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la
+cabecera**, entre el logo y el buscador: no hay segunda franja. Nunca se superponen: si no caben, primero el buscador
+queda en la lupa con «Ctrl K», luego los nombres pasan a dos líneas (11 px) y al final quedan la actual y sus vecinas y
+el resto va a «Más ▾»; en el celular la fila se desliza de lado. Al volver arriba regresan las cajas grandes. Está en la
+barra misma (`procesos/pestanas`): ninguna pantalla hace nada. Lo que se quede fijo al bajar (`position: sticky`) usa
+`top: var(--tq-techo, 5rem)`, el alto de la cabecera.
 
 ## Un solo techo: la fila de arranque (MVP, observación 25.4)
 

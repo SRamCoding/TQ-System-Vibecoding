@@ -3086,7 +3086,7 @@ confirma, recién entonces se vuelve una decisión con su número.
   encogen y quedan pegadas bajo la barra superior: pierden solo el ícono y conservan orden, nombre completo, borde y
   resaltado. Al subir, vuelven a su tamaño. El contenido no se mueve.
 - **Alcance:** cruza módulos
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-237 (la encogida ya no es una franja pegada: sube a la cabecera)
 - **Commit:** el de «Observación 25.1: al bajar, la barra del proceso se encoge y queda pegada arriba, solo con los
   nombres (MV-222)»
 
@@ -3293,3 +3293,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.9: Cobranzas por cliente, con la tira de fases, el siguiente paso y la ficha del
   cliente (MV-231 a MV-236)»
+
+### MV-237 · 2026-12-17 · Al bajar, los submódulos suben a la fila de la cabecera, a la altura del logo
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 10, lienzo `barra-proceso/BarraEnCabecera.dc.html`) «me gusta que los
+  submódulos se achaten quitando los logos cuando baje, pero que se pongan arriba del todo, a la misma altura del
+  logo… me refiero a todo el sistema»; con el lienzo: «sí es eso, allí acomoda para que no se superponga al buscador
+  o los demás».
+- **Decisión:** Reemplaza la franja pegada de MV-222. Al bajar, las cajas encogidas (solo el nombre, la actual
+  resaltada) pasan a la fila de la cabecera entre el logo y el buscador; la cabecera queda fija con su sombra; clic
+  en un nombre va a ese submódulo. Al volver arriba vuelven las cajas grandes. Nunca se superponen con el logo, el
+  buscador, la campana ni el avatar: si no caben, a) el buscador queda en la lupa con «Ctrl K», b) los nombres pasan
+  a dos líneas (alto fijo, letra de 11 px), c) quedan la actual y las vecinas que entren y el resto va a «Más ▾». En
+  todos los procesos; en el celular la fila se desliza de lado.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.10: al bajar, los submódulos encogidos suben a la cabecera, entre el logo y el
+  buscador (MV-237)»

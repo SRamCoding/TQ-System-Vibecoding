@@ -29,6 +29,9 @@
         // Observación 25.1 (MV-222): la barra se encoge cuando de las cajas grandes ya solo queda a la vista su último tramo
         // (el del nombre), del mismo alto que la encogida: por eso no se ve un salto ni al bajar ni al subir.
         encogida: false,
+        // Observación 25.10 (MV-237): encogida, la tira vive en la fila de la cabecera, entre el logo y el buscador.
+        fuera: [],
+        masAbierto: false,
         soltarOidos: null,
         destroy() { this.soltarOidos?.() },
         alBajar() {
@@ -37,14 +40,15 @@
                 const lugar = this.$refs.lugar, tira = this.$refs.tira
                 const techo = Math.max(0, document.querySelector('.fi-topbar')?.getBoundingClientRect().bottom ?? 0)
                 const toca = lugar.getBoundingClientRect().bottom < techo + 50
-                if (this.encogida) { tira.style.top = techo + 'px'; tira.style.left = (document.querySelector('.fi-main-ctn')?.getBoundingClientRect().left ?? 0) + 'px' }
                 if (toca !== this.encogida) this.encoger(toca, techo)
+                this.recortar(techo)
             }
             window.addEventListener('scroll', revisar, { passive: true })
-            window.addEventListener('resize', revisar)
+            const medir = () => { revisar(); if (this.encogida) this.acomodar() }
+            window.addEventListener('resize', medir)
             const alLlegar = () => requestAnimationFrame(() => { revisar(); this.alaVista() })
             document.addEventListener('livewire:navigated', alLlegar)
-            this.soltarOidos = () => { window.removeEventListener('scroll', revisar); window.removeEventListener('resize', revisar); document.removeEventListener('livewire:navigated', alLlegar) }
+            this.soltarOidos = () => { this.encogida && this.encoger(false, 0); window.removeEventListener('scroll', revisar); window.removeEventListener('resize', medir); document.removeEventListener('livewire:navigated', alLlegar) }
             requestAnimationFrame(revisar)
         },
         encoger(si, techo) {
@@ -53,13 +57,52 @@
             lugar.style.height = si ? lugar.offsetHeight + 'px' : ''
             this.encogida = si
             this.$root.classList.toggle('tq-encogida', si)
-            Object.assign(tira.style, si ? { top: techo + 'px', left: (document.querySelector('.fi-main-ctn')?.getBoundingClientRect().left ?? 0) + 'px' } : { top: '', left: '' })
+            document.documentElement.classList.toggle('tq-en-cabecera', si)
+            if (si) { this.acomodar() } else { this.desacomodar(); Object.assign(tira.style, { top: '', left: '', right: '', height: '' }) }
             this.centrar()
             window.tqMarcarProceso?.(false)
             if (si) this.alaVista()
             if (this.sinMovimiento()) return
             nombres.forEach((n, i) => { const r = n.getBoundingClientRect(); n.animate([{ transform: `translate(${antes[i].left + antes[i].width / 2 - r.left - r.width / 2}px, ${antes[i].top - r.top}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .7, .2, 1)' }) })
             if (! si) this.$refs.cuerpo.querySelectorAll('.tq-proceso-icono').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }))
+        },
+        // La tira ocupa el hueco de la cabecera: del borde del logo al del buscador (que puede haberse encogido).
+        ubicar() {
+            const bar = document.querySelector('.fi-topbar'), tira = this.$refs.tira
+            if (! bar || ! tira) return
+            const r = bar.getBoundingClientRect(), ini = bar.querySelector('.fi-topbar-start')?.getBoundingClientRect(), fin = bar.querySelector('.fi-topbar-end')?.getBoundingClientRect()
+            Object.assign(tira.style, { top: Math.max(0, r.top) + 'px', height: r.height + 'px', left: ((ini?.right ?? 0) + 16) + 'px', right: (fin ? window.innerWidth - fin.left + 12 : 16) + 'px' })
+        },
+        // Nunca se superpone: si no cabe, a) el buscador queda en la lupa con «Ctrl K»; b) los nombres pasan a dos líneas;
+        // c) quedan la actual y sus vecinas que entren, y el resto va a «Más ▾». En el celular, la fila se desliza de lado.
+        acomodar() {
+            const html = document.documentElement, tira = this.$refs.tira, cuerpo = this.$refs.cuerpo
+            this.desacomodar()
+            this.ubicar()
+            const cabe = () => cuerpo.scrollWidth <= tira.clientWidth + 1
+            const listo = () => { this.$nextTick(() => window.tqMarcarProceso?.(false)) }
+            if (cabe()) return listo()
+            html.classList.add('tq-bg-chico'); this.ubicar()
+            if (cabe() || window.innerWidth < 640) return listo()
+            tira.classList.add('tq-dos')
+            if (cabe()) return listo()
+            const els = this.cajas().filter(Boolean), actual = Math.max(0, els.findIndex((el) => el.getAttribute('aria-current') === 'page'))
+            const caben = Math.max(1, Math.floor((tira.clientWidth - 84) / 92))
+            const quedan = new Set([actual])
+            for (let d = 1; quedan.size < Math.min(caben, els.length); d++) { if (actual + d < els.length) quedan.add(actual + d); if (quedan.size < caben && actual - d >= 0) quedan.add(actual - d) }
+            this.fuera = els.filter((el, i) => ! quedan.has(i)).map((el) => { el.classList.add('tq-proceso-fuera'); return { url: el.getAttribute('href'), nombre: el.querySelector('.tq-proceso-nombre')?.textContent.trim() } })
+            listo()
+        },
+        desacomodar() {
+            document.documentElement.classList.remove('tq-bg-chico')
+            this.$refs.tira?.classList.remove('tq-dos')
+            this.$refs.cuerpo?.querySelectorAll('.tq-proceso-fuera').forEach((el) => el.classList.remove('tq-proceso-fuera'))
+            this.fuera = []
+            this.masAbierto = false
+        },
+        // La frase y el nombre del proceso se esconden bajo la cabecera al pasar por debajo (la barra queda encima de ella).
+        recortar(techo) {
+            this.$root.querySelectorAll('.tq-proceso-frase, .tq-proceso-modulo').forEach((el) => { el.style.clipPath = this.encogida ? `inset(${Math.max(0, techo - el.getBoundingClientRect().top)}px 0 0 0)` : '' })
         },
         // En el celular la encogida se desplaza de lado: la caja en la que se está queda a la vista.
         alaVista() {
@@ -209,13 +252,27 @@
         .tq-proceso-modulo { margin: calc(6px - 1rem) 0 calc(28px - 1.25rem); font-family: 'Audiowide', ui-sans-serif, sans-serif; font-weight: 400; font-size: 1.375rem; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: var(--tq-f-texto); text-align: center; }
         @media (max-width: 640px) { .tq-proceso-modulo { font-size: 1.125rem; } }
         @media (max-width: 380px) { .tq-proceso-modulo { font-size: 1rem; } }
-        /* Observación 25.1 (MV-222): al bajar, las mismas cajas se encogen y quedan pegadas bajo la barra de arriba, solo con el
-           nombre. `lugar` guarda el alto de la barra grande, así el contenido no se mueve; `tira` es lo que se fija. */
+        /* Observación 25.1 (MV-222) y 25.10 (MV-237, reemplaza la franja pegada): al bajar, las mismas cajas se encogen, solo
+           con el nombre, y suben a la fila de la cabecera entre el logo y el buscador. `lugar` guarda el alto de la barra grande,
+           así el contenido no se mueve; `tira` es lo que se fija, en el hueco de la cabecera (`ubicar`). */
         .tq-proceso-lugar, .tq-proceso-tira { width: 100%; display: flex; justify-content: center; }
-        .tq-proceso.tq-encogida { position: relative; z-index: 25; }
-        .tq-encogida .tq-proceso-tira { position: fixed; z-index: 25; right: 0; width: auto; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; justify-content: safe center; padding: 6px 12px 8px;
-            background: color-mix(in oklab, var(--tq-fondo, var(--gray-50)) 94%, transparent); border-bottom: 1px solid var(--tq-borde, var(--gray-200)); box-shadow: 0 6px 16px rgb(0 0 0 / 0.07); }
-        .dark .tq-encogida .tq-proceso-tira { background: color-mix(in oklab, var(--tq-fondo, var(--gray-950)) 94%, transparent); box-shadow: 0 6px 16px rgb(0 0 0 / 0.35); }
+        .tq-proceso.tq-encogida { position: relative; z-index: 31; pointer-events: none; }
+        .tq-encogida .tq-proceso-tira { position: fixed; z-index: 31; width: auto; pointer-events: auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: visible; overscroll-behavior-x: contain; scrollbar-width: none; justify-content: safe center; padding: 0; }
+        .tq-encogida .tq-proceso-tira::-webkit-scrollbar { display: none; }
+        html.tq-en-cabecera .fi-topbar-ctn { box-shadow: 0 4px 12px rgb(9 9 11 / .08); }
+        .dark html.tq-en-cabecera .fi-topbar-ctn, html.dark.tq-en-cabecera .fi-topbar-ctn { box-shadow: 0 4px 12px rgb(0 0 0 / .35); }
+        html.tq-bg-chico .tq-bg-disparador { min-width: 0; }
+        html.tq-bg-chico .tq-bg-disparador > span { display: none; }
+        .tq-proceso-caja.tq-proceso-fuera { display: none !important; }
+        .tq-dos .tq-proceso-cuerpo { flex: 1 1 auto; min-width: 0; }
+        .tq-encogida .tq-dos .tq-proceso-caja { flex: 1 1 0; width: auto; min-width: 5.5rem; padding: 3px 4px; }
+        .tq-encogida .tq-dos .tq-proceso-nombre { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; font-size: 11px; line-height: 13px; }
+        .tq-proceso-mas { position: relative; flex: none; }
+        .tq-proceso-mas > button { height: 2.625rem; padding: 0 12px; border-radius: 0.75rem; font-size: 0.8125rem; font-weight: 600; background: var(--tq-proceso-fondo); box-shadow: 0 0 0 1px var(--gray-200); color: var(--gray-700); }
+        .dark .tq-proceso-mas > button { box-shadow: 0 0 0 1px var(--gray-700); color: var(--gray-200); }
+        .tq-proceso-mas-menu { position: fixed; margin-top: 6px; min-width: 12rem; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--tq-superficie-elevada, white); box-shadow: 0 12px 28px rgb(0 0 0 / .16), 0 0 0 1px var(--gray-200); }
+        .tq-proceso-mas-menu a { padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+        .tq-proceso-mas-menu a:hover { background: color-mix(in oklab, var(--tq-f) 10%, transparent); }
         .tq-encogida .tq-proceso-cuerpo { flex-wrap: nowrap; flex: none; max-width: none; border-radius: 0.75rem; }
         .tq-encogida .tq-proceso-caja { height: 2.625rem; padding: 4px 8px; flex: none; }
         .tq-encogida .tq-proceso-icono { display: none; }
@@ -224,7 +281,6 @@
         .tq-proceso.tq-encogida .tq-proceso-caja[aria-current="page"] { color: #fff !important; }
         .dark .tq-proceso.tq-encogida .tq-proceso-caja[aria-current="page"] { color: var(--gray-950) !important; }
         @media (max-width: 640px) { .tq-encogida .tq-proceso-caja { width: 7.5rem; } }
-        html:has(.tq-proceso.tq-encogida) { --tq-techo: 8rem; }
         .dark .tq-proceso-frase { color: color-mix(in oklab, var(--tq-f-texto) 55%, var(--gray-400)); }
         /* Las cajas juntas, como un solo cuerpo: un borde, un fondo y separadores finos. */
         .tq-proceso { --tq-proceso-fondo: white; }
@@ -279,6 +335,12 @@
                 <span class="tq-proceso-nombre">{{ $interna->nombre }}</span>
             </a>
         @endforeach
+    </div>
+    <div class="tq-proceso-mas" x-show="encogida && fuera.length" x-cloak x-on:click.outside="masAbierto = false" x-on:keydown.escape="masAbierto = false">
+        <button type="button" x-on:click="masAbierto = ! masAbierto" x-bind:aria-expanded="masAbierto" aria-haspopup="true">Más ▾</button>
+        <div class="tq-proceso-mas-menu" x-show="masAbierto" x-transition.opacity role="menu">
+            <template x-for="f in fuera" :key="f.url"><a role="menuitem" x-bind:href="f.url" x-text="f.nombre" x-on:click.prevent="masAbierto = false; window.Livewire ? Livewire.navigate(f.url) : (location.href = f.url)"></a></template>
+        </div>
     </div>
     </div></div>
     {{-- La frase, debajo de las cajas y sutil (pedido de Sebastián, 2026-11-20). --}}
