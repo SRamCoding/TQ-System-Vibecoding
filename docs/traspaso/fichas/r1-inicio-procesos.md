@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v47 (Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v48 (Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,7 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-228** (ficha `t3-compras`) · Directorio y catálogos queda con Personas y empresas · Listas · Organigrama.
 - **MV-226** (ficha) · Directorio › Listas en una sola pantalla: buscador y todas las cajas por tema con su
   cantidad, motivos incluidos; sin columna izquierda.
 - **MV-222** (cruza módulos) · Al bajar, las mismas cajas del proceso se encogen y quedan pegadas bajo la barra de
@@ -562,6 +563,8 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v48** (2026-12-16): Directorio pierde «Catálogo de productos»; una caja puede abrirse con uno de dos permisos
+  (Almacén, con el suyo o con el de ver el catálogo) (MV-228).
 - **v47** (2026-12-16): Listas en una sola cuadrícula (MV-226).
 - **v46** (2026-12-16): la barra del proceso se encoge al bajar (MV-222).
 - **v45** (2026-12-16): 9 tarjetas o 20 filas por página en todo el sistema (MV-221).

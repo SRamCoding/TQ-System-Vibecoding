@@ -1,4 +1,4 @@
-{{-- Observación 10.1 (MV-108): la ficha de un ítem del almacén con su kardex y sus series. --}}
+{{-- MV-229: la ficha única de un producto: lo que es (con su foto, su ficha técnica y su precio), cuánto hay en cada almacén, su kardex y sus series (MV-108). --}}
 @php
     $d = $this->datos();
     $p = $d['p'];
@@ -16,18 +16,58 @@
         .tq-it-num { text-align: end; }
         .tq-it-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--tq-borde, var(--gray-200)); }
         .tq-it-chip[aria-pressed="true"] { border-color: var(--primary-500); color: var(--primary-700); font-weight: 600; }
+        .tq-it-foto { width: 112px; height: 112px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; font-weight: 700; font-size: 20px; background: color-mix(in oklab, var(--primary-500) 12%, transparent); color: var(--primary-700); }
+        .dark .tq-it-foto { color: var(--primary-300); }
+        .tq-it-foto img { width: 100%; height: 100%; object-fit: cover; }
+        .tq-it-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 14px; }
+        .tq-it-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 10px 16px; margin-top: 8px; font-size: 13px; }
+        .tq-it-datos dt { font-size: 12px; color: var(--gray-500); }
     </style>
     <div style="display: flex; flex-direction: column; gap: 14px">
-        <div><a href="{{ \App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen::getUrl(['a' => $this->almacen]) }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver al almacén</a></div>
-        <section class="tq-it-card" style="display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap">
+        <div><a href="{{ \App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen::getUrl(array_filter(['a' => $this->almacen, 'existencias' => $this->almacen ? 'con' : null])) }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver a Productos</a></div>
+        <section class="tq-it-card" style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
+            <div class="tq-it-foto">@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="Foto de {{ $p['descripcion'] }}">@else<span>{{ mb_substr(\Illuminate\Support\Str::before($p['codigo'], '-'), 0, 3) }}</span>@endif</div>
             <div style="flex: 1; min-width: 16rem">
-                <div style="font-family: ui-monospace, monospace; font-size: 12px; color: var(--gray-500)">{{ $p->codigo }}</div>
-                <h1 style="font-size: 20px; font-weight: 700">{{ $p->descripcion }}</h1>
-                <div style="font-size: 13px; color: var(--gray-500)">{{ trim(($p->marca ?? '').' '.($p->modelo ?? '')) ?: 'Sin marca ni modelo' }} · {{ $p->es_kit ? 'kit' : $p->und }}{{ $p->requiere_serie ? ' · con serie' : '' }}</div>
+                <div style="font-family: ui-monospace, monospace; font-size: 12px; color: var(--gray-500)">{{ $p['codigo'] }}</div>
+                <h1 style="font-size: 20px; font-weight: 700">{{ $p['descripcion'] }}</h1>
+                <div style="font-size: 13px; color: var(--gray-500)">{{ $p['linea'] }} › {{ $p['familia'] }}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+                    @foreach (array_filter([$p['es_servicio'] ? 'Servicio' : ($d['kit'] ? 'Kit' : null), $p['requiere_serie'] ? 'Con serie' : null, $p['es_activo'] ? null : 'Descontinuado']) as $etq)<span class="tq-it-chip">{{ $etq }}</span>@endforeach
+                </div>
             </div>
-            <div style="display: flex; gap: 8px">{{ $this->limitesAction }} {{ $this->recetaAction }}</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">@foreach ([$this->descontinuarAction, $this->recetaAction, $this->limitesAction, $this->precioAction, $this->editarAction] as $boton)@if ($boton->isVisible()){{ $boton }}@endif @endforeach</div>
         </section>
 
+        <div class="tq-it-dos">
+            <section class="tq-it-card">
+                <strong style="font-size: 14px">Qué es</strong>
+                <dl class="tq-it-datos">
+                    @foreach (['Unidad' => $p['unidad'].' ('.$p['und'].')', 'Marca y modelo' => $p['marca'] ?: '—', 'Nombre corto' => $p['corta'] ?? '—'] + ($p['es_servicio'] ? [] : ['Código del Estado' => $p['cubso'] ?? 'Falta']) as $t => $v)
+                        <div><dt>{{ $t }}</dt><dd>{{ $v }}</dd></div>
+                    @endforeach
+                </dl>
+                <div style="margin-top: 12px; font-size: 12px; color: var(--gray-500)">Ficha técnica</div>
+                <div style="font-size: 13px; white-space: pre-line">{{ $p['ficha_tecnica'] ?? ($p['pdf'] ? '' : 'Todavía no tiene: se escribe con «Editar».') }}</div>
+                @if ($p['pdf'])<a href="{{ $p['pdf'] }}" target="_blank" style="font-size: 13px; color: var(--primary-600)">Ver el PDF del fabricante</a>@endif
+            </section>
+            <section class="tq-it-card">
+                <strong style="font-size: 14px">Precio de referencia</strong>
+                @if ($p['precio'])
+                    <div style="font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums">{{ $soles($p['precio']['precio']) }}</div>
+                    <div style="font-size: 13px; color: var(--gray-500)">sin IGV, desde el {{ $p['precio']['desde']->format('d/m/Y') }} · costo {{ $soles($p['precio']['costo']) }} · margen objetivo {{ $p['precio']['margen'] === null ? '—' : $n($p['precio']['margen']).' %' }}</div>
+                @else
+                    <div style="font-size: 14px; margin-top: 6px; color: #C2532F; font-weight: 600">Sin precio: todavía no se puede cotizar con su precio.</div>
+                @endif
+                @if (count($p['historia']) > 1)
+                    <table class="tq-it-tabla" style="margin-top: 10px">
+                        <thead><tr><th>Desde</th><th>Hasta</th><th class="tq-it-num">Precio</th><th class="tq-it-num">Costo</th><th class="tq-it-num">Margen</th><th>Origen</th></tr></thead>
+                        <tbody>@foreach ($p['historia'] as $h)<tr style="{{ $h['vigente'] ? 'font-weight: 600' : '' }}"><td>{{ $h['desde'] }}</td><td>{{ $h['hasta'] ?? 'vigente' }}</td><td class="tq-it-num">{{ $soles($h['precio']) }}</td><td class="tq-it-num">{{ $soles($h['costo']) }}</td><td class="tq-it-num">{{ $h['margen'] === null ? '—' : $n($h['margen']).' %' }}</td><td>{{ $h['origen'] }}</td></tr>@endforeach</tbody>
+                    </table>
+                @endif
+            </section>
+        </div>
+
+        @unless ($p['es_servicio'])
         <section class="tq-it-card">
             <strong style="font-size: 14px">Stock por almacén</strong>
             <table class="tq-it-tabla" style="margin-top: 6px">
@@ -81,7 +121,7 @@
             @if ($this->almacen === null)<div style="font-size: 12px; color: var(--gray-500); margin-top: 6px">El saldo y el costo promedio se leen por almacén: elige uno.</div>@endif
         </section>
 
-        @if ($p->requiere_serie)
+        @if ($p['requiere_serie'])
             <section class="tq-it-card">
                 <strong style="font-size: 14px">Series ({{ count($d['series']) }})</strong>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
@@ -91,6 +131,7 @@
                 </div>
             </section>
         @endif
+        @endunless
     </div>
     <x-filament-actions::modals />
 </x-filament-panels::page>

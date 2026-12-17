@@ -472,9 +472,9 @@ final readonly class ComprasService
      *
      * @param  array<int, string>  $cantidades  línea de la orden => cantidad recibida
      */
-    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = [], ?string $problema = null): Recepcion
+    public function recibir(int $ordenId, array $cantidades, CarbonImmutable $fecha, ?string $guia, string $lugar = 'obra', ?string $observacion = null, array $series = [], ?string $problema = null, array $productos = []): Recepcion
     {
-        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series, $problema): Recepcion {
+        return DB::transaction(function () use ($ordenId, $cantidades, $fecha, $guia, $lugar, $observacion, $series, $problema, $productos): Recepcion {
             $orden = Orden::query()->with('lineas')->lockForUpdate()->findOrFail($ordenId);
 
             if (! in_array($orden->estado, ['aprobada', 'recibida_parcial'], true)) {
@@ -497,6 +497,11 @@ final readonly class ComprasService
                 }
 
                 DB::table('recepcion_lineas')->insert(['recepcion_id' => $rec->id, 'orden_linea_id' => $l->id, 'cantidad' => $cantidad]);
+                // MV-230: la línea escrita a mano queda ligada al producto que se dijo al recibir.
+                if ($l->producto_id === null && $lugar === 'almacen' && isset($productos[$l->id])) {
+                    $l->update(['producto_id' => $productos[$l->id]]);
+                }
+
                 $l->update(['cantidad_recibida' => bcadd((string) $l->cantidad_recibida, $cantidad, 3)]);
 
                 if ($lugar === 'almacen' && $l->producto_id !== null) {

@@ -19,12 +19,12 @@ use Illuminate\Support\Facades\DB;
 final readonly class DesgloseCifrasAlmacen
 {
     /** @return array<string, mixed>|null */
-    public function de(string $clave, int $almacenId): ?array
+    public function de(string $clave, ?int $almacenId): ?array
     {
         $s = app(AlmacenService::class);
         $p = $s->portada($almacenId);
         $c = $p['cifras'];
-        $nombre = collect($s->almacenes())->firstWhere('id', $almacenId)['nombre'] ?? 'el almacén';
+        $nombre = $almacenId === null ? 'todos los almacenes' : collect($s->almacenes())->firstWhere('id', $almacenId)['nombre'] ?? 'el almacén';
         $item = fn (array $i): string => $i['codigo'].' · '.mb_strimwidth((string) $i['descripcion'], 0, 40, '…');
         $url = fn (array $i): string => FichaItem::getUrl(['producto' => $i['id'], 'a' => $almacenId]);
         $cant = fn (string $v, ?string $und): string => rtrim(rtrim(number_format((float) $v, 3, '.', ','), '0'), '.').' '.($und ?? '');
@@ -49,7 +49,7 @@ final readonly class DesgloseCifrasAlmacen
             if (bccomp($i[$campo], '0', 3) <= 0) {
                 continue;
             }
-            $v = bcmul($i[$campo], $i['promedio'], 4);
+            $v = $i[$campo === 'stock' ? 'valor' : 'valorReservado'];
             $filas[] = ['v' => (float) $v, 'url' => $url($i), 'accion' => 'Ver ítem',
                 'celdas' => [$item($i), $cant($i[$campo], $i['und']), Desglose::n($i['promedio']), Desglose::n(bcadd($v, '0', 2))]];
         }
@@ -60,7 +60,7 @@ final readonly class DesgloseCifrasAlmacen
             ->cuenta($n.' '.($n === 1 ? 'ítem' : 'ítems').' · Σ ('.($campo === 'stock' ? 'stock' : 'reservado').' × costo promedio) = S/ '.Desglose::n($total))
             ->porque($como)
             ->filas(['Ítem', $campo === 'stock' ? 'Stock' : 'Reservado', 'Costo prom.', 'Valor'], array_map(fn (array $f): array => array_diff_key($f, ['v' => 0]), $filas), ['Total', '', '', 'S/ '.Desglose::n($total)])
-            ->alcance('solo '.$nombre, 'costo promedio ponderado', 'sin IGV')->arreglo();
+            ->alcance(($nombre === 'todos los almacenes' ? '' : 'solo ').$nombre, 'costo promedio ponderado', 'sin IGV')->arreglo();
     }
 
     /** @param  list<array<string, mixed>>  $items */
@@ -78,7 +78,7 @@ final readonly class DesgloseCifrasAlmacen
             ->cuenta($n.' '.($n === 1 ? 'ítem tiene' : 'ítems tienen').' disponible < stock mínimo')
             ->porque('Disponible es lo que hay menos lo reservado para obras y lo dañado. Cuenta los ítems de '.$nombre.' cuyo disponible quedó por debajo del mínimo que se les puso.')
             ->filas(['Ítem', 'Disponible', 'Mínimo', 'Falta'], $filas)
-            ->alcance('solo '.$nombre, 'solo ítems con mínimo definido')->arreglo();
+            ->alcance(($nombre === 'todos los almacenes' ? '' : 'solo ').$nombre, 'solo ítems con mínimo definido')->arreglo();
     }
 
     /** @param  array<string, mixed>  $c */

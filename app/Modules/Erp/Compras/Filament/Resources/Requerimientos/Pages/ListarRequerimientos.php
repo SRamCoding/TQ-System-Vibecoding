@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras\Filament\Resources\Requerimientos\Pages;
 
+use App\Modules\Crm\Catalogo\Filament\NuevoProducto;
 use App\Modules\Crm\Catalogo\Services\CatalogoService;
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Requerimientos\RequerimientoResource;
@@ -266,7 +267,7 @@ final class ListarRequerimientos extends ListRecords
                     ->options(fn (Get $get): array => Compras::partidasDe(is_numeric($get('proyecto_id')) ? (int) $get('proyecto_id') : null)),
                 Select::make('centro_costo_id')->label('Imputación: centro de costo')->columnSpan(6)->visible(fn (Get $get): bool => blank($get('proyecto_id')))
                     ->options(fn (): array => DB::table('centros_costo')->orderBy('nombre')->pluck('nombre', 'id')->all()),
-                Select::make('producto_id')->label('Del catálogo')->searchable()->live()->columnSpan(5)
+                NuevoProducto::en(Select::make('producto_id')->label('Producto')->searchable()->live()->columnSpan(5)
                     ->getOptionLabelUsing(fn ($value): ?string => is_numeric($value) ? DB::table('productos')->where('id', $value)->selectRaw("codigo || ' · ' || descripcion AS t")->value('t') : null)
                     ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search))->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all())
                     ->afterStateUpdated(function ($state, Set $set): void {
@@ -275,7 +276,7 @@ final class ListarRequerimientos extends ListRecords
                             $set('descripcion', $p->nombre);
                             $set('unidad_medida_id', $p->unidadMedidaId);
                         }
-                    }),
+                    })),
                 TextInput::make('descripcion')->label('Descripción')->required()->maxLength(250)->columnSpan(7),
                 Select::make('tipo')->label('Tipo de compra')->required()->columnSpan(4)->options(fn (): array => TipoCompra::query()->where('es_activo', true)->orderBy('orden')->pluck('nombre', 'codigo')->all())
                     ->default(fn (Get $get): string => filled($get('../../proyecto_id')) ? 'bien_proyecto' : 'bien_empresa'),

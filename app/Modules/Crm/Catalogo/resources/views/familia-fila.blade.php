@@ -9,11 +9,12 @@
         @endif
     </span>
     <span class="tq-fam-num {{ $f['activos'] === 0 ? 'cero' : '' }}">{{ $f['activos'] }}</span>
-    <span class="tq-fam-botones" style="width: 196px; justify-content: flex-end">
+    <span class="tq-fam-botones" style="width: 228px; justify-content: flex-end">
         <x-filament::icon-button icon="heroicon-m-arrow-up" color="gray" size="sm" label="Subir" tooltip="Subir" :disabled="$primera" wire:click="moverFamilia({{ $f['id'] }}, -1)" />
         <x-filament::icon-button icon="heroicon-m-arrow-down" color="gray" size="sm" label="Bajar" tooltip="Bajar" :disabled="$ultima" wire:click="moverFamilia({{ $f['id'] }}, 1)" />
         <x-filament::icon-button icon="heroicon-m-pencil-square" color="gray" size="sm" label="Renombrar" tooltip="Renombrar" wire:click="mountAction('crmCatalogoRenombrarFamilia', { id: {{ $f['id'] }} })" />
         @if ($raiz)
+            <x-filament::icon-button icon="heroicon-m-arrows-right-left" color="gray" size="sm" label="Cambiar de línea" tooltip="Cambiar de línea" wire:click="mountAction('crmCatalogoCambiarLineaFamilia', { id: {{ $f['id'] }} })" />
             <x-filament::icon-button icon="heroicon-m-plus" color="gray" size="sm" label="Crear subfamilia" tooltip="Crear subfamilia" :disabled="! $f['es_activa']" wire:click="mountAction('crmCatalogoCrearFamilia', { padre: {{ $f['id'] }} })" />
         @endif
         @if ($f['es_activa'])

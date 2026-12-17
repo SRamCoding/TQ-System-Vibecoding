@@ -9,13 +9,11 @@ use App\Modules\Crm\Catalogo\Models\Producto;
 use App\Modules\Crm\Catalogo\Services\CatalogoEnBase;
 use App\Modules\Crm\Catalogo\Services\CatalogoService;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
-use App\Modules\Nucleo\Navegacion\AreaModulo;
-use App\Modules\Nucleo\Navegacion\CajaModulo;
-use App\Modules\Nucleo\Navegacion\RegistroModulos;
-use App\Modules\Nucleo\Navegacion\RegistroPantallas;
 use App\Modules\Nucleo\RegistroAcciones\RegistroAcciones;
 use App\Modules\Nucleo\Seguridad\RegistroPermisos;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,8 +25,6 @@ final class CatalogoServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CatalogoService::class, CatalogoEnBase::class);
-        // MVP rápido (t1-catalogo): las pantallas del catálogo comercial (CRM-06).
-        $this->app->make(RegistroPantallas::class)->registrar('app', recursos: [Filament\Resources\Catalogo\CatalogoResource::class]);
     }
 
     public function boot(): void
@@ -50,11 +46,19 @@ final class CatalogoServiceProvider extends ServiceProvider
             $acciones->registrar($accion);
         }
 
-        $this->app->make(RegistroModulos::class)->registrar(new CajaModulo(
-            'catalogo', 'Catálogo', '/catalogo', permiso: Services\PreciosCatalogoService::PERMISO_VER, area: AreaModulo::Crm,
-            icono: 'heroicon-o-squares-2x2',
-            descripcion: 'Lo que vende Techquk, con su precio vigente y su código del Estado: un solo maestro para todos',
-            preguntas: ['¿A cuánto vendemos este equipo?', '¿Qué ítems no tienen precio?', '¿Cuál es su código del Estado?', '¿Cómo cambió su precio?'],
-        ));
+        // MV-229: el catálogo se ve y se edita en Almacén › Productos; las direcciones de antes llevan ahí. La foto y la ficha
+        // técnica, solo con sesión y permiso de ver el catálogo o el almacén.
+        Route::middleware(['web', 'auth'])->group(function (): void {
+            Route::get('catalogo', fn () => redirect('/almacen'));
+            Route::get('catalogo/{producto}', fn (int $producto) => redirect("/almacen/item/{$producto}"))->whereNumber('producto');
+            Route::get('productos/{producto}/{cual}', function (int $producto, string $cual) {
+                abort_unless(auth()->user()?->can(Services\PreciosCatalogoService::PERMISO_VER) || auth()->user()?->can('erp.compras.ver'), 403);
+                $ruta = Producto::query()->whereKey($producto)->value($cual === 'foto' ? 'foto_ruta' : 'ficha_tecnica_ruta');
+                $disco = Storage::disk(Services\FichaProductoService::DISCO);
+                abort_if($ruta === null || ! $disco->exists($ruta), 404);
+
+                return $disco->response($ruta, null, ['Cache-Control' => 'private, max-age=86400']);
+            })->whereNumber('producto')->whereIn('cual', ['foto', 'ficha-tecnica']);
+        });
     }
 }

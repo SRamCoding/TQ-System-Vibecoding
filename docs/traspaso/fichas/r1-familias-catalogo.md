@@ -1,7 +1,7 @@
 # Ficha · Las familias del Catálogo de productos
 
 - **Estado:** en curso
-- **Versión:** v3 (2026-12-15, observaciones-23, punto 1: un solo árbol Línea › Familia › Subfamilia; v2 del
+- **Versión:** v4 (2026-12-16, observaciones-25, punto 8: las familias se administran desde Almacén › Productos, MV-228; v3: 2026-12-15, observaciones-23, punto 1: un solo árbol Línea › Familia › Subfamilia; v2 del
   2026-12-15, observaciones-22, punto 1; v1 del 2026-12-11, observaciones-19, punto 7)
 - **Tramo de la ruta:** ronda de cambios (observaciones-19 y 22)
 - **Fuentes del diseño:** `docs/vibe/pedidos/observaciones-19.md` (punto 7) y `observaciones-22.md` (punto 1, con los
@@ -19,6 +19,8 @@ con la familia ya elegida. Reemplaza la tabla agrupada, los filtros «Familia» 
 
 ## Decisiones de Sebastián
 
+- **MV-228** (ficha `t3-compras`) · El botón «Familias» de Almacén › Productos reemplaza la portada en tarjetas y la
+  ventana de MV-193; las reglas de las familias no cambian.
 - **MV-172** (ficha) · Las familias se ven y se administran en el Catálogo de productos; una familia con ítems no se
   borra, se desactiva; «Crear subfamilia» junto al selector del formulario. Su filtro en árbol, el botón «Familias» y
   su panel quedan reemplazados por MV-193; las reglas siguen.
@@ -33,6 +35,10 @@ con la familia ya elegida. Reemplaza la tabla agrupada, los filtros «Familia» 
 
 ## Pantallas y navegación
 
+- **v4 (MV-228): la portada en tarjetas y la ventana de una familia ya no existen.** En su lugar, el botón
+  **Familias** de Almacén › Productos abre un panel con todo el árbol, agrupado por línea: ítems activos de cada una
+  y sus botones (subir, bajar, renombrar, cambiar de línea, + subfamilia, desactivar o reactivar, borrar si está
+  vacía), y «+ Nueva familia». Las flechas ordenan dentro de la línea.
 - **Entrada:** Inicio › Directorio y catálogos › Catálogo de productos (`/catalogo`).
 - **Cifras arriba** (cinco, estilo de tableros MV-171; cada una se presiona y abre «De dónde sale», MV-173, con la
   cuenta por familia, el porqué y la lista de ítems, cada uno con «Ver ficha»): **Ítems activos** (nota «en N
@@ -228,6 +234,7 @@ acciones), las vistas `catalogo::portada`, `ventana`, `renglon`, `cabecera-rengl
 
 ## Cambios desde la versión anterior
 
+- **v4** (2026-12-16): panel «Familias» en Almacén › Productos (MV-228).
 - **v1** (observaciones-19, punto 7, MV-172): primera versión.
 - **v2** (observaciones-22, punto 1, MV-193): la tabla, los filtros «Familia» y «Ver» y el panel «Familias» se
   reemplazan por la portada en tarjetas por familia con cinco cifras y su «De dónde sale», chips, buscador de

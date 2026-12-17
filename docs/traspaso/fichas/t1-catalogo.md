@@ -1,7 +1,7 @@
 # Ficha · Catálogo comercial (CRM-06)
 
 - **Estado:** en curso (v1 aprobada)
-- **Versión:** v4 (2026-12-15, observación 23.1: el ítem toma su línea de su familia, árbol Línea › Familia ›
+- **Versión:** v5 (2026-12-16, observaciones-25, punto 8: el catálogo se ve y se edita en Almacén › Productos, descrito en `t3-compras.md` v12; v4: 2026-12-15, observación 23.1: el ítem toma su línea de su familia, árbol Línea › Familia ›
   Subfamilia, descrito en `r1-familias-catalogo.md` v3; v3 del 2026-12-15, observación 22.1: la lista pasa a una portada en tarjetas por familia, descrita en
   `r1-familias-catalogo.md` v2; v2 del 2026-12-03, observación 13.6: el buscador y el orden de la tabla usan las columnas de `productos`
   y ninguna búsqueda da error; v1: buscar «h» daba error 500 por la columna `codigo` ambigua)
@@ -24,6 +24,8 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 ## Decisiones de Sebastián
 
+- **MV-228** (ficha `t3-compras`) · El catálogo ya no tiene pantalla propia: es Almacén › Productos. MV-229: su
+  ficha es la única del producto. MV-230: alta corta.
 - **MV-005** (ficha) · Va en el tramo 1, después de la agenda.
 - **MV-009** (general) · Aprobada sin revisión, como todas hasta terminar el sistema; los cambios vienen al final.
 - **MV-193** (ficha `r1-familias-catalogo`) · La lista del catálogo pasa a tarjetas por familia con su ventana al
@@ -33,6 +35,9 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 ## Pantallas y navegación
 
+- **v5 (MV-228): la caja, la portada `/catalogo` y la ficha del ítem de arriba ya no existen**; todo está en Almacén
+  › Productos (`t3-compras.md` v12). El «Nuevo ítem» largo se reemplaza por el corto y por «Editar» en la ficha. La
+  lógica (productos, familias, precios) sigue en este módulo.
 - **Inicio:** caja «Catálogo» en el área CRM.
 - **Catálogo comercial** `/catalogo` (v3, MV-193): ya no es una tabla. Arriba cinco cifras con «De dónde sale» (Ítems
   activos, Sin precio, Precio de más de 90 días, Sin código del Estado, Descontinuados; reemplazan al filtro «Ver»);
@@ -104,6 +109,7 @@ un ítem del catálogo, la cotización trae su precio vigente y su costo referen
 
 ## Cambios desde la versión anterior
 
+- **v5** (2026-12-16): se ve y se edita en Almacén › Productos (MV-228 a MV-230).
 - **v2** (observación 13.6, MV-118): búsquedas sin error.
 - **v3** (observación 22.1, MV-193): la tabla agrupada y el filtro «Ver» se reemplazan por la portada en tarjetas por
   familia (ver `r1-familias-catalogo.md` v2). El selector «Línea de solución» del formulario ofrece solo las activas

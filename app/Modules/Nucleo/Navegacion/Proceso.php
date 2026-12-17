@@ -83,13 +83,13 @@ enum Proceso: string
             self::Techquk => 'Cuánto se ganó, el presupuesto de la empresa, lo aprendido y las reglas del negocio',
             self::ConseguirNegocio => 'Oportunidades, convocatorias del SEACE y marketing',
             self::GerenciaProyectos => 'Contratos, subcontratos, proyectos, personal asignado y tareo',
-            self::Abastecer => 'Requerimientos, órdenes, almacén y herramientas',
+            self::Abastecer => 'Requerimientos, órdenes, productos, almacén y herramientas',
             self::FacturacionCobranza => 'Valorizaciones, facturas emitidas y cobranzas',
             self::Postventa => 'Tickets, series y suscripciones',
             self::PresupuestarCotizar => 'Presupuestos y cotizaciones',
             self::Finanzas => 'Por pagar, caja y bancos, fondos, servicios recurrentes y lo del contador',
             self::Personas => 'Demanda y selección, personal y remuneraciones',
-            self::Directorio => 'Personas y empresas, productos, listas y organigrama',
+            self::Directorio => 'Personas y empresas, listas y organigrama',
             self::Sistema => 'Usuarios, configuración, solicitudes de permiso y tickets de ayuda',
         };
     }
@@ -155,7 +155,7 @@ enum Proceso: string
             self::PresupuestarCotizar => ['presupuestos' => 'Presupuestos', 'cotizaciones' => 'Cotizaciones'],
             self::Finanzas => ['por-pagar' => 'Por pagar', 'caja-bancos' => 'Caja y bancos', 'fondos' => 'Fondos y rendiciones', 'servicios-recurrentes' => 'Servicios recurrentes', 'exportar-contador' => 'Para el contador'],
             self::Personas => ['vacantes' => 'Demanda y selección', 'personal' => 'Personal', 'remuneraciones' => 'Remuneraciones'],
-            self::Directorio => ['personas' => 'Personas y empresas', 'catalogo' => 'Catálogo de productos', 'listas' => 'Listas', 'organigrama' => 'Organigrama'],
+            self::Directorio => ['personas' => 'Personas y empresas', 'listas' => 'Listas', 'organigrama' => 'Organigrama'],
             self::Sistema => ['usuarios' => 'Usuarios', 'configuracion' => 'Configuración', 'solicitudes-permiso' => 'Solicitudes de permiso', 'tickets-ayuda' => 'Tickets de ayuda'],
         };
     }

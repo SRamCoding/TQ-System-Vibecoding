@@ -9,12 +9,12 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [t1-puente-erp](fichas/t1-puente-erp.md) | T1 | aprobada | v2 | `aprobado/t1-puente-erp-v2` |
 | [t1-licitaciones](fichas/t1-licitaciones.md) | T1 | en curso (v2 aprobada) | v15 | `aprobado/t1-licitaciones-v2` |
 | [t1-agenda](fichas/t1-agenda.md) | T1 | en curso (v1 aprobada) | v5 | `aprobado/t1-agenda-v1` |
-| [t1-catalogo](fichas/t1-catalogo.md) | T1 | en curso (v1 aprobada) | v4 | `aprobado/t1-catalogo-v1` |
+| [t1-catalogo](fichas/t1-catalogo.md) | T1 | en curso (v1 aprobada) | v5 | `aprobado/t1-catalogo-v1` |
 | [t1-campanias](fichas/t1-campanias.md) | T1 | en curso (v1 aprobada) | v13 | `aprobado/t1-campanias-v1` |
 | [t2-contratos](fichas/t2-contratos.md) | T2 | en curso (v5; aprobada v2) | v5 | `aprobado/t2-contratos-v2` |
 | [t2-formula-polinomica](fichas/t2-formula-polinomica.md) | T2 | aprobada | v1 | `aprobado/t2-formula-polinomica-v1` |
 | [t2-presupuesto-empresa](fichas/t2-presupuesto-empresa.md) | T2 | aprobada | v1 | `aprobado/t2-presupuesto-empresa-v1` |
-| [t3-compras](fichas/t3-compras.md) | T3 | en curso (v1 aprobada) | v3 | `aprobado/t3-compras-v1` |
+| [t3-compras](fichas/t3-compras.md) | T3 | en curso (v1 aprobada) | v12 | `aprobado/t3-compras-v1` |
 | [t3b-transicion-cielo](fichas/t3b-transicion-cielo.md) | T3b | aprobada | v1 | `aprobado/t3b-transicion-cielo-v1` |
 | [t4-personal-tareo](fichas/t4-personal-tareo.md) | T4 | en curso (v1 aprobada) | v3 | `aprobado/t4-personal-tareo-v1` |
 | [t4-valorizaciones](fichas/t4-valorizaciones.md) | T4 | aprobada | v1 | `aprobado/t4-valorizaciones-v1` |
@@ -29,10 +29,10 @@ las que puede construir; las que están **en curso** todavía pueden cambiar.
 | [op-plataforma](fichas/op-plataforma.md) | Ronda (obs. 15) | en curso | v1 | — |
 | [op-techquk](fichas/op-techquk.md) | Ronda (obs. 16) | en curso | v1 | — |
 | [t9-cierre](fichas/t9-cierre.md) | Flujo 6 | aprobada | v1 | `aprobado/t9-cierre-v1` |
-| [r1-inicio-procesos](fichas/r1-inicio-procesos.md) | Ronda 1 | en curso | v47 | — |
+| [r1-inicio-procesos](fichas/r1-inicio-procesos.md) | Ronda 1 | en curso | v48 | — |
 | [r1-personas-empresas](fichas/r1-personas-empresas.md) | Ronda 1 | en curso | v2 | — |
 | [r1-oportunidades-vistas](fichas/r1-oportunidades-vistas.md) | Observaciones 5 | en curso | v13 | — |
-| [r1-familias-catalogo](fichas/r1-familias-catalogo.md) | Observaciones 19, 22 y 23 | en curso | v3 | — |
+| [r1-familias-catalogo](fichas/r1-familias-catalogo.md) | Observaciones 19, 22 y 23 | en curso | v4 | — |
 | [r1-portada-proyectos](fichas/r1-portada-proyectos.md) | Observaciones 20 | en curso | v1 | — |
 | [r1-portada-cotizaciones-presupuestos](fichas/r1-portada-cotizaciones-presupuestos.md) | Observaciones 20 | en curso | v1 | — |
 | [op-periodo](fichas/op-periodo.md) | Observaciones 21 | en curso | v1 | — |

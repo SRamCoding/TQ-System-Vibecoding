@@ -1,7 +1,7 @@
 # Ficha · Compras y almacén: de la necesidad al costo (flujo 2)
 
 - **Estado:** en curso (v11, vigésima cuarta tanda; la v1 quedó aprobada)
-- **Versión:** v11
+- **Versión:** v12 (observaciones-25, punto 8: Almacén › Productos, ficha única y alta corta, MV-228 a MV-230)
 - **Tramo de la ruta:** T3
 - **Aprobada:** 2026-11-20 · etiqueta `aprobado/t3-compras-v1`
 - **Fuentes del diseño:** `docs/diseno/v4/parte-4-flujo-02.md` (requerimiento, doce tipos de compra, aprobación con
@@ -20,6 +20,10 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Decisiones de Sebastián
 
+- **MV-228** (cruza módulos) · Una sola lista de productos: Almacén › Productos. Directorio ya no tiene catálogo.
+- **MV-229** (cruza módulos) · Una sola ficha por producto: qué es, su precio, su stock y su kardex; se edita ahí.
+- **MV-230** (cruza módulos) · «+ Nuevo producto» corto desde Almacén, Recibir, requerimiento, orden y cotización,
+  con «¿es este?».
 - **MV-217** (cruza módulos) · Plan de compras sigue, sin caja: se abre desde Requerimientos y desde la ficha del proyecto.
 - **MV-218** (ficha) · una sola aprobación aunque el requerimiento sea de varios proyectos.
 
@@ -63,6 +67,24 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Pantallas y navegación
 
+- **Almacén › Productos** `/almacen` (v12, MV-228; reemplaza «Stock» de MV-214). Pestañas Productos · Herramientas ·
+  Movimientos. Filtros: **Almacén** (Todos, con el valor total, y cada almacén), **Existencias** (Todos · Con stock
+  · Sin stock · Servicios), **Avisos** (los de stock y además Sin precio, Precio de más de 90 días, Sin código del
+  Estado, Descontinuados), **Línea de solución**, **Familia** (lista por línea, con subfamilias), **Tipo**. Al
+  elegir un almacén, Existencias pasa a «Con stock» (se puede cambiar); con «Todos» vuelve a «Todos». Fila: foto o
+  siglas, nombre, código y su lugar en el árbol, etiquetas (Servicio, Descontinuado…), stock, barra libre/reservado,
+  **precio** de venta y desde cuándo rige, y lo que vale en almacén con su costo promedio. Los servicios, sin stock
+  ni barra. Arriba: Más acciones · Despachar a obra · Recibir · **+ Nuevo producto**; sobre la lista, **Carga masiva
+  de precios** y **Familias**. - **Ficha del producto** `/almacen/item/{id}` (v12, MV-229): foto, código, nombre,
+  línea › familia y etiquetas; botones Descontinuar, Receta del kit, Stock mínimo y máximo, Nuevo precio y
+  **Editar**; «Qué es» (unidad, marca y modelo, nombre corto, código del Estado, ficha técnica y PDF del
+  fabricante); «Precio de referencia» con su historia; stock por almacén, kardex y series. Un servicio no muestra
+  stock, kardex ni receta. - **«+ Nuevo producto»** (MV-230): ventana con nombre, «¿es este?» si hay parecidos,
+  familia, unidad y «Es un servicio». Desde Almacén, al crear abre su ficha; desde un selector (botón «+» del campo
+  Producto), queda elegido en la misma línea. - **Recibir en el almacén** (MV-230): cada línea de la orden que se
+  escribió a mano pregunta «Qué producto es»; con su producto entra al stock y la línea queda ligada; sin él, solo
+  se registra la recepción. - **Modificar una orden** (MV-230): la línea nueva elige su producto del catálogo o lo
+  crea ahí. - `/catalogo` y `/catalogo/{id}` llevan a la lista y a la ficha; el buscador de arriba (Ctrl K) también.
 - **Abastecer** (MV-217, v11) queda en cuatro cajas: Requerimientos, Órdenes, Almacén y Acuerdos de precio. `/plan-compras`
   sigue igual y, al abrirla, se marca Requerimientos.
 
@@ -264,6 +286,11 @@ no por el gasto de demostración: el tablero de cada proyecto se mueve con las c
 
 ## Operaciones
 
+- **Nuevo producto corto** (MV-230): nombre (≤ 500), familia, unidad, es servicio. El código lo pone el sistema: el
+  prefijo más usado de su familia y un correlativo («CAB-001»). Exige el permiso de gestionar el catálogo. -
+  **Editar producto** (MV-229): nombre, nombre corto, familia, unidad, marca, modelo, código del Estado, es
+  servicio, pide serie, ficha técnica (texto), foto (JPG, PNG o WebP, 5 MB) y PDF del fabricante (10 MB). El código
+  no cambia. - **Recibir** suma, por línea escrita a mano, el producto que es.
 - **Consultar movimientos** (MV-215): periodo, tipo, almacenes, proyecto, quién y texto → movimientos por día y los
   totales de la franja. **Exportar movimientos**: lo mismo, en CSV. Ninguna escribe.
 
@@ -317,6 +344,8 @@ disponible; de baja (sin operación todavía, solo en la demo).
 
 ## Datos
 
+- **Producto** suma ficha técnica (texto), PDF y foto (MV-229). El catálogo (productos, familias, precios) sigue
+  siendo del módulo Catálogo del CRM; Almacén solo lo muestra y le suma el stock.
 - **Sugerencia oculta** (MV-213): persona, proyecto, semana y la huella de lo que se sugería; una por persona y proyecto.
 
 - **Línea del requerimiento** (MV-212): suma `proyecto` (opcional). El proyecto de la cabecera queda solo cuando todas
@@ -359,6 +388,11 @@ orden y los pernos del Almacén Central.
 
 ## Reglas y números
 
+- **«Todos» los almacenes** (MV-228): se suman stock, reservado, dañado y valor; el costo promedio es valor ÷ stock;
+  un aviso vale si lo tiene en algún almacén. El total es la suma de los almacenes del filtro (en la demo, S/
+  60,053.17). - **Parecidos** (MV-230): productos activos con similitud de nombre de 0.25 o más, o con las palabras
+  parecidas en 0.4 o más, o el mismo código; sin acentos ni mayúsculas, hasta cuatro. - **Qué se lista:** los
+  activos y los descontinuados que aún tienen stock; los demás descontinuados, solo con su aviso.
 - MV-216: precio promedio del ítem = Σ (cantidad × precio) ÷ Σ cantidad de sus líneas sin acuerdo, en órdenes aprobadas
   o recibidas de los últimos 12 meses. Si no hay, promedio simple de sus ofertas de esos 12 meses. Si tampoco, no hay
   ahorro y la tarjeta no lo menciona.
@@ -452,6 +486,12 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Supuestos sin confirmar
 
+- **MV-228:** con «Todos» a la vista, las operaciones de «Más acciones» van sobre el Almacén Central, y el título de
+  cada ventana lo dice. - **MV-228:** quien solo ve el catálogo ve también el valor del stock y los costos promedio;
+  no ve Herramientas, Movimientos ni los botones de mover stock. - **MV-228:** las cinco cifras de la portada del
+  catálogo (sin precio, precio viejo…) pasan a ser avisos del filtro; las tarjetas por familia desaparecen y las
+  familias se administran en el panel «Familias». - **MV-230:** el código automático; antes se escribía a mano. El
+  precio se pone después, en la ficha.
 - MV-217: con cuatro cajas, entrar a Abastecer abre Órdenes (la del medio); con cinco abría Almacén.
 - Confirmados por Sebastián el 2026-12-16: la aprobación única de MV-212 (ahora MV-218) y que Plan de compras siga (MV-217).
 
@@ -521,6 +561,10 @@ Escenario del v4 en la demo, proyecto **«Videovigilancia de la Plaza de Armas d
 
 ## Atajos tomados
 
+- **MV-229:** las fotos de la demo son dibujos. La foto y el PDF van al disco local, sin el servicio de adjuntos. -
+  **MV-228:** la lista se arma en memoria con todos los productos (son pocos); en el repo original va paginada desde
+  la base. - **MV-230:** crear y editar un producto llaman al servicio, sin acción registrada ni bloqueo optimista;
+  dos altas a la vez en la misma familia podrían pedir el mismo código (la base lo rechaza).
 - MV-215: la bitácora trae todo el periodo y filtra en memoria; en serio, consulta paginada en la base. Los movimientos
   sembrados fuera de su fecha muestran «—» en la hora, porque el kardex guarda solo el día.
 
@@ -591,6 +635,7 @@ Portadas y ficha del requerimiento (MV-206): `Compras/Services/TableroAbastecerS
 
 ## Cambios desde la versión anterior
 
+- **v12** (2026-12-16): Almacén › Productos, ficha única y alta corta con parecidos (MV-228 a MV-230).
 - **v5** (MV-211): tarjetas de Herramientas centradas en su fila.
 
 - **v5** (MV-210): ícono propio de Acuerdos de precio.

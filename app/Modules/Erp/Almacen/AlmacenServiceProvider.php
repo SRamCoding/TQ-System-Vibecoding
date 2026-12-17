@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Almacen;
 
+use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
 use App\Modules\Erp\Almacen\Filament\Pages\ConteoAlmacen;
 use App\Modules\Erp\Almacen\Filament\Pages\FichaItem;
 use App\Modules\Erp\Almacen\Filament\Pages\MovimientosAlmacen;
@@ -77,7 +78,7 @@ final class AlmacenServiceProvider extends ServiceProvider
         });
 
         $this->app->make(RegistroModulos::class)->registrar(new CajaModulo('almacen', 'Almacén', '/almacen', permiso: AlmacenService::PERMISO_VER, area: AreaModulo::Erp,
-            icono: 'heroicon-o-archive-box', descripcion: 'El stock de cada almacén con su kardex, series, conteos, kits, devoluciones y transferencias',
-            preguntas: ['¿Tenemos postes en almacén?', '¿Cuánto vale el stock?', '¿Dónde está esta cámara?', '¿Qué está bajo el mínimo?']));
+            icono: 'heroicon-o-archive-box', descripcion: 'Todos los productos con su precio, su stock en cada almacén y su kardex; herramientas y movimientos', otroPermiso: PreciosCatalogoService::PERMISO_VER,
+            preguntas: ['¿A cuánto vendemos este equipo?', '¿Tenemos postes en almacén?', '¿Cuánto vale el stock?', '¿Dónde está esta cámara?', '¿Qué está bajo el mínimo?']));
     }
 }

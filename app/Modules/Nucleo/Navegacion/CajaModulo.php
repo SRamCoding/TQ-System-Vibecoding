@@ -35,6 +35,8 @@ final readonly class CajaModulo
         public AnimacionCaja $animacion = AnimacionCaja::Pulso,
         /** Solo las cajas de proceso del inicio (MV-016): la franja en que van. */
         public ?Franja $franja = null,
+        /** MV-229: otro permiso que también la abre (Almacén › Productos, para quien solo ve el catálogo). */
+        public ?string $otroPermiso = null,
     ) {
         // Hasta 40: es lo que cabe en `modulos_ocultos.clave_modulo` (plan 1.4f, D2).
         if (preg_match('/^[a-z][a-z0-9-]{0,39}$/', $clave) !== 1) {
@@ -51,6 +53,6 @@ final readonly class CajaModulo
     /** La misma caja con otro nombre: el que le da su proceso (Proceso::cajas). */
     public function conNombre(?string $nombre): self
     {
-        return $nombre === null ? $this : new self($this->clave, $nombre, $this->url, $this->permiso, $this->area, $this->icono, $this->descripcion, $this->preguntas, $this->animacion, $this->franja);
+        return $nombre === null ? $this : new self($this->clave, $nombre, $this->url, $this->permiso, $this->area, $this->icono, $this->descripcion, $this->preguntas, $this->animacion, $this->franja, $this->otroPermiso);
     }
 }

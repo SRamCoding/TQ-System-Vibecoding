@@ -69,10 +69,10 @@ final class AlmacenService
         return (int) DB::table('almacenes')->where('tipo', 'central')->value('id');
     }
 
-    /** Observación 23.4 (MV-203): cuántos ítems tienen stock en algún almacén (la cifra de la pestaña «Stock»). */
-    public function itemsConStock(): int
+    /** MV-229: cuántos productos hay, con o sin stock (la cifra de la pestaña «Productos»): los activos y los que aún tienen stock. */
+    public function cuantosProductos(): int
     {
-        return (int) DB::table('stock')->where('cantidad', '>', 0)->distinct()->count('producto_id');
+        return (int) DB::table('productos as p')->where(fn ($q) => $q->where('p.es_activo', true)->orWhereExists(fn ($s) => $s->from('stock')->whereColumn('producto_id', 'p.id')->where('cantidad', '>', 0)))->count();
     }
 
     /**
@@ -160,18 +160,65 @@ final class AlmacenService
     }
 
     /**
-     * La portada de un almacén: sus cifras y sus ítems.
+     * La portada de un almacén (o de todos juntos, con null; MV-229): sus cifras y sus ítems.
      *
      * @return array{cifras: array<string, mixed>, items: list<array<string, mixed>>}
      */
-    public function portada(int $almacenId): array
+    public function portada(?int $almacenId): array
+    {
+        return $almacenId !== null ? $this->cifras($this->itemsDeAlmacen($almacenId), $almacenId)
+            : $this->cifras($this->juntar(DB::table('almacenes')->orderBy('id')->pluck('id')->map(fn ($id): array => $this->itemsDeAlmacen((int) $id))->all()), null);
+    }
+
+    /**
+     * Los ítems de varios almacenes, uno por producto: se suma lo que hay, el costo promedio es el de todo y un aviso vale si lo
+     * tiene en alguno.
+     *
+     * @param  list<list<array<string, mixed>>>  $porAlmacen
+     * @return list<array<string, mixed>>
+     */
+    private function juntar(array $porAlmacen): array
+    {
+        $todos = [];
+
+        foreach (array_merge(...$porAlmacen) as $i) {
+            if (! isset($todos[$i['id']])) {
+                $todos[$i['id']] = $i;
+
+                continue;
+            }
+
+            $t = $todos[$i['id']];
+
+            foreach (['stock', 'reservado', 'danado', 'disponible'] as $c) {
+                $t[$c] = bcadd($t[$c], $i[$c], 3);
+            }
+
+            foreach (['valor', 'valorReservado'] as $c) {
+                $t[$c] = bcadd($t[$c], $i[$c], 4);
+            }
+
+            $t['promedio'] = bccomp($t['stock'], '0', 3) > 0 ? bcdiv($t['valor'], $t['stock'], 4) : $t['promedio'];
+            $t['minimo'] ??= $i['minimo'];
+            $t['bajoMinimo'] = $t['bajoMinimo'] || $i['bajoMinimo'];
+            $t['contarEsteMes'] = $t['contarEsteMes'] || $i['contarEsteMes'];
+            $t['series'] += $i['series'];
+            $todos[$i['id']] = $t;
+        }
+
+        return array_values($todos);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function itemsDeAlmacen(int $almacenId): array
     {
         $hoy = CarbonImmutable::parse(Calendario::hoy());
         $contados = DB::table('conteo_lineas as l')->join('conteos as c', 'c.id', '=', 'l.conteo_id')->where('c.almacen_id', $almacenId)->where('c.estado', 'cerrado')
             ->where('c.fecha', '>=', $hoy->subDays(90)->toDateString())->whereNotNull('l.contado')->pluck('l.producto_id')->flip();
         $series = DB::table('series')->where('almacen_id', $almacenId)->whereIn('estado', ['en_almacen', 'danada'])->groupBy('producto_id')->selectRaw('producto_id, count(*) as n')->pluck('n', 'producto_id');
         $kits = DB::table('kit_componentes')->groupBy('kit_producto_id')->selectRaw('kit_producto_id, count(*) as n')->pluck('n', 'kit_producto_id');
-        $items = DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->leftJoin('lineas_solucion as ls', 'ls.id', '=', 'p.linea_solucion_id')
+
+        return DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->leftJoin('lineas_solucion as ls', 'ls.id', '=', 'p.linea_solucion_id')
             ->where('s.almacen_id', $almacenId)->where(fn ($q) => $q->where('s.cantidad', '>', 0)->orWhereNotNull('s.stock_minimo'))->orderBy('p.codigo')
             ->get(['s.id', 's.producto_id', 'p.codigo', 'p.descripcion', 'p.requiere_serie', 'p.es_kit', 'p.linea_solucion_id', 'ls.nombre as linea', 'u.abreviatura as und', 's.cantidad', 's.reservado', 's.danado', 's.costo_promedio', 's.stock_minimo', 's.stock_maximo'])
             ->map(function (object $r) use ($contados, $series, $kits): array {
@@ -181,16 +228,24 @@ final class AlmacenService
                     'id' => (int) $r->producto_id, 'codigo' => $r->codigo, 'descripcion' => $r->descripcion, 'und' => $r->es_kit ? 'kit' : $r->und, 'lineaId' => (int) $r->linea_solucion_id, 'linea' => (string) $r->linea,
                     'stock' => (string) $r->cantidad, 'reservado' => (string) $r->reservado, 'danado' => (string) $r->danado, 'disponible' => $disponible,
                     'promedio' => (string) $r->costo_promedio, 'minimo' => $r->stock_minimo === null ? null : (string) $r->stock_minimo, 'maximo' => $r->stock_maximo === null ? null : (string) $r->stock_maximo,
+                    'valor' => bcmul((string) $r->cantidad, (string) $r->costo_promedio, 4), 'valorReservado' => bcmul((string) $r->reservado, (string) $r->costo_promedio, 4),
                     'bajoMinimo' => $r->stock_minimo !== null && bccomp($disponible, (string) $r->stock_minimo, 3) < 0,
                     'contarEsteMes' => ! isset($contados[$r->producto_id]) && bccomp((string) $r->cantidad, '0', 3) > 0,
                     'conSerie' => (bool) $r->requiere_serie, 'series' => (int) ($series[$r->producto_id] ?? 0), 'esKit' => (bool) $r->es_kit, 'componentes' => (int) ($kits[$r->producto_id] ?? 0),
                 ];
             })->values()->all();
+    }
 
-        $valor = array_reduce($items, fn (string $t, array $i): string => bcadd($t, bcmul($i['stock'], $i['promedio'], 4), 4), '0');
-        $reservado = array_reduce($items, fn (string $t, array $i): string => bcadd($t, bcmul($i['reservado'], $i['promedio'], 4), 4), '0');
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @return array{cifras: array<string, mixed>, items: list<array<string, mixed>>}
+     */
+    private function cifras(array $items, ?int $almacenId): array
+    {
+        $valor = array_reduce($items, fn (string $t, array $i): string => bcadd($t, $i['valor'], 4), '0');
+        $reservado = array_reduce($items, fn (string $t, array $i): string => bcadd($t, $i['valorReservado'], 4), '0');
         $devoluciones = $this->devolucionesDelMes();
-        $ultimo = DB::table('conteos')->where('almacen_id', $almacenId)->where('estado', 'cerrado')->orderByDesc('fecha')->first(['id', 'fecha', 'ajuste_total']);
+        $ultimo = DB::table('conteos')->when($almacenId !== null, fn ($q) => $q->where('almacen_id', $almacenId))->where('estado', 'cerrado')->orderByDesc('fecha')->first(['id', 'fecha', 'ajuste_total']);
 
         return ['cifras' => [
             'valor' => bcadd($valor, '0', 2), 'reservado' => bcadd($reservado, '0', 2),

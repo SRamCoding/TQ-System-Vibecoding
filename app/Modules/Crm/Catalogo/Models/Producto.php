@@ -31,6 +31,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $requiere_serie
  * @property bool $es_servicio
  * @property bool $es_activo
+ * @property ?string $ficha_tecnica
+ * @property ?string $ficha_tecnica_ruta
+ * @property ?string $foto_ruta
  * @property int $version
  * @property-read UnidadMedida $unidadMedida
  */
@@ -42,7 +45,7 @@ class Producto extends Model
 
     protected $table = 'productos';
 
-    protected $fillable = ['codigo', 'descripcion', 'descripcion_corta', 'unidad_medida_id', 'requiere_serie', 'es_servicio', 'es_activo', 'familia_producto_id', 'linea_solucion_id', 'marca', 'modelo', 'cubso_id'];
+    protected $fillable = ['codigo', 'descripcion', 'descripcion_corta', 'unidad_medida_id', 'requiere_serie', 'es_servicio', 'es_activo', 'familia_producto_id', 'linea_solucion_id', 'marca', 'modelo', 'cubso_id', 'ficha_tecnica'];
 
     protected function casts(): array
     {

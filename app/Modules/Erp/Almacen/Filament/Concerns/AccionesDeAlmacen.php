@@ -29,10 +29,21 @@ use Throwable;
  */
 trait AccionesDeAlmacen
 {
+    /** MV-229: con «Todos» a la vista, las operaciones van sobre el Almacén Central; lo dice el título de cada ventana. */
+    private function almacenDeOperacion(): int
+    {
+        return $this->almacen ?? app(AlmacenService::class)->central();
+    }
+
+    private function enAlmacen(string $que): string
+    {
+        return $que.' · '.DB::table('almacenes')->where('id', $this->almacenDeOperacion())->value('nombre');
+    }
+
     /** MV-214: el conteo y la búsqueda de una serie, dentro de «Más acciones». */
     public function contarAction(): Action
     {
-        return Action::make('contar')->label('Contar inventario')->icon('heroicon-o-clipboard-document-check')->color('gray')->visible(fn (): bool => self::puede('almacen.contar'))->action(fn () => $this->contar());
+        return Action::make('contar')->label(fn (): string => $this->enAlmacen('Contar inventario'))->icon('heroicon-o-clipboard-document-check')->color('gray')->visible(fn (): bool => self::puede('almacen.contar'))->action(fn () => $this->contar());
     }
 
     public function serieAction(): Action
@@ -60,7 +71,7 @@ trait AccionesDeAlmacen
     /** @return array<int, string> ítems con stock en el almacén elegido */
     private function itemsDe(?int $almacenId, bool $soloConSerie = false): array
     {
-        return DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->where('s.almacen_id', $almacenId ?? $this->almacen)->where('s.cantidad', '>', 0)
+        return DB::table('stock as s')->join('productos as p', 'p.id', '=', 's.producto_id')->where('s.almacen_id', $almacenId ?? $this->almacenDeOperacion())->where('s.cantidad', '>', 0)
             ->when($soloConSerie, fn ($q) => $q->where('p.requiere_serie', true))->orderBy('p.descripcion')
             ->get(['p.id', 'p.codigo', 'p.descripcion'])->mapWithKeys(fn (object $p): array => [$p->id => "{$p->codigo} · {$p->descripcion}"])->all();
     }
@@ -78,7 +89,7 @@ trait AccionesDeAlmacen
     {
         return Action::make('devolucionObra')->label('Devolución de obra')->icon('heroicon-o-arrow-uturn-left')->color('gray')->modalWidth('2xl')
             ->visible(fn (): bool => self::puede('almacen.devolucion-obra'))
-            ->modalHeading('Devolución de obra')->modalDescription('Lo que sobró en una obra vuelve a este almacén. El costo sale del proyecto en la misma partida donde se cargó, al costo con que salió.')
+            ->modalHeading(fn (): string => $this->enAlmacen('Devolución de obra'))->modalDescription('Lo que sobró en una obra vuelve a este almacén. El costo sale del proyecto en la misma partida donde se cargó, al costo con que salió.')
             ->fillForm(fn (): array => ['fecha' => Calendario::hoy(), 'estado' => 'bueno'])
             ->schema([
                 Select::make('proyecto')->label('Obra (proyecto)')->required()->live()->searchable()
@@ -104,7 +115,7 @@ trait AccionesDeAlmacen
                 }),
             ])
             ->action(fn (array $data, Action $action) => $this->intentar(fn (): string => 'Devolución registrada: el costo del proyecto bajó S/ '.number_format((float) app(AlmacenService::class)->devolucionObra(
-                (int) $data['proyecto'], (int) $this->almacen, (int) $data['producto'], (string) $data['cantidad'], $data['estado'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']))['monto'], 2).'.', '', $action));
+                (int) $data['proyecto'], (int) $this->almacenDeOperacion(), (int) $data['producto'], (string) $data['cantidad'], $data['estado'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']))['monto'], 2).'.', '', $action));
     }
 
     /** 5. Transferir entre almacenes con guía de remisión. */
@@ -113,7 +124,7 @@ trait AccionesDeAlmacen
         return Action::make('transferir')->label('Transferir')->icon('heroicon-o-arrows-right-left')->color('gray')->modalWidth('2xl')
             ->visible(fn (): bool => self::puede('almacen.transferir'))
             ->modalHeading('Transferir entre almacenes')->modalDescription('El costo no cambia de proyecto al transferir: pasa al proyecto cuando se consume en la obra.')
-            ->fillForm(fn (): array => ['origen' => $this->almacen, 'fecha' => Calendario::hoy()])
+            ->fillForm(fn (): array => ['origen' => $this->almacenDeOperacion(), 'fecha' => Calendario::hoy()])
             ->schema([
                 Select::make('origen')->label('Desde')->required()->live()->options(fn (): array => DB::table('almacenes')->orderBy('id')->pluck('nombre', 'id')->all()),
                 Select::make('destino')->label('Hacia')->required()->options(fn (Get $get): array => DB::table('almacenes')->where('id', '!=', $get('origen') ?? 0)->orderBy('id')->pluck('nombre', 'id')->all()),
@@ -131,19 +142,19 @@ trait AccionesDeAlmacen
     public function consumirAction(): Action
     {
         return Action::make('consumir')->label('Consumir en obra')->icon('heroicon-o-wrench')->color('gray')->modalWidth('2xl')
-            ->visible(fn (): bool => self::puede('almacen.consumir') && DB::table('almacenes')->where('id', $this->almacen)->value('tipo') === 'obra')
-            ->modalHeading('Consumir en obra')->modalDescription('Sale del almacén de la obra y su costo cae en la partida del proyecto.')
+            ->visible(fn (): bool => self::puede('almacen.consumir') && DB::table('almacenes')->where('id', $this->almacenDeOperacion())->value('tipo') === 'obra')
+            ->modalHeading(fn (): string => $this->enAlmacen('Consumir en obra'))->modalDescription('Sale del almacén de la obra y su costo cae en la partida del proyecto.')
             ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
             ->schema([
                 Select::make('producto')->label('Ítem')->required()->live()->searchable()->options(fn (): array => $this->itemsDe(null)),
                 TextInput::make('cantidad')->label('Cantidad')->required()->numeric()->minValue(0.001),
                 Select::make('partida')->label('Partida')->required()->searchable()
-                    ->options(fn (): array => DB::table('partidas_control')->where('proyecto_id', DB::table('almacenes')->where('id', $this->almacen)->value('proyecto_id'))->orderBy('codigo')
+                    ->options(fn (): array => DB::table('partidas_control')->where('proyecto_id', DB::table('almacenes')->where('id', $this->almacenDeOperacion())->value('proyecto_id'))->orderBy('codigo')
                         ->get(['id', 'codigo', 'nombre'])->mapWithKeys(fn (object $p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all()),
-                self::series('series', fn (Get $get): array => $get('producto') ? app(AlmacenService::class)->seriesEn((int) $this->almacen, (int) $get('producto')) : []),
+                self::series('series', fn (Get $get): array => $get('producto') ? app(AlmacenService::class)->seriesEn((int) $this->almacenDeOperacion(), (int) $get('producto')) : []),
                 DatePicker::make('fecha')->label('Fecha')->required(),
             ])
-            ->action(fn (array $data, Action $action) => $this->intentar(fn (): string => 'Consumo '.app(AlmacenService::class)->consumir((int) $this->almacen, (int) $data['producto'], (string) $data['cantidad'],
+            ->action(fn (array $data, Action $action) => $this->intentar(fn (): string => 'Consumo '.app(AlmacenService::class)->consumir((int) $this->almacenDeOperacion(), (int) $data['producto'], (string) $data['cantidad'],
                 (int) $data['partida'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']))->codigo.' registrado: el costo ya está en su partida.', '', $action));
     }
 
@@ -154,10 +165,10 @@ trait AccionesDeAlmacen
             return;
         }
 
-        $abierto = DB::table('conteos')->where('almacen_id', $this->almacen)->whereIn('estado', ['en_curso', 'por_aprobar'])->value('id');
+        $abierto = DB::table('conteos')->where('almacen_id', $this->almacenDeOperacion())->whereIn('estado', ['en_curso', 'por_aprobar'])->value('id');
 
         try {
-            $id = $abierto ?? app(AlmacenService::class)->abrirConteo((int) $this->almacen, CarbonImmutable::parse(Calendario::hoy()));
+            $id = $abierto ?? app(AlmacenService::class)->abrirConteo((int) $this->almacenDeOperacion(), CarbonImmutable::parse(Calendario::hoy()));
             $this->redirect(ConteoAlmacen::getUrl(['conteo' => $id]), navigate: true);
         } catch (RuntimeException $e) {
             Notification::make()->danger()->title($e->getMessage())->send();
@@ -169,7 +180,7 @@ trait AccionesDeAlmacen
     {
         return Action::make('kit')->label('Armar kit')->icon('heroicon-o-puzzle-piece')->color('gray')->modalWidth('2xl')
             ->visible(fn (): bool => self::puede('almacen.kits'))
-            ->modalHeading('Armar o desarmar kits')
+            ->modalHeading(fn (): string => $this->enAlmacen('Armar o desarmar kits'))
             ->fillForm(fn (): array => ['modo' => 'armar', 'fecha' => Calendario::hoy()])
             ->schema([
                 Select::make('kit')->label('Kit')->required()->live()->options(fn (): array => DB::table('productos')->where('es_kit', true)->orderBy('descripcion')->pluck('descripcion', 'id')->all()),
@@ -188,7 +199,7 @@ trait AccionesDeAlmacen
                 DatePicker::make('fecha')->label('Fecha')->required(),
             ])
             ->action(fn (array $data, Action $action) => $this->intentar(function () use ($data): string {
-                $costo = app(AlmacenService::class)->armar((int) $this->almacen, (int) $data['kit'], (string) $data['cantidad'], $data['modo'] === 'desarmar', CarbonImmutable::parse($data['fecha']));
+                $costo = app(AlmacenService::class)->armar((int) $this->almacenDeOperacion(), (int) $data['kit'], (string) $data['cantidad'], $data['modo'] === 'desarmar', CarbonImmutable::parse($data['fecha']));
 
                 return $data['modo'] === 'desarmar' ? 'Kits desarmados: sus piezas volvieron al stock.' : 'Kits armados al costo de sus piezas: S/ '.number_format((float) $costo, 2).' cada uno.';
             }, '', $action));
@@ -199,7 +210,7 @@ trait AccionesDeAlmacen
     {
         return Action::make('devolverProveedor')->label('Devolver al proveedor')->icon('heroicon-o-truck')->color('gray')->modalWidth('2xl')
             ->visible(fn (): bool => self::puede('almacen.devolver-proveedor'))
-            ->modalHeading('Devolver al proveedor')->modalDescription('Sale del stock y queda una nota de crédito pendiente en Finanzas (por cobrar al proveedor) hasta que se registre.')
+            ->modalHeading(fn (): string => $this->enAlmacen('Devolver al proveedor'))->modalDescription('Sale del stock y queda una nota de crédito pendiente en Finanzas (por cobrar al proveedor) hasta que se registre.')
             ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
             ->schema([
                 Select::make('linea')->label('Orden e ítem')->required()->live()->searchable()
@@ -211,7 +222,7 @@ trait AccionesDeAlmacen
                 CheckboxList::make('series')->label('Series')->columns(3)
                     ->options(function (Get $get): array {
                         $p = $get('linea') ? DB::table('orden_lineas')->where('id', $get('linea'))->value('producto_id') : null;
-                        $o = $p ? app(AlmacenService::class)->seriesEn((int) $this->almacen, (int) $p, true) : [];
+                        $o = $p ? app(AlmacenService::class)->seriesEn((int) $this->almacenDeOperacion(), (int) $p, true) : [];
 
                         return array_combine($o, $o) ?: [];
                     })
@@ -222,7 +233,7 @@ trait AccionesDeAlmacen
                 DatePicker::make('fecha')->label('Fecha')->required(),
             ])
             ->action(fn (array $data, Action $action) => $this->intentar(function () use ($data): string {
-                app(AlmacenService::class)->devolverProveedor((int) $data['linea'], (int) $this->almacen, (string) $data['cantidad'], (string) $data['motivo'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']));
+                app(AlmacenService::class)->devolverProveedor((int) $data['linea'], (int) $this->almacenDeOperacion(), (string) $data['cantidad'], (string) $data['motivo'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']));
 
                 return 'Devuelto: la nota de crédito quedó pendiente en Finanzas.';
             }, '', $action));
@@ -233,7 +244,7 @@ trait AccionesDeAlmacen
     {
         return Action::make('vender')->label('Vender material')->icon('heroicon-o-banknotes')->color('gray')->modalWidth('2xl')
             ->visible(fn (): bool => self::puede('almacen.vender'))
-            ->modalHeading('Vender material')->modalDescription('Sale del stock al costo promedio y queda registrada para facturar en el facturador.')
+            ->modalHeading(fn (): string => $this->enAlmacen('Vender material'))->modalDescription('Sale del stock al costo promedio y queda registrada para facturar en el facturador.')
             ->fillForm(fn (): array => ['fecha' => Calendario::hoy()])
             ->schema([
                 Select::make('cuenta')->label('Cliente')->required()->searchable()
@@ -241,13 +252,13 @@ trait AccionesDeAlmacen
                 Select::make('producto')->label('Ítem')->required()->live()->searchable()->options(fn (): array => $this->itemsDe(null)),
                 TextInput::make('cantidad')->label('Cantidad')->required()->numeric()->minValue(0.001)->live(onBlur: true),
                 TextInput::make('precio')->label('Precio unitario (S/, sin IGV)')->required()->numeric()->minValue(0)->live(onBlur: true),
-                self::series('series', fn (Get $get): array => $get('producto') ? app(AlmacenService::class)->seriesEn((int) $this->almacen, (int) $get('producto')) : []),
+                self::series('series', fn (Get $get): array => $get('producto') ? app(AlmacenService::class)->seriesEn((int) $this->almacenDeOperacion(), (int) $get('producto')) : []),
                 Text::make(function (Get $get): string {
                     if (! $get('producto') || ! is_numeric($get('cantidad')) || ! is_numeric($get('precio'))) {
                         return 'Escribe cantidad y precio para ver el margen.';
                     }
 
-                    $prom = (string) (DB::table('stock')->where('almacen_id', $this->almacen)->where('producto_id', $get('producto'))->value('costo_promedio') ?? '0');
+                    $prom = (string) (DB::table('stock')->where('almacen_id', $this->almacenDeOperacion())->where('producto_id', $get('producto'))->value('costo_promedio') ?? '0');
                     $m = AlmacenService::margenVenta((string) $get('cantidad'), $prom, (string) $get('precio'));
 
                     return 'Costo S/ '.number_format((float) $m['costo'], 2).' · precio S/ '.number_format((float) $m['venta'], 2).' · margen '.($m['margen'] ?? '—').' %.';
@@ -256,7 +267,7 @@ trait AccionesDeAlmacen
             ])
             ->action(fn (array $data, Action $action) => $this->intentar(function () use ($data): string {
                 $cliente = (string) DB::table('cuentas as c')->join('parties as p', 'p.id', '=', 'c.party_id')->where('c.id', $data['cuenta'])->value('p.razon_social');
-                $m = app(AlmacenService::class)->vender((int) $data['cuenta'], $cliente, (int) $this->almacen, (int) $data['producto'], (string) $data['cantidad'], (string) $data['precio'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']));
+                $m = app(AlmacenService::class)->vender((int) $data['cuenta'], $cliente, (int) $this->almacenDeOperacion(), (int) $data['producto'], (string) $data['cantidad'], (string) $data['precio'], array_values($data['series'] ?? []), CarbonImmutable::parse($data['fecha']));
 
                 return "Venta {$m['codigo']} registrada (margen ".($m['margen'] ?? '—').' %). La factura se emite en el facturador.';
             }, '', $action));

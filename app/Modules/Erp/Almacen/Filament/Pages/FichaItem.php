@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Almacen\Filament\Pages;
 
+use App\Modules\Crm\Catalogo\Filament\Concerns\AccionesDeProducto;
+use App\Modules\Crm\Catalogo\Services\FichaProductoService;
 use App\Modules\Erp\Almacen\Services\AlmacenService;
 use App\Modules\Erp\Compras\Filament\Compras;
 use Filament\Actions\Action;
@@ -23,9 +25,11 @@ final class FichaItem extends Page
 {
     protected static ?string $slug = 'almacen/item/{producto}';
 
-    protected static ?string $title = 'Ítem del almacén';
+    protected static ?string $title = 'Producto';
 
     protected string $view = 'almacen::item';
+
+    use AccionesDeProducto;
 
     public int $producto;
 
@@ -34,7 +38,7 @@ final class FichaItem extends Page
 
     public static function canAccess(): bool
     {
-        return Compras::puede(AlmacenService::PERMISO_VER);
+        return PortadaAlmacen::canAccess();
     }
 
     public function mount(int $producto): void
@@ -57,21 +61,26 @@ final class FichaItem extends Page
     public function datos(): array
     {
         $s = app(AlmacenService::class);
-        $p = DB::table('productos as p')->leftJoin('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->where('p.id', $this->producto)
-            ->first(['p.id', 'p.codigo', 'p.descripcion', 'p.marca', 'p.modelo', 'p.requiere_serie', 'p.es_kit', 'u.abreviatura as und']);
+        $p = app(FichaProductoService::class)->de($this->producto);
+        $kit = (bool) DB::table('productos')->where('id', $this->producto)->value('es_kit');
         $stock = DB::table('stock as s')->join('almacenes as a', 'a.id', '=', 's.almacen_id')->where('s.producto_id', $this->producto)->orderByRaw("a.tipo <> 'central'")->orderBy('a.id')
             ->get(['a.id', 'a.nombre', 's.cantidad', 's.reservado', 's.danado', 's.costo_promedio', 's.stock_minimo', 's.stock_maximo'])->map(fn (object $r): array => (array) $r)->all();
         $series = DB::table('series as s')->leftJoin('almacenes as a', 'a.id', '=', 's.almacen_id')->leftJoin('proyectos as pr', 'pr.id', '=', 's.proyecto_id')
             ->where('s.producto_id', $this->producto)->orderBy('s.serie')->get(['s.serie', 's.estado', 'a.nombre as almacen', 'pr.codigo as proyecto', 's.instalada_en'])->map(fn (object $r): array => (array) $r)->all();
 
-        return ['p' => $p, 'stock' => $stock, 'kardex' => $s->kardex($this->producto, $this->almacen), 'series' => $series, 'receta' => $p->es_kit ? $s->receta($this->producto) : [],
+        return ['p' => $p, 'kit' => $kit, 'stock' => $stock, 'kardex' => $s->kardex($this->producto, $this->almacen), 'series' => $series, 'receta' => $kit ? $s->receta($this->producto) : [],
             'almacenes' => DB::table('almacenes')->orderBy('id')->pluck('nombre', 'id')->all()];
+    }
+
+    private function esServicio(): bool
+    {
+        return (bool) DB::table('productos')->where('id', $this->producto)->value('es_servicio');
     }
 
     public function limitesAction(): Action
     {
         return Action::make('limites')->label('Stock mínimo y máximo')->icon('heroicon-o-adjustments-horizontal')->color('gray')->modalWidth('lg')
-            ->visible(fn (): bool => Compras::puede('almacen.stock-minimo'))
+            ->visible(fn (): bool => Compras::puede('almacen.stock-minimo') && ! $this->esServicio())
             ->fillForm(function (): array {
                 $a = $this->almacen ?? app(AlmacenService::class)->central();
                 $s = DB::table('stock')->where('almacen_id', $a)->where('producto_id', $this->producto)->first(['stock_minimo', 'stock_maximo']);
@@ -92,7 +101,7 @@ final class FichaItem extends Page
     public function recetaAction(): Action
     {
         return Action::make('receta')->label('Receta del kit')->icon('heroicon-o-puzzle-piece')->color('gray')->modalWidth('2xl')
-            ->visible(fn (): bool => Compras::puede('almacen.kits'))
+            ->visible(fn (): bool => Compras::puede('almacen.kits') && ! $this->esServicio())
             ->modalDescription('Si tiene componentes, el ítem es un kit: se arma, se pide, se reserva y se despacha como uno solo.')
             ->fillForm(fn (): array => ['componentes' => array_map(fn (array $c): array => ['id' => $c['id'], 'cantidad' => $c['cantidad']], app(AlmacenService::class)->receta($this->producto))])
             ->schema([

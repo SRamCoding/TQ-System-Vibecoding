@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Catalogo\Buscador;
 
-use App\Modules\Crm\Catalogo\Filament\Resources\Catalogo\CatalogoResource;
+use App\Modules\Crm\Catalogo\Services\PreciosCatalogoService;
 use App\Modules\Nucleo\Buscador\RegistroBuscador;
 use App\Modules\Nucleo\Buscador\TipoBuscable;
 use Illuminate\Support\Facades\DB;
@@ -16,9 +16,9 @@ final class BuscablesCatalogo
     public static function declarar(RegistroBuscador $r): void
     {
         $r->tipo(new TipoBuscable('productos', 'Productos', 'heroicon-o-cube',
-            fn (): bool => CatalogoResource::canViewAny(),
+            fn (): bool => auth()->user()?->can(PreciosCatalogoService::PERMISO_VER) ?? false,
             fn (string $q, int $n): array => RegistroBuscador::coincide(DB::table('productos'), ['codigo', 'descripcion', 'marca', 'modelo'], $q)->limit($n)
                 ->get(['id', 'codigo', 'descripcion', 'marca', 'modelo'])
-                ->map(fn ($p): array => ['id' => $p->id, 'titulo' => Str::limit((string) $p->descripcion, 80), 'contexto' => trim("{$p->codigo} · ".trim($p->marca.' '.$p->modelo), ' ·'), 'url' => "/catalogo/{$p->id}"])->all(), 40));
+                ->map(fn ($p): array => ['id' => $p->id, 'titulo' => Str::limit((string) $p->descripcion, 80), 'contexto' => trim("{$p->codigo} · ".trim($p->marca.' '.$p->modelo), ' ·'), 'url' => "/almacen/item/{$p->id}"])->all(), 40));
     }
 }

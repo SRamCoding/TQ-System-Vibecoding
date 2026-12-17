@@ -54,6 +54,51 @@ final readonly class PreciosCatalogoService
     }
 
     /**
+     * MV-230: el alta corta, desde cualquier pantalla: nombre, familia y unidad. El código lo pone el sistema: el prefijo
+     * que más usa su familia (o el final del código de ella) y el correlativo que sigue, «CAM-001».
+     */
+    public function crearRapido(string $nombre, int $familiaId, int $unidadId, bool $esServicio = false): Producto
+    {
+        return $this->crear(['codigo' => $this->codigoNuevo($familiaId), 'descripcion' => trim($nombre), 'familia_producto_id' => $familiaId, 'unidad_medida_id' => $unidadId, 'es_servicio' => $esServicio]);
+    }
+
+    private function codigoNuevo(int $familiaId): string
+    {
+        $prefijo = DB::table('productos')->where('familia_producto_id', $familiaId)->selectRaw("split_part(codigo, '-', 1) AS p, COUNT(*) AS n")->groupBy('p')->orderByDesc('n')->orderBy('p')->value('p')
+            ?? collect(explode('-', (string) DB::table('familias_producto')->where('id', $familiaId)->value('codigo')))->last();
+        $n = 1;
+
+        while (Producto::query()->where('codigo', $codigo = sprintf('%s-%03d', mb_strtoupper(mb_substr((string) $prefijo, 0, 20)), $n))->exists()) {
+            $n++;
+        }
+
+        return $codigo;
+    }
+
+    /**
+     * MV-230: los productos activos que se parecen a ese nombre («¿es este?»), el más parecido primero.
+     *
+     * @return list<array{id: int, codigo: string, nombre: string, familia: string, unidad: string}>
+     */
+    public function parecidos(string $nombre, int $limite = 4): array
+    {
+        $nombre = trim($nombre);
+
+        if (mb_strlen($nombre) < 3) {
+            return [];
+        }
+
+        $t = 'lower(unaccent(p.descripcion))';
+        $q = 'lower(unaccent(?))';
+
+        return DB::table('productos as p')->join('familias_producto as f', 'f.id', '=', 'p.familia_producto_id')->join('unidades_medida as u', 'u.id', '=', 'p.unidad_medida_id')->where('p.es_activo', true)
+            ->whereRaw("(similarity({$t}, {$q}) >= 0.25 OR strict_word_similarity({$q}, {$t}) >= 0.4 OR lower(p.codigo) = lower(?))", [$nombre, $nombre, $nombre])
+            ->orderByRaw("GREATEST(similarity({$t}, {$q}), strict_word_similarity({$q}, {$t})) DESC", [$nombre, $nombre])->orderBy('p.codigo')->limit($limite)
+            ->get(['p.id', 'p.codigo', 'p.descripcion', 'f.nombre as familia', 'u.abreviatura'])
+            ->map(fn (object $p): array => ['id' => (int) $p->id, 'codigo' => $p->codigo, 'nombre' => $p->descripcion, 'familia' => $p->familia, 'unidad' => $p->abreviatura])->all();
+    }
+
+    /**
      * MV-200: los datos de un ítem que ya existe. La línea no se elige: sale de su familia (si se movió de familia, la de
      * la nueva). Lo ya cotizado con él no cambia (cada renglón guardó su línea).
      *

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages;
 
+use App\Modules\Crm\Catalogo\Filament\NuevoProducto;
+use App\Modules\Crm\Catalogo\Services\CatalogoService;
 use App\Modules\Erp\Compras\Filament\Compras;
 use App\Modules\Erp\Compras\Filament\Resources\Ordenes\OrdenResource;
 use App\Modules\Erp\Compras\Models\Orden;
@@ -25,6 +27,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use RuntimeException;
@@ -135,10 +138,15 @@ final class VerOrden extends ViewRecord
                     TextInput::make('guia')->label('Guía de remisión')->maxLength(60),
                     Select::make('lugar')->label('Dónde')->options(['obra' => 'En obra', 'almacen' => 'En el Almacén Central'])->required()->live(),
                     ...$this->orden()->lineas->map(fn (OrdenLinea $l) => TextInput::make("linea_{$l->id}")->label("Recibido · {$l->descripcion} (pedido ".rtrim(rtrim((string) $l->cantidad, '0'), '.').', ya recibido '.rtrim(rtrim((string) $l->cantidad_recibida, '0'), '.').')')->numeric()->minValue(0))->values()->all(),
+                    // MV-230: una línea escrita a mano entra al stock si se dice qué producto es (o se crea aquí).
+                    ...($conformidad() ? [] : $this->orden()->lineas->filter(fn (OrdenLinea $l): bool => $l->producto_id === null && bccomp((string) $l->cantidad_recibida, (string) $l->cantidad, 3) < 0)
+                        ->map(fn (OrdenLinea $l) => self::selectorProducto("producto_{$l->id}", $l->descripcion)->label("Qué producto es · {$l->descripcion}")->live()
+                            ->helperText('Se escribió a mano en la orden. Con su producto entra al stock; sin él, solo se registra la recepción.')
+                            ->visible(fn (Get $get): bool => $get('lugar') === 'almacen'))->values()->all()),
                     // Observación 10.1: en el almacén, los ítems con serie piden una serie por unidad (escrita, escaneada o pegada en lista).
-                    ...$this->orden()->lineas->filter(fn (OrdenLinea $l): bool => $l->producto_id !== null && (bool) DB::table('productos')->where('id', $l->producto_id)->value('requiere_serie'))
+                    ...$this->orden()->lineas->filter(fn (OrdenLinea $l): bool => $l->producto_id === null ? ! $conformidad() : (bool) DB::table('productos')->where('id', $l->producto_id)->value('requiere_serie'))
                         ->map(fn (OrdenLinea $l) => Textarea::make("series_{$l->id}")->label("Series · {$l->descripcion}")->rows(3)->placeholder('Una por línea (o separadas por comas)')
-                            ->visible(fn (Get $get): bool => $get('lugar') === 'almacen'))->values()->all(),
+                            ->visible(fn (Get $get): bool => $get('lugar') === 'almacen' && ($l->producto_id !== null || (bool) DB::table('productos')->where('id', $get("producto_{$l->id}") ?? 0)->value('requiere_serie'))))->values()->all(),
                     Textarea::make('observacion')->label('Observación')->rows(2),
                     // MV-163: el problema, si lo hubo; con él, la orden pregunta «¿Qué aprendimos?».
                     Select::make('problema')->label('¿Llegó con algún problema?')->placeholder('Sin problema')->options(['atrasada' => 'Llegó atrasada', 'incompleta' => 'Llegó incompleta', 'calidad' => 'Mala calidad']),
@@ -146,10 +154,15 @@ final class VerOrden extends ViewRecord
                 ->action(function (array $data) use ($s): void {
                     $cantidades = [];
                     $series = [];
+                    $productos = [];
 
                     foreach ($data as $k => $v) {
                         if (str_starts_with($k, 'linea_') && filled($v)) {
                             $cantidades[(int) substr($k, 6)] = (string) $v;
+                        }
+
+                        if (str_starts_with($k, 'producto_') && is_numeric($v)) {
+                            $productos[(int) substr($k, 9)] = (int) $v;
                         }
 
                         if (str_starts_with($k, 'series_') && filled($v)) {
@@ -157,7 +170,7 @@ final class VerOrden extends ViewRecord
                         }
                     }
 
-                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null, $series, $data['problema'] ?? null), filled($data['problema'] ?? null) ? 'Recepción registrada con su problema: arriba puedes anotar lo aprendido.' : 'Recepción registrada: el costo pasó a ejecutado.');
+                    $this->hacer(fn () => $s()->recibir($this->orden()->id, $cantidades, CarbonImmutable::parse($data['fecha']), $data['guia'] ?? null, $data['lugar'], $data['observacion'] ?? null, $series, $data['problema'] ?? null, $productos), filled($data['problema'] ?? null) ? 'Recepción registrada con su problema: arriba puedes anotar lo aprendido.' : 'Recepción registrada: el costo pasó a ejecutado.');
                 }),
             Action::make('seguimiento')->label('Seguimiento')->icon('heroicon-o-chat-bubble-left-ellipsis')->color('gray')->visible($en(ComprasService::PERMISO_COMPRAR, 'aprobada', 'recibida_parcial'))
                 ->fillForm(fn (): array => ['seguimiento' => $this->orden()->seguimiento])
@@ -244,6 +257,14 @@ final class VerOrden extends ViewRecord
         ];
     }
 
+    /** MV-230: los productos del catálogo, con «+ Nuevo producto» en el mismo campo. */
+    private static function selectorProducto(string $campo, ?string $nombre = null): Select
+    {
+        return NuevoProducto::en(Select::make($campo)->searchable()
+            ->getOptionLabelUsing(fn ($value): ?string => is_numeric($value) ? (($p = app(CatalogoService::class)->resumen((int) $value))->codigo.' · '.$p->nombre) : null)
+            ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search))->mapWithKeys(fn ($p): array => [$p->id => "{$p->codigo} · {$p->nombre}"])->all()), $nombre);
+    }
+
     /** MV-205: el formulario de una versión: motivo, entrega, pago, lugar y las líneas (las nuevas, con su partida). */
     private function formularioVersion(): array
     {
@@ -260,8 +281,18 @@ final class VerOrden extends ViewRecord
             Repeater::make('lineas')->label('Líneas')->required()->minItems(1)->columns(12)->addActionLabel('Agregar línea')->reorderable(false)
                 ->deleteAction(fn (Action $action) => $action->hidden(fn (array $arguments, Repeater $component): bool => bccomp($recibido[(int) ($component->getRawItemState($arguments['item'])['orden_linea_id'] ?? 0)] ?? '0', '0', 3) > 0))
                 ->schema([
-                    Hidden::make('orden_linea_id'), Hidden::make('requerimiento_linea_id'), Hidden::make('producto_id'),
-                    TextInput::make('descripcion')->label('Producto')->required()->maxLength(250)->columnSpan(4)
+                    Hidden::make('orden_linea_id'), Hidden::make('requerimiento_linea_id'),
+                    // MV-230: la línea nueva elige su producto (o lo crea aquí mismo); las que ya están conservan el suyo.
+                    self::selectorProducto('producto_id')->label('Producto del catálogo')->placeholder('Elige uno, o escribe abajo la descripción')->columnSpanFull()->live()
+                        ->visible(fn (Get $get): bool => blank($get('orden_linea_id')))
+                        ->afterStateUpdated(function ($state, Set $set): void {
+                            if (is_numeric($state)) {
+                                $p = app(CatalogoService::class)->resumen((int) $state);
+                                $set('descripcion', $p->nombre);
+                                $set('unidad_medida_id', $p->unidadMedidaId);
+                            }
+                        }),
+                    TextInput::make('descripcion')->label('Descripción')->required()->maxLength(250)->columnSpan(4)
                         ->helperText(fn (Get $get): ?string => filled($get('orden_linea_id')) && bccomp($recibido[(int) $get('orden_linea_id')] ?? '0', '0', 3) > 0 ? 'Ya recibido: '.VersionesOrdenService::numero($recibido[(int) $get('orden_linea_id')]).' (no baja de ahí)' : null),
                     Select::make('unidad_medida_id')->label('Und')->required()->columnSpan(1)->options(fn (): array => DB::table('unidades_medida')->orderBy('codigo')->pluck('codigo', 'id')->all())
                         ->disabled(fn (Get $get): bool => filled($get('orden_linea_id')))->dehydrated(),

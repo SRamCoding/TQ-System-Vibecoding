@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Crm\Cotizaciones\Filament;
 
+use App\Modules\Crm\Catalogo\Filament\NuevoProducto;
 use App\Modules\Crm\Catalogo\Services\CatalogoService;
 use App\Modules\Crm\Catalogo\Services\ResumenProducto;
 use App\Modules\Crm\Cotizaciones\CotizacionesServiceProvider;
@@ -178,7 +179,7 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
     {
         $etiqueta = fn (ResumenProducto $p): string => "{$p->codigo} · {$p->nombre} ({$p->unidad}) · {$p->lineaSolucion}";
 
-        return Select::make('producto_id')->searchable()->required()
+        return NuevoProducto::en(Select::make('producto_id')->searchable()->required()
             ->getSearchResultsUsing(fn (string $search): array => collect(app(CatalogoService::class)->buscar($search, $this->lineaDeOportunidad()))
                 ->mapWithKeys(fn (ResumenProducto $p): array => [$p->id => $etiqueta($p)])->all())
             ->getOptionLabelUsing(fn (mixed $value): ?string => is_numeric($value) ? $etiqueta(app(CatalogoService::class)->resumen((int) $value)) : null)
@@ -191,7 +192,7 @@ final class LineasDeCotizacion extends Component implements HasActions, HasSchem
                     $set('costo_unitario', $precio->costo);
                 }
             })
-            ->helperText('Primero los de la línea de la oportunidad. Trae el precio vigente del catálogo y su costo referencial; el renglón guarda la línea del producto.');
+            ->helperText('Primero los de la línea de la oportunidad. Trae el precio vigente del catálogo y su costo referencial; el renglón guarda la línea del producto.'));
     }
 
     /** C8: los presupuestos de la oportunidad que se pueden enlazar (borrador u ofertados), la versión más nueva primero. */

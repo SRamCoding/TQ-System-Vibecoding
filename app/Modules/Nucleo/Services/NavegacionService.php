@@ -33,7 +33,7 @@ final class NavegacionService
     {
         return array_values(array_filter(
             $this->modulos->todas(),
-            fn (CajaModulo $caja): bool => $caja->permiso === null || $usuario->can($caja->permiso),
+            fn (CajaModulo $caja): bool => $caja->permiso === null || $usuario->can($caja->permiso) || ($caja->otroPermiso !== null && $usuario->can($caja->otroPermiso)),
         ));
     }
 

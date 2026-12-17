@@ -3155,3 +3155,44 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observaciones 25.6 y 25.7: Listas en una sola cuadrícula, con motivos y líneas de solución como
   cajas (MV-225 a MV-227)»
+
+### MV-228 · 2026-12-16 · El catálogo de productos vive solo en Almacén
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-25, punto 8) crear productos «me parece más natural hacerlo desde almacén»,
+  pero «tener un catálogo de productos y almacén confunde como fuente de información»; preguntado dónde vive la
+  lista única, eligió «solo en Almacén».
+- **Decisión:** Directorio pierde la caja «Catálogo de productos» (queda Personas y empresas · Listas · Organigrama)
+  y Almacén › Stock pasa a Almacén › Productos: todos los productos, con stock o sin él, y los servicios. Reemplaza
+  dónde se ve el catálogo (MV-193 y la portada de MV-200) y la pestaña «Stock» de MV-214; las familias, la línea y
+  los precios siguen con sus reglas. Quien solo ve el catálogo entra igual, sin los botones de mover stock.
+- **Alcance:** cruza módulos (catálogo, almacén, cotizaciones, compras)
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.8: una sola fuente de productos, Almacén › Productos, con su ficha única y el
+  alta corta (MV-228 a MV-230)»
+
+### MV-229 · 2026-12-16 · Una sola ficha por producto
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-25, punto 8, con la opción recomendada que aceptó) «Una sola ficha por
+  producto, con lo que hoy está repartido»; «Lo que se edita se edita ahí; Recibir, Despachar y los demás solo
+  mueven cantidades».
+- **Decisión:** La ficha junta lo que es el producto (nombre, familia, línea, unidad, ficha técnica, foto, precio de
+  referencia), cuánto hay en cada almacén y su kardex. Se edita ahí.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.8: una sola fuente de productos, Almacén › Productos, con su ficha única y el
+  alta corta (MV-228 a MV-230)»
+
+### MV-230 · 2026-12-16 · «+ Nuevo producto» corto, desde donde haga falta, con parecidos
+
+- **Ficha:** `fichas/t3-compras.md`
+- **Dijo Sebastián:** (observaciones-25, punto 8, con la opción recomendada que aceptó) «el mismo formulario corto
+  (nombre, familia, unidad) desde Recibir, el requerimiento, la orden y la cotización, sin salir de la pantalla.
+  Antes de crear, el sistema muestra los parecidos («¿es este?») para que no nazcan duplicados».
+- **Decisión:** Un solo formulario corto en Almacén › Productos, al recibir, en el requerimiento, en la orden y en
+  la cotización. Si hay parecidos, hay que elegir uno o decir que es otro antes de crear.
+- **Alcance:** cruza módulos
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.8: una sola fuente de productos, Almacén › Productos, con su ficha única y el
+  alta corta (MV-228 a MV-230)»
