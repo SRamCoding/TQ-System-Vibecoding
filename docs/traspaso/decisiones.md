@@ -3518,3 +3518,60 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la navegación)
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.8: de uno en uno con el clic izquierdo + rueda o dos dedos (MV-249)»
+
+### MV-250 · 2026-12-17 · La ventana de módulos con Alt, como el lienzo
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.5) eligió la propuesta A y pidió «algo más creativo, más bonito»;
+  lienzos `lienzos/modulos-alt/VentanaModulos.dc.html` y `VentanaModulosClaro.dc.html`.
+- **Decisión:** Reemplaza el diseño de la ventana de MV-248. Vidrio sobre la página difuminada; arriba «Ir a · mantén
+  Alt y apunta con el ratón» y «Estás en <módulo>» con un punto que brilla; los módulos en islas por franja (tinte,
+  borde y etiqueta de la franja), con los íconos originales del inicio y un punto bajo el módulo donde se está; abajo
+  el elegido en grande (ícono, nombre, franja y descripción) y a la derecha cómo se usa. Animaciones: la ventana
+  aparece con un fundido y crece un poco; el elegido se levanta y flota, su resplandor late, un anillo se expande y su
+  dibujo da un saltito con giro al elegirlo; los demás un poco apagados. Con «reducir movimiento» nada se mueve.
+  Colores, íconos, nombres y descripciones salen del registro de procesos.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: la ventana de módulos con Alt como el lienzo, claro u oscuro, el ratón elige y
+  flechas en cuatro direcciones (MV-250 a MV-253)»
+
+### MV-251 · 2026-12-17 · Con Alt presionado la ventana se queda y el ratón elige
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.6) «con Alt presionado solo que permita mantener esa ventana, pero el
+  ratón manda qué ícono se anima, se resalta… quiero las animaciones ahí».
+- **Decisión:** Mientras Alt está presionado la ventana se queda; pasar el ratón sobre un ícono lo elige (la rueda,
+  los dedos y las flechas también sirven, siguiendo la mano y dando la vuelta); al soltar Alt se entra al elegido; un
+  clic también entra; Esc cierra sin cambiar. Aparece al mantener Alt un instante o con Alt + rueda; un Alt suelto y
+  rápido no hace nada ni abre el menú del navegador.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: la ventana de módulos con Alt como el lienzo, claro u oscuro, el ratón elige y
+  flechas en cuatro direcciones (MV-250 a MV-253)»
+
+### MV-252 · 2026-12-17 · La ventana de módulos sigue el modo claro u oscuro
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.8) «si es modo claro que sea claro y si es oscuro que sea oscuro esa
+  ventana».
+- **Decisión:** En modo oscuro, vidrio oscuro con los íconos en el tono claro de su franja; en modo claro, vidrio
+  blanco, islas con el tinte claro de su franja, íconos en el color fuerte sobre cuadros blancos y texto oscuro. El
+  elegido se ve igual en los dos.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: la ventana de módulos con Alt como el lienzo, claro u oscuro, el ratón elige y
+  flechas en cuatro direcciones (MV-250 a MV-253)»
+
+### MV-253 · 2026-12-17 · Flechas en las cuatro direcciones en la ventana de módulos
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.9) «que permita navegar con las flechas también, y hay arriba y
+  abajo; quizás hoy no, pero si agregaran más módulos, pues sí».
+- **Decisión:** ← → mueven al ícono anterior o siguiente, dando la vuelta; ↑ ↓ pasan a la fila de arriba o de abajo,
+  al ícono más cercano en esa columna, dando la vuelta. Con una sola fila (hoy, en pantalla ancha) ↑ ↓ no hacen nada.
+  Las indicaciones muestran ← → ↑ ↓.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: la ventana de módulos con Alt como el lienzo, claro u oscuro, el ratón elige y
+  flechas en cuatro direcciones (MV-250 a MV-253)»

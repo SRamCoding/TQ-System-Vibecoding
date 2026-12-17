@@ -23,19 +23,68 @@
     @keyframes tq-gesto-modulo { 0% { opacity: 0; transform: translate(-50%, -40%) } 15%, 70% { opacity: 1; transform: translate(-50%, -50%) } 100% { opacity: 0; transform: translate(-50%, -55%) } }
     @media (prefers-reduced-motion: reduce) { .tq-gesto-modulo { animation-duration: 1ms; animation-delay: 700ms; } }
     html.tq-sin-seleccion, html.tq-sin-seleccion * { user-select: none !important; cursor: grabbing; }
-    .tq-alt-fondo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgb(9 9 11 / .55); backdrop-filter: blur(2px); }
-    .tq-alt { max-width: min(92vw, 1040px); max-height: 86vh; overflow: auto; padding: 22px 24px 18px; border-radius: 20px; background: rgb(24 24 27 / .92); box-shadow: 0 24px 64px rgb(0 0 0 / .4); }
-    .tq-alt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-    .tq-alt li { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
-    .tq-alt .i { width: 68px; height: 68px; border-radius: 16px; display: grid; place-items: center; background: var(--f); color: var(--t); outline: 3px solid transparent; outline-offset: 3px; transition: transform .12s, outline-color .12s; }
-    .tq-alt .i svg { width: 34px; height: 34px; }
-    .tq-alt li[aria-selected="true"] .i { transform: scale(1.14); outline-color: #fff; }
-    .tq-alt .n { font-size: 12px; line-height: 1.25; color: #fff; text-align: center; opacity: 0; min-height: 30px; }
-    .tq-alt li[aria-selected="true"] .n { opacity: 1; font-weight: 600; }
-    .tq-alt li:hover .i { transform: scale(1.06); }
-    .tq-alt li[aria-selected="true"]:hover .i { transform: scale(1.14); }
-    .tq-alt p { margin: 14px 0 0; text-align: center; font-size: 12px; color: rgb(255 255 255 / .6); }
-    @media (prefers-reduced-motion: reduce) { .tq-alt .i { transition: none; } }
+    /* La ventana de módulos (MV-250, lienzos modulos-alt/VentanaModulos y VentanaModulosClaro): vidrio sobre la página
+       difuminada, islas por franja, el elegido abajo en grande. Los colores de cada franja llegan como variables
+       (--fc el tono claro, --ff el fuerte, --ft el tinte claro), del registro de procesos. */
+    .tq-alt-fondo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; backdrop-filter: blur(6px);
+        background: radial-gradient(ellipse at 50% 55%, rgb(1 0 111 / .35), rgb(9 9 11 / .55) 70%);
+        --tx: #fff; --tx-medio: rgb(255 255 255 / .75); --tx-suave: rgb(255 255 255 / .6); --panel: rgb(18 20 46 / .78); --panel-borde: rgb(255 255 255 / .14);
+        --panel-sombra: 0 40px 100px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .12); --chip: rgb(255 255 255 / .08); --linea: rgb(255 255 255 / .1); --tecla: rgb(255 255 255 / .25);
+        --cuadro: rgb(255 255 255 / .07); --cuadro-sombra: inset 0 1px 0 rgb(255 255 255 / .08); --punto: #fff; --punto-brillo: 0 0 8px #fff; }
+    .tq-alt-fondo[data-modo="claro"] { background: radial-gradient(ellipse at 50% 55%, rgb(255 255 255 / .25), rgb(9 9 11 / .28) 75%);
+        --tx: #18181B; --tx-medio: #374151; --tx-suave: #5B6170; --panel: rgb(255 255 255 / .88); --panel-borde: rgb(9 9 11 / .08);
+        --panel-sombra: 0 40px 100px rgb(1 0 111 / .22), inset 0 1px 0 #fff; --chip: rgb(9 9 11 / .05); --linea: rgb(9 9 11 / .08); --tecla: rgb(9 9 11 / .2);
+        --cuadro: #fff; --cuadro-sombra: 0 1px 3px rgb(9 9 11 / .10); --punto: #18181B; --punto-brillo: none; }
+    .tq-alt { width: min(100%, 1320px); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; border-radius: 30px; padding: 22px 26px 20px; display: flex; flex-direction: column; gap: 18px;
+        font-family: Inter, system-ui, sans-serif; color: var(--tx); background: var(--panel); border: 1px solid var(--panel-borde); box-shadow: var(--panel-sombra); backdrop-filter: blur(22px);
+        animation: tq-alt-entra .28s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes tq-alt-entra { from { opacity: 0; transform: scale(.94) translateY(8px) } to { opacity: 1; transform: none } }
+    .tq-alt-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--tx-suave); }
+    .tq-alt-cab b { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .tq-alt-cab .chip { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 7px; color: var(--tx-medio); background: var(--chip); border-radius: 99px; padding: 4px 11px; }
+    .tq-alt-cab .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--fc, #5ED3E8); box-shadow: 0 0 8px var(--fc, #5ED3E8); animation: tq-alt-late 1.8s ease-in-out infinite; }
+    .tq-alt-fondo[data-modo="claro"] .tq-alt-cab .chip i { background: var(--ff); box-shadow: 0 0 8px var(--ff); }
+    .tq-alt-islas { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+    .tq-alt-isla { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; padding: 10px 10px 12px;
+        background: color-mix(in oklch, var(--fc) 10%, transparent); border: 1px solid color-mix(in oklch, var(--fc) 22%, transparent); --ac: var(--fc); }
+    .tq-alt-fondo[data-modo="claro"] .tq-alt-isla { background: var(--ft); border-color: rgb(9 9 11 / .06); --ac: var(--ff); }
+    .tq-alt-isla .et { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); padding: 0 4px; }
+    .tq-alt-isla .et i { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px var(--ac); }
+    .tq-alt-isla .mods { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tq-alt-m { all: unset; box-sizing: border-box; position: relative; width: 76px; display: flex; flex-direction: column; align-items: center; padding: 4px 0 0; cursor: pointer; opacity: .82;
+        transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
+    .tq-alt-m .c { position: relative; width: 64px; height: 64px; border-radius: 19px; display: grid; place-items: center; color: var(--ac); background: var(--cuadro); box-shadow: var(--cuadro-sombra);
+        transition: background .22s ease, box-shadow .22s ease; }
+    .tq-alt-m .c > span { display: grid; place-items: center; }
+    .tq-alt-m svg { width: 32px; height: 32px; }
+    .tq-alt-m .pt { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; }
+    .tq-alt-m[data-actual] .pt { background: var(--punto); box-shadow: var(--punto-brillo); }
+    .tq-alt-m:focus-visible .c { outline: 2px solid var(--ac); outline-offset: 3px; }
+    /* El elegido: se levanta y flota, degradado de su color con aro blanco y resplandor que late, un anillo que se
+       expande y su dibujo da un saltito con giro. Igual en claro y en oscuro. */
+    .tq-alt-m[aria-current="true"] { opacity: 1; transform: translateY(-6px) scale(1.14); animation: tq-alt-flota 2.4s ease-in-out infinite; }
+    .tq-alt-m[aria-current="true"] .c { color: #fff; background: linear-gradient(160deg, var(--fc) -40%, var(--ff) 70%);
+        box-shadow: 0 0 0 2px rgb(255 255 255 / .85), 0 10px 30px var(--ff), 0 0 40px var(--ff); animation: tq-alt-late 1.8s ease-in-out infinite; }
+    .tq-alt-m[aria-current="true"] .c::after { content: ""; position: absolute; inset: -4px; border-radius: 23px; border: 2px solid var(--ac); animation: tq-alt-anillo 1.8s ease-out infinite; }
+    .tq-alt-m .c > span.salta { animation: tq-alt-salta .5s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes tq-alt-flota { 0%, 100% { transform: translateY(-6px) scale(1.14) } 50% { transform: translateY(-11px) scale(1.16) } }
+    @keyframes tq-alt-late { 0%, 100% { filter: brightness(1) } 50% { filter: brightness(1.18) } }
+    @keyframes tq-alt-anillo { 0% { opacity: .7; transform: scale(1) } 100% { opacity: 0; transform: scale(1.35) } }
+    @keyframes tq-alt-salta { 0% { transform: rotate(0) scale(.8) } 45% { transform: rotate(-10deg) scale(1.12) } 70% { transform: rotate(6deg) } 100% { transform: rotate(0) scale(1) } }
+    .tq-alt-pie { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border-top: 1px solid var(--linea); padding-top: 16px; }
+    .tq-alt-pie .g { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex: none; color: #fff;
+        background: linear-gradient(160deg, var(--fc) -40%, var(--ff) 70%); box-shadow: 0 0 24px var(--ff); animation: tq-alt-late 1.8s ease-in-out infinite; }
+    .tq-alt-pie .g svg { width: 28px; height: 28px; }
+    .tq-alt-pie .d { flex: 1; min-width: 220px; }
+    .tq-alt-pie .d b { font-size: 24px; font-weight: 700; letter-spacing: -.01em; margin-inline-end: 10px; }
+    .tq-alt-pie .d em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); }
+    .tq-alt-pie .d p { margin: 2px 0 0; font-size: 14px; color: var(--tx-medio); }
+    .tq-alt-pie .u { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 12px; color: var(--tx-suave); }
+    .tq-alt-pie kbd { font: inherit; font-weight: 600; color: var(--tx); border: 1px solid var(--tecla); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; }
+    @media (prefers-reduced-motion: reduce) {
+        .tq-alt, .tq-alt-m, .tq-alt-m .c, .tq-alt-m .c::after, .tq-alt-m .c > span.salta, .tq-alt-pie .g, .tq-alt-cab .chip i { animation: none !important; transition: none !important; }
+        .tq-alt-m[aria-current="true"] .c::after { display: none; }
+    }
 </style>
 <script type="application/json" data-tq-modulos-gesto>@json(\App\Modules\Nucleo\Navegacion\ModulosDelGesto::para(auth()->user()))</script>
 <script>
@@ -141,52 +190,109 @@
         window.addEventListener('dragstart', (e) => { if (izquierdo && usado) e.preventDefault() }, true)
         window.addEventListener('blur', () => { soltar(); cerrar(false) })
 
-        // ── La ventana de módulos con Alt (como Alt+Tab) ─────────────────────────────────────────────────────────────
-        let ventana = null // { fondo, lista, marca }
+        // ── La ventana de módulos con Alt (MV-250, como el lienzo) ───────────────────────────────────────────────────
+        let ventana = null // { fondo, lista, marca, botones }
         let altAbajo = false
         let altOtra = false // con Alt se usó otra tecla que no es nuestra (Alt + D, Alt + F4…): no se muestra nada
         let altReloj = null
         let acumulado = 0
         let ultimoPaso = 0
 
-        const pintar = () => {
-            ventana.fondo.querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', i === ventana.marca ? 'true' : 'false'))
-            ventana.fondo.querySelector('li[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+        const el = (tag, clase, texto) => { const n = document.createElement(tag); if (clase) n.className = clase; if (texto) n.textContent = texto; return n }
+        const kbd = (t) => el('kbd', '', t)
+        const colores = (nodo, f) => { nodo.style.setProperty('--fc', f.claro ?? '#5ED3E8'); nodo.style.setProperty('--ff', f.fuerte ?? '#0891B2'); nodo.style.setProperty('--ft', f.tinte ?? '#E0F7FB') }
+
+        // Marca el elegido: su botón se levanta y su dibujo da el saltito; abajo, su nombre, franja y descripción.
+        const pintar = (saltar = true) => {
+            const m = ventana.lista[ventana.marca]
+            ventana.botones.forEach((b, i) => {
+                const sel = i === ventana.marca
+                b.setAttribute('aria-current', sel ? 'true' : 'false')
+                const dib = b.querySelector('.c > span')
+                if (sel && saltar) { dib.classList.remove('salta'); void dib.offsetWidth; dib.classList.add('salta') }
+            })
+            const pie = ventana.pie
+            colores(pie, m.f)
+            pie.querySelector('.g').replaceChildren(iconoDe(m))
+            pie.querySelector('.d b').textContent = m.nombre
+            pie.querySelector('.d em').textContent = m.f.etiqueta ?? ''
+            pie.querySelector('.d p').textContent = m.descripcion ?? ''
+        }
+        const elegir = (i) => {
+            if (ventana === null || i === ventana.marca) return
+            ventana.marca = i
+            pintar()
         }
         const abrir = () => {
             if (ventana !== null) return true
             const lista = modulos()
             if (lista.length < 2 || hayVentana() || enCampo(document.activeElement)) return false
-            const fondo = document.createElement('div')
-            fondo.className = 'tq-alt-fondo'
-            const caja = document.createElement('div'); caja.className = 'tq-alt'; caja.setAttribute('role', 'listbox'); caja.setAttribute('aria-label', 'Módulos')
-            const ul = document.createElement('ul')
-            lista.forEach((li, i) => {
-                const it = document.createElement('li'); it.setAttribute('role', 'option')
-                const ic = document.createElement('span'); ic.className = 'i'
-                ic.style.setProperty('--f', li.f.fondo ?? '#01006F'); ic.style.setProperty('--t', li.f.tinta ?? '#fff')
-                ic.append(iconoDe(li))
-                const n = document.createElement('span'); n.className = 'n'; n.textContent = nombreDe(li)
-                it.append(ic, n)
-                it.addEventListener('mousedown', (e) => e.preventDefault())
-                it.addEventListener('click', () => { ventana.marca = i; cerrar(true) })
-                ul.append(it)
-            })
-            const ayuda = document.createElement('p')
-            ayuda.textContent = 'Rueda, dos dedos o ← → para elegir · suelta Alt para ir · Esc para quedarte'
-            caja.append(ul, ayuda); fondo.append(caja)
-            fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(false) })
+            const d = datos()
+            const aqui = actual(lista)
+            const fondo = el('div', 'tq-alt-fondo')
+            fondo.dataset.modo = document.documentElement.classList.contains('dark') ? 'oscuro' : 'claro'
+            const caja = el('div', 'tq-alt'); caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-label', 'Ir a un módulo')
+
+            const cab = el('div', 'tq-alt-cab')
+            const chip = el('span', 'chip'); chip.append(el('i'), document.createTextNode(aqui < 0 ? 'Estás en el inicio' : 'Estás en ' + lista[aqui].nombre))
+            if (aqui >= 0) colores(chip, lista[aqui].f)
+            cab.append(el('b', '', 'Ir a'), el('span', '', '· mantén Alt y apunta con el ratón'), chip)
+
+            const islas = el('div', 'tq-alt-islas')
+            const botones = []
+            for (const f of d.franjas ?? []) {
+                const de = lista.map((m, i) => ({ m, i })).filter((x) => x.m.franja === f.clave)
+                if (de.length === 0) continue
+                const isla = el('div', 'tq-alt-isla'); colores(isla, f)
+                const et = el('div', 'et'); et.append(el('i'), document.createTextNode(f.etiqueta))
+                const mods = el('div', 'mods')
+                for (const { m, i } of de) {
+                    const b = el('button', 'tq-alt-m'); b.type = 'button'; b.setAttribute('aria-label', m.nombre); b.title = m.nombre
+                    if (i === aqui) b.dataset.actual = ''
+                    const c = el('span', 'c'); const dib = el('span'); dib.append(iconoDe(m)); c.append(dib)
+                    b.append(c, el('span', 'pt'))
+                    b.addEventListener('mouseenter', () => elegir(i))
+                    b.addEventListener('mousedown', (e) => e.preventDefault())
+                    b.addEventListener('click', () => { ventana.marca = i; cerrar(true) })
+                    botones[i] = b
+                    mods.append(b)
+                }
+                isla.append(et, mods)
+                islas.append(isla)
+            }
+
+            const pie = el('div', 'tq-alt-pie')
+            const desc = el('div', 'd'); const lin = el('div'); lin.append(el('b'), el('em')); desc.append(lin, el('p'))
+            const uso = el('div', 'u')
+            const u1 = el('span'); u1.append('apunta con el ratón, o rueda, dos dedos o flechas ', kbd('←'), ' ', kbd('→'), ' ', kbd('↑'), ' ', kbd('↓'), ' para elegir')
+            const u2 = el('span'); u2.append('suelta ', kbd('Alt'), ' para entrar · ', kbd('Esc'), ' para quedarte')
+            uso.append(u1, u2)
+            pie.append(el('span', 'g'), desc, uso)
+
+            caja.append(cab, islas, pie); fondo.append(caja)
+            fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) { e.preventDefault(); cerrar(false) } })
             document.body.appendChild(fondo)
-            const i = actual(lista)
-            ventana = { fondo, lista, marca: i < 0 ? 0 : i }
+            ventana = { fondo, lista, botones, pie, marca: aqui < 0 ? 0 : aqui }
             acumulado = 0
-            pintar()
+            pintar(false)
             return true
         }
+        // ← → y la rueda: el anterior o el siguiente en el orden de la barra, dando la vuelta.
         const mover = (hacia) => {
             if (ventana === null) return
-            ventana.marca = vecino(ventana.marca, hacia, ventana.lista.length)
-            pintar()
+            elegir(vecino(ventana.marca, hacia, ventana.lista.length))
+        }
+        // ↑ ↓: a la fila de arriba o de abajo, al más cercano en esa columna (dando la vuelta). Con una sola fila, nada.
+        const moverFila = (hacia) => {
+            if (ventana === null) return
+            // Sin el levantamiento del elegido (offsetTop no ve las transformaciones).
+            const pos = ventana.botones.map((b, i) => ({ i, y: Math.round(b.offsetTop / 24), x: b.offsetLeft + b.offsetWidth / 2 }))
+            const filas = [...new Set(pos.map((p) => p.y))].sort((a, b) => a - b)
+            if (filas.length < 2) return
+            const yo = pos.find((p) => p.i === ventana.marca)
+            const fila = filas[(filas.indexOf(yo.y) + hacia + filas.length) % filas.length]
+            const destino = pos.filter((p) => p.y === fila).sort((a, b) => Math.abs(a.x - yo.x) - Math.abs(b.x - yo.x))[0]
+            elegir(destino.i)
         }
         function cerrar (irAlMarcado) {
             clearTimeout(altReloj)
@@ -211,15 +317,17 @@
             }
             if (ventana !== null) {
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(false); return }
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); mover(1); return }
-                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); mover(-1); return }
+                if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); mover(1); return }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); mover(-1); return }
+                if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); moverFila(1); return }
+                if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); moverFila(-1); return }
                 if (e.key === 'Enter') { e.preventDefault(); cerrar(true); return }
                 return
             }
-            if (altAbajo && e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+            if (altAbajo && e.altKey && e.key.startsWith('Arrow')) {
                 // Alt + flecha abre la ventana y mueve la marca (en vez de atrás / adelante del navegador).
                 e.preventDefault(); e.stopPropagation()
-                if (abrir()) mover(e.key === 'ArrowRight' ? 1 : -1)
+                if (abrir()) ({ ArrowRight: () => mover(1), ArrowLeft: () => mover(-1), ArrowDown: () => moverFila(1), ArrowUp: () => moverFila(-1) })[e.key]?.()
                 return
             }
             if (altAbajo) { altOtra = true; clearTimeout(altReloj) }

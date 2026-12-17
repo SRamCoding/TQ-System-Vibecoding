@@ -221,6 +221,12 @@ Mis preferencias, por si su touchpad no usa el desplazamiento natural.
 - Los módulos, su orden, ícono y color salen de la barra lateral (la arma el registro de procesos; cada módulo lleva
   `data-tq-fondo` y `data-tq-tinta`): nada se escribe a mano en la pieza.
 
+**Ventana de módulos (MV-250 a MV-253, lienzos `docs/vibe/pedidos/lienzos/modulos-alt/`):** vidrio sobre la página
+difuminada; islas por franja con su tinte, borde y etiqueta; el elegido abajo en grande con su franja y descripción. El
+ratón elige mientras Alt está presionado; ← → con vuelta, ↑ ↓ entre filas. Sigue el modo claro u oscuro y respeta
+«reducir movimiento». Los datos (nombre, ícono, descripción, franja y colores) los da `ModulosDelGesto`, del registro de
+procesos: nunca se escriben en la vista.
+
 ## La barra del proceso, encogida al bajar (MVP, observaciones 25.1 y 25.10)
 
 MV-222 y MV-237. Al bajar, las cajas del proceso se encogen (solo el nombre, la actual rellena) y suben a la **fila de la
