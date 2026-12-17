@@ -3343,3 +3343,17 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (todos los filtros)
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.12: Ctrl + clic en un filtro alterna solo esa opción (MV-239)»
+
+### MV-240 · 2026-12-17 · Una barra que filtra mide cuántas tarjetas abre, no cuánto dinero
+
+- **Ficha:** `fichas/t5-finanzas.md` (la regla vale para todo el sistema: `docs/convenciones/interfaz.md`)
+- **Dijo Sebastián:** (observaciones-26, punto 5, con una captura de la barra de antigüedad de Cobranzas) «el tamaño
+  de cada barra debe ir en relación con el número de tarjetas asociadas».
+- **Decisión:** En Cobranzas, cada tramo de la barra de antigüedad (0–30, 31–60, 61–90, más de 90 días) mide cuántos
+  clientes aparecen al tocarlo, no cuánto deben; un cliente con deuda en dos tramos cuenta en los dos, igual que en el
+  filtro de la izquierda. Debajo de cada tramo: «0–30 días · 4 clientes» y su monto. Regla para todo el sistema: toda
+  barra partida que filtra al tocarla reparte su ancho según la cantidad de tarjetas o filas que abre cada parte, con
+  el mismo número del filtro; el dinero va escrito debajo, no en el ancho.
+- **Alcance:** cruza módulos (toda barra que filtra)
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.5: la barra de antigüedad de Cobranzas mide cuántos clientes abre cada tramo (MV-240)»

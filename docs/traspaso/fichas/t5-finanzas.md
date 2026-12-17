@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v11 (observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v12 (observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240; v11: observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,8 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-240** (cruza módulos) · Toda barra partida que filtra reparte su ancho según cuántas tarjetas o filas abre cada
+  parte; el dinero va escrito debajo. En Cobranzas, la barra de antigüedad mide clientes.
 - **MV-231 a MV-236** (observaciones-25, punto 9) · Cobranzas por cliente (tarjetas, sin barra en la tarjeta),
   vistas Por cliente · Por etapa en caja vertical con sus filtros, el ámbar solo para «se está demorando» (barra de
   antigüedad en turquesas y coral), la tira de 5 fases con la fase en curso parpadeando, la ficha del cliente y
@@ -243,6 +245,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Reglas y números
 
+- **Barra de antigüedad de Cobranzas** (MV-240): el ancho de cada tramo es su número de clientes entre la suma de los
+  números de los cuatro tramos (un cliente con deuda en dos tramos suma en los dos, como en el filtro). Un tramo sin
+  clientes no se dibuja. Debajo: «<tramo> · N clientes» y el monto del tramo.
 - **Siguiente paso (MV-233):** público con requisito que falta y sin girar → coral «Trabada: falta …»; promesa
   vencida sin cobro → coral «Promesa incumplida: dijo que pagaba el …»; girado → verde «Girado … el depósito llega
   en 1 a 3 días»; promesa vigente → turquesa «Prometió pagar el …»; en la entidad, ámbar si la fase pasa su
@@ -405,6 +410,7 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v12** (2026-12-17): observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240.
 - **v11** (2026-12-17, MV-231 a MV-236): Cobranzas por cliente (tarjetas, franja del dinero, Por etapa), la ficha
   del cliente y Registrar gestión con las dos listas y «+ Otra»; las listas toman los nombres del lienzo; la gestión
   guarda el próximo paso.

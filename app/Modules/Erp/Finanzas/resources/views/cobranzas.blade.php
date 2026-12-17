@@ -11,7 +11,8 @@
     $fr = $d['franja'];
     $soles = fn ($m) => 'S/ '.number_format((float) $m, 2);
     $coloresTramo = ['0_30' => '#A5DDE9', '31_60' => '#4FB3CC', '61_90' => '#0E7490', 'mas_90' => '#C2362B'];
-    $totalTramos = max(0.01, array_sum(array_map(fn ($t) => (float) $t['monto'], $d['tramos'])));
+    // MV-240 (26.5): el ancho de cada tramo es cuántos clientes abre (el mismo número del filtro), no cuánto deben.
+    $totalTramos = max(1, array_sum(array_map(fn ($t) => (int) $t['n'], $d['tramos'])));
     $fases = array_values(\App\Modules\Erp\Finanzas\Services\CobranzaService::FASES);
     $tipoTono = ['publico' => 'azul', 'privado' => '', 'consorcio' => 'consorcio'];
     $etapaPunto = ['#0891B2', '#1E3A8A', '#9CA3AF', '#0E7490', '#C2362B'];
@@ -129,15 +130,15 @@
                     </div>
                     <div class="tq-cb-barra">
                         @foreach ($d['tramos'] as $clave => $t)
-                            @if ((float) $t['monto'] > 0)
-                                <button type="button" aria-label="Filtrar {{ $t['nombre'] }}" title="{{ $t['nombre'] }}: {{ $soles($t['monto']) }}" wire:click="elegir('tramo', '{{ $clave }}')"
-                                    style="flex: {{ (float) $t['monto'] / $totalTramos }}; background: {{ $coloresTramo[$clave] }}; opacity: {{ $this->tramo === null || $this->tramo === $clave || $this->tramo === 'vencido' ? 1 : .3 }}"></button>
+                            @if ((int) $t['n'] > 0)
+                                <button type="button" aria-label="Filtrar {{ $t['nombre'] }}" title="{{ $t['nombre'] }}: {{ $t['n'] }} {{ $t['n'] === 1 ? 'cliente' : 'clientes' }} · {{ $soles($t['monto']) }}" wire:click="elegir('tramo', '{{ $clave }}')"
+                                    style="flex: {{ (int) $t['n'] / $totalTramos }}; background: {{ $coloresTramo[$clave] }}; opacity: {{ $this->tramo === null || $this->tramo === $clave || $this->tramo === 'vencido' ? 1 : .3 }}"></button>
                             @endif
                         @endforeach
                     </div>
                     <div class="tq-cb-ley">
                         @foreach ($d['tramos'] as $clave => $t)
-                            <button type="button" aria-pressed="{{ $this->tramo === $clave ? 'true' : 'false' }}" wire:click="elegir('tramo', '{{ $clave }}')"><span class="tq-cb-punto" style="background: {{ $coloresTramo[$clave] }}"></span>{{ $t['nombre'] }}<b>{{ $soles($t['monto']) }}</b></button>
+                            <button type="button" aria-pressed="{{ $this->tramo === $clave ? 'true' : 'false' }}" wire:click="elegir('tramo', '{{ $clave }}')"><span class="tq-cb-punto" style="background: {{ $coloresTramo[$clave] }}"></span>{{ $t['nombre'] }} · {{ $t['n'] }} {{ $t['n'] === 1 ? 'cliente' : 'clientes' }}<b>{{ $soles($t['monto']) }}</b></button>
                         @endforeach
                     </div>
                 </div>

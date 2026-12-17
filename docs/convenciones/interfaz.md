@@ -246,6 +246,14 @@ menos una, el grupo dice «Todas menos <opción>» con «Limpiar». Lo hace `nuc
 casilla con `value` y `wire:model.live` dentro de una columna de filtros (`aside` o con «filtro» en su clase o su
 etiqueta): una pantalla nueva no hace nada más.
 
+## Una barra que filtra mide cuántas tarjetas abre (MVP, observación 26.5)
+
+MV-240. Toda barra partida que filtra al tocarla (la antigüedad de la deuda en Cobranzas, por ejemplo) reparte su ancho
+según **cuántas tarjetas o filas abre cada parte**, no según el dinero, y ese número es el mismo del filtro de la
+izquierda (si un registro cae en dos partes, cuenta en las dos). El dinero va escrito debajo de cada parte, junto a
+«<parte> · N <tarjetas>». Una barra que no filtra (la mezcla de un tablero, que abre su detalle) sigue midiendo lo que
+muestra.
+
 ## Paneles y ventanas (MVP, observación 8.7)
 
 - Los **paneles deslizantes** y las **ventanas** van con **fondo sólido** (`--tq-superficie-elevada`) y una sombra que los
