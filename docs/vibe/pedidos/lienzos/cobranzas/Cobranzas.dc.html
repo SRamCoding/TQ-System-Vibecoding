@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cobranzas · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.op:hover{background:#E0F7FB}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10)}
+.seg{cursor:pointer;border:0;padding:0}.seg:hover{filter:brightness(.92)}
+.btn2:hover{background:#E0F7FB}
+.ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1400px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <span style="color: #18181B; font-weight: 500">Cobranzas</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<h1 style="margin: 0 0 16px; font-size: 22px">Cobranzas</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; display: flex; flex-direction: column; gap: 14px">
+<nav aria-label="Vista" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 8px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<sc-for list="{{ vistas }}" as="v" hint-placeholder-count="2">
+<button class="op" onClick="{{ v.pick }}" style="display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; min-height: 44px; background: {{ v.bg }}; color: {{ v.fg }}; font-weight: {{ v.peso }}">
+<span style="width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; background: {{ v.icoBg }}">
+<sc-if value="{{ v.iCli }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ v.icoFg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"></rect><rect x="14" y="4" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></sc-if>
+<sc-if value="{{ v.iEta }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ v.icoFg }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M10 4v10M16 4v13M22 4v6"></path></svg></sc-if>
+</span>
+<span style="flex: 1">{{ v.nombre }}</span>
+</button>
+</sc-for>
+</nav>
+
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Tipo de cliente</div>
+<sc-for list="{{ tipos }}" as="t" hint-placeholder-count="4">
+<button class="op" onClick="{{ t.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ t.bg }}; color: {{ t.fg }}; font-weight: {{ t.peso }}">{{ t.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ t.n }}</span></button>
+</sc-for>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Antigüedad</div>
+<sc-for list="{{ tramos }}" as="a" hint-placeholder-count="5">
+<button class="op" onClick="{{ a.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ a.bg }}; color: {{ a.fg }}; font-weight: {{ a.peso }}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ a.dot }}"></span>{{ a.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ a.n }}</span></button>
+</sc-for>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Gestión</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Sin gestionar<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Con promesa de pago<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Promesa incumplida<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Trabado por un requisito<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Moneda</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Soles<span style="margin-left: auto; font-size: 12px; color: #5B6170">7</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Dólares<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 0 12px; min-height: 44px; box-sizing: border-box">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar cliente, factura o expediente SIAF" aria-label="Buscar cliente, factura o expediente SIAF" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">Enviar estados de cuenta</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">+ Registrar cobro</button>
+</div>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: flex; gap: 28px; flex-wrap: wrap">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<div style="font-size: 30px; font-weight: 700; letter-spacing: -.02em">S/ 419,173.00</div>
+<div style="color: #374151">nos deben · <b style="color: #B4352B; font-weight: 600">S/ 115,500.00 ya vencieron</b></div>
+</div>
+<div style="display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin-top: 14px; gap: 2px">
+<sc-for list="{{ barra }}" as="b" hint-placeholder-count="4">
+<button class="seg" onClick="{{ b.pick }}" aria-label="{{ b.aria }}" style="width: {{ b.w }}; background: {{ b.color }}; opacity: {{ b.op }}"></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px">
+<sc-for list="{{ barra }}" as="b" hint-placeholder-count="4">
+<div style="font-size: 12px; color: #5B6170"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{ b.color }}; margin-right: 5px"></span>{{ b.nombre }}<div style="font-size: 14px; font-weight: 600; color: #18181B">{{ b.monto }}</div></div>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1 1 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border-left: 1px solid rgba(9,9,11,.07); padding-left: 24px">
+<div><div style="font-size: 12px; color: #5B6170">Entra esta semana</div><div style="font-weight: 700; font-size: 17px; color: #0E7490">S/ 161,180.00</div><div style="font-size: 12px; color: #5B6170">1 giro del Estado y 1 promesa</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Cobrado este mes</div><div style="font-weight: 700; font-size: 17px">S/ 152,400.00</div><div style="font-size: 12px; color: #5B6170">en 6 cobros</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Tardan en pagar</div><div style="font-weight: 700; font-size: 17px">58 días</div><div style="font-size: 12px; color: #5B6170">Estado 71 · privados 34</div></div>
+</div>
+</section>
+
+<sc-if value="{{ porCliente }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ clientes }}" as="c" hint-placeholder-count="6">
+<div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05); transition: box-shadow .15s; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<div style="flex: 1; min-width: 0"><a href="FichaCliente.dc.html" style="font-weight: 650; font-size: 15px; line-height: 1.25; color: #18181B">{{ c.nombre }}</a><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ c.sub }}</div></div>
+<span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: {{ c.tipoBg }}; color: {{ c.tipoFg }}">{{ c.tipo }}</span>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<div style="font-size: 20px; font-weight: 700; letter-spacing: -.01em">{{ c.monto }}</div>
+<div style="font-size: 12px; color: {{ c.diasColor }}; font-weight: 600">{{ c.dias }}</div>
+</div>
+
+<sc-if value="{{ c.publico }}" hint-placeholder-val="{{ true }}">
+<div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{ c.fases }}" as="f" hint-placeholder-count="5"><span class="{{ f.cls }}" title="{{ f.nombre }}" style="height: 5px; border-radius: 99px; background: {{ f.color }}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12px"><span style="color: #0E7490; font-weight: 600">{{ c.faseNombre }}</span><span style="color: #5B6170">paso {{ c.faseN }} de 5</span></div>
+<sc-if value="{{ c.otras }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #5B6170; margin-top: 2px">{{ c.otras }}</div></sc-if>
+</div>
+</sc-if>
+<div style="display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 9px 11px; background: {{ c.pasoBg }}">
+<span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: {{ c.pasoDot }}"></span>
+<span style="font-size: 13px; line-height: 1.35; color: #18181B">{{ c.paso }}</span>
+</div>
+<div style="display: flex; gap: 8px; border-top: 1px solid rgba(9,9,11,.07); padding-top: 10px">
+<button class="btn2" style="flex: 1; font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; min-height: 40px; cursor: pointer">Registrar gestión</button>
+<button class="btn2" style="flex: 1; font: inherit; font-size: 13px; font-weight: 500; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.12); border-radius: 9px; min-height: 40px; cursor: pointer">Estado de cuenta</button>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 13px; color: #5B6170">
+<span>{{ cuenta }}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ porEtapa }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 12px; align-items: start">
+<sc-for list="{{ columnas }}" as="k" hint-placeholder-count="5">
+<div style="background: #EEF1F6; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ k.dot }}"></span><span style="font-weight: 600; font-size: 13px">{{ k.nombre }}</span><span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ k.n }}</span></div>
+<div style="font-size: 12px; color: #374151; padding: 0 4px; font-weight: 600">{{ k.total }}</div>
+<sc-for list="{{ k.items }}" as="i" hint-placeholder-count="2">
+<div class="card" style="background: #fff; border-radius: 10px; padding: 10px 12px; border: 1px solid rgba(9,9,11,.07); display: flex; flex-direction: column; gap: 4px">
+<a href="FichaCliente.dc.html" style="font-size: 13px; font-weight: 600; line-height: 1.3; color: #18181B">{{ i.nombre }}</a>
+<div style="font-size: 14px; font-weight: 700">{{ i.monto }}</div>
+<div style="font-size: 12px; color: #374151; line-height: 1.35">{{ i.paso }}</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vista: 'Por cliente', tipo: null, tramo: null }; }
+  renderVals() {
+    const st = this.state;
+    const T = [['0–30 días', '#A5DDE9'], ['31–60 días', '#4FB3CC'], ['61–90 días', '#0E7490'], ['Más de 90', '#C2362B']];
+    const FASES = ['Conformidad', 'Factura entregada', 'Devengado', 'Girado', 'Pagado'];
+    const TIPO = { 'Entidad pública': ['#E8EEFC', '#1E3A8A'], 'Privado': ['#F1F3F8', '#374151'], 'Consorcio': ['#FDF3E1', '#8A4B0F'] };
+    const TONO = { ok: ['#F2FAF5', '#16A34A'], warn: ['#FFF8EB', '#D97706'], mal: ['#FEF5F4', '#C2362B'], gris: ['#F5F6FA', '#9CA3AF'], tq: ['#F0FAFC', '#0891B2'] };
+    const C = [
+      { nombre: 'Hospital Regional Norte Andino', sub: '1 factura · contrato CONTR-2026-011', tipo: 'Entidad pública', m: 142300, a: [142300, 0, 0, 0], dias: '12 días', fase: 3, paso: 'Girado ayer: el depósito llega en 1 a 3 días', tono: 'ok', etapa: 1 },
+      { nombre: 'Municipalidad Distrital de Las Palmeras', sub: '3 facturas · la más antigua de octubre', tipo: 'Entidad pública', m: 96400, a: [41200, 55200, 0, 0], dias: '52 días', fase: 2, paso: 'Devengado hace 6 días · falta girar', tono: 'warn', etapa: 1, otras: '+ 2 facturas entregadas, falta devengar' },
+      { nombre: 'EPS Agua del Norte S.A.', sub: '1 factura · hito 1 del contrato', tipo: 'Entidad pública', m: 87000, a: [0, 0, 87000, 0], dias: '75 días · vencida', fase: 1, paso: 'Trabada: falta el acta de conformidad firmada por el área usuaria', tono: 'mal', etapa: 4 },
+      { nombre: 'Gobierno Regional de Costa Norte', sub: 'vía Consorcio Vigilancia Costa Norte · Techquk 60 %', tipo: 'Consorcio', m: 31293, a: [31293, 0, 0, 0], dias: '21 días', fase: 0, paso: 'Conformidad registrada · falta entregar la factura en mesa de partes', tono: 'tq', etapa: 0 },
+      { nombre: 'Clínica Los Algarrobos S.A.C.', sub: '1 factura · crédito a 30 días', tipo: 'Privado', m: 28500, a: [0, 0, 0, 28500], dias: '96 días · vencida', paso: 'Promesa incumplida: dijo que pagaba el viernes 11', tono: 'mal', etapa: 4 },
+      { nombre: 'Agroexportadora Valle Verde S.A.C.', sub: '2 facturas · crédito a 30 días', tipo: 'Privado', m: 18880, a: [0, 18880, 0, 0], dias: '38 días', paso: 'Prometió pagar el viernes 18', tono: 'tq', etapa: 3 },
+      { nombre: 'Inmobiliaria Torre Mar S.A.C.', sub: '1 factura · crédito a 30 días', tipo: 'Privado', m: 9440, a: [9440, 0, 0, 0], dias: 'vence el lunes 21', paso: 'Todavía no vence · sin gestión', tono: 'gris', etapa: 2 },
+      { nombre: 'Universidad Nacional del Pacífico Norte', sub: '1 factura en dólares · US$ 1,450.00', tipo: 'Entidad pública', m: 5360, a: [0, 5360, 0, 0], dias: '33 días', fase: 1, paso: 'Entregada hace 33 días · falta devengar', tono: 'warn', etapa: 1 }
+    ];
+    const f2 = n => 'S/ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const tot = [0, 1, 2, 3].map(i => C.reduce((s, c) => s + c.a[i], 0));
+    const total = tot.reduce((s, x) => s + x, 0);
+    const vis = C.filter(c => (!st.tipo || c.tipo === st.tipo) && (st.tramo === null || c.a[st.tramo] > 0));
+    const clientes = vis.map(c => {
+      const pub = c.fase !== undefined;
+      const tn = TONO[c.tono];
+      return {
+        ...c, publico: pub, monto: f2(c.m),
+        tipoBg: TIPO[c.tipo][0], tipoFg: TIPO[c.tipo][1],
+        diasColor: /vencida/.test(c.dias) ? '#B4352B' : '#5B6170',
+        fases: FASES.map((n, i) => ({ nombre: n, cls: pub && i === c.fase + 1 ? 'ejec' : '', color: !pub ? '#E5E7EB' : i <= c.fase ? '#67C5DA' : i === c.fase + 1 ? '#0E7490' : '#E5E7EB' })),
+        pasoBg: tn[0], pasoDot: tn[1], faseNombre: pub ? (c.otras ? 'La más antigua · en curso: ' : 'En curso: ') + (FASES[c.fase + 1] || 'Pagado') : '', faseN: pub ? Math.min(c.fase + 2, 5) : 0
+      };
+    });
+    const marca = (on) => ({ bg: on ? '#E0F7FB' : 'transparent', fg: on ? '#0E7490' : '#18181B', peso: on ? 600 : 400 });
+    const vistas = [['Por cliente', 'iCli'], ['Por etapa', 'iEta']].map(([n, ic]) => {
+      const on = st.vista === n;
+      return { nombre: n, ...marca(on), icoBg: on ? '#0891B2' : '#F1F3F8', icoFg: on ? '#FFFFFF' : '#5B6170', iCli: ic === 'iCli', iEta: ic === 'iEta', pick: () => this.setState({ vista: n }) };
+    });
+    const tipos = [null, 'Entidad pública', 'Privado', 'Consorcio'].map(t => ({ nombre: t || 'Todos', n: t ? C.filter(c => c.tipo === t).length : C.length, ...marca(st.tipo === t), pick: () => this.setState({ tipo: t }) }));
+    const tramos = [null, 0, 1, 2, 3].map(i => ({ nombre: i === null ? 'Toda la deuda' : T[i][0], dot: i === null ? '#0E7490' : T[i][1], n: i === null ? C.length : C.filter(c => c.a[i] > 0).length, ...marca(st.tramo === i), pick: () => this.setState({ tramo: i }) }));
+    const barra = T.map(([n, col], i) => ({ nombre: n, color: col, monto: f2(tot[i]), w: (tot[i] * 100 / total) + '%', op: st.tramo === null || st.tramo === i ? 1 : .3, aria: 'Filtrar ' + n, pick: () => this.setState({ tramo: st.tramo === i ? null : i }) }));
+    const COLS = [['Por entregar la factura', '#0891B2'], ['En trámite en la entidad', '#1E3A8A'], ['Por vencer', '#9CA3AF'], ['Con promesa', '#0E7490'], ['Vencido o trabado', '#C2362B']];
+    const columnas = COLS.map(([n, dot], k) => {
+      const it = vis.filter(c => c.etapa === k);
+      return { nombre: n, dot, n: it.length, total: f2(it.reduce((s, c) => s + c.m, 0)), items: it.map(c => ({ nombre: c.nombre, monto: f2(c.m), paso: c.paso })) };
+    });
+    return { vistas, tipos, tramos, barra, clientes, columnas, porCliente: st.vista === 'Por cliente', porEtapa: st.vista === 'Por etapa', cuenta: vis.length + (vis.length === 1 ? ' cliente' : ' clientes') + ' · página 1 de 1' };
+  }
+}
+</script>
+</body>
+</html>

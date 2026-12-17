@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha del cliente · Cobranzas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.op:hover{background:#E0F7FB}
+.btn2:hover{background:#E0F7FB}
+.fac:hover{border-color:rgba(8,145,178,.45)}
+.ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1000px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <a href="Main.dc.html">Cobranzas</a> › <span style="color: #18181B; font-weight: 500">Municipalidad Distrital de Las Palmeras</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h1 style="margin: 0; font-size: 22px">Municipalidad Distrital de Las Palmeras</h1><span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #E8EEFC; color: #1E3A8A">Entidad pública</span></div>
+<div style="color: #5B6170; font-size: 13px; margin-top: 4px">RUC 20487361925 · Agente de retención · Logística: Rosa Medina, 074 236 118</div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">Enviar estado de cuenta</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">+ Registrar cobro</button>
+</div>
+</div>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+<div><div style="font-size: 12px; color: #5B6170">Nos debe</div><div style="font-weight: 700; font-size: 20px">S/ 96,400.00</div><div style="font-size: 12px; color: #5B6170">3 facturas</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Llegará a la cuenta</div><div style="font-weight: 700; font-size: 20px; color: #0E7490">S/ 92,680.00</div><div style="font-size: 12px; color: #5B6170">ya sin retención ni penalidad</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Cobrado este año</div><div style="font-weight: 700; font-size: 20px">S/ 312,640.00</div><div style="font-size: 12px; color: #5B6170">en 9 facturas</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Paga, en promedio, en</div><div style="font-weight: 700; font-size: 20px">64 días</div><div style="font-size: 12px; color: #5B6170">desde la conformidad</div></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170">Facturas por cobrar</div>
+<sc-for list="{{ facturas }}" as="f" hint-placeholder-count="3">
+<div class="fac" style="background: #fff; border: 1px solid {{ f.borde }}; border-radius: 14px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<button onClick="{{ f.pick }}" aria-expanded="{{ f.abierta }}" style="display: flex; width: 100%; align-items: center; gap: 14px; padding: 14px 16px; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; flex-wrap: wrap">
+<div style="flex: 1 1 220px; min-width: 0"><div style="font-weight: 650">{{ f.num }}</div><div style="font-size: 12px; color: #5B6170">{{ f.sub }}</div></div>
+<div style="flex: 0 1 280px; font-size: 13px; color: #374151"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: {{ f.dot }}"></span>{{ f.paso }}</div>
+<div style="flex: 0 0 auto; text-align: right"><div style="font-weight: 700">{{ f.total }}</div><div style="font-size: 12px; color: #5B6170">{{ f.dias }}</div></div>
+</button>
+<sc-if value="{{ f.abierta }}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 1px solid rgba(9,9,11,.07); padding: 14px 16px 16px; display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin-bottom: 10px">Dónde está el pago en la entidad</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ f.fases }}" as="x" hint-placeholder-count="5">
+<div><div class="{{ x.cls }}" style="height: 6px; border-radius: 99px; background: {{ x.color }}"></div><div style="font-size: 11px; margin-top: 5px; color: {{ x.txt }}; font-weight: {{ x.peso }}; line-height: 1.25">{{ x.nombre }}</div><div style="font-size: 11px; color: #5B6170">{{ x.fecha }}</div></div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap">
+<span style="font-size: 13px; color: #374151">Expediente SIAF <b style="font-weight: 600">{{ f.siaf }}</b> · año 2026</span>
+<button class="btn2" style="font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">Consultar en el MEF</button>
+</div>
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin: 16px 0 6px">Requisitos entregados</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ f.reqs }}" as="r" hint-placeholder-count="4"><span style="font-size: 12px; padding: 3px 9px; border-radius: 99px; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.txt }}</span></sc-for>
+</div>
+</div>
+<div style="flex: 1 1 260px; min-width: 0">
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin-bottom: 8px">De lo facturado a lo que llega</div>
+<sc-for list="{{ f.escalera }}" as="e" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; border-top: {{ e.linea }}; font-weight: {{ e.peso }}; color: {{ e.color }}"><span>{{ e.concepto }}</span><span style="font-variant-numeric: tabular-nums">{{ e.monto }}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-weight: 650; margin-bottom: 10px">Registrar gestión</div>
+<div role="group" aria-label="Tipo de gestión" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ tiposG }}" as="t" hint-placeholder-count="5">
+<button onClick="{{ t.pick }}" style="font: inherit; font-size: 13px; border-radius: 99px; padding: 0 12px; min-height: 34px; cursor: pointer; border: 1px solid {{ t.borde }}; background: {{ t.bg }}; color: {{ t.fg }}; font-weight: {{ t.peso }}">{{ t.nombre }}</button>
+</sc-for>
+<button style="font: inherit; font-size: 13px; border-radius: 99px; padding: 0 12px; min-height: 34px; cursor: pointer; border: 1px dashed #0891B2; background: #fff; color: #0E7490; font-weight: 600">+ Otra</button>
+</div>
+<div style="font-size: 12px; color: #5B6170; margin-top: 12px; margin-bottom: 6px">Por qué no ha pagado</div>
+<div role="group" aria-label="Motivo" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ motivos }}" as="t" hint-placeholder-count="6">
+<button onClick="{{ t.pick }}" style="font: inherit; font-size: 12px; border-radius: 99px; padding: 0 10px; min-height: 30px; cursor: pointer; border: 1px solid {{ t.borde }}; background: {{ t.bg }}; color: {{ t.fg }}; font-weight: {{ t.peso }}">{{ t.nombre }}</button>
+</sc-for>
+<button style="font: inherit; font-size: 12px; border-radius: 99px; padding: 0 10px; min-height: 30px; cursor: pointer; border: 1px dashed #0891B2; background: #fff; color: #0E7490; font-weight: 600">+ Otro motivo</button>
+</div>
+<label style="display: block; font-size: 12px; color: #5B6170; margin-top: 12px">Qué pasó
+<textarea rows="2" placeholder="Ej.: Logística dice que el devengado sale el jueves" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: 13px; border: 1px solid rgba(9,9,11,.14); border-radius: 9px; padding: 8px 10px; resize: vertical"></textarea></label>
+<div style="display: flex; gap: 10px; margin-top: 10px; align-items: flex-end; flex-wrap: wrap">
+<label style="flex: 1 1 140px; font-size: 12px; color: #5B6170">{{ fechaLabel }}<input type="text" value="jueves 17 de diciembre" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: 13px; border: 1px solid rgba(9,9,11,.14); border-radius: 9px; padding: 0 10px; min-height: 40px"></label>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 9px; padding: 0 16px; min-height: 40px; cursor: pointer">Guardar</button>
+</div>
+</div>
+
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(9,9,11,.05)">
+<div style="font-weight: 650; margin-bottom: 12px">Gestiones</div>
+<sc-for list="{{ gestiones }}" as="g" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; padding-bottom: 14px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: {{ g.dot }}"></span><span style="flex: 1; width: 2px; background: #EEF1F6; margin-top: 4px"></span></div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 12px; color: #5B6170"><b style="font-weight: 600; color: #18181B">{{ g.tipo }}</b> · {{ g.cuando }}</div>
+<div style="font-size: 13px; line-height: 1.4; margin-top: 2px">{{ g.texto }}</div>
+<sc-if value="{{ g.prox }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #0E7490; margin-top: 4px; font-weight: 500">Próximo paso: {{ g.prox }}</div></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { abierta: 'F001-000871', tipoG: 'Llamada', motivo: 'Trámite interno de la entidad' }; }
+  renderVals() {
+    const st = this.state;
+    const FASES = ['Conformidad', 'Factura entregada', 'Devengado', 'Girado', 'Pagado'];
+    const req = (ok, txt) => ({ txt: (ok ? '✓ ' : 'Falta: ') + txt, bg: ok ? '#F2FAF5' : '#FEF5F4', fg: ok ? '#166534' : '#B4352B' });
+    const F = [
+      { num: 'F001-000871', sub: 'Valorización 2 · contrato CONTR-2026-014 · emitida el 6 de octubre', total: 'S/ 55,200.00', dias: '52 días', paso: 'Devengado hace 6 días · falta girar', dot: '#D97706', fase: 2, fechas: ['2 oct', '6 oct', '10 dic', '—', '—'], siaf: '0004812',
+        reqs: [req(true, 'Acta de conformidad'), req(true, 'Informe del área usuaria'), req(true, 'Factura en mesa de partes'), req(true, 'Carta con la cuenta CCI')],
+        esc: [['Total de la factura (con IGV)', '55,200.00'], ['Retención del IGV (3 %)', '− 1,656.00'], ['Penalidad por 4 días de atraso', '− 828.00'], ['Llega a la cuenta', '52,716.00']] },
+      { num: 'F001-000894', sub: 'Valorización 3 · contrato CONTR-2026-014 · emitida el 24 de noviembre', total: 'S/ 23,600.00', dias: '22 días', paso: 'Entregada · falta devengar', dot: '#0891B2', fase: 1, fechas: ['20 nov', '25 nov', '—', '—', '—'], siaf: '0005377',
+        reqs: [req(true, 'Acta de conformidad'), req(true, 'Factura en mesa de partes'), req(false, 'Informe del área usuaria')],
+        esc: [['Total de la factura (con IGV)', '23,600.00'], ['Retención del IGV (3 %)', '− 708.00'], ['Llega a la cuenta', '22,892.00']] },
+      { num: 'F001-000903', sub: 'Adicional 1 · contrato CONTR-2026-014 · emitida el 2 de diciembre', total: 'S/ 17,600.00', dias: '14 días', paso: 'Entregada · falta devengar', dot: '#0891B2', fase: 1, fechas: ['28 nov', '3 dic', '—', '—', '—'], siaf: '0005519',
+        reqs: [req(true, 'Acta de conformidad'), req(true, 'Factura en mesa de partes'), req(true, 'Informe del área usuaria')],
+        esc: [['Total de la factura (con IGV)', '17,600.00'], ['Retención del IGV (3 %)', '− 528.00'], ['Llega a la cuenta', '17,072.00']] }
+    ];
+    const facturas = F.map(f => {
+      const ab = st.abierta === f.num;
+      return {
+        ...f, abierta: ab, borde: ab ? 'rgba(8,145,178,.45)' : 'rgba(9,9,11,.09)',
+        pick: () => this.setState({ abierta: ab ? null : f.num }),
+        fases: FASES.map((n, i) => ({ nombre: n, fecha: i === f.fase + 1 ? 'en curso' : f.fechas[i], cls: i === f.fase + 1 ? 'ejec' : '', color: i <= f.fase ? '#67C5DA' : i === f.fase + 1 ? '#0E7490' : '#E5E7EB', txt: i === f.fase + 1 ? '#0E7490' : '#374151', peso: i === f.fase + 1 ? 600 : 400 })),
+        escalera: f.esc.map(([c, m], i) => { const last = i === f.esc.length - 1; return { concepto: c, monto: m, peso: last ? 700 : 400, color: last ? '#0E7490' : (m.startsWith('−') ? '#B4352B' : '#18181B'), linea: last ? '1px solid rgba(9,9,11,.12)' : '0' }; })
+      };
+    });
+    const tiposG = ['Llamada', 'Correo', 'Visita', 'Promesa de pago', 'Reclamo'].map(n => {
+      const on = st.tipoG === n;
+      return { nombre: n, bg: on ? '#E0F7FB' : '#fff', fg: on ? '#0E7490' : '#374151', borde: on ? '#0891B2' : 'rgba(9,9,11,.14)', peso: on ? 600 : 400, pick: () => this.setState({ tipoG: n }) };
+    });
+    const motivos = ['Trámite interno de la entidad', 'Falta un requisito', 'Sin presupuesto o sin saldo', 'Cambio de funcionario', 'Factura observada', 'Problema de liquidez'].map(n => {
+      const on = st.motivo === n;
+      return { nombre: n, bg: on ? '#E0F7FB' : '#fff', fg: on ? '#0E7490' : '#374151', borde: on ? '#0891B2' : 'rgba(9,9,11,.14)', peso: on ? 600 : 400, pick: () => this.setState({ motivo: on ? null : n }) };
+    });
+    const gestiones = [
+      { tipo: 'Llamada', cuando: 'hoy, 10:20', texto: 'Rosa Medina (Logística): el devengado de la F001-000871 ya salió; Tesorería de la municipalidad gira el jueves.', prox: 'llamar el jueves 17', dot: '#0891B2' },
+      { tipo: 'Cambió en el MEF', cuando: '10 de diciembre', texto: 'El expediente 0004812 pasó a devengado.', dot: '#1E3A8A' },
+      { tipo: 'Correo', cuando: '4 de diciembre', texto: 'Se envió el estado de cuenta con las 3 facturas a logística y tesorería.', dot: '#0891B2' },
+      { tipo: 'Visita', cuando: '25 de noviembre', texto: 'Se entregó en mesa de partes la carpeta de la valorización 3, sin el informe del área usuaria.', prox: 'conseguir el informe', dot: '#D97706' }
+    ];
+    return { facturas, tiposG, motivos, gestiones, fechaLabel: st.tipoG === 'Promesa de pago' ? 'Prometió pagar el' : 'Próximo paso el' };
+  }
+}
+</script>
+</body>
+</html>

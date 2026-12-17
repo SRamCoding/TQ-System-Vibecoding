@@ -195,3 +195,50 @@ dónde vive la lista única; eligió la opción recomendada: **solo en Almacén*
 7. Para el repo original: la lógica del catálogo sigue en su módulo (`Crm/Catalogo`, sus servicios); lo que cambia es
    dónde se ve y se edita. Los enlaces que hoy llevan al catálogo («¿No está la línea?», buscador Ctrl K) llevan a
    Almacén › Productos.
+
+## 9. Facturación y cobranza › Cobranzas: portada por cliente y ficha del cliente
+
+Sebastián: Facturación y cobranza es el módulo que no se ha tocado; lo usará sobre todo la tesorera, y «quiero que
+esta parte sea de lo mejor que hay en el sistema en el sentido de UI, y sobre todo que abarque todos los procesos que
+se manejan en Techquk y más aún para entidades privadas, públicas, etc.». Se empieza por Cobranzas («¿quién me debe,
+por qué no ha pagado y qué hago hoy?»). Lienzos: `lienzos/cobranzas/Cobranzas.dc.html` y
+`lienzos/cobranzas/FichaCliente.dc.html` (datos inventados). Ficha: `t5-finanzas` (hoy Cobranzas es una lista de
+facturas; las fases SIAF, las gestiones, la antigüedad, las notas y el factoring ya existen: cambia cómo se ve y se
+suma lo de abajo). Lo que Sebastián pidió en el camino:
+
+1. **Portada, un solo techo (25.4):** a la izquierda, la caja de **vistas** (Por cliente · Por etapa, vertical; probó
+   el interruptor arriba y dijo «como antes está mejor») y los filtros: Tipo de cliente (Todos, Entidad pública,
+   Privado, Consorcio), Antigüedad (Toda la deuda, 0–30, 31–60, 61–90, Más de 90), Gestión (Sin gestionar, Con
+   promesa de pago, Promesa incumplida, Trabado por un requisito), Moneda. Arriba: buscador (cliente, factura o
+   expediente SIAF), «Enviar estados de cuenta» y **«+ Registrar cobro»**.
+2. **Franja del dinero:** «S/ X nos deben · S/ Y ya vencieron», barra de antigüedad en cuatro tramos (cada tramo
+   filtra al tocarlo) con su monto; al lado: **Entra esta semana** (giros del Estado ya hechos + promesas con fecha en
+   la semana: supuesto), **Cobrado este mes** y **Tardan en pagar** (días promedio, Estado y privados).
+   Colores de la barra **sin ámbar**: 0–30 turquesa claro, 31–60 turquesa medio, 61–90 turquesa oscuro, más de 90
+   coral (Sebastián preguntó qué significaba el ámbar; quedó solo para «atención»).
+3. **Tarjetas por cliente, no por factura**, 3 por fila, página de 9 (25.2): nombre (enlace a su ficha), una línea
+   (cuántas facturas, contrato o crédito), etiqueta de tipo, monto que debe y días de la más antigua (coral si
+   vencida). **Sin barra de antigüedad en la tarjeta** (la quitó Sebastián: confundía con la tira).
+4. **Tira de las 5 fases en la entidad** (solo públicos y consorcios): Conformidad · Factura entregada · Devengado ·
+   Girado · Pagado. **Lo hecho en turquesa claro y la fase en ejecución en turquesa intenso que parpadea suave**
+   (palabras de Sebastián: «lo que ya se hizo el azul claro… lo que se está haciendo ese azul intenso pero que
+   parpadee, como que está en ejecución»); lo que falta en gris. Debajo **solo** el nombre de la fase en curso y
+   «paso N de 5» (los cinco nombres no caben). Si el cliente tiene varias facturas: «La más antigua · en curso: X» y
+   una línea «+ N facturas …» con dónde van las demás. Sin animación si el equipo pide reducir movimiento.
+5. **El siguiente paso en una frase**, con su color: verde (el dinero ya viene), **ámbar = atención, se está
+   demorando**, coral (trabado o promesa incumplida), turquesa (promesa o paso al día), gris (todavía no vence). En
+   privados la frase es de la gestión («Prometió pagar el viernes 18»). Botones: Registrar gestión · Estado de cuenta.
+6. **Vista Por etapa:** columnas Por entregar la factura · En trámite en la entidad · Por vencer · Con promesa ·
+   Vencido o trabado, con su cantidad y total, y una tarjeta chica por cliente.
+7. **Ficha del cliente** (desde el nombre): miga hasta Cobranzas; nombre, tipo, RUC, si es agente de retención y el
+   contacto; cifras Nos debe · Llegará a la cuenta (ya sin retención ni penalidad) · Cobrado este año · Paga en
+   promedio en N días. **Facturas por cobrar** desplegables: fases con la fecha de cada una («en curso» la que
+   parpadea), expediente SIAF con «Consultar en el MEF», requisitos entregados o que faltan, y **«De lo facturado a lo
+   que llega»** (total − retención 3 % − penalidad… = llega). A la derecha, **Registrar gestión** y la **línea de
+   tiempo de gestiones** (incluye los cambios que detecta la consulta al MEF).
+8. **Registrar gestión con dos listas** (Sebastián: «que Lisset pueda agregar razones o acciones y que eso esté en una
+   lista»): **Tipos de gestión** (Llamada, Correo, Visita, Promesa de pago, Reclamo) y **Motivos de no pago** (Trámite
+   interno de la entidad, Falta un requisito, Sin presupuesto o sin saldo, Cambio de funcionario, Factura observada,
+   Problema de liquidez). Botones de un toque, y al final de cada una **«+ Otra» / «+ Otro motivo»** que agrega a la
+   lista sin salir. Viven en Directorio › Listas, grupo **Cobranza** (25.7). Si es promesa de pago, la fecha dice
+   «Prometió pagar el»; si no, «Próximo paso el». El motivo queda guardado para medir después por qué pagan tarde.
