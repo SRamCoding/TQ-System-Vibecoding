@@ -106,3 +106,32 @@ relación con el número de tarjetas asociadas». Lienzo actualizado: `lienzos/c
 2. **Regla para todo el sistema:** toda barra partida que filtra al tocarla reparte su ancho según la cantidad de
    tarjetas o filas que abre cada parte, y el número coincide con el del filtro de la izquierda. El dinero va escrito
    debajo, no en el ancho.
+
+## 6. Facturación y cobranza › Conciliación bancaria: cada movimiento del banco con su pareja
+
+Se le explicó el flujo (subir el estado de cuenta → el sistema busca la pareja de cada movimiento → confirmar los que
+coinciden → resolver los que no tienen pareja → la diferencia baja a cero) y vio el lienzo: **«ya está bien»**.
+Lienzo: `lienzos/cobranzas/Conciliacion.dc.html` (datos inventados; los botones funcionan). Ficha: `t5-finanzas`
+(hoy Conciliación ya empareja abonos con facturas: cambia cómo se ve y se suman los cargos y lo que no tiene pareja).
+
+1. **Un solo techo (25.4).** A la izquierda, la caja de **cuentas** (BCP soles, Interbank dólares, Banco de la Nación
+   de detracciones…), cada una con «N por conciliar» o «al día»; debajo, filtros: Coinciden · Para revisar · Sin
+   pareja (con su punto de color y cantidad) y Tipo: Entradas (abonos) · Salidas (cargos). Arriba: buscador (glosa,
+   monto, cliente o proveedor) y **Subir estado de cuenta** (el principal).
+2. **Franja:** saldo **según el banco** (con su fecha), saldo **según el sistema** y la **Diferencia** en su recuadro:
+   ámbar con «N movimientos por conciliar» mientras haya, y **verde con «Cuadrado: el banco y el sistema dicen lo
+   mismo»** cuando llega a cero. Debajo: cuándo se subió el estado de cuenta y cuántos movimientos trae.
+3. **Cada movimiento es una fila de dos lados:** a la izquierda **lo que dice el banco** (fecha, la glosa tal cual en
+   letra de máquina, el monto: entradas en verde, salidas en rojo con «−»); una flecha; a la derecha **su pareja** en
+   el sistema y **por qué** («monto exacto de lo que llega y su RUC en la glosa», «estaba programado para hoy en Por
+   pagar»…).
+4. **Tres bloques:**
+   - **Coinciden** (verde): cobros de facturas, pagos a proveedores, planilla. Cada uno con **Confirmar** y
+     **Cambiar**, y arriba **«Confirmar los N»**.
+   - **Para revisar** (ámbar): se parece pero no es igual (un pago parcial: «debe S/ 28,500.00, quedarían
+     S/ 13,500.00»). Botones: **«Es este cobro parcial»** y **Elegir otro**.
+   - **Sin pareja** (coral): no hay nada en el sistema. Para cargos del banco (ITF, comisión) se ofrece **Registrar**
+     como gasto directo con su centro de costo (por defecto Administración; toda línea de costo tiene destino). Para un
+     abono sin factura: **Buscar factura** o **Saldo a favor** del cliente (si el RUC es de un cliente, se dice quién).
+5. **Al confirmar o registrar**, la fila queda «✓ Conciliado» en verde, los cobros pasan a Cobranzas, los pagos a Por
+   pagar, y la diferencia y los contadores bajan en el momento.

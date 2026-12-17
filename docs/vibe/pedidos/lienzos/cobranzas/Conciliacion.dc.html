@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conciliación bancaria · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.op:hover{background:#E0F7FB}
+.btn2:hover{background:#E0F7FB}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1240px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <span style="color: #18181B; font-weight: 500">Conciliación bancaria</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<h1 style="margin: 0 0 16px; font-size: 22px">Conciliación bancaria</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; display: flex; flex-direction: column; gap: 14px">
+<nav aria-label="Cuenta" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 8px">
+<sc-for list="{{ cuentas }}" as="c" hint-placeholder-count="3">
+<button class="op" onClick="{{ c.pick }}" style="display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 10px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; background: {{ c.bg }}">
+<span style="font-weight: {{ c.peso }}; color: {{ c.fg }}; font-size: 14px">{{ c.nombre }}</span>
+<span style="font-size: 12px; color: #5B6170">{{ c.sub }}</span>
+</button>
+</sc-for>
+</nav>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Movimientos</div>
+<sc-for list="{{ grupos }}" as="g" hint-placeholder-count="3">
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" checked style="accent-color: #0891B2; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ g.dot }}"></span>{{ g.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ g.n }}</span></label>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Tipo</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" checked style="accent-color: #0891B2; margin: 0">Entradas (abonos)<span style="margin-left: auto; font-size: 12px; color: #5B6170">4</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" checked style="accent-color: #0891B2; margin: 0">Salidas (cargos)<span style="margin-left: auto; font-size: 12px; color: #5B6170">4</span></label>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 0 12px; min-height: 44px; box-sizing: border-box">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar en la glosa, monto, cliente o proveedor" aria-label="Buscar en la glosa, monto, cliente o proveedor" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<button style="display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>Subir estado de cuenta</button>
+</div>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px; box-shadow: 0 1px 2px rgba(9,9,11,.05); display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<div style="flex: 1 1 180px"><div style="font-size: 12px; color: #5B6170">Según el banco · 17 dic</div><div style="font-weight: 700; font-size: 20px">S/ 312,486.58</div></div>
+<div style="flex: 1 1 180px"><div style="font-size: 12px; color: #5B6170">Según el sistema</div><div style="font-weight: 700; font-size: 20px">{{ sistema }}</div></div>
+<div style="flex: 1 1 220px; border-radius: 12px; padding: 10px 14px; background: {{ difBg }}"><div style="font-size: 12px; color: #374151">Diferencia</div><div style="font-weight: 700; font-size: 20px; color: {{ difFg }}">{{ diferencia }}</div><div style="font-size: 12px; color: #374151">{{ difTxt }}</div></div>
+<div style="flex: 1 1 100%; font-size: 12px; color: #5B6170">Estado de cuenta subido hoy a las 8:12 · 8 movimientos del 16 y 17 de diciembre</div>
+</section>
+
+<sc-for list="{{ bloques }}" as="b" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: {{ b.dot }}"></span>
+<h2 style="margin: 0; font-size: 15px">{{ b.titulo }}</h2>
+<span style="font-size: 13px; color: #5B6170">{{ b.nota }}</span>
+<sc-if value="{{ b.todos }}" hint-placeholder-val="{{ false }}"><button onClick="{{ b.confirmarTodos }}" style="margin-left: auto; font: inherit; font-size: 13px; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 9px; padding: 0 14px; min-height: 38px; cursor: pointer">{{ b.todosTxt }}</button></sc-if>
+</div>
+<sc-for list="{{ b.movs }}" as="m" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1.15fr) auto; gap: 12px; align-items: center; background: #fff; border: 1px solid {{ m.borde }}; border-radius: 12px; padding: 12px 14px">
+<div style="min-width: 0">
+<div style="font-size: 11px; color: #5B6170">Banco · {{ m.fecha }}</div>
+<div style="font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ m.glosa }}</div>
+<div style="font-weight: 700; font-variant-numeric: tabular-nums; color: {{ m.montoColor }}">{{ m.monto }}</div>
+</div>
+<div style="display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ m.flecha }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></div>
+<div style="min-width: 0; border-radius: 10px; padding: 8px 10px; background: {{ m.parBg }}">
+<div style="font-size: 11px; color: #5B6170">{{ m.parTitulo }}</div>
+<div style="font-size: 13px; font-weight: 600">{{ m.par }}</div>
+<div style="font-size: 12px; color: #374151">{{ m.porque }}</div>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+<sc-if value="{{ m.hecho }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #166534; background: #F2FAF5; border-radius: 99px; padding: 4px 10px">✓ Conciliado</span></sc-if>
+<sc-if value="{{ m.pendiente }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ m.confirmar }}" style="font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">{{ m.accion }}</button>
+<button class="btn2" style="font: inherit; font-size: 13px; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.14); border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">{{ m.otra }}</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+</sc-for>
+
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hechos: {}, cuenta: 'BCP soles' }; }
+  renderVals() {
+    const st = this.state;
+    const f2 = n => (n < 0 ? '− ' : '') + 'S/ ' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const M = [
+      { id: 1, g: 'v', fecha: '17 dic', glosa: 'ABONO TRANSF MEF 20539184726 HOSP REG NORTE ANDINO', m: 138031, par: 'Cobro de la F001-000921 · Hospital Regional Norte Andino', porque: 'Monto exacto de lo que llega (ya sin retención) y su RUC en la glosa', tit: 'Cobro sugerido' },
+      { id: 2, g: 'v', fecha: '16 dic', glosa: 'DEP EFECTIVO AGROEXP VALLE VERDE SAC', m: 9440, par: 'Cobro de la F001-000919 · Agroexportadora Valle Verde', porque: 'Mismo monto y el nombre en la glosa', tit: 'Cobro sugerido' },
+      { id: 4, g: 'v', fecha: '16 dic', glosa: 'PAGO PROV 20481776102 TELETRONIC SAC', m: -23128, par: 'Pago a Teletronic S.A.C. · factura E001-4512', porque: 'Estaba programado para hoy en Por pagar, mismo monto', tit: 'Pago sugerido' },
+      { id: 5, g: 'v', fecha: '16 dic', glosa: 'PAGO HABERES LOTE 0412', m: -41250, par: 'Planilla de diciembre · primera quincena', porque: 'Mismo monto que el lote aprobado', tit: 'Pago sugerido' },
+      { id: 3, g: 'a', fecha: '16 dic', glosa: 'TRANSF INTERB CLINICA LOS ALGARROBOS', m: 15000, par: 'Cobro parcial · Clínica Los Algarrobos', porque: 'Debe S/ 28,500.00: quedarían S/ 13,500.00 por cobrar', tit: 'Se parece a' },
+      { id: 6, g: 's', fecha: '17 dic', glosa: 'ITF', m: -8.42, par: 'Gasto · Impuesto a las transacciones (ITF)', porque: 'Centro de costo: Administración', tit: 'Registrar como' },
+      { id: 7, g: 's', fecha: '17 dic', glosa: 'COMISION MANTENIMIENTO CTA', m: -35, par: 'Gasto · Comisión bancaria', porque: 'Centro de costo: Administración', tit: 'Registrar como' },
+      { id: 8, g: 's', fecha: '16 dic', glosa: 'ABONO TRANSF 20601234567', m: 2360, par: 'No hay ninguna factura de ese RUC por ese monto', porque: 'RUC de Inmobiliaria Torre Mar S.A.C.: su factura fue rechazada por SUNAT', tit: 'Sin pareja' }
+    ];
+    const hecho = id => !!st.hechos[id];
+    const marcar = ids => () => { const h = { ...st.hechos }; ids.forEach(i => { h[i] = true; }); this.setState({ hechos: h }); };
+    const pend = M.filter(x => !hecho(x.id));
+    const dif = pend.reduce((s, x) => s + x.m, 0);
+    const G = { v: ['#16A34A', '#F2FAF5', 'rgba(9,9,11,.09)', 'Coinciden', 'monto y glosa iguales'], a: ['#D97706', '#FFF8EB', 'rgba(217,119,6,.45)', 'Para revisar', 'se parecen, pero no son iguales'], s: ['#C2362B', '#FEF5F4', 'rgba(194,54,43,.35)', 'Sin pareja', 'no hay nada en el sistema: decide qué es'] };
+    const accion = { v: 'Confirmar', a: 'Es este cobro parcial', s: 'Registrar' };
+    const otra = { v: 'Cambiar', a: 'Elegir otro', s: 'Saldo a favor' };
+    const bloques = ['v', 'a', 's'].map(k => {
+      const movs = M.filter(x => x.g === k);
+      const pk = movs.filter(x => !hecho(x.id));
+      return { dot: G[k][0], titulo: G[k][3], nota: movs.length + ' · ' + G[k][4], todos: k === 'v' && pk.length > 1, todosTxt: 'Confirmar los ' + pk.length, confirmarTodos: marcar(pk.map(x => x.id)),
+        movs: movs.map(x => ({ fecha: x.fecha, glosa: x.glosa, monto: f2(x.m), montoColor: x.m < 0 ? '#B4352B' : '#166534', par: x.par, porque: x.porque, parTitulo: x.tit,
+          parBg: hecho(x.id) ? '#F2FAF5' : G[k][1], borde: hecho(x.id) ? 'rgba(22,163,74,.35)' : G[k][2], flecha: G[k][0],
+          hecho: hecho(x.id), pendiente: !hecho(x.id), confirmar: marcar([x.id]), accion: x.id === 8 ? 'Buscar factura' : accion[k], otra: x.id === 8 ? 'Saldo a favor' : otra[k] })) };
+    });
+    const cuentas = [['BCP soles', '193-…-4417 · 8 por conciliar'], ['Interbank dólares', '200-…-0388 · al día'], ['Banco de la Nación', 'detracciones · 2 por conciliar']].map(([n, s]) => {
+      const on = st.cuenta === n;
+      return { nombre: n, sub: n === 'BCP soles' ? '193-…-4417 · ' + pend.length + ' por conciliar' : s, bg: on ? '#E0F7FB' : 'transparent', fg: on ? '#0E7490' : '#18181B', peso: on ? 600 : 500, pick: () => this.setState({ cuenta: n }) };
+    });
+    const grupos = ['v', 'a', 's'].map(k => ({ nombre: G[k][3], dot: G[k][0], n: M.filter(x => x.g === k && !hecho(x.id)).length }));
+    const cero = Math.abs(dif) < 0.005;
+    return { bloques, cuentas, grupos, sistema: f2(312486.58 - dif), diferencia: f2(dif), difTxt: cero ? 'Cuadrado: el banco y el sistema dicen lo mismo' : pend.length + ' movimientos por conciliar', difBg: cero ? '#F2FAF5' : '#FFF8EB', difFg: cero ? '#166534' : '#92400E' };
+  }
+}
+</script>
+</body>
+</html>
