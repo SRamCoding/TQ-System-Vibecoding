@@ -177,3 +177,31 @@ cambia cómo se ve).
    (lleva a Facturas emitidas, donde ya está en «Listo para facturar», 26.3).
 5. Los montos del demo cuadran entre pantallas: la valorización aprobada es la misma que muestra «Listo para facturar»,
    la facturada es la factura de la ficha 26.4 y su depósito es el de la Conciliación 26.6.
+
+## 8. Cambiar de módulo: de uno en uno con los botones del ratón, y con una ventana tipo Alt+Tab con Alt
+
+Sebastián amplía 26.2: «el color del recuadro con el nombre del módulo que aparece… si toca Mien debería ser dorado, y
+así para todos con su respectivo color»; «para desplazarse linealmente, con clic más anticlic más desplazarse; pero para
+que aparezca esa ventana tipo cuando te mueves entre apps en Windows, eso se activa con Alt… que aparezcan los íconos
+originales». **Manda sobre 26.2 donde se crucen**; lo demás de 26.2 sigue (sigue a la mano, da la vuelta, solo los
+módulos de la persona, no actúa dentro de campos, ventanas o paneles).
+
+1. **El aviso con el nombre del módulo** que aparece al cambiar lleva **el color de la franja de ese módulo**
+   (MV-160): Mien dorado, Misionales turquesa, Estratégicos azul noche, De Apoyo morado, Sistema índigo. Fondo del
+   color y texto en blanco (o el tono oscuro de la franja si el blanco no se lee, como en el dorado), con el ícono del
+   módulo a la izquierda.
+2. **De uno en uno, sin teclado:** con el **clic** y el **clic derecho («anticlic») presionados** y la rueda o dos dedos
+   en el touchpad, se pasa al módulo siguiente o anterior (un módulo por paso, como 26.2). Al soltar, **no se abre el
+   menú del clic derecho** ni se selecciona nada. Interpretación del agente: basta con mantener el clic derecho; si
+   además está el izquierdo, funciona igual. Si Sebastián lo quería distinto, se cambia.
+3. **Con Alt, la ventana de módulos (como Alt+Tab de Windows):** al mantener **Alt** un instante (o al girar la rueda
+   con Alt presionado) aparece al centro, sobre la pantalla oscurecida, una fila con **los íconos originales de los
+   módulos** (los de la barra lateral), cada uno en su recuadro con el color de su franja, en el orden de la barra. El
+   módulo actual aparece marcado (más grande, con borde y su nombre debajo).
+   - Con Alt presionado, la rueda o los dos dedos **mueven la marca** de un ícono al siguiente (sigue a la mano, da la
+     vuelta); también las flechas ← →.
+   - **Al soltar Alt** se va al módulo marcado. **Esc** cierra sin cambiar. Clic en un ícono también lleva.
+   - Si hay muchos módulos, la fila pasa a dos filas; nunca sale de la pantalla.
+   - Alt solo y soltado rápido, sin moverse, no hace nada (y no debe abrir el menú del navegador).
+4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
+   escriben a mano.
