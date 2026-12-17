@@ -3592,3 +3592,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 26.8.10: el arrastre vertical con el clic izquierdo cambia de módulo (touchpad: clic
   + dos dedos) (MV-254)»
+
+### MV-255 · 2026-12-17 · Clic izquierdo + dos dedos: rueda o arrastre, con modo de prueba
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.10) pidió construir que «en el touchpad, clic izquierdo apretado +
+  dos dedos arriba o abajo cambia de módulo» y un modo de prueba temporal: «con ?gestos=prueba en la URL, muestra en
+  una esquina un recuadro que diga en vivo qué eventos llegan… Sebastián lo abre, prueba con su touchpad y te dice qué
+  ve; con eso se ajusta el umbral o la forma de detectarlo».
+- **Decisión:** Amplía MV-249 y MV-254. El cambio de módulo con el botón izquierdo apretado se reconoce de dos formas:
+  a) rueda con el botón apretado; b) arrastre vertical con el botón apretado (eventos de puntero), unos 60 px casi sin
+  moverse de lado, con las mismas exclusiones de MV-254. En los dos: un módulo por gesto, hacia abajo el de abajo, da
+  la vuelta y aparece el aviso. Modo de prueba temporal: con `?gestos=prueba` un recuadro en una esquina muestra en
+  vivo la rueda (deltaY, buttons), los eventos de puntero (buttons, tipo) y si el gesto se cumplió o por qué no; se
+  queda mientras dure la pestaña y `?gestos=no` lo quita. Se retira cuando el umbral quede ajustado.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8.10: clic izquierdo + dos dedos por rueda o por arrastre (pointermove) y modo de
+  prueba ?gestos=prueba (MV-255)»

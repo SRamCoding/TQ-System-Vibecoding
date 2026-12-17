@@ -8,7 +8,8 @@
       anterior, uno por gesto (Sebastián: «que sea con clic izquierdo»). Si hubo desplazamiento, al soltar no queda
       texto seleccionado ni se activa lo que estaba bajo el cursor; un clic sin rueda sigue siendo un clic.
     - Arrastre vertical con el clic izquierdo (MV-254): en el touchpad, clic + dos dedos llega como arrastre; unos 60 px
-      en vertical sobre fondos, encabezados o la barra lateral pasan un módulo (sin invertir) y dan la vuelta.
+      en vertical sobre fondos, encabezados o la barra lateral pasan un módulo (sin invertir) y dan la vuelta. Se
+      escucha con pointermove (MV-255). Modo de prueba temporal: ?gestos=prueba muestra los eventos que llegan.
     - Con Alt, la ventana de módulos (como Alt+Tab): mantener Alt un instante, o girar la rueda o mover las flechas con
       Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de los módulos en el color de su franja; el actual
       marcado. La rueda, los dos dedos o ← → mueven la marca; al soltar Alt se va al marcado; Esc cierra sin cambiar;
@@ -178,13 +179,17 @@
 
         // ¿El arrastre puede ser el gesto? No sobre texto que se puede seleccionar, un campo, un enlace, un botón, algo que
         // se arrastra o una barra de desplazamiento; sí sobre fondos, espacios vacíos, encabezados y la barra lateral.
-        const arrastrable = (e) => {
+        // Devuelve '' si el arrastre puede ser el gesto, o el porqué no (se ve en el modo de prueba).
+        const porQueNoArrastre = (e) => {
             const t = e.target
-            if (! t?.closest) return false
-            if (t.closest('.fi-main-sidebar')) return true
-            if (t.closest('a[href], button, [role="button"], label, summary, [draggable="true"], [x-sort], [x-sortable], [wire\\:sortable], [data-sortable], .fi-ta-reorder-handle')) return false
+            if (! t?.closest) return 'sin elemento'
+            if (t.closest('.fi-main-sidebar')) return ''
+            if (enCampo(t)) return 'empieza en un campo'
+            if (t.closest('a[href]')) return 'empieza en un enlace'
+            if (t.closest('button, [role="button"], label, summary')) return 'empieza en un botón'
+            if (t.closest('[draggable="true"], [x-sort], [x-sortable], [wire\\:sortable], [data-sortable], .fi-ta-reorder-handle')) return 'empieza en algo que se arrastra'
             // Sobre la barra de desplazamiento de algo que se desplaza.
-            if (t.clientWidth && (e.offsetX > t.clientWidth || e.offsetY > t.clientHeight)) return false
+            if (t.clientWidth && (e.offsetX > t.clientWidth || e.offsetY > t.clientHeight)) return 'empieza en una barra de desplazamiento'
             // Sobre texto: el punto cae dentro de las letras de un texto que se puede seleccionar.
             const r = document.caretRangeFromPoint?.(e.clientX, e.clientY)
             const nodo = r?.startContainer
@@ -192,26 +197,71 @@
                 const el = nodo.parentElement
                 if (el && getComputedStyle(el).userSelect !== 'none') {
                     const rango = document.createRange(); rango.selectNodeContents(nodo)
-                    if ([...rango.getClientRects()].some((c) => e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom)) return false
+                    if ([...rango.getClientRects()].some((c) => e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom)) return 'empieza sobre texto'
                 }
             }
-            return true
+            return ''
         }
+
+        // ── Modo de prueba (temporal, MV-255): con ?gestos=prueba, un recuadro en una esquina dice en vivo qué eventos
+        // llegan y si el gesto se cumplió o por qué no. Se queda mientras dure la pestaña; ?gestos=no lo apaga.
+        const prueba = () => {
+            const q = new URLSearchParams(location.search).get('gestos')
+            if (q === 'prueba') sessionStorage.setItem('tq-gestos-prueba', '1')
+            if (q === 'no') sessionStorage.removeItem('tq-gestos-prueba')
+            return sessionStorage.getItem('tq-gestos-prueba') === '1'
+        }
+        let lineas = []
+        let ultimoMov = 0
+        const anotar = (texto, importante = false) => {
+            if (! prueba()) return
+            let caja = document.getElementById('tq-gestos-prueba')
+            if (! caja) {
+                caja = document.createElement('div'); caja.id = 'tq-gestos-prueba'
+                caja.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:90;width:430px;max-height:46vh;overflow:hidden;padding:10px 12px;border-radius:12px;background:rgb(9 9 11/.88);color:#e4e4e7;font:12px/1.45 ui-monospace,monospace;pointer-events:none;box-shadow:0 10px 30px rgb(0 0 0/.35)'
+                document.body.appendChild(caja)
+            }
+            const hora = new Date().toLocaleTimeString('es-PE', { hour12: false }) + '.' + String(Date.now() % 1000).padStart(3, '0')
+            lineas.unshift({ texto: hora + '  ' + texto, importante })
+            lineas = lineas.slice(0, 22)
+            caja.replaceChildren(...[{ texto: 'Modo de prueba de gestos · ?gestos=no para quitarlo', importante: false }, ...lineas].map((l, i) => {
+                const d = document.createElement('div'); d.textContent = l.texto
+                if (i === 0) d.style.cssText = 'color:#a1a1aa;margin-bottom:4px'
+                if (l.importante) d.style.color = l.texto.includes('✔') ? '#86efac' : '#fcd34d'
+                return d
+            }))
+        }
+        const nombreDeEl = (t) => t?.nodeType === 1 ? t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + (typeof t.className === 'string' && t.className ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?'
 
         const soltar = () => { izquierdo = false; arrastre = null; document.documentElement.classList.remove('tq-sin-seleccion') }
         window.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return
             usado = false
             izquierdo = ! enCampo(e.target) && ! hayVentana() && ! e.target?.closest?.('.tq-alt-fondo')
-            arrastre = izquierdo && arrastrable(e) ? { x: e.clientX, y: e.clientY, hecho: false, barra: !! e.target.closest('.fi-main-sidebar') } : null
         }, true)
-        // Arrastre vertical con el clic izquierdo apretado (MV-254): en el touchpad, clic + dos dedos llega así, no como
-        // rueda. Unos 60 px en vertical, casi sin moverse de lado: un módulo por arrastre, sigue la mano, da la vuelta.
-        window.addEventListener('mousemove', (e) => {
-            if (arrastre === null || arrastre.hecho || ! (e.buttons & 1)) return
+        // Arrastre vertical con el botón izquierdo apretado (MV-254, MV-255): en el touchpad, clic + dos dedos llega así
+        // (pointermove con el botón apretado), no como rueda. Unos 60 px en vertical, casi sin moverse de lado: un módulo
+        // por arrastre, hacia abajo el de abajo, da la vuelta. Con el dedo en una pantalla táctil no cuenta (es desplazar).
+        window.addEventListener('pointerdown', (e) => {
+            anotar(`pointerdown  button=${e.button} buttons=${e.buttons} tipo=${e.pointerType} en ${nombreDeEl(e.target)}`)
+            if (e.button !== 0 || e.pointerType === 'touch') { arrastre = null; return }
+            let no = hayVentana() ? 'hay una ventana abierta' : (e.target?.closest?.('.tq-alt-fondo') ? 'en la ventana de módulos' : porQueNoArrastre(e))
+            arrastre = no === '' ? { x: e.clientX, y: e.clientY, hecho: false, barra: !! e.target.closest('.fi-main-sidebar') } : null
+            anotar(no === '' ? 'arrastre: puede contar (arrastra ~' + UMBRAL + ' px en vertical)' : 'arrastre: no cuenta, ' + no, true)
+        }, true)
+        window.addEventListener('pointermove', (e) => {
+            if (prueba() && (e.buttons || Date.now() - ultimoMov > 400)) {
+                const ahora = Date.now()
+                if (ahora - ultimoMov > 60) {
+                    ultimoMov = ahora
+                    anotar(`pointermove  buttons=${e.buttons} tipo=${e.pointerType}` + (arrastre ? ` dy=${Math.round(e.clientY - arrastre.y)} dx=${Math.round(e.clientX - arrastre.x)}` : ''))
+                }
+            }
+            if (arrastre === null || arrastre.hecho) return
+            if (! (e.buttons & 1)) { anotar('arrastre: se soltó el botón antes de llegar', true); arrastre = null; return }
             const dy = e.clientY - arrastre.y
             const dx = Math.abs(e.clientX - arrastre.x)
-            if (dx > 24 && dx > Math.abs(dy) / 2) { arrastre = null; return } // va de lado: no es el gesto
+            if (dx > 24 && dx > Math.abs(dy) / 2) { anotar(`arrastre: no cuenta, va de lado (dx=${Math.round(dx)}, dy=${Math.round(dy)})`, true); arrastre = null; return }
             if (Math.abs(dy) < UMBRAL || dx > Math.abs(dy) / 3) return
             arrastre.hecho = true
             usado = true
@@ -219,8 +269,11 @@
             document.documentElement.classList.add('tq-sin-seleccion')
             const lista = modulos()
             if (lista.length < 2) return
-            ir(lista[vecino(actual(lista), Math.sign(dy), lista.length)])
+            const destino = lista[vecino(actual(lista), Math.sign(dy), lista.length)]
+            anotar(`✔ arrastre cumplido (dy=${Math.round(dy)}): ${destino.nombre}`, true)
+            ir(destino)
         }, true)
+        window.addEventListener('pointerup', (e) => { anotar(`pointerup  button=${e.button} buttons=${e.buttons} tipo=${e.pointerType}`); arrastre = null }, true)
         window.addEventListener('mouseup', (e) => {
             if (e.button !== 0) return
             soltar()
@@ -230,7 +283,7 @@
         window.addEventListener('click', (e) => { if (usado && e.button === 0) { e.preventDefault(); e.stopPropagation(); usado = false } }, true)
         window.addEventListener('selectstart', (e) => { if (usado) e.preventDefault() }, true)
         // En la barra lateral, el enlace no se arrastra como enlace: el arrastre es el gesto.
-        window.addEventListener('dragstart', (e) => { if (izquierdo && (usado || arrastre?.barra)) e.preventDefault() }, true)
+        window.addEventListener('dragstart', (e) => { if (usado || arrastre?.barra) e.preventDefault() }, true)
         window.addEventListener('blur', () => { soltar(); cerrar(false) })
 
         // ── La ventana de módulos con Alt (MV-250, como el lienzo) ───────────────────────────────────────────────────
@@ -405,10 +458,13 @@
                 return
             }
 
+            anotar(`wheel  deltaY=${Math.round(e.deltaY * 100) / 100} deltaX=${Math.round(e.deltaX * 100) / 100} modo=${e.deltaMode} buttons=${e.buttons} ${esTouchpad(e) ? 'touchpad' : 'rueda'}`)
             // Con el clic izquierdo presionado: de uno en uno, un módulo por gesto.
-            if (! izquierdo) return
-            if (gesto === null) {
-                gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpad(e), bloqueado: enCampo(e.target) || hayVentana() || desplazaSolo(e.target) }
+            if (! izquierdo && ! (e.buttons & 1)) { if (gesto === null) anotar('rueda: sin el botón izquierdo apretado, desplaza la página', true); gesto = gesto ?? { y: 0, hecho: true, reloj: null, nada: true }; clearTimeout(gesto.reloj); gesto.reloj = setTimeout(() => { gesto = null }, PAUSA_FIN); return }
+            if (gesto === null || gesto.nada) {
+                const bloqueo = enCampo(e.target) ? 'en un campo' : (hayVentana() ? 'hay una ventana abierta' : (desplazaSolo(e.target) ? 'sobre una lista con su propio desplazamiento' : ''))
+                gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpad(e), bloqueado: bloqueo !== '' }
+                anotar(bloqueo === '' ? 'rueda con el botón: puede contar' : 'rueda con el botón: no cuenta, ' + bloqueo, true)
             }
             clearTimeout(gesto.reloj)
             gesto.reloj = setTimeout(() => { gesto = null }, PAUSA_FIN)
@@ -422,6 +478,7 @@
                 const lista = modulos()
                 if (lista.length < 2) return
                 const destino = lista[vecino(actual(lista), Math.sign(gesto.y) * sentido(gesto.pad), lista.length)]
+                anotar(`✔ rueda con el botón cumplida (${Math.round(gesto.y)} px): ${destino.nombre}`, true)
                 if (ir(destino)) quieto = Date.now() + ESPERA
             }
         }, { passive: false })
