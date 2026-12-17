@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v56 (de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v57 (el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248); v56: de uno en uno con el clic izquierdo + rueda, MV-249; v55: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la franja, MV-248; v54: el gesto entre módulos sigue la mano y el touchpad se invierte desde el avatar, MV-247; v53: Alt + deslizar entre módulos da la vuelta, MV-246; v52: Alt + rueda cambia de módulo, MV-241; v51: Ctrl + clic en los filtros, MV-239; v50: toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -607,6 +607,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-248 (aviso):** la página lleva en un bloque JSON los módulos visibles de la persona (`ModulosDelGesto`: nombre,
+  ícono SVG, descripción, franja y sus colores desde `Proceso`, `Franja` y `AcentoDeFranja`); el navegador arma el
+  aviso y la ventana con eso. La barra lateral se marca a mano en el navegador al cambiar, antes de que llegue la
+  pantalla nueva.
 - **MV-249:** el clic que llega al soltar se anula en el navegador con un indicador («hubo desplazamiento») y la
   selección de texto se apaga con una clase en `<html>` mientras dura el gesto; no se distingue un arrastre que ya
   había empezado antes de girar la rueda.
@@ -665,6 +669,8 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Dónde está en el código
 
+- **MV-248 (aviso):** `Nucleo/Navegacion/ModulosDelGesto` (los datos del registro para el gesto) y su bloque
+  `data-tq-modulos-gesto` en `procesos/gesto-entre-modulos.blade.php`.
 - **MV-248:** `procesos/gesto-entre-modulos.blade.php` (una pieza: clic derecho + rueda, ventana con Alt, aviso) y
   `BarraModulos::colores` (el color de la franja de cada módulo en la barra).
 - Largo de las listas (MV-221): `Nucleo/Filament/Paginacion.php`; las tarjetas lo usan por `PaginaDeTarjetas` y las
@@ -680,6 +686,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v57** (2026-12-17): el aviso al cambiar de módulo toma nombre, ícono y colores del registro de procesos (MV-248).
 - **v56** (2026-12-17): de uno en uno con el clic izquierdo + rueda, MV-249.
 - **v55** (2026-12-17): ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso con el color de la
   franja, MV-248.

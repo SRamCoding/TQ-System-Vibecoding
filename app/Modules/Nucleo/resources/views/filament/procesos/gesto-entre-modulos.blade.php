@@ -37,6 +37,7 @@
     .tq-alt p { margin: 14px 0 0; text-align: center; font-size: 12px; color: rgb(255 255 255 / .6); }
     @media (prefers-reduced-motion: reduce) { .tq-alt .i { transition: none; } }
 </style>
+<script type="application/json" data-tq-modulos-gesto>@json(\App\Modules\Nucleo\Navegacion\ModulosDelGesto::para(auth()->user()))</script>
 <script>
     window.tqGestoTouchpad = @js(auth()->check() ? app(\App\Modules\Nucleo\Services\PreferenciasUsuarioService::class)->opcion(auth()->user(), 'navegacion.gesto_touchpad') : 'dedos');
     (() => {
@@ -61,17 +62,25 @@
             }
             return false
         }
-        const modulos = () => [...document.querySelectorAll('.fi-main-sidebar li[data-tq-barra]')]
-            .filter((li) => li.querySelector('a[href]'))
-        const nombreDe = (li) => li.querySelector('.fi-sidebar-item-label')?.textContent.trim() ?? ''
-        // El ícono original del módulo (el de la barra), sin las clases de tamaño y color de la barra.
-        const iconoDe = (li) => {
-            const svg = li.querySelector('svg')?.cloneNode(true)
-            if (! svg) return document.createElement('span')
+        // Los módulos de la persona, en el orden de la barra, con su nombre, ícono, descripción y franja (del registro de
+        // procesos: ModulosDelGesto). Se leen de nuevo en cada pantalla.
+        const datos = () => {
+            try { return JSON.parse(document.querySelector('script[data-tq-modulos-gesto]')?.textContent || '{}') } catch { return {} }
+        }
+        const modulos = () => {
+            const d = datos()
+            const franjas = Object.fromEntries((d.franjas ?? []).map((f) => [f.clave, f]))
+            return (d.modulos ?? []).map((m) => ({ ...m, f: franjas[m.franja] ?? {} }))
+        }
+        const nombreDe = (m) => m.nombre
+        const iconoDe = (m) => {
+            const t = document.createElement('template'); t.innerHTML = (m.icono ?? '').trim()
+            const svg = t.content.querySelector('svg') ?? document.createElement('span')
             svg.removeAttribute('class'); svg.setAttribute('aria-hidden', 'true')
             return svg
         }
-        const actual = (lista) => lista.findIndex((li) => li.classList.contains('fi-active'))
+        const claveActual = () => document.querySelector('.fi-main-sidebar li[data-tq-barra].fi-active')?.dataset.modulo
+        const actual = (lista) => { const c = claveActual(); return lista.findIndex((m) => m.clave === c) }
         // Da la vuelta (MV-246): del último al primero y del primero al último.
         const vecino = (i, hacia, n) => i < 0 ? (hacia > 0 ? 0 : n - 1) : (i + hacia + n) % n
 
@@ -87,25 +96,25 @@
         const sentido = (pad) => pad && window.tqGestoTouchpad !== 'reves' ? -1 : 1
         const factorDe = (e) => e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1)
 
-        // El aviso al cambiar (MV-248): fondo del color de la franja, su tinta y el ícono a la izquierda.
-        const avisar = (li) => {
+        // El aviso al cambiar (MV-248): fondo del color de la franja, su tinta y el ícono del módulo a la izquierda.
+        const avisar = (m) => {
             document.querySelectorAll('.tq-gesto-modulo').forEach((el) => el.remove())
             const el = document.createElement('div')
             el.className = 'tq-gesto-modulo'; el.setAttribute('role', 'status')
-            el.style.setProperty('--f', li.dataset.tqFondo ?? '')
-            el.style.setProperty('--t', li.dataset.tqTinta ?? '#fff')
-            const nombre = document.createElement('span'); nombre.textContent = nombreDe(li)
-            el.append(iconoDe(li), nombre)
+            el.style.setProperty('--f', m.f.fondo ?? '')
+            el.style.setProperty('--t', m.f.tinta ?? '#fff')
+            const nombre = document.createElement('span'); nombre.textContent = nombreDe(m)
+            el.append(iconoDe(m), nombre)
             document.body.appendChild(el)
             setTimeout(() => el.remove(), 1000)
         }
 
-        const ir = (destino, lista) => {
-            if (destino.classList.contains('fi-active')) return false
-            lista.forEach((li) => li.classList.toggle('fi-active', li === destino))
+        // Ir a un módulo: la barra lateral lo marca, el aviso lo nombra y se abre su portada.
+        const ir = (destino) => {
+            if (destino.clave === claveActual()) return false
+            document.querySelectorAll('.fi-main-sidebar li[data-tq-barra]').forEach((li) => li.classList.toggle('fi-active', li.dataset.modulo === destino.clave))
             avisar(destino)
-            const href = destino.querySelector('a[href]').getAttribute('href')
-            window.Livewire ? window.Livewire.navigate(href) : (location.href = href)
+            window.Livewire ? window.Livewire.navigate(destino.url) : (location.href = destino.url)
             return true
         }
 
@@ -155,7 +164,7 @@
             lista.forEach((li, i) => {
                 const it = document.createElement('li'); it.setAttribute('role', 'option')
                 const ic = document.createElement('span'); ic.className = 'i'
-                ic.style.setProperty('--f', li.dataset.tqFondo ?? '#01006F'); ic.style.setProperty('--t', li.dataset.tqTinta ?? '#fff')
+                ic.style.setProperty('--f', li.f.fondo ?? '#01006F'); ic.style.setProperty('--t', li.f.tinta ?? '#fff')
                 ic.append(iconoDe(li))
                 const n = document.createElement('span'); n.className = 'n'; n.textContent = nombreDe(li)
                 it.append(ic, n)
@@ -185,7 +194,7 @@
             const { fondo, lista, marca } = ventana
             ventana = null
             fondo.remove()
-            if (irAlMarcado && lista[marca]) ir(lista[marca], lista)
+            if (irAlMarcado && lista[marca]) ir(lista[marca])
         }
 
         window.addEventListener('keydown', (e) => {
@@ -262,7 +271,7 @@
                 const lista = modulos()
                 if (lista.length < 2) return
                 const destino = lista[vecino(actual(lista), Math.sign(gesto.y) * sentido(gesto.pad), lista.length)]
-                if (ir(destino, lista)) quieto = Date.now() + ESPERA
+                if (ir(destino)) quieto = Date.now() + ESPERA
             }
         }, { passive: false })
     })()
