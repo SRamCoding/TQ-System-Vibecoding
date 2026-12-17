@@ -26,7 +26,6 @@
         .dark .tq-cf-tabs button[aria-selected="true"] { color: var(--primary-300); }
     </style>
 
-    <div><a href="{{ $volver }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver a Marketing</a></div>
 
     <section class="tq-cf-card" style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
         <div style="flex: 1; min-width: 16rem">

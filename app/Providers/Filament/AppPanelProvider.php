@@ -156,6 +156,10 @@ final class AppPanelProvider extends PanelProvider
             ->renderHook(TablesRenderHook::TOOLBAR_END, fn (): string => ($p = Livewire::current()) !== null && method_exists($p, 'arranqueEnTabla') && $p->arranqueEnTabla() ? view('nucleo::filament.arranque.botones', ['tqPagina' => $p])->render() : '')
             // MV-035: arriba de cada pantalla de un proceso, su barra de cajas y su frase.
             ->renderHook(PanelsRenderHook::PAGE_START, fn (): string => rescue(fn (): string => ($u = $this->usuario()) !== null && ($datos = app(NavegacionService::class)->procesoDeRuta($u, BarraModulos::rutaActual())) !== null ? view('nucleo::filament.procesos.pestanas', ['datos' => $datos])->render() : '', ''))
+            // Observación 25.11 (MV-238): la ficha que dice a qué portada vuelve (`volverA(): ?array{0: nombre, 1: url}`) lleva
+            // «‹ Volver a <portada>» arriba a la izquierda, antes del título.
+            ->renderHook(PanelsRenderHook::PAGE_START, fn (): string => ($p = Livewire::current()) !== null && method_exists($p, 'volverA') && ($v = $p->volverA()) !== null
+                ? '<div class="tq-volver-fila" style="margin-bottom: 12px">'.view('nucleo::filament.volver', ['a' => $v[0], 'url' => $v[1]])->render().'</div>' : '')
             // Plan 1.4ab: la escala de letra del prototipo de Proyectos y la línea fina bajo la barra superior.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('nucleo::filament.tipografia')->render())
             // Plan 1.4u, D1: el clima del lugar de la computadora, en todas las pantallas. Es decoración: si falla, nada. Los

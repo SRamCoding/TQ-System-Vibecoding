@@ -71,9 +71,9 @@
                         </thead>
                         <tbody>
                             @forelse ($d['filas'] as $f)
-                                <tr class="tq-ab-fila" wire:key="o-{{ $f['id'] }}" onclick="window.location='{{ \App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $f['id']]) }}'">
+                                <tr class="tq-ab-fila" wire:key="o-{{ $f['id'] }}" data-tq-enlace="{{ \App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $f['id']]) }}">
                                     <td>
-                                        <a href="{{ \App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $f['id']]) }}" class="tq-ab-mono" style="font-weight: 600; white-space: nowrap">{{ $f['codigo'] }}</a>
+                                        <a href="{{ \App\Modules\Erp\Compras\Filament\Resources\Ordenes\Pages\VerOrden::getUrl(['record' => $f['id']]) }}" wire:navigate class="tq-ab-mono" style="font-weight: 600; white-space: nowrap">{{ $f['codigo'] }}</a>
                                         <span class="tq-ab-nota tq-ab-suave">versión {{ $f['version'] }}</span>
                                     </td>
                                     <td>

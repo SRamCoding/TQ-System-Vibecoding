@@ -152,4 +152,10 @@ final class VerCotizacion extends ViewRecord
         $this->record->refresh();
         $this->dispatch('cotizacion-cambiada');
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Cotizaciones', url('/cotizaciones')];
+    }
 }

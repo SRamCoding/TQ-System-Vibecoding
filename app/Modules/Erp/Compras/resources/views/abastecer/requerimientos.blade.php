@@ -76,12 +76,12 @@
 
                 @forelse ($d['lista'] as $x)
                     @php($r = $x['r'])
-                    <article class="tq-ab-caja" wire:key="r-{{ $r->id }}" data-requerimiento="{{ $r->codigo }}">
+                    <article class="tq-ab-caja" wire:key="r-{{ $r->id }}" data-requerimiento="{{ $r->codigo }}" data-tq-enlace="{{ $verReq($r->id) }}">
                         <div class="tq-ab-carpeta-cabeza">
                             <div style="display: flex; gap: 0.6rem; min-width: 0">
                                 <x-filament::icon icon="heroicon-o-folder" class="h-5 w-5" style="color: var(--ab-acento); flex: none; margin-top: 0.1rem" />
                                 <div style="min-width: 0">
-                                    <a href="{{ $verReq($r->id) }}"><span class="tq-ab-mono">{{ $r->codigo }}</span> · {{ $r->descripcion }}</a>
+                                    <a href="{{ $verReq($r->id) }}" wire:navigate><span class="tq-ab-mono">{{ $r->codigo }}</span> · {{ $r->descripcion }}</a>
                                     <span class="tq-ab-etiqueta" data-tono="{{ $tonosReq[$r->estado] ?? 'gris' }}" style="margin-inline-start: 0.4rem">{{ \App\Modules\Erp\Compras\Services\ComprasService::ESTADOS_REQ[$r->estado] ?? $r->estado }}</span>
                                     <span class="tq-ab-nota tq-ab-suave">
                                         {{-- MV-212: en la carpeta de un proyecto, solo lo suyo; y para quién más es. --}}

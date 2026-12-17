@@ -152,7 +152,7 @@
             <div class="tq-op-grid">
                 {{-- Observación 7.1: «Por calificar», la primera etapa: leads y licitaciones por decidir, con sus dos botones. --}}
                 @foreach ($porCalificar as $p)
-                    <article class="tq-op-card tq-pc" wire:key="pc-{{ $p['clave'] }}" data-por-calificar="{{ $p['clave'] }}">
+                    <article class="tq-op-card tq-pc" wire:key="pc-{{ $p['clave'] }}" data-por-calificar="{{ $p['clave'] }}" @if ($p['clase'] !== 'lead') data-tq-enlace="{{ url('/licitaciones/'.$p['id']) }}" @endif>
                         <span class="tq-pc-tope">
                             <x-oportunidades::gema talla="en_roca" :tamano="44" decorativa />
                             <span style="min-width: 0">

@@ -274,4 +274,10 @@ final class VerRequerimiento extends ViewRecord
         Notification::make()->success()->title($exito)->send();
         $this->redirect(self::getUrl(['record' => $this->record]));
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Requerimientos', url('/requerimientos')];
+    }
 }

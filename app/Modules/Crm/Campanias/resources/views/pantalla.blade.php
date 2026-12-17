@@ -198,7 +198,7 @@
         <div class="tq-vv">
             @foreach ($grupos as $clave => $g)
                 @php $n = count($g['clientes']); @endphp
-                <article class="tq-camp-card tq-vv-g" wire:key="grupo-{{ $clave }}">
+                <article class="tq-camp-card tq-vv-g" wire:key="grupo-{{ $clave }}" @if ($n > 0) data-tq-abre @endif>
                     <div class="tq-vv-of">{{ $g['oferta'] }}</div>
                     <div class="tq-vv-tit">{{ $g['titulo'] }}</div>
                     <div class="tq-vv-caja" title="Estimado de hoy: {{ ['garantia' => 'mantenimiento = 10 % de lo vendido en el proyecto', 'renovacion' => 'renovación = 60 % de lo vendido', 'una_linea' => 'S/ 40,000.00 por cliente en otra línea'][$clave] ?? '' }}">
@@ -211,7 +211,7 @@
                         @empty
                             <div style="font-size: 13px; color: var(--c-suave); padding: 8px 0">Por ahora ningún cliente en este grupo.</div>
                         @endforelse
-                        @if ($n > 0)<button type="button" class="tq-vv-ver" wire:click="mountAction('verGrupo', { grupo: '{{ $clave }}' })">Ver los {{ $n }} ›</button>@endif
+                        @if ($n > 0)<button type="button" class="tq-vv-ver" data-tq-objetivo wire:click="mountAction('verGrupo', { grupo: '{{ $clave }}' })">Ver los {{ $n }} ›</button>@endif
                     </div>
                     @if ($puede && $n > 0)
                         <div style="margin-top: auto"><x-filament::button size="sm" wire:click="crearDesde('{{ $clave }}')">Crear campaña con estos</x-filament::button></div>

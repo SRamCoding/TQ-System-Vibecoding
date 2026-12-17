@@ -64,7 +64,9 @@
     </style>
 
     <div class="tq-pf tq-fc">
-        <div class="tq-fc-chico"><a href="{{ \App\Modules\Erp\Finanzas\Filament\Pages\Cobranzas::getUrl() }}" wire:navigate style="color: var(--pf-acento-texto)">Cobranzas</a> › <span style="color: inherit">{{ $c['nombre'] }}</span></div>
+        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <div class="tq-fc-chico"><a href="{{ \App\Modules\Erp\Finanzas\Filament\Pages\Cobranzas::getUrl() }}" data-tq-volver="{{ parse_url(\App\Modules\Erp\Finanzas\Filament\Pages\Cobranzas::getUrl(), PHP_URL_PATH) }}" wire:navigate style="color: var(--pf-acento-texto)">Cobranzas</a> › <span style="color: inherit">{{ $c['nombre'] }}</span></div>
+        </div>
 
         <div style="display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap">
             <div style="flex: 1 1 420px; min-width: 0">

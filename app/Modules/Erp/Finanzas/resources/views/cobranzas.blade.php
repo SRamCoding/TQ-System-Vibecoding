@@ -41,8 +41,7 @@
         .tq-cb-lado small, .tq-cb-lado em { display: block; font-size: 12px; font-style: normal; color: var(--pf-suave); }
         .tq-cb-lado b { display: block; font-size: 16px; margin: 2px 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .tq-cb-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; transition: box-shadow .15s; }
-        .tq-cb-card:hover { box-shadow: 0 8px 24px rgb(1 0 111 / .10); }
-        .tq-cb-nombre { font-weight: 650; font-size: 15px; line-height: 1.25; color: inherit; }
+                .tq-cb-nombre { font-weight: 650; font-size: 15px; line-height: 1.25; color: inherit; }
         .tq-cb-nombre:hover { color: #0891B2; }
         .tq-cb-chico { font-size: 12px; color: var(--pf-suave); }
         .tq-cb-monto { font-size: 20px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -157,7 +156,7 @@
                     <div class="tq-pf-tres">
                         @foreach ($d['pagina']['items'] as $c)
                             @php $url = $Ficha::getUrl(['clave' => $c['clave']]); @endphp
-                            <article class="tq-pf-caja tq-cb-card" wire:key="cli-{{ $c['clave'] }}" data-cliente="{{ $c['clave'] }}">
+                            <article class="tq-pf-caja tq-cb-card" wire:key="cli-{{ $c['clave'] }}" data-cliente="{{ $c['clave'] }}" data-tq-enlace="{{ $url }}">
                                 <div style="display: flex; gap: 10px; align-items: flex-start">
                                     <div style="flex: 1; min-width: 0"><a href="{{ $url }}" wire:navigate class="tq-cb-nombre">{{ $c['nombre'] }}</a><div class="tq-cb-chico" style="margin-top: 2px">{{ $c['sub'] }}</div></div>
                                     <span class="tq-pf-pastilla" data-tono="{{ $tipoTono[$c['tipo']] }}">{{ $S::TIPOS[$c['tipo']] }}</span>
@@ -196,7 +195,7 @@
                                 <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span class="tq-cb-punto" style="background: {{ $etapaPunto[$k] }}"></span><span style="font-weight: 600; font-size: 13px">{{ $col['nombre'] }}</span><span class="tq-cb-chico" style="margin-inline-start: auto">{{ count($col['clientes']) }}</span></div>
                                 <div style="font-size: 12px; font-weight: 600; padding: 0 4px">{{ $soles($col['total']) }}</div>
                                 @foreach ($col['clientes'] as $c)
-                                    <div class="tq-cb-mini" wire:key="et-{{ $c['clave'] }}">
+                                    <div class="tq-cb-mini" wire:key="et-{{ $c['clave'] }}" data-tq-enlace="{{ $Ficha::getUrl(['clave' => $c['clave']]) }}">
                                         <a href="{{ $Ficha::getUrl(['clave' => $c['clave']]) }}" wire:navigate class="tq-cb-nombre" style="font-size: 13px; line-height: 1.3">{{ $c['nombre'] }}</a>
                                         <div style="font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums">{{ $soles($c['debe']) }}</div>
                                         <div style="font-size: 12px; line-height: 1.35">{{ $c['paso'] }}</div>

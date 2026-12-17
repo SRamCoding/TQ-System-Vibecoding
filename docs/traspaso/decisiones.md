@@ -3311,3 +3311,20 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Observación 25.10: al bajar, los submódulos encogidos suben a la cabecera, entre el logo y el
   buscador (MV-237)»
+
+### MV-238 · 2026-12-17 · Toda la tarjeta abre lo suyo; la ficha lleva «‹ Volver a <portada>»
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-25, punto 11, lienzos `cobranzas/`) «cualquier clic sobre la tarjeta debe
+  redirigirte, y cuando esté ya en esa pestaña debe haber una forma intuitiva de volver»; y: «no todas las tarjetas
+  abren una página… algunas abren una ventana al centro».
+- **Decisión:** En todo el sistema, toda la tarjeta (o fila) abre lo suyo, no solo el nombre: al pasar el mouse se
+  levanta un poco, el borde toma el color del área y el cursor es la mano; los botones de adentro hacen lo suyo y no
+  la abren; Ctrl+clic abre en otra pestaña. Si abre una ficha: en la misma pestaña, con «‹ Volver a <portada>»
+  arriba a la izquierda antes del título, que regresa a la portada con los mismos filtros, página y lugar (la flecha
+  atrás del navegador hace lo mismo). Si abre una ventana al centro: sin «Volver»; se cierra con X, Esc o clic
+  afuera.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 25.11: toda la tarjeta abre lo suyo y la ficha lleva «‹ Volver a …» con los filtros
+  (MV-238)»

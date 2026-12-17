@@ -145,4 +145,10 @@ final class VerCuenta extends ViewRecord
         $this->record->party->refresh();
         $this->dispatch('cuenta-cambiada');
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Cuentas', url('/cuentas')];
+    }
 }

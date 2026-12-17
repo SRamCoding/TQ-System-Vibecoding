@@ -214,6 +214,21 @@ Para que lo nuevo nazca así: la página usa el trait `FilaDeArranque` y declara
 principal primero. Con vista propia, la barra del buscador lleva la clase `tq-arranque` y termina con
 `@include('nucleo::filament.arranque.botones')`; con una tabla de Filament, los botones salen solos en su barra.
 
+## Toda la tarjeta abre lo suyo, y la ficha tiene «Volver» (MVP, observación 25.11)
+
+MV-238. En toda portada de tarjetas o filas:
+
+1. **Toda la tarjeta abre lo suyo**, no solo el nombre: al pasar el mouse se levanta un poco, el borde toma el color del
+   área y el cursor es la mano. Los botones, enlaces y campos de adentro hacen lo suyo y no la abren. Ctrl + clic (o la
+   rueda) abre en otra pestaña. Cómo: la tarjeta lleva `data-tq-enlace="<url de la ficha>"`; si abre una ventana al
+   centro, `data-tq-abre` y su botón o enlace principal `data-tq-objetivo` (`nucleo::filament.enlaces` hace el resto).
+2. **Si abre una ficha (página propia):** se abre en la misma pestaña (nunca `target="_blank"`), y arriba a la izquierda,
+   antes del título, va **«‹ Volver a <portada>»** (`@include('nucleo::filament.volver', ['a' => 'Cobranzas', 'url' =>
+   …])`), que regresa a la portada como estaba: los mismos filtros, la misma página y el mismo lugar. La miga sigue y la
+   flecha «atrás» del navegador hace lo mismo.
+3. **Si abre una ventana al centro:** no lleva «Volver»; se cierra con la X, con Esc o con clic afuera, y la portada queda
+   tal cual debajo.
+
 ## Filtros verticales: siempre a la izquierda (MVP, observación 22.7)
 
 MV-199. Cuando una pantalla tiene una columna de filtros vertical, va **siempre a la izquierda** del contenido, en todo

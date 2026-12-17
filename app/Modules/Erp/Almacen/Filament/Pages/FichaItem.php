@@ -116,4 +116,10 @@ final class FichaItem extends Page
                 Notification::make()->success()->title('Receta guardada.')->send();
             });
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Productos', url('/almacen')];
+    }
 }

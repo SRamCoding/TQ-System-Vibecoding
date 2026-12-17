@@ -100,4 +100,10 @@ final class VerParty extends ViewRecord
             ocultos: fn (Party $record): array => $record->tipo === TipoPersona::Natural ? ['razon_social'] : ['nombres', 'apellidos'],
         )->fillForm($fillForm ?? fn (Party $record): array => ['version' => $record->version]);
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Personas y empresas', url('/personas')];
+    }
 }

@@ -50,4 +50,10 @@ final class SeriesAlmacen extends Page
         return ['lista' => $lista, 'una' => $una, 'historia' => $una === null ? [] : app(PostventaService::class)->historia((int) $una['id']),
             'proyectoNombre' => $this->proyecto === null ? null : DB::table('proyectos')->where('id', $this->proyecto)->value('nombre')];
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Almacén', url('/almacen')];
+    }
 }

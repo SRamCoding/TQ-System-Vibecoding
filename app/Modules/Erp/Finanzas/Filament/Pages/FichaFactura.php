@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Erp\Finanzas\Filament\Pages;
 
 use App\Modules\Erp\Finanzas\Models\Comprobante;
+use App\Modules\Erp\Finanzas\Services\CarteraClientesService;
 use App\Modules\Erp\Finanzas\Services\CobranzaService;
 use App\Modules\Erp\Finanzas\Services\FinanzasService;
 use App\Modules\Erp\Finanzas\Services\LectorXmlFactura;
@@ -51,9 +52,18 @@ final class FichaFactura extends Page
         return Base::puede(FinanzasService::PERMISO_VER);
     }
 
+    /** Observación 25.11 (MV-238): de dónde se vino (Facturas emitidas, Cobranzas o la ficha de un cliente). */
+    public array $volver = ['Facturas emitidas', '/facturas-emitidas'];
+
     public function mount(int $comprobante): void
     {
         $this->comprobante = $comprobante;
+        $antes = (string) parse_url((string) url()->previous(), PHP_URL_PATH);
+        $this->volver = match (true) {
+            str_starts_with($antes, '/cobranzas/cliente/') => [(string) (app(CarteraClientesService::class)->cliente(basename($antes))['nombre'] ?? 'el cliente'), $antes],
+            str_starts_with($antes, '/cobranzas') => ['Cobranzas', '/cobranzas'],
+            default => ['Facturas emitidas', '/facturas-emitidas'],
+        };
         app(CobranzaService::class)->factura($comprobante);
     }
 
@@ -301,5 +311,10 @@ final class FichaFactura extends Page
             ])
             ->action(fn (array $data) => $this->hacer(fn () => app(CobranzaService::class)->gestionar($this->comprobante, $data['tipo'], $data['nota'], CarbonImmutable::parse($data['fecha']),
                 filled($data['compromiso'] ?? null) ? CarbonImmutable::parse($data['compromiso']) : null, filled($data['monto'] ?? null) ? (string) $data['monto'] : null, filled($data['motivo'] ?? null) ? (int) $data['motivo'] : null), 'Gestión registrada.'));
+    }
+
+    public function volverA(): ?array
+    {
+        return [$this->volver[0], url($this->volver[1])];
     }
 }

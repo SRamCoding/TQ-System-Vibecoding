@@ -95,4 +95,10 @@ final class VerLicitacion extends ViewRecord
         $this->record->refresh();
         $this->redirect(self::getUrl(['record' => $this->record]));
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Oportunidades', url('/oportunidades')];
+    }
 }

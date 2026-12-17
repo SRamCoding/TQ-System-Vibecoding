@@ -13,7 +13,6 @@
         .tq-se-linea { display: grid; grid-template-columns: 6rem 9rem 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--tq-borde, var(--gray-100)); font-size: 13px; }
     </style>
     <div style="display: flex; flex-direction: column; gap: 14px">
-        <div><a href="{{ \App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen::getUrl() }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver al almacén</a></div>
         <section class="tq-se-card" style="display: flex; flex-direction: column; gap: 8px">
             <strong style="font-size: 16px">{{ $d['proyectoNombre'] ? 'Series instaladas en '.$d['proyectoNombre'] : 'Buscar una serie' }}</strong>
             <x-filament::input.wrapper prefix-icon="heroicon-o-qr-code" style="max-width: 26rem">

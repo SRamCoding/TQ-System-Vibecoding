@@ -166,4 +166,10 @@ final class VerOportunidad extends ViewRecord
         $this->record->refresh();
         $this->dispatch('oportunidad-cambiada');
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Oportunidades', url('/oportunidades')];
+    }
 }

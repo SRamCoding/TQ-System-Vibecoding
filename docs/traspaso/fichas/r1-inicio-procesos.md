@@ -1,7 +1,7 @@
 # Ficha · El inicio por procesos
 
 - **Estado:** en curso (ronda de cambios de Sebastián; espera su «así me gusta»)
-- **Versión:** v49 (los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
+- **Versión:** v50 (toda la tarjeta abre lo suyo y «Volver» en las fichas, MV-238; v49: los submódulos encogidos suben a la cabecera, MV-237; v48: Directorio sin catálogo, MV-228; v47: Listas en una sola cuadrícula, MV-226; v46: la barra del proceso se encoge al bajar, MV-222; v45: página fija de 9 tarjetas o 20 filas, MV-221; v44: un solo techo y sin textos bajo el título, MV-219 y MV-220; v43: ícono de Recursos humanos, MV-208; v42: pasar de submódulo con dos dedos en el pad, en círculo, MV-198; v41: Reglas del negocio en una sola vista, con buscador y páginas, MV-192; v40: encabezado y pie de los paneles opacos, MV-182; v39: la franja Plataforma entera en índigo, también su caja del inicio, MV-166; v38: Sistema en índigo vivo, MV-165; v37: azul pizarra, MV-164; v36: cada módulo con el acento de su franja, MV-160; v35: la barra lateral siempre angosta y con flecha, MV-159; v34: Reglas del negocio en frases, MV-145)
 - **Tramo de la ruta:** ronda de cambios 1 (reorganizar el sistema por procesos)
 - **Fuentes del diseño:** las decisiones de Sebastián del 19 y 20 de noviembre (MV-016 a MV-035); el inicio de cajas de
   siempre (`docs/convenciones/interfaz.md`, «Inicio») y la pantalla de Catálogos para las cajas internas.
@@ -16,6 +16,9 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Decisiones de Sebastián
 
+- **MV-238** (cruza módulos) · Toda la tarjeta o fila abre lo suyo (los botones de adentro no); si es una ficha,
+  misma pestaña y «‹ Volver a <portada>» que regresa con filtros, página y lugar; si es una ventana al centro, sin
+  «Volver».
 - **MV-237** (cruza módulos) · Reemplaza la franja de MV-222: al bajar, los nombres de los submódulos suben a la
   fila de la cabecera entre el logo y el buscador; si no caben, el buscador queda en la lupa, luego dos líneas,
   luego «Más ▾»; en el celular se deslizan de lado.
@@ -110,6 +113,17 @@ elegida. Cada persona ve solo los procesos en que puede abrir al menos una panta
 
 ## Pantallas y navegación
 
+- **Abrir y volver** (v50, MV-238): en toda portada, el clic en cualquier parte de una tarjeta o fila abre su ficha
+  o su ventana; los botones, enlaces y campos de adentro hacen lo suyo. Al pasar el mouse se levanta 1 px, el borde
+  toma el color del área y aparece la mano. Ctrl+clic, Shift+clic o la rueda abren la ficha en otra pestaña. Las
+  fichas llevan arriba a la izquierda, antes del título, «‹ Volver a <portada>»: Oportunidades (también las
+  licitaciones), Proyectos, Requerimientos, Órdenes, Productos (y el conteo y las series de Almacén), Marketing,
+  Cobranzas, Facturas emitidas (o Cobranzas, o el cliente, según de dónde se vino), Tickets, Cotizaciones,
+  Presupuestos, Cuentas, Personas y empresas, Usuarios y Organigrama. Vuelve a la portada como estaba: la dirección
+  con sus filtros y su página, y la altura a la que estaba. Las que abren ventana al centro (Herramientas,
+  Categorías, Líneas de solución, Contratos, Subcontratos, Asignación, «Ver los N» de Volver a vender…) no llevan
+  «Volver». Ahora también abren con toda la tarjeta: Requerimientos, las filas de Órdenes (antes recargaban la
+  página), «Por calificar» de una licitación y los grupos de Volver a vender.
 - **Barra encogida en la cabecera** (v49, MV-237, reemplaza la franja de MV-222): cuando de las cajas grandes solo
   queda a la vista el tramo del nombre, las mismas cajas, solo con el nombre y la actual rellena con el color de la
   franja, se fijan en la fila de la cabecera, entre el logo y el buscador (de borde a borde de ese hueco). La
@@ -441,6 +455,10 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Supuestos sin confirmar
 
+- **MV-238:** las tarjetas sin nada que abrir (Acuerdos de precio, Servicios recurrentes, los leads por calificar,
+  las suscripciones) se quedan como están. Los paneles que se deslizan desde un lado (Personas, Fondos, Por pagar,
+  versiones de cotizaciones) cuentan como ventana: sin «Volver». Si a la portada no se entró antes en esa pestaña,
+  «Volver» la abre sin filtros.
 - **MV-237:** Mien no tiene barra de cajas (su mesa de trabajo es otra pantalla), así que ahí no hay nada que subir;
   Directorio y los demás usan la misma pieza. El ancho mínimo de una caja antes de mandar las demás a «Más ▾» (92
   px) lo puse yo.
@@ -527,6 +545,9 @@ contar solas, porque no coinciden con ningún proceso).
 
 ## Atajos tomados
 
+- **MV-238:** la portada «como estaba» se recuerda en el navegador (almacenamiento de la pestaña: dirección y altura
+  por cada pantalla), no en el servidor. El «Volver» lo pone el panel arriba de toda ficha que declara a qué portada
+  vuelve.
 - **MV-237:** el acomodo se mide en el navegador con las posiciones del logo y del buscador (la tira se fija sobre
   la cabecera con su propia capa, por encima de ella), no con un hueco reservado dentro de la cabecera.
 - **MV-221:** casi todas las listas traen todo de la base y cortan la página en memoria; en el repo original la
@@ -579,6 +600,7 @@ frase y la barra), la ruta del orden en `routes/web.php`, el gancho
 
 ## Cambios desde la versión anterior
 
+- **v50** (2026-12-17): toda la tarjeta abre lo suyo; «‹ Volver a <portada>» en las fichas (MV-238).
 - **v49** (2026-12-17): los submódulos encogidos suben a la cabecera; deja de haber franja pegada (MV-237, reemplaza
   MV-222).
 - **v48** (2026-12-16): Directorio pierde «Catálogo de productos»; una caja puede abrirse con uno de dos permisos

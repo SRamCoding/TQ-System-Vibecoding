@@ -319,4 +319,10 @@ final class VerOrden extends ViewRecord
         Notification::make()->success()->title($exito)->send();
         $this->redirect(self::getUrl(['record' => $this->record] + ($this->version === null ? [] : ['version' => $this->version])));
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Órdenes', url('/ordenes')];
+    }
 }

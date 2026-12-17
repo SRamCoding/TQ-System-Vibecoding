@@ -100,4 +100,10 @@ final class VerCampania extends ViewRecord
             'ficha' => $s->ficha($c), 'actividad' => $s->actividad($c), 'atajo' => $this->datosAtajo(), 'volver' => $this->volver,
         ];
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Marketing', url($this->volver)];
+    }
 }

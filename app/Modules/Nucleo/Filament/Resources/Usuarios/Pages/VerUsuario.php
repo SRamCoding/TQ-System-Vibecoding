@@ -46,4 +46,10 @@ final class VerUsuario extends ViewRecord
             $this->record->refresh();
         });
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Usuarios', UsuarioResource::getUrl('index')];
+    }
 }

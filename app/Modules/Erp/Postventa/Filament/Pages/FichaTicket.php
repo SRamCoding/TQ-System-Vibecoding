@@ -148,4 +148,10 @@ final class FichaTicket extends Page
             ->requiresConfirmation()->modalDescription('El equipo de respaldo vuelve al almacén.')
             ->action(fn () => $this->hacer(fn () => app(ServicioService::class)->devolverRespaldo((int) app(ServicioService::class)->rmaDe($this->ticket)->id, CarbonImmutable::parse(Calendario::hoy())), 'Respaldo devuelto.'));
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Tickets', url('/postventa')];
+    }
 }

@@ -17,7 +17,6 @@
         .tq-ct-in { width: 100%; border: 1px solid var(--tq-borde, var(--gray-300)); border-radius: 8px; padding: 4px 8px; background: transparent; color: inherit; font-size: 13px; }
     </style>
     <div style="display: flex; flex-direction: column; gap: 14px">
-        <div><a href="{{ \App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen::getUrl(['a' => $c['almacenId']]) }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver al almacén</a></div>
         <section class="tq-ct-card" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
             <div style="flex: 1"><h1 style="font-size: 20px; font-weight: 700">Conteo {{ $c['codigo'] }} · {{ $c['almacen'] }}</h1>
                 <div style="font-size: 13px; color: var(--gray-500)">{{ $estados[$c['estado']] }} · {{ $c['contadas'] }} de {{ count($c['lineas']) }} ítems contados · {{ $c['fecha']->format('d/m/Y') }}</div></div>

@@ -24,7 +24,6 @@
         .tq-it-datos dt { font-size: 12px; color: var(--gray-500); }
     </style>
     <div style="display: flex; flex-direction: column; gap: 14px">
-        <div><a href="{{ \App\Modules\Erp\Almacen\Filament\Pages\PortadaAlmacen::getUrl(array_filter(['a' => $this->almacen, 'existencias' => $this->almacen ? 'con' : null])) }}" wire:navigate style="font-size: 13px; color: var(--primary-600)">← Volver a Productos</a></div>
         <section class="tq-it-card" style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
             <div class="tq-it-foto">@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="Foto de {{ $p['descripcion'] }}">@else<span>{{ mb_substr(\Illuminate\Support\Str::before($p['codigo'], '-'), 0, 3) }}</span>@endif</div>
             <div style="flex: 1; min-width: 16rem">

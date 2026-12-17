@@ -86,4 +86,10 @@ final class ConteoAlmacen extends Page
             Notification::make()->danger()->title($e->getMessage())->send();
         }
     }
+
+    /** Observación 25.11 (MV-238): «‹ Volver a …» arriba a la izquierda, a la portada como estaba. */
+    public function volverA(): ?array
+    {
+        return ['Almacén', url('/almacen')];
+    }
 }
