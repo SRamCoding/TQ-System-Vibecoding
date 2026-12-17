@@ -3500,6 +3500,21 @@ confirma, recién entonces se vuelve una decisión con su número.
   módulos, dos filas; Alt solo soltado rápido no hace nada. Una sola pieza para todos los procesos; colores e íconos
   salen del registro de procesos.
 - **Alcance:** cruza módulos (toda la navegación)
-- **Estado:** vigente
+- **Estado:** reemplazada por MV-249 (de uno en uno con el clic izquierdo) y MV-250 (la ventana de módulos del lienzo)
 - **Commit:** el de «Observación 26.8: ventana de módulos con Alt, de uno en uno con el clic derecho y el aviso en el
   color de la franja (MV-248)»
+
+### MV-249 · 2026-12-17 · De uno en uno con el clic izquierdo presionado + rueda o dos dedos
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** (observaciones-26, punto 8.2) «para desplazarse linealmente, con clic más anticlic más
+  desplazarse»; y lo corrigió: «que sea con clic izquierdo».
+- **Decisión:** Reemplaza a MV-248 en el gesto de uno en uno (era el clic derecho). Con el clic izquierdo presionado y
+  la rueda o dos dedos en el touchpad se pasa al módulo siguiente o anterior de la barra lateral, uno por paso y con
+  una pausa corta para que un gesto largo no salte varios; sigue la mano (solo el touchpad se invierte, con la opción
+  del menú del avatar), da la vuelta y recorre solo los módulos que la persona ve. No actúa en campos de texto, con
+  una ventana al centro o un panel abiertos ni sobre listas con su propio desplazamiento. Un clic sin rueda sigue
+  siendo un clic; si hubo desplazamiento, al soltar no se selecciona texto ni se activa lo que estaba bajo el cursor.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8: de uno en uno con el clic izquierdo + rueda o dos dedos (MV-249)»

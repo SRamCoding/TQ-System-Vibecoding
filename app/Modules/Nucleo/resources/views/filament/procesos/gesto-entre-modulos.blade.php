@@ -4,9 +4,9 @@
     `data-tq-tinta`, el color de la franja de cada módulo), no se escriben aquí.
 
     Observación 26.8 (MV-248), que manda sobre 26.2 (MV-241, MV-246, MV-247) donde se cruzan:
-    - De uno en uno: con el clic derecho presionado (con o sin el izquierdo) y la rueda o dos dedos en el touchpad, el
-      módulo siguiente o anterior, uno por gesto. Al soltar no se abre el menú del clic derecho ni queda nada
-      seleccionado.
+    - De uno en uno: con el clic izquierdo presionado y la rueda o dos dedos en el touchpad, el módulo siguiente o
+      anterior, uno por gesto (Sebastián: «que sea con clic izquierdo»). Si hubo desplazamiento, al soltar no queda
+      texto seleccionado ni se activa lo que estaba bajo el cursor; un clic sin rueda sigue siendo un clic.
     - Con Alt, la ventana de módulos (como Alt+Tab): mantener Alt un instante, o girar la rueda o mover las flechas con
       Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de los módulos en el color de su franja; el actual
       marcado. La rueda, los dos dedos o ← → mueven la marca; al soltar Alt se va al marcado; Esc cierra sin cambiar;
@@ -22,6 +22,7 @@
     .tq-gesto-modulo svg { width: 26px; height: 26px; flex: none; color: inherit; }
     @keyframes tq-gesto-modulo { 0% { opacity: 0; transform: translate(-50%, -40%) } 15%, 70% { opacity: 1; transform: translate(-50%, -50%) } 100% { opacity: 0; transform: translate(-50%, -55%) } }
     @media (prefers-reduced-motion: reduce) { .tq-gesto-modulo { animation-duration: 1ms; animation-delay: 700ms; } }
+    html.tq-sin-seleccion, html.tq-sin-seleccion * { user-select: none !important; cursor: grabbing; }
     .tq-alt-fondo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgb(9 9 11 / .55); backdrop-filter: blur(2px); }
     .tq-alt { max-width: min(92vw, 1040px); max-height: 86vh; overflow: auto; padding: 22px 24px 18px; border-radius: 20px; background: rgb(24 24 27 / .92); box-shadow: 0 24px 64px rgb(0 0 0 / .4); }
     .tq-alt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
@@ -108,20 +109,28 @@
             return true
         }
 
-        // ── De uno en uno: clic derecho presionado + rueda o pad ─────────────────────────────────────────────────────
-        let derecho = false // el botón derecho está presionado
-        let usado = false // durante esta presión se cambió de módulo: no abrir el menú ni hacer clic
+        // ── De uno en uno: clic izquierdo presionado + rueda o pad ───────────────────────────────────────────────────
+        let izquierdo = false // el botón izquierdo está presionado (y no empezó en un campo ni con una ventana abierta)
+        let usado = false // durante esta presión se cambió de módulo: al soltar, ni selección ni clic
         let gesto = null // { y, pad, hecho, reloj }
         let quieto = 0
 
-        window.addEventListener('mousedown', (e) => { if (e.button === 2) { derecho = true; usado = false } }, true)
+        const soltar = () => { izquierdo = false; document.documentElement.classList.remove('tq-sin-seleccion') }
+        window.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return
+            usado = false
+            izquierdo = ! enCampo(e.target) && ! hayVentana() && ! e.target?.closest?.('.tq-alt-fondo')
+        }, true)
         window.addEventListener('mouseup', (e) => {
-            if (e.button === 2) derecho = false
+            if (e.button !== 0) return
+            soltar()
             if (usado) { window.getSelection()?.removeAllRanges(); e.preventDefault() }
         }, true)
-        window.addEventListener('contextmenu', (e) => { if (usado) { e.preventDefault(); e.stopPropagation(); usado = false } }, true)
-        window.addEventListener('click', (e) => { if (usado && e.button === 0) { e.preventDefault(); e.stopPropagation() } }, true)
-        window.addEventListener('blur', () => { derecho = false; cerrar(false) })
+        // El clic que llega al soltar no activa nada si hubo desplazamiento.
+        window.addEventListener('click', (e) => { if (usado && e.button === 0) { e.preventDefault(); e.stopPropagation(); usado = false } }, true)
+        window.addEventListener('selectstart', (e) => { if (usado) e.preventDefault() }, true)
+        window.addEventListener('dragstart', (e) => { if (izquierdo && usado) e.preventDefault() }, true)
+        window.addEventListener('blur', () => { soltar(); cerrar(false) })
 
         // ── La ventana de módulos con Alt (como Alt+Tab) ─────────────────────────────────────────────────────────────
         let ventana = null // { fondo, lista, marca }
@@ -236,16 +245,16 @@
                 return
             }
 
-            // Con el clic derecho presionado: de uno en uno, un módulo por gesto.
-            if (! (derecho || (e.buttons & 2))) return
+            // Con el clic izquierdo presionado: de uno en uno, un módulo por gesto.
+            if (! izquierdo) return
             if (gesto === null) {
-                gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpad(e), bloqueado: enCampo(e.target) || hayVentana() }
+                gesto = { y: 0, hecho: false, reloj: null, pad: esTouchpad(e), bloqueado: enCampo(e.target) || hayVentana() || desplazaSolo(e.target) }
             }
             clearTimeout(gesto.reloj)
             gesto.reloj = setTimeout(() => { gesto = null }, PAUSA_FIN)
             if (gesto.bloqueado) return
             e.preventDefault()
-            usado = true
+            if (! usado) { usado = true; window.getSelection()?.removeAllRanges(); document.documentElement.classList.add('tq-sin-seleccion') }
             if (gesto.hecho || Date.now() < quieto) return
             gesto.y += e.deltaY * factor
             if (Math.abs(gesto.y) >= UMBRAL && Math.abs(gesto.y) > 1.5 * Math.abs(e.deltaX * factor)) {

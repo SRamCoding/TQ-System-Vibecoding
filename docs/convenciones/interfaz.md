@@ -207,8 +207,9 @@ Mis preferencias, por si su touchpad no usa el desplazamiento natural.
 
 **Manda la observación 26.8 (MV-248)** donde se cruza con lo anterior:
 
-- **De uno en uno:** con el **clic derecho presionado** (con o sin el izquierdo) y la rueda o dos dedos, el módulo
-  siguiente o anterior, uno por gesto. Al soltar no se abre el menú del clic derecho ni queda nada seleccionado.
+- **De uno en uno (MV-249):** con el **clic izquierdo presionado** y la rueda o dos dedos, el módulo siguiente o
+  anterior, uno por gesto. Si hubo desplazamiento, al soltar no queda nada seleccionado ni se activa lo que estaba bajo
+  el cursor; un clic sin rueda sigue siendo un clic.
 - **Con Alt, la ventana de módulos** (como Alt+Tab): mantener Alt un instante (300 ms), o girar la rueda o pulsar ← →
   con Alt, muestra al centro, sobre la pantalla oscurecida, los íconos de la barra lateral en el color de su franja, en
   su orden; el módulo actual marcado (más grande, con borde y su nombre debajo). La rueda, los dos dedos y las flechas
