@@ -32,7 +32,9 @@ recomendada: **Alt + deslizar**.
    aceptar otro, para que un deslizamiento largo no salte tres módulos.
 3. Mientras cambia, la barra lateral marca el módulo nuevo y aparece un momento su nombre en el centro (el mismo
    aviso que el gesto de submódulos).
-4. **Sin vuelta:** en el primero, hacia arriba no hace nada; en el último, hacia abajo tampoco.
+4. **Da la vuelta** (Sebastián: «si estoy en el último módulo, Sistema, y bajo con la rueda o el pad, que pase al
+   primero, y lo mismo del primero al último»): desde el último, hacia abajo va al primero; desde el primero, hacia
+   arriba va al último.
 5. Solo recorre los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
 6. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
    su propia barra de desplazamiento o un tablero que se desplaza; ahí Alt + rueda no hace nada especial. Ctrl + rueda
