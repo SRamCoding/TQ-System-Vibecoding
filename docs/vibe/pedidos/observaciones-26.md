@@ -243,5 +243,16 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
       haciendo lo suyo. Sí cuenta sobre fondos, espacios vacíos, encabezados y la barra lateral;
     - al cumplirse, se cancela la selección de texto que se haya empezado y aparece el aviso del módulo (ítem 1).
     Alt + dos dedos (la ventana) sigue sirviendo también en el touchpad.
+11. **Shift + dos dedos, de uno en uno** (Sebastián probó clic izquierdo + dos dedos en su touchpad y «no funciona»;
+    propuso Fn, «porque está al lado de la tecla Windows». Fn no llega al navegador: la maneja el teclado. Se le
+    preguntó y eligió la recomendada: **Shift**). Con **Shift + dos dedos** en el touchpad (o Shift + rueda en el
+    ratón) se pasa al módulo de arriba o de abajo, uno por gesto, siguiendo a la mano y dando la vuelta, igual que el
+    clic + rueda.
+    - Ojo: con Shift el navegador convierte el desplazamiento vertical en horizontal (llega en `deltaX` y no en
+      `deltaY`); se toma el eje que traiga movimiento.
+    - Si el cursor está sobre algo que se desplaza de lado (una tabla ancha), Shift + rueda sigue desplazándolo de lado
+      y no cambia de módulo.
+    - Clic izquierdo + rueda (ratón) y el arrastre con el clic (26.8.10) se quedan; Alt + dos dedos (la ventana)
+      también. Las indicaciones de la ventana suman «Shift + dos dedos: de uno en uno».
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
