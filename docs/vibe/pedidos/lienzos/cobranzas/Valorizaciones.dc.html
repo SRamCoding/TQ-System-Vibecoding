@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Valorizaciones · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}
+.op:hover{background:#E0F7FB}
+.card:hover{box-shadow:0 8px 24px rgba(1,0,111,.10);border-color:rgba(8,145,178,.45)!important;transform:translateY(-1px)}
+.card{transition:box-shadow .15s,transform .15s}
+.btn2:hover{background:#E0F7FB}
+.ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1080px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <span style="color: #18181B; font-weight: 500">Valorizaciones</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px">
+<h1 style="margin: 0 0 16px; font-size: 22px">Valorizaciones</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<aside style="flex: 1 1 230px; max-width: 260px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 14px">
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin-bottom: 6px">Valorización del mes</div>
+<sc-for list="{{ estados }}" as="e" hint-placeholder-count="5">
+<button class="op" onClick="{{ e.pick }}" style="display: flex; width: 100%; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; background: {{ e.bg }}; color: {{ e.fg }}; font-weight: {{ e.peso }}">{{ e.nombre }}<span style="margin-left: auto; font-size: 12px; color: #5B6170">{{ e.n }}</span></button>
+</sc-for>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Avance frente al plazo</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #16A34A"></span>Adelantada<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0891B2"></span>A tiempo<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2362B"></span>Atrasada<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5B6170; margin: 16px 0 6px">Línea de solución</div>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Videovigilancia<span style="margin-left: auto; font-size: 12px; color: #5B6170">2</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Redes y cableado<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+<label class="op" style="display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-size: 13px"><input type="checkbox" style="accent-color: #0891B2; margin: 0">Control de tránsito<span style="margin-left: auto; font-size: 12px; color: #5B6170">1</span></label>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="flex: 1 1 260px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 10px; padding: 0 12px; min-height: 44px; box-sizing: border-box">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Buscar contrato, entidad u obra" aria-label="Buscar contrato, entidad u obra" style="border: 0; outline: 0; font: inherit; flex: 1; min-width: 0">
+</label>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">+ Nueva valorización</button>
+</div>
+
+<section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Aprobadas por facturar</div><div style="font-weight: 700; font-size: 18px; color: #0E7490">S/ 48,260.00</div><div style="font-size: 12px; color: #5B6170">1 valorización</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Presentadas, esperando a la entidad</div><div style="font-weight: 700; font-size: 18px">S/ 38,412.00</div><div style="font-size: 12px; color: #5B6170">1 · vence su plazo el 20</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Borradores del mes</div><div style="font-weight: 700; font-size: 18px">2</div><div style="font-size: 12px; color: #5B6170">se presentan hasta el 5 de enero</div></div>
+<div style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #5B6170">Adelantos por amortizar</div><div style="font-weight: 700; font-size: 18px">S/ 61,170.00</div><div style="font-size: 12px; color: #5B6170">en 3 contratos</div></div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{ contratos }}" as="c" hint-placeholder-count="4">
+<div class="card" style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<a href="FichaContratoVal.dc.html" aria-label="Abrir el contrato {{ c.codigo }}" style="display: flex; flex-direction: column; gap: 12px; color: inherit">
+<div style="display: flex; gap: 10px; align-items: flex-start">
+<div style="flex: 1; min-width: 0"><div style="font-size: 12px; color: #5B6170">{{ c.codigo }} · {{ c.entidad }}</div><div style="font-weight: 650; font-size: 15px; line-height: 1.3">{{ c.obra }}</div></div>
+<div style="text-align: right"><div style="font-size: 12px; color: #5B6170">Contrato</div><div style="font-weight: 650">{{ c.monto }}</div></div>
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px"><span style="color: #374151">Avance <b style="font-weight: 650; color: #18181B">{{ c.avance }} %</b> · debería ir en {{ c.plazo }} %</span><span style="font-weight: 600; color: {{ c.ritmoFg }}">{{ c.ritmo }}</span></div>
+<div style="position: relative; height: 10px; border-radius: 99px; background: #EEF1F6">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ c.avanceW }}; border-radius: 99px; background: #0891B2"></div>
+<div title="Lo que debería llevar a hoy" style="position: absolute; top: -3px; bottom: -3px; left: {{ c.plazoW }}; width: 2px; background: #18181B"></div>
+</div>
+</div>
+<div>
+<div style="font-size: 12px; color: #374151; margin-bottom: 5px">{{ c.valTitulo }}</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{ c.fases }}" as="f" hint-placeholder-count="5"><span class="{{ f.cls }}" title="{{ f.nombre }}" style="height: 5px; border-radius: 99px; background: {{ f.color }}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12px"><span style="color: #0E7490; font-weight: 600">{{ c.faseNombre }}</span><span style="color: #5B6170">paso {{ c.faseN }} de 5</span></div>
+</div>
+<div style="display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 9px 11px; background: {{ c.pasoBg }}"><span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: {{ c.pasoDot }}"></span><span style="font-size: 13px; line-height: 1.35">{{ c.paso }}</span></div>
+</a>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { estado: null }; }
+  renderVals() {
+    const FASES = ['Borrador', 'Presentada', 'Aprobada', 'Facturada', 'Cobrada'];
+    const TONO = { ok: ['#F2FAF5', '#16A34A'], warn: ['#FFF8EB', '#D97706'], mal: ['#FEF5F4', '#C2362B'], tq: ['#F0FAFC', '#0891B2'] };
+    const C = [
+      { codigo: 'CONTR-2026-011', entidad: 'Hospital Regional Norte Andino', obra: 'Videovigilancia del Hospital Regional', monto: 'S/ 480,000.00', avance: 83.5, plazo: 80, val: 'Valorización 4 · diciembre · S/ 48,260.00', fase: 2, paso: 'Aprobada hace 2 días: ya está en «Listo para facturar»', tono: 'ok', est: 'Aprobada' },
+      { codigo: 'CONTR-2026-014', entidad: 'Municipalidad Distrital de Las Palmeras', obra: 'Red de datos y cámaras del centro urbano', monto: 'S/ 236,000.00', avance: 55, plazo: 70, val: 'Valorización 4 · noviembre · S/ 38,412.00', fase: 1, paso: 'Presentada hace 9 días: la municipalidad tiene hasta el 20 para aprobarla. La obra va atrasada: riesgo de penalidad', tono: 'mal', est: 'Presentada' },
+      { codigo: 'CONTR-2026-016', entidad: 'Gobierno Regional de Costa Norte', obra: 'Vigilancia de la vía de evitamiento · vía consorcio', monto: 'S/ 520,000.00', avance: 31, plazo: 30, val: 'Valorización 2 · diciembre', fase: -1, paso: 'Borrador: falta cargar el avance de 3 partidas', tono: 'tq', est: 'Borrador' },
+      { codigo: 'CONTR-2026-017', entidad: 'Municipalidad Provincial de Valle Alto', obra: 'Semáforos inteligentes de la avenida principal', monto: 'S/ 312,500.00', avance: 12, plazo: 12, val: 'Valorización 1 · diciembre', fase: -1, paso: 'Borrador listo: revisa y preséntalo a la entidad', tono: 'tq', est: 'Borrador' }
+    ];
+    const st = this.state;
+    const vis = C.filter(c => !st.estado || c.est === st.estado);
+    const contratos = vis.map(c => {
+      const d = c.avance - c.plazo;
+      return { ...c, avanceW: c.avance + '%', plazoW: c.plazo + '%', valTitulo: c.val,
+        ritmo: d > 2 ? 'Adelantada' : d < -2 ? 'Atrasada ' + Math.abs(d) + ' puntos' : 'A tiempo', ritmoFg: d > 2 ? '#166534' : d < -2 ? '#B4352B' : '#0E7490',
+        fases: FASES.map((n, i) => ({ nombre: n, cls: i === c.fase + 1 ? 'ejec' : '', color: i <= c.fase ? '#67C5DA' : i === c.fase + 1 ? '#0E7490' : '#E5E7EB' })),
+        faseNombre: 'En curso: ' + FASES[c.fase + 1], faseN: c.fase + 2, pasoBg: TONO[c.tono][0], pasoDot: TONO[c.tono][1] };
+    });
+    const estados = [null, 'Borrador', 'Presentada', 'Aprobada', 'Facturada'].map(e => {
+      const on = st.estado === e;
+      return { nombre: e ? (e === 'Aprobada' ? 'Aprobada, por facturar' : e) : 'Todas', n: e ? C.filter(c => c.est === e).length : C.length, bg: on ? '#E0F7FB' : 'transparent', fg: on ? '#0E7490' : '#18181B', peso: on ? 600 : 400, pick: () => this.setState({ estado: e }) };
+    });
+    return { contratos, estados };
+  }
+}
+</script>
+</body>
+</html>

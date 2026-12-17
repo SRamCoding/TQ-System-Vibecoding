@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Valorizaciones del contrato</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.btn2:hover{background:#E0F7FB}
+.ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1300px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Facturación y cobranza › <a href="Valorizaciones.dc.html">Valorizaciones</a> › <span style="color: #18181B; font-weight: 500">CONTR-2026-011</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 420px; min-width: 0">
+<a href="Valorizaciones.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: #0E7490; background: #fff; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; padding: 0 12px; min-height: 36px; margin-bottom: 10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Volver a Valorizaciones</a>
+<h1 style="margin: 0; font-size: 22px">Videovigilancia del Hospital Regional</h1>
+<div style="color: #5B6170; font-size: 13px; margin-top: 4px">CONTR-2026-011 · Hospital Regional Norte Andino · firmado el 1 de septiembre · plazo hasta el 31 de enero · <a href="#">ver el proyecto</a></div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">Registrar adelanto</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">+ Valorización de enero</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<section style="flex: 1 1 520px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px">
+<div><div style="font-size: 12px; color: #5B6170">Monto del contrato</div><div style="font-weight: 700; font-size: 19px">S/ 480,000.00</div><div style="font-size: 12px; color: #5B6170">con IGV</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Valorizado</div><div style="font-weight: 700; font-size: 19px">S/ 400,800.00</div><div style="font-size: 12px; color: #5B6170">83.5 % · faltan S/ 79,200.00</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Adelanto directo</div><div style="font-weight: 700; font-size: 19px">S/ 48,000.00</div><div style="font-size: 12px; color: #5B6170">por amortizar <b style="font-weight: 600; color: #18181B">S/ 7,920.00</b> · carta fianza vence el 31 ene</div></div>
+<div><div style="font-size: 12px; color: #5B6170">Cobrado</div><div style="font-weight: 700; font-size: 19px; color: #0E7490">S/ 174,067.20</div><div style="font-size: 12px; color: #5B6170">2 de 4 valorizaciones</div></div>
+</section>
+
+<section style="flex: 1 1 420px; background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 20px">
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 15px">Avance frente al plazo</h2><span style="font-size: 12px; font-weight: 600; color: #166534">Adelantada 3.5 puntos</span></div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #5B6170; margin: 6px 0 10px"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #D5DAE3; margin-right: 5px"></span>Debería llevar</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #0891B2; margin-right: 5px"></span>Lleva</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; height: 120px">
+<sc-for list="{{ curva }}" as="k" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end">
+<div style="display: flex; gap: 3px; align-items: flex-end; height: 92px; width: 100%; justify-content: center">
+<span title="Debería llevar {{ k.plan }} %" style="width: 40%; max-width: 20px; height: {{ k.planH }}; background: #D5DAE3; border-radius: 4px 4px 0 0"></span>
+<span title="Lleva {{ k.real }} %" style="width: 40%; max-width: 20px; height: {{ k.realH }}; background: {{ k.realColor }}; border-radius: 4px 4px 0 0"></span>
+</div>
+<div style="font-size: 11px; color: #5B6170">{{ k.mes }}</div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<h2 style="margin: 4px 0 0; font-size: 16px">Valorizaciones, mes a mes</h2>
+<sc-for list="{{ vals }}" as="v" hint-placeholder-count="4">
+<div style="background: #fff; border: 1px solid {{ v.borde }}; border-radius: 14px">
+<button onClick="{{ v.pick }}" aria-expanded="{{ v.abierta }}" style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) auto; gap: 18px; align-items: center; width: 100%; padding: 14px 16px; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer">
+<div><div style="font-weight: 650">{{ v.nombre }}</div><div style="font-size: 12px; color: #5B6170">avance del mes {{ v.pct }} % · acumulado {{ v.acum }} %</div></div>
+<div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{ v.fases }}" as="f" hint-placeholder-count="5"><span class="{{ f.cls }}" title="{{ f.nombre }}" style="height: 5px; border-radius: 99px; background: {{ f.color }}"></span></sc-for>
+</div>
+<div style="font-size: 12px; margin-top: 5px; color: #374151">{{ v.estado }}</div>
+</div>
+<div style="text-align: right"><div style="font-size: 11px; color: #5B6170">Neto a facturar</div><div style="font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums">{{ v.neto }}</div></div>
+</button>
+<sc-if value="{{ v.abierta }}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 1px solid rgba(9,9,11,.07); padding: 14px 16px 16px; display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 480px; min-width: 0">
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin-bottom: 6px">Avance por partida</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.6fr) 110px 90px 80px 110px; gap: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5B6170; padding: 6px 0; border-bottom: 1px solid rgba(9,9,11,.08)"><span>Partida</span><span style="text-align: right">Precio</span><span style="text-align: right">Antes</span><span style="text-align: right">Este mes</span><span style="text-align: right">Monto</span></div>
+<sc-for list="{{ partidas }}" as="p" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(0, 1.6fr) 110px 90px 80px 110px; gap: 10px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid rgba(9,9,11,.05); font-variant-numeric: tabular-nums">
+<span>{{ p.nombre }}</span><span style="text-align: right">{{ p.precio }}</span><span style="text-align: right; color: #5B6170">{{ p.antes }}</span><span style="text-align: right; font-weight: 600; color: #0E7490">{{ p.mes }}</span><span style="text-align: right">{{ p.monto }}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1 1 300px; min-width: 0">
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin-bottom: 6px">Del avance al neto</div>
+<sc-for list="{{ escalera }}" as="e" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; font-weight: {{ e.peso }}; color: {{ e.color }}; border-top: {{ e.linea }}"><span>{{ e.c }}</span><span style="font-variant-numeric: tabular-nums">{{ e.v }}</span></div>
+</sc-for>
+<a href="FacturasEmitidas.dc.html" style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; font-weight: 600; color: #fff; background: #01006F; border-radius: 10px; min-height: 42px">Ir a facturarla</a>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { abierta: 4 }; }
+  renderVals() {
+    const FASES = ['Borrador', 'Presentada', 'Aprobada', 'Facturada', 'Cobrada'];
+    const V = [
+      { n: 4, nombre: 'Valorización 4 · diciembre', pct: '11', acum: '83.5', neto: 'S/ 48,260.00', fase: 2, estado: 'Aprobada el 15 dic · en curso: facturarla' },
+      { n: 3, nombre: 'Valorización 3 · noviembre', pct: '32.5', acum: '72.5', neto: 'S/ 142,300.00', fase: 3, estado: 'Facturada (F001-000921) · girada: llega en 1 a 3 días' },
+      { n: 2, nombre: 'Valorización 2 · octubre', pct: '22', acum: '40', neto: 'S/ 96,307.20', fase: 4, estado: 'Cobrada el 28 de noviembre' },
+      { n: 1, nombre: 'Valorización 1 · septiembre', pct: '18', acum: '18', neto: 'S/ 77,760.00', fase: 4, estado: 'Cobrada el 30 de octubre' }
+    ];
+    const st = this.state;
+    const vals = V.map(v => {
+      const ab = st.abierta === v.n;
+      return { ...v, abierta: ab, borde: ab ? 'rgba(8,145,178,.45)' : 'rgba(9,9,11,.09)', pick: () => this.setState({ abierta: ab ? null : v.n }),
+        fases: FASES.map((nm, i) => ({ nombre: nm, cls: i === v.fase + 1 ? 'ejec' : '', color: i <= v.fase ? '#67C5DA' : i === v.fase + 1 ? '#0E7490' : '#E5E7EB' })) };
+    });
+    const partidas = [
+      { nombre: '01 · Cámaras y grabación', precio: 'S/ 210,000.00', antes: '76 %', mes: '10 %', monto: 'S/ 21,000.00' },
+      { nombre: '02 · Red y energía', precio: 'S/ 90,000.00', antes: '70 %', mes: '12 %', monto: 'S/ 10,800.00' },
+      { nombre: '03 · Instalación y pruebas', precio: 'S/ 180,000.00', antes: '69.67 %', mes: '11.67 %', monto: 'S/ 21,000.00' }
+    ];
+    const E = [['Avance del mes', 'S/ 52,800.00'], ['Reajuste (K = 1.0140)', '+ S/ 740.00'], ['Amortización del adelanto (10 %)', '− S/ 5,280.00'], ['Penalidad', 'S/ 0.00'], ['Neto a facturar (con IGV)', 'S/ 48,260.00']];
+    const escalera = E.map(([c, v], i) => ({ c, v, peso: i === 4 ? 700 : 400, color: i === 4 ? '#0E7490' : v.startsWith('−') ? '#B4352B' : '#18181B', linea: i === 4 ? '1px solid rgba(9,9,11,.12)' : '0' }));
+    const curva = [['Sep', 20, 18], ['Oct', 45, 40], ['Nov', 70, 72.5], ['Dic', 80, 83.5], ['Ene', 100, 0]].map(([mes, plan, real]) => ({ mes, plan, real, planH: plan + '%', realH: real + '%', realColor: real >= plan ? '#0891B2' : '#E07A6E' }));
+    return { vals, partidas, escalera, curva };
+  }
+}
+</script>
+</body>
+</html>

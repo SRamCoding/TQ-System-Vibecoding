@@ -135,3 +135,34 @@ Lienzo: `lienzos/cobranzas/Conciliacion.dc.html` (datos inventados; los botones 
      abono sin factura: **Buscar factura** o **Saldo a favor** del cliente (si el RUC es de un cliente, se dice quién).
 5. **Al confirmar o registrar**, la fila queda «✓ Conciliado» en verde, los cobros pasan a Cobranzas, los pagos a Por
    pagar, y la diferencia y los contadores bajan en el momento.
+
+## 7. Facturación y cobranza › Valorizaciones: una tarjeta por contrato y su ficha mes a mes
+
+Se le explicó qué es una valorización y su flujo (Borrador → Presentada → Aprobada → Facturada → Cobrada) y vio los
+lienzos: **«ya está bien»**. Lienzos: `lienzos/cobranzas/Valorizaciones.dc.html` y
+`lienzos/cobranzas/FichaContratoVal.dc.html`. Ficha: `t4-valorizaciones` (hoy `/valorizaciones?contrato=…` es una
+tabla por contrato; el cálculo —avance por partida, reajuste K, amortizaciones, retención, penalidad, neto— no cambia:
+cambia cómo se ve).
+
+1. **Portada `/valorizaciones` (sin contrato), un solo techo:** filtros Valorización del mes (Todas, Borrador,
+   Presentada, Aprobada por facturar, Facturada), **Avance frente al plazo** (Adelantada, A tiempo, Atrasada: más o
+   menos de 2 puntos), Línea de solución. Arriba: buscador (contrato, entidad u obra) y **+ Nueva valorización**.
+   Cuatro cifras: Aprobadas por facturar, Presentadas esperando a la entidad (con la fecha en que vence su plazo),
+   Borradores del mes (hasta cuándo se presentan), Adelantos por amortizar.
+2. **Una tarjeta por contrato que valoriza** (2 por fila; toda la tarjeta abre su ficha, 25.11): código, entidad,
+   obra, monto; **barra de avance con una marca de lo que debería llevar a hoy** (programado) y «Adelantada / A tiempo
+   / Atrasada N puntos»; la valorización del mes con la **tira de 5 fases** de 25.9 (lo hecho claro, lo en curso
+   parpadea: en borrador parpadea «Borrador», presentada parpadea «Aprobada», aprobada parpadea «Facturada»…), y la
+   frase del siguiente paso con su color (coral si la obra va atrasada: «riesgo de penalidad»).
+3. **Ficha del contrato** (la de hoy con `?contrato=`): «‹ Volver a Valorizaciones»; título de la obra, contrato,
+   entidad, firma, plazo y enlace al proyecto; botones **Registrar adelanto** y **+ Valorización de <mes>**. Cuatro
+   cifras: Monto del contrato, Valorizado (% y cuánto falta), **Adelanto directo** (por amortizar y cuándo vence su
+   carta fianza), Cobrado. Gráfico **«Avance frente al plazo»** mes a mes: barra gris lo programado acumulado, barra
+   turquesa lo real (coral suave si quedó por debajo).
+4. **Valorizaciones mes a mes, desplegables** (la más reciente abierta): nombre y mes, avance del mes y acumulado, tira
+   de fases con su frase, **Neto a facturar**. Abierta: **Avance por partida** (precio contractual, % antes, % este
+   mes, monto) y **«Del avance al neto»**: avance del mes, + reajuste (K), − amortización del adelanto, − amortización
+   de materiales y − retención si aplican, − penalidad, = neto (con IGV). Si está aprobada: **«Ir a facturarla»**
+   (lleva a Facturas emitidas, donde ya está en «Listo para facturar», 26.3).
+5. Los montos del demo cuadran entre pantallas: la valorización aprobada es la misma que muestra «Listo para facturar»,
+   la facturada es la factura de la ficha 26.4 y su depósito es el de la Conciliación 26.6.
