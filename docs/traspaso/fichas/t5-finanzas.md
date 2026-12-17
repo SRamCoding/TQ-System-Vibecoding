@@ -1,7 +1,7 @@
 # Ficha · El ciclo del dinero: facturación, pagos, caja, rendiciones y resultado real (flujos 4 a 7)
 
 - **Estado:** en curso (v6, observaciones-13; la v3 quedó aprobada)
-- **Versión:** v14 (observaciones-26, punto 4: la ficha de la factura, MV-243; v13: observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML, MV-242; v12: observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240; v11: observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
+- **Versión:** v15 (observaciones-26, punto 6: la conciliación bancaria, MV-244; v14: observaciones-26, punto 4: la ficha de la factura, MV-243; v13: observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML, MV-242; v12: observaciones-26, punto 5: la barra de antigüedad de Cobranzas mide clientes, MV-240; v11: observaciones-25, punto 9: Cobranzas por cliente con la tira de fases y la ficha del cliente, MV-231 a MV-236; v10: observaciones-25: tipos de gestión y motivos de no pago como listas, MV-227; v9: observaciones-21: tarjetas livianas y el detalle de «Margen por proyecto», MV-190; v8, observaciones-18: «¿Cuánto se ganó?» pasa a ser la sección «Margen por proyecto» de Así va Techquk, MV-162; v7: tarjetas, vistas y su panel, MV-140)
 - **Tramo de la ruta:** T5
 - **Aprobada (v3):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v3`
 - **Aprobada (v2):** 2026-11-20 · etiqueta `aprobado/t5-finanzas-v2`
@@ -22,6 +22,10 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Decisiones de Sebastián
 
+- **MV-244** (ficha) · Conciliación bancaria como el lienzo: cuentas a la izquierda, banco · sistema · diferencia
+  (verde en cero), cada movimiento con su pareja en Coinciden, Para revisar y Sin pareja; también los cargos
+  (proveedores, planilla, comisiones); lo sin pareja se registra como gasto con centro de costo o saldo a favor, o se
+  busca su factura.
 - **MV-243** (ficha) · La ficha de la factura como el lienzo: «Corregir o vender ▾» (nota de crédito, nota de débito,
   factoring, Dar de baja), cuatro cifras, de dónde sale, la escalera, su cobranza con la tira de 5 fases, las notas y
   el historial. Conserva lo de MV-110.
@@ -207,10 +211,20 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
   promedio de cobro contra la meta); barra de antigüedad por tramos (al día, 1–30, 31–60, 61–90, +90) y tabla por
   cliente (te debe, vencido, tarda en pagar); clic en un tramo o cliente filtra la tabla («ver todas»). La tabla suma la
   columna SIAF (fase actual).
-- **Conciliación bancaria** (MV-110; caja nueva en Facturación y cobranza, `/conciliacion`): «Subir estado de cuenta»
-  (archivo, banco, cuenta) y «Confirmar los N»; el último estado subido con cuántos abonos y cuántos se unieron solos;
-  tabla fecha, movimiento del banco (y operación), monto, se une con (factura o cuenta de detracciones), cómo (coincide,
-  probable, sin factura) y «Confirmar», «Asignar» (factura y si es cobro o detracción), «No es un cobro».
+- **Conciliación bancaria** (MV-244 sobre MV-110; Facturación y cobranza › Conciliación bancaria, `/conciliacion`).
+  A la izquierda las **cuentas** (Banco Norte, Banco del Pacífico, Banco de la Nación de detracciones), cada una con
+  «N por conciliar» o «al día»; debajo los filtros Movimientos (Coinciden · Para revisar · Sin pareja, con su punto y
+  cantidad) y Tipo (Entradas (abonos) · Salidas (cargos)). Arriba el buscador (glosa, monto, cliente o proveedor) y
+  **Subir estado de cuenta** (el principal: archivo, banco, cuenta, saldo final según el banco y su fecha).
+  - **Franja:** según el banco (con su fecha), según el sistema y la **Diferencia**: ámbar con «N movimientos por
+    conciliar» y verde con «Cuadrado: el banco y el sistema dicen lo mismo» al llegar a cero; debajo, cuándo se subió
+    el estado de cuenta y cuántos movimientos trae.
+  - **Cada movimiento, de dos lados:** lo que dice el banco (fecha, glosa en letra de máquina, monto: entradas en verde,
+    salidas en rojo con «−»), una flecha y su pareja en el sistema con el porqué.
+  - **Coinciden** (verde): cobros, detracciones, pagos a proveedores y planilla, con **Confirmar** y **Cambiar**, y
+    arriba **«Confirmar los N»**. **Para revisar** (ámbar): «Es este cobro parcial» (o «Es este») y **Elegir otro**.
+    **Sin pareja** (coral): un cargo se **Registra** como gasto o «Es un pago» (elige la factura por pagar); un abono,
+    **Buscar factura** o **Saldo a favor**. Lo conciliado queda «✓ Conciliado» en verde y los contadores bajan.
 - **Estado de cuenta en PDF** (`/estado-cuenta/{ruc}`): comprobantes del cliente con emisión, vencimiento, importe,
   saldo y estado (pagada, vencida hace N d, en trámite, cedida, aplicada), saldo pendiente, garantías retenidas y la
   cuenta y el CCI para depósito (parámetro).
@@ -219,6 +233,15 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Operaciones
 
+- **Subir estado de cuenta (MV-244):** archivo (Excel o CSV), banco, cuenta, saldo final según el banco (opcional) y
+  su fecha. Lee abonos y cargos.
+- **Confirmar / Confirmar los N (MV-244):** según la pareja: cobra la factura (o baja su saldo si es parcial), marca
+  la detracción, paga la factura por pagar o registra la salida de la planilla.
+- **Cambiar / Elegir otro / Buscar factura / Es un pago (MV-244):** la factura por cobrar (y si es cobro o su
+  detracción) o la factura por pagar; pasa a Coinciden para confirmarla.
+- **Registrar como gasto (MV-244):** qué es (obligatorio, hasta 120), centro de costo (por defecto Administración) y
+  rubro (por defecto «Gastos bancarios y comisiones»). Solo un cargo por conciliar.
+- **Saldo a favor (MV-244):** cliente (sugerido por el RUC de la glosa). Solo un abono por conciliar.
 - **Dar de baja (MV-243):** motivo (obligatorio, hasta 200). Solo una factura no anulada y sin cobros ni notas (si los
   tiene: «corrígela con una nota de crédito»). Queda «Anulada» en SUNAT y en cobranza, saldo cero, con el motivo; su
   origen vuelve a «Listo para facturar» (la valorización a «aprobada»; el hito, adicional o servicio a «listo»,
@@ -259,6 +282,12 @@ real y lo proyectado por mes. «¿Cuánto se ganó?» y la tarjeta «Resultado r
 
 ## Datos
 
+- **MV-244:** el estado de cuenta guarda su saldo final según el banco y la fecha de ese saldo; cada línea, la
+  planilla que paga, su pareja y su porqué en texto, y cuándo se concilió. Demo: estado de cuenta del Banco Norte del
+  16 y 17 de diciembre (el depósito de la F001-00000016, un abono de Agroexportadora, el pago programado a
+  Importaciones Andinas, la planilla de noviembre, el cobro parcial de Supermercados La Canasta, ITF, comisión y la
+  transferencia del Hotel Mirador por su factura rechazada) y dos detracciones en el Banco de la Nación; las líneas de
+  noviembre siguen por conciliar.
 - `comprobantes.estado_sunat` (aceptada, observada, rechazada, anulada; por defecto aceptada), `sunat_motivo` (lo que
   devolvió SUNAT), `origen_tipo` (valorizacion, hito, servicio, venta_directa, adicional, adelanto), `origen_detalle`
   («Valorización 1 · CONTR-2025-0003») y `facturable_id`. Una factura vieja sin origen se lee: con valorización,
@@ -355,10 +384,20 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
   vencimiento; lo ya pasado se corre a hoy + 7 días (devengada) o + 30.
 - **Días promedio de cobro:** primer ingreso de caja menos emisión, de lo cobrado en 12 meses; meta `cobranza.meta_dias`
   (45). Antigüedad por días desde el vencimiento.
-- **Conciliación:** solo abonos (cargos fuera); coincide = monto igual a lo que llega y RUC (o dos palabras del nombre)
-  en la descripción; probable = monto igual sin nombre, o nombre con monto menor (cobro parcial); detracción = la
-  descripción dice «DETRAC» y el monto es la detracción de una factura. Huella = fecha, monto, descripción y cuenta: lo
-  ya conciliado o por revisar no se vuelve a cargar. Confirmar: monto completo cobra la factura; uno menor baja su saldo.
+- **Conciliación (MV-244):** entran abonos y cargos (columna de monto con signo, o abono y cargo por separado). Abonos:
+  coincide = monto igual a lo que llega y RUC (o dos palabras del nombre) en la glosa; para revisar = monto igual sin
+  nombre, o nombre con monto menor (cobro parcial: «debe X, quedarían Y»); detracción = la glosa dice «DETRAC» y el
+  monto es la detracción de una factura; sin pareja = nada de eso (si la glosa trae el RUC de un cliente se dice quién,
+  y si ese cliente tiene una factura rechazada por SUNAT por ese monto, se dice cuál). Cargos: planilla = la glosa dice
+  haberes, planilla, remuneración o sueldo y el monto es el neto de una planilla; pago a proveedor = mismo saldo de una
+  factura por pagar en soles programada (o con el proveedor en la glosa); para revisar = mismo monto sin glosa, o el
+  proveedor con monto menor; sin pareja = gasto (ITF o comisión bancaria si la glosa lo dice) con centro de costo
+  Administración por defecto. Huella = fecha, monto, glosa y cuenta: lo ya cargado no se repite. Diferencia = suma de
+  los movimientos por conciliar de la cuenta; según el sistema = según el banco − diferencia. Confirmar un cobro
+  completo cobra la factura, uno menor baja su saldo; un pago deja pagada la factura por pagar; la planilla registra su
+  salida por el neto; Registrar crea el gasto directo de la empresa (rubro y centro de costo, pagado desde esa cuenta;
+  si pasa el saldo de la sede, el motivo es «cargo del banco: ya salió de la cuenta»); Saldo a favor registra el ingreso
+  a nombre del cliente.
 - **Notas:** la de crédito se guarda en negativo (baja lo facturado del proyecto) y baja el saldo de la factura (no más
   que el saldo); si lo deja en cero, la factura queda cobrada (o anulada si el motivo es anulación). La de débito es otro
   documento por cobrar a 30 días.
@@ -368,6 +407,13 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Supuestos sin confirmar
 
+- **MV-244:** las cuentas son las tres del sistema (Banco Norte, Banco del Pacífico y Banco de la Nación de
+  detracciones) en vez de los nombres del lienzo; «según el sistema» es el saldo del banco menos lo que falta
+  conciliar (no hay saldo contable por cuenta todavía) y aparece solo si se dio el saldo al subir el estado de cuenta;
+  los conciliados que siguen a la vista son los del último estado de cuenta; un cargo sin pareja ofrece además «Es un
+  pago» para elegir su factura por pagar; el saldo a favor queda como un ingreso a nombre del cliente (todavía no se
+  descuenta solo de su siguiente factura); «No es un cobro» de MV-110 ya no se ofrece: lo que no es un cobro se
+  registra o queda como saldo a favor.
 - **MV-243:** «XML y CDR» descarga un XML armado con los datos guardados (el XML original y la constancia CDR no se
   guardan todavía); el desplegable del SIAF (con el MEF y «Marcar fase») queda bajo la tira, y cada fase de la tira
   también se marca con un clic. «Ver la valorización» lleva a las valorizaciones del contrato.
@@ -432,6 +478,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Atajos tomados
 
+- **MV-244:** la pareja de cada línea y su porqué se guardan como texto; el saldo a favor es un movimiento de caja sin
+  tabla propia; la planilla se reconoce por la suma de netos de sus líneas; el gasto del banco crea un comprobante de
+  compra «BCO-<línea>» para pasar por el presupuesto de la empresa y quedar pagado.
 - **MV-243:** la ficha arma sus cifras, líneas, escalera e historial en `FacturasEmitidasService::ficha` leyendo
   varias tablas por vista; el historial se reconstruye de las fechas (no hay bitácora propia de la factura); el
   siguiente paso reutiliza el cálculo de Cobranzas (`CarteraClientesService::deFactura`).
@@ -462,6 +511,9 @@ concepto, comprobante, fondo, proyecto, conciliado), `fondos` y `fondo_gastos` (
 
 ## Dónde está en el código
 
+- **MV-244:** `ConciliacionService` (portada, proponerCargo, registrarGasto, saldoAFavor, confirmar con pagos y
+  planilla), la página `Conciliacion` y su vista `conciliacion.blade.php`; demo en `Demo/ConciliacionSeeder`;
+  migración `2026_12_17_600002_conciliacion_cargos_y_saldos`.
 26.3: `Finanzas/Services/FacturasEmitidasService.php`, `FinanzasService::registrarVentaXml`, `LectorXmlFactura` (lee el adquiriente), página `FacturasEmitidas` y vista `facturas-emitidas.blade.php`, migración `2026_12_17_600001_facturas_emitidas_sunat_y_origen.php`, demo `FacturasEmitidasSeeder`.
 v6: `Finanzas/Services/TesoreriaService.php`, páginas `PorPagar`, `CajaBancos`, `Fondos`, `ServiciosRecurrentes` y
 `ExportarContador` (reescrita), `Filament/Concerns/AccionesFacturaProveedor.php`, vistas `tesoreria/*` (estilos, por-pagar,
@@ -480,6 +532,7 @@ datos en `DemoSeeder::compraDemo()` (facturas y pagos) y `tramo5()`.
 
 ## Cambios desde la versión anterior
 
+- **v15** (2026-12-17): observaciones-26, punto 6: la conciliación bancaria, MV-244.
 - **v14** (2026-12-17): observaciones-26, punto 4: la ficha de la factura, MV-243.
 - **v13** (2026-12-17): observaciones-26, punto 3: Facturas emitidas con «Listo para facturar», estado en SUNAT y
   Subir XML, MV-242.

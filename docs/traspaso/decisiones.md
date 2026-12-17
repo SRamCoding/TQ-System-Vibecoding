@@ -3416,3 +3416,21 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.4: la ficha de la factura con «Corregir o vender», la escalera, su cobranza y el
   historial (MV-243)»
+
+### MV-244 · 2026-12-17 · Conciliación bancaria: cada movimiento del banco con su pareja, también los cargos
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-26, punto 6, lienzo `cobranzas/Conciliacion.dc.html`) «ya está bien».
+- **Decisión:** La conciliación se ve como el lienzo: las cuentas a la izquierda con «N por conciliar» o «al día» y
+  los filtros Coinciden · Para revisar · Sin pareja y Entradas · Salidas; arriba el buscador y «Subir estado de
+  cuenta»; la franja con el saldo según el banco, según el sistema y la diferencia (ámbar mientras haya movimientos
+  por conciliar, verde con «Cuadrado» al llegar a cero); cada movimiento con lo que dice el banco, una flecha y su
+  pareja con el porqué, en tres bloques: Coinciden (Confirmar, Cambiar y «Confirmar los N»), Para revisar («Es este
+  cobro parcial», Elegir otro) y Sin pareja (un cargo del banco se registra como gasto directo con su centro de costo,
+  por defecto Administración; un abono: Buscar factura o Saldo a favor, diciendo de quién es el RUC). Entran también
+  los cargos: pagos a proveedores, planilla y comisiones. Lo conciliado queda «✓ Conciliado» y la diferencia baja en
+  el momento.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.6: Conciliación bancaria con cada movimiento y su pareja, los cargos y la diferencia
+  (MV-244)»

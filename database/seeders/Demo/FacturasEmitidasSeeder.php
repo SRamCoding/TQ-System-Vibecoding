@@ -36,9 +36,9 @@ final class FacturasEmitidasSeeder extends Seeder
         $ruc = fn (string $razon): ?string => DB::table('parties')->where('razon_social', $razon)->value('numero_documento');
         $privada = function (string $serie, string $razon, CarbonImmutable $emision, string $total, array $extra) use ($ruc): void {
             $sub = bcdiv($total, '1.18', 2);
-            Comprobante::query()->create(['clase' => 'venta', 'tipo' => 'factura', 'serie_numero' => $serie, 'ruc' => $ruc($razon), 'razon_social' => $razon,
+            Comprobante::query()->create($extra + ['clase' => 'venta', 'tipo' => 'factura', 'serie_numero' => $serie, 'ruc' => $ruc($razon), 'razon_social' => $razon,
                 'emision' => $emision->toDateString(), 'vencimiento' => $emision->addDays(30)->toDateString(), 'subtotal' => $sub, 'igv' => bcsub($total, $sub, 2),
-                'total' => $total, 'origen' => 'xml', 'estado' => 'por_cobrar', 'saldo' => $total, 'moneda' => 'PEN', 'tipo_cambio' => 1] + $extra);
+                'total' => $total, 'origen' => 'xml', 'estado' => 'por_cobrar', 'saldo' => $total, 'moneda' => 'PEN', 'tipo_cambio' => 1]);
         };
 
         // Rechazada por SUNAT: no existe como venta y no se cobra (no entra a Cobranzas).
