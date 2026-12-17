@@ -45,7 +45,7 @@ recomendada: **Alt + deslizar**.
    - Como respaldo, en el menú de la persona (avatar) una opción «Gesto entre módulos con el touchpad: como mis dedos /
      al revés», guardada por persona, por si su touchpad no usa el desplazamiento natural.
 6. Solo recorre los módulos que la persona ve en su barra (los de sus permisos), en el mismo orden.
-6. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
+7. No actúa con una ventana al centro o un panel abierto, ni con el cursor dentro de un campo de texto, una lista con
    su propia barra de desplazamiento o un tablero que se desplaza; ahí Alt + rueda no hace nada especial. Ctrl + rueda
    y pellizcar siguen siendo el zoom.
 
