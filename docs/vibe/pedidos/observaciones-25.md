@@ -275,6 +275,10 @@ haber una forma intuitiva de volver». Lienzos actualizados en `lienzos/cobranza
 3. **Volver:** arriba a la izquierda de la ficha, antes del título, un botón **«‹ Volver a <portada>»** (aquí «Volver
    a Cobranzas»). Lleva a la portada **como estaba**: los mismos filtros, la misma página y el mismo lugar de la lista
    (como ya hace la ficha de una campaña con `volver`). La miga sigue y la flecha «atrás» del navegador hace lo mismo.
-4. **Para todo el sistema:** toda portada de tarjetas o filas que abre una ficha sigue estas tres reglas
+4. **Ojo (Sebastián): no todas las tarjetas abren una página.** Algunas abren una **ventana al centro** (Herramientas,
+   Líneas de solución, Categorías de herramienta y las demás que ya funcionan así). Para esas: el punto 1 vale igual
+   (toda la tarjeta la abre), pero **no hay «Volver»**: la ventana se cierra con la X, con Esc o con clic afuera, y la
+   portada queda tal cual debajo. Los puntos 2 y 3 son solo para las que abren una **ficha** (página propia).
+5. **Para todo el sistema:** toda portada de tarjetas o filas que abre una ficha sigue estas tres reglas
    (Oportunidades, Proyectos, Marketing, Requerimientos, Órdenes, Herramientas, Almacén › Productos, Cobranzas…).
    Va a `docs/convenciones/interfaz.md`.
