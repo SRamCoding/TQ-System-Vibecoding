@@ -94,3 +94,15 @@ Clic en una fila de Facturas emitidas (26.3). Sebastián: «sí, me gusta». Lie
 5. **Columna derecha:** **Su cobranza** con la misma tira de 5 fases de 25.9 (lo hecho claro, lo en curso parpadea) y
    la frase del siguiente paso, más «Ver en Cobranzas ›»; **Notas de crédito y débito** (o «Ninguna…»); **Historial**
    (XML subido, aceptada por SUNAT, entregada, cambios del MEF, cobros).
+
+## 5. Una barra que filtra mide cuántas tarjetas abre, no cuánto dinero
+
+Sebastián, con una captura de la barra de antigüedad de Cobranzas (25.9): «el tamaño de cada barra debe ir en
+relación con el número de tarjetas asociadas». Lienzo actualizado: `lienzos/cobranzas/Cobranzas.dc.html`.
+
+1. **Cobranzas:** cada tramo de la barra de antigüedad (0–30, 31–60, 61–90, más de 90) mide **cuántos clientes**
+   (tarjetas) aparecen al tocarlo, no cuánto deben. Un cliente con deuda en dos tramos cuenta en los dos, igual que
+   en el filtro de la izquierda. Debajo de cada tramo: «0–30 días · 4 clientes» y su monto.
+2. **Regla para todo el sistema:** toda barra partida que filtra al tocarla reparte su ancho según la cantidad de
+   tarjetas o filas que abre cada parte, y el número coincide con el del filtro de la izquierda. El dinero va escrito
+   debajo, no en el ancho.
