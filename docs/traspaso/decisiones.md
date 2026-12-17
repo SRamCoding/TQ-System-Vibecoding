@@ -3607,6 +3607,18 @@ confirma, recién entonces se vuelve una decisión con su número.
   vivo la rueda (deltaY, buttons), los eventos de puntero (buttons, tipo) y si el gesto se cumplió o por qué no; se
   queda mientras dure la pestaña y `?gestos=no` lo quita. Se retira cuando el umbral quede ajustado.
 - **Alcance:** cruza módulos (toda la navegación)
-- **Estado:** vigente
+- **Estado:** vigente salvo el modo de prueba, reemplazado por MV-256
 - **Commit:** el de «Observación 26.8.10: clic izquierdo + dos dedos por rueda o por arrastre (pointermove) y modo de
   prueba ?gestos=prueba (MV-255)»
+
+### MV-256 · 2026-12-17 · Sin modo de prueba de gestos: el agente lo ajusta
+
+- **Ficha:** `fichas/r1-inicio-procesos.md`
+- **Dijo Sebastián:** «en el original hazlo nomas»; preguntado qué quería decir, eligió «Ajústalo tú aquí»: sin
+  esperar su prueba, dejar el gesto como está y quitar el modo de prueba.
+- **Decisión:** Reemplaza la parte de MV-255 sobre el modo de prueba `?gestos=prueba`: se quita. El gesto queda como
+  en MV-255 (rueda con el botón izquierdo apretado o arrastre vertical de unos 60 px, casi sin moverse de lado), sin
+  ajustes de umbral pendientes de su touchpad.
+- **Alcance:** cruza módulos (toda la navegación)
+- **Estado:** vigente
+- **Commit:** el de «Observación 26.8.10: sin modo de prueba; el gesto queda con rueda y arrastre (MV-256)»
