@@ -282,3 +282,21 @@ haber una forma intuitiva de volver». Lienzos actualizados en `lienzos/cobranza
 5. **Para todo el sistema:** toda portada de tarjetas o filas que abre una ficha sigue estas tres reglas
    (Oportunidades, Proyectos, Marketing, Requerimientos, Órdenes, Herramientas, Almacén › Productos, Cobranzas…).
    Va a `docs/convenciones/interfaz.md`.
+
+## 12. Ctrl + clic en un filtro: «todas menos esta» (en todo el sistema)
+
+Sebastián: en un filtro de varias opciones (por ejemplo, Línea de solución), «presionando Control más clic, si es la
+primera vez y ninguna otra opción está marcada, que no se marque lo que presionaste pero sí las otras; y si ya están
+seleccionadas otras opciones, que solamente desmarque la opción seleccionada».
+
+1. **Nada marcado + Ctrl+clic en una opción** → se marcan **todas las demás**, y esa queda sin marcar («todas menos
+   esta»).
+2. **Ya hay marcadas + Ctrl+clic en una marcada** → se desmarca **solo esa**; las demás siguen igual.
+3. **Supuesto:** ya hay marcadas + Ctrl+clic en una **no** marcada → se marca, como un clic normal. (Sebastián no lo
+   dijo; si prefiere otra cosa, se cambia.)
+4. El clic normal no cambia. En Mac vale Cmd en lugar de Ctrl.
+5. Para que se descubra: al pasar el mouse sobre una opción, un aviso chico «Ctrl + clic: todas menos esta». Si el
+   resultado es «todas menos una», el encabezado del filtro lo dice («Línea: todas menos Cámaras»), con su «Limpiar».
+6. **En todos los filtros de varias opciones del sistema**, en la columna izquierda de cada portada (Línea de
+   solución, Estado, Tipo de cliente, Familia, Almacén…). No aplica a filtros de una sola opción (un rango de fechas,
+   «Todos / Activos»).
