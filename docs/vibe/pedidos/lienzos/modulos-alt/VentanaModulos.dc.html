@@ -26,7 +26,7 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.t{transition:none}.ventana,.vivo,.aura,.salta,.anillo{animation:none}}
 </style>
 </helmet>
-<div onWheel="{{ rueda }}" style="position: relative; width: 1440px; height: 760px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; background: #F5F6FA">
+<div onWheel="{{ rueda }}" style="position: relative; width: 1440px; height: 760px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: {{ tx.texto }}; background: {{ tx.pagina }}">
 <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column">
 <div style="height: 56px; background: #fff; border-bottom: 1px solid rgba(9,9,11,.08); display: flex; align-items: center; padding: 0 20px"><b style="letter-spacing: .12em; color: #01006F">TECHQUK</b></div>
 <div style="flex: 1; display: flex"><div style="width: 64px; background: #fff; border-right: 1px solid rgba(9,9,11,.08)"></div>
@@ -34,14 +34,14 @@ body{margin:0}
 <div style="height: 130px; border-radius: 14px; background: #fff"></div><div style="height: 130px; border-radius: 14px; background: #DDEFF4"></div><div style="height: 130px; border-radius: 14px; background: #fff"></div>
 <div style="height: 130px; border-radius: 14px; background: #fff"></div><div style="height: 130px; border-radius: 14px; background: #fff"></div><div style="height: 130px; border-radius: 14px; background: #F3E9F8"></div>
 </div></div></div>
-<div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(1,0,111,.35), rgba(9,9,11,.55) 70%); backdrop-filter: blur(6px)"></div>
+<div style="position: absolute; inset: 0; background: {{ tx.velo }}; backdrop-filter: blur(6px)"></div>
 
-<div role="dialog" aria-label="Ir a un módulo" class="ventana" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1320px; border-radius: 30px; padding: 22px 26px 20px; box-sizing: border-box; background: rgba(18,20,46,.78); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 40px 100px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 18px">
+<div role="dialog" aria-label="Ir a un módulo" class="ventana" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1320px; border-radius: 30px; padding: 22px 26px 20px; box-sizing: border-box; background: {{ tx.panel }}; border: 1px solid {{ tx.panelBorde }}; box-shadow: {{ tx.panelSombra }}; backdrop-filter: blur(22px); display: flex; flex-direction: column; gap: 18px">
 
 <div style="display: flex; align-items: center; gap: 10px">
-<span style="font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6)">Ir a</span><span style="font-size: 12px; color: rgba(255,255,255,.5)">· mantén Alt y apunta con el ratón</span>
+<span style="font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: {{ tx.suave }}">Ir a</span><span style="font-size: 12px; color: {{ tx.suave }}">· mantén Alt y apunta con el ratón</span>
 <span style="flex: 1"></span>
-<span style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: rgba(255,255,255,.75); background: rgba(255,255,255,.08); border-radius: 99px; padding: 4px 11px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #5ED3E8; box-shadow: 0 0 8px #5ED3E8"></span>Estás en Facturación y cobranza</span>
+<span style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: {{ tx.medio }}; background: {{ tx.chip }}; border-radius: 99px; padding: 4px 11px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #5ED3E8; box-shadow: 0 0 8px #5ED3E8"></span>Estás en Facturación y cobranza</span>
 </div>
 
 <div style="display: flex; gap: 12px; align-items: stretch; justify-content: center">
@@ -60,21 +60,21 @@ body{margin:0}
 </sc-for>
 </div>
 
-<div style="display: flex; align-items: center; gap: 18px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 16px">
+<div style="display: flex; align-items: center; gap: 18px; border-top: 1px solid {{ tx.linea }}; padding-top: 16px">
 <span class="aura" style="width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex: none; background: {{ elegido.fondo }}; box-shadow: {{ elegido.brillo }}"><svg width="28" height="28" viewBox="{{ elegido.ic.vb }}" fill="none" stroke-width="{{ elegido.ic.sw }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #fff"><sc-for list="{{ elegido.ic.paths }}" as="p" hint-placeholder-count="1"><path d="{{ p.d }}" fill="{{ p.fill }}" fill-opacity="{{ p.fo }}" stroke="{{ p.stroke }}"></path></sc-for></svg></span>
 <div style="flex: 1; min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-size: 24px; font-weight: 700; letter-spacing: -.01em">{{ elegido.nombre }}</span><span style="font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: {{ elegido.claro }}">{{ elegido.franja }}</span></div>
-<div style="font-size: 14px; color: rgba(255,255,255,.72)">{{ elegido.desc }}</div>
+<div style="font-size: 14px; color: {{ tx.medio }}">{{ elegido.desc }}</div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 12px; color: rgba(255,255,255,.6)">
-<span>apunta con el ratón, o rueda, dos dedos o <kbd style="font: inherit; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">←</kbd> <kbd style="font: inherit; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">→</kbd> para elegir</span>
-<span>suelta <kbd style="font: inherit; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">Alt</kbd> para entrar · <kbd style="font: inherit; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">Esc</kbd> para quedarte</span>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 12px; color: {{ tx.suave }}">
+<span>apunta con el ratón, o rueda, dos dedos o <kbd style="font: inherit; font-weight: 600; color: {{ tx.texto }}; border: 1px solid {{ tx.tecla }}; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">←</kbd> <kbd style="font: inherit; font-weight: 600; color: {{ tx.texto }}; border: 1px solid {{ tx.tecla }}; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">→</kbd> para elegir</span>
+<span>suelta <kbd style="font: inherit; font-weight: 600; color: {{ tx.texto }}; border: 1px solid {{ tx.tecla }}; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">Alt</kbd> para entrar · <kbd style="font: inherit; font-weight: 600; color: {{ tx.texto }}; border: 1px solid {{ tx.tecla }}; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px">Esc</kbd> para quedarte</span>
 </div>
 </div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+<script type="text/x-dc" data-dc-script data-props='{"modo":{"editor":"enum","options":["oscuro","claro"],"default":"oscuro"},"$preview":{"width":1440,"height":760}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { sel: 6 }; this.ultimo = 0; }
   renderVals() {
@@ -101,23 +101,27 @@ class Component extends DCLogic {
 
     const OSC = { personal: ['#F5C451', '#B07D0A', 'rgba(245,196,81,.10)', 'rgba(245,196,81,.22)'], estrategicos: ['#B3B2FF', '#3B3AC4', 'rgba(140,138,255,.10)', 'rgba(140,138,255,.22)'], misionales: ['#5ED3E8', '#0891B2', 'rgba(94,211,232,.09)', 'rgba(94,211,232,.22)'], apoyo: ['#D9A2F2', '#9B4DCA', 'rgba(217,162,242,.09)', 'rgba(217,162,242,.22)'], plataforma: ['#A5B4FC', '#4F46E5', 'rgba(165,180,252,.10)', 'rgba(165,180,252,.22)'] };
     const DESC = ['Tus pendientes, tus aprobaciones y el tablero de tu rol', 'Cuánto se ganó, el presupuesto de la empresa y las reglas del negocio', 'Oportunidades, convocatorias del SEACE y marketing', 'Contratos, subcontratos, proyectos, personal asignado y tareo', 'Requerimientos, órdenes, productos, almacén y herramientas', 'Valorizaciones, facturas emitidas y cobranzas', 'Tickets, series y suscripciones', 'Presupuestos y cotizaciones', 'Por pagar, caja y bancos, fondos y lo del contador', 'Demanda y selección, personal y remuneraciones', 'Personas y empresas, listas y organigrama', 'Usuarios, configuración y permisos'];
+    const claroM = (this.props.modo ?? 'oscuro') === 'claro';
+    const tx = claroM
+      ? { texto: '#18181B', medio: '#374151', suave: '#5B6170', pagina: '#F5F6FA', velo: 'radial-gradient(ellipse at 50% 55%, rgba(255,255,255,.25), rgba(9,9,11,.28) 75%)', panel: 'rgba(255,255,255,.88)', panelBorde: 'rgba(9,9,11,.08)', panelSombra: '0 40px 100px rgba(1,0,111,.22), inset 0 1px 0 #fff', chip: 'rgba(9,9,11,.05)', linea: 'rgba(9,9,11,.08)', tecla: 'rgba(9,9,11,.2)' }
+      : { texto: '#FFFFFF', medio: 'rgba(255,255,255,.75)', suave: 'rgba(255,255,255,.6)', pagina: '#F5F6FA', velo: 'radial-gradient(ellipse at 50% 55%, rgba(1,0,111,.35), rgba(9,9,11,.55) 70%)', panel: 'rgba(18,20,46,.78)', panelBorde: 'rgba(255,255,255,.14)', panelSombra: '0 40px 100px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12)', chip: 'rgba(255,255,255,.08)', linea: 'rgba(255,255,255,.1)', tecla: 'rgba(255,255,255,.25)' };
     const st = this.state; const n = M.length;
     const mover = d => this.setState({ sel: (st.sel + d + n) % n });
     const orden = ['personal', 'estrategicos', 'misionales', 'apoyo', 'plataforma'];
-    const grupos = orden.map(fk => { const [claro, fuerte, isla, borde] = OSC[fk]; return { nombre: F[fk][0], claro, isla, borde,
+    const grupos = orden.map(fk => { const [claroO, fuerte, islaO, bordeO] = OSC[fk]; const claro = claroM ? F[fk][1] : claroO; const isla = claroM ? F[fk][2] : islaO; const borde = claroM ? 'rgba(9,9,11,.06)' : bordeO; return { nombre: F[fk][0], claro, isla, borde,
       mods: M.map((m, i) => ({ m, i })).filter(x => x.m[2] === fk).map(({ m, i }) => {
         const sel = i === st.sel;
         return { nombre: m[0], sel, pick: () => this.setState({ sel: i }), op: sel ? 1 : .82,
           escala: sel ? 'translateY(-6px) scale(1.14)' : 'none', vivo: sel ? 'vivo' : '', aura: sel ? 'aura' : '', salta: sel ? 'salta' : '', claro,
-          fondo: sel ? 'linear-gradient(160deg, ' + claro + ' -40%, ' + fuerte + ' 70%)' : 'rgba(255,255,255,.07)',
-          brillo: sel ? '0 0 0 2px rgba(255,255,255,.85), 0 10px 30px ' + fuerte + ', 0 0 40px ' + fuerte : 'inset 0 1px 0 rgba(255,255,255,.08)',
-          ic: icono(m[1], sel ? '#FFFFFF' : claro, sel ? fuerte : '#1A1C3A'),
-          punto: i === ACTUAL ? '#fff' : 'transparent', puntoBrillo: i === ACTUAL ? '0 0 8px #fff' : 'none' };
+          fondo: sel ? 'linear-gradient(160deg, ' + claroO + ' -40%, ' + fuerte + ' 70%)' : (claroM ? '#FFFFFF' : 'rgba(255,255,255,.07)'),
+          brillo: sel ? '0 0 0 2px rgba(255,255,255,.85), 0 10px 30px ' + fuerte + ', 0 0 40px ' + fuerte : (claroM ? '0 1px 3px rgba(9,9,11,.10)' : 'inset 0 1px 0 rgba(255,255,255,.08)'),
+          ic: icono(m[1], sel ? '#FFFFFF' : claro, sel ? fuerte : (claroM ? '#FFFFFF' : '#1A1C3A')),
+          punto: i === ACTUAL ? (claroM ? '#18181B' : '#fff') : 'transparent', puntoBrillo: i === ACTUAL && !claroM ? '0 0 8px #fff' : 'none' };
       }) }; });
-    const [nom, k, fk] = M[st.sel]; const [claro, fuerte] = OSC[fk];
-    const elegido = { nombre: nom, desc: DESC[st.sel], franja: F[fk][0], claro, fondo: 'linear-gradient(160deg, ' + claro + ' -40%, ' + fuerte + ' 70%)', brillo: '0 0 24px ' + fuerte, ic: icono(k, '#FFFFFF', fuerte) };
+    const [nom, k, fk] = M[st.sel]; const [claroO2, fuerte] = OSC[fk]; const claro = claroM ? F[fk][1] : claroO2;
+    const elegido = { nombre: nom, desc: DESC[st.sel], franja: F[fk][0], claro, fondo: 'linear-gradient(160deg, ' + claroO2 + ' -40%, ' + fuerte + ' 70%)', brillo: '0 0 24px ' + fuerte, ic: icono(k, '#FFFFFF', fuerte) };
     const rueda = e => { const t = Date.now(); if (t - this.ultimo < 160) return; this.ultimo = t; mover(e.deltaY > 0 || e.deltaX > 0 ? 1 : -1); };
-    return { grupos, elegido, rueda };
+    return { grupos, elegido, rueda, tx };
   }
 }
 </script>

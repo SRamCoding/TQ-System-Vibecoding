@@ -218,5 +218,10 @@ módulos de la persona, no actúa dentro de campos, ventanas o paneles).
    suave arriba y abajo**, se rellena con el degradado de su color con aro blanco y resplandor que **late**, un **anillo
    que se expande** a su alrededor, y su dibujo da un **saltito con giro** al ser elegido; el resto queda un poco
    apagado. Con «reducir movimiento» del equipo, nada se mueve: queda resaltado y quieto.
+8. **Sigue el tema** (Sebastián: «si es modo claro que sea claro y si es oscuro que sea oscuro esa ventana»): en modo
+   oscuro, el vidrio oscuro con los íconos en el tono claro de su franja; en **modo claro**, vidrio blanco sobre la
+   página apenas oscurecida, islas con el tinte claro de su franja, íconos en el color fuerte de su franja sobre
+   cuadrados blancos, textos oscuros. El elegido se ve igual en los dos (degradado de su color, aro y resplandor).
+   Lienzo del claro: `lienzos/modulos-alt/VentanaModulosClaro.dc.html` (la misma pieza con `modo="claro"`).
 4. Para la ficha: es la misma pieza para todos los procesos; los colores e íconos salen del registro de procesos, no se
    escriben a mano.
