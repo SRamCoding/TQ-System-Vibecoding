@@ -149,33 +149,43 @@ final class FichaFactura extends Page
             ->visible(fn (): bool => $this->puedeCobrar() && ! in_array($this->c()->tipo, ['nota_credito', 'nota_debito'], true))
             ->modalDescription('Sube el XML de la nota emitida en el facturador, o regístrala a mano. La de crédito baja lo por cobrar y el ingreso del proyecto.')
             ->fillForm(fn (): array => ['tipo' => 'nota_credito', 'motivo' => 'descuento', 'emision' => Calendario::hoy()])
-            ->schema([
-                Grid::make(2)->schema([
-                    Select::make('tipo')->label('Nota')->options(['nota_credito' => 'Nota de crédito', 'nota_debito' => 'Nota de débito'])->required(),
-                    Select::make('motivo')->label('Motivo')->options(CobranzaService::MOTIVOS_NOTA)->required(),
-                ]),
-                FileUpload::make('xml')->label('XML de la nota (opcional)')->acceptedFileTypes(['text/xml', 'application/xml'])->storeFiles(false)->live()
-                    ->afterStateUpdated(function ($state, $set): void {
-                        if ($state instanceof TemporaryUploadedFile) {
-                            try {
-                                $x = app(LectorXmlFactura::class)->leer((string) file_get_contents($state->getRealPath()));
-                                $set('serie', $x['serie_numero']);
-                                $set('subtotal', ltrim($x['subtotal'], '-'));
-                                $set('emision', $x['emision']);
-                            } catch (RuntimeException $e) {
-                                Notification::make()->warning()->title($e->getMessage())->send();
-                            }
+            ->schema(self::esquemaNota())
+            ->action(fn (array $data) => $this->hacer(fn () => self::registrarNota($this->comprobante, $data), 'Nota registrada.'));
+    }
+
+    /** El formulario de la nota (también lo usa «Nota de crédito» de Facturas emitidas, observación 26.3). */
+    public static function esquemaNota(): array
+    {
+        return [
+            Grid::make(2)->schema([
+                Select::make('tipo')->label('Nota')->options(['nota_credito' => 'Nota de crédito', 'nota_debito' => 'Nota de débito'])->required(),
+                Select::make('motivo')->label('Motivo')->options(CobranzaService::MOTIVOS_NOTA)->required(),
+            ]),
+            FileUpload::make('xml')->label('XML de la nota (opcional)')->acceptedFileTypes(['text/xml', 'application/xml'])->storeFiles(false)->live()
+                ->afterStateUpdated(function ($state, $set): void {
+                    if ($state instanceof TemporaryUploadedFile) {
+                        try {
+                            $x = app(LectorXmlFactura::class)->leer((string) file_get_contents($state->getRealPath()));
+                            $set('serie', $x['serie_numero']);
+                            $set('subtotal', ltrim($x['subtotal'], '-'));
+                            $set('emision', $x['emision']);
+                        } catch (RuntimeException $e) {
+                            Notification::make()->warning()->title($e->getMessage())->send();
                         }
-                    }),
-                Grid::make(3)->schema([
-                    TextInput::make('serie')->label('Número de la nota')->required()->placeholder('FC01-00000012'),
-                    TextInput::make('subtotal')->label('Monto sin IGV (S/)')->required()->numeric()->minValue(0.01),
-                    DatePicker::make('emision')->label('Emisión')->required()->format('Y-m-d'),
-                ]),
-                TextInput::make('detalle')->label('Detalle')->required()->maxLength(200)->placeholder('Descuento por pronto pago'),
-            ])
-            ->action(fn (array $data) => $this->hacer(fn () => app(CobranzaService::class)->nota($this->comprobante, $data['tipo'], $data['motivo'], $data['serie'], (string) $data['subtotal'],
-                CarbonImmutable::parse($data['emision']), $data['detalle']), 'Nota registrada.'));
+                    }
+                }),
+            Grid::make(3)->schema([
+                TextInput::make('serie')->label('Número de la nota')->required()->placeholder('FC01-00000012'),
+                TextInput::make('subtotal')->label('Monto sin IGV (S/)')->required()->numeric()->minValue(0.01),
+                DatePicker::make('emision')->label('Emisión')->required()->format('Y-m-d'),
+            ]),
+            TextInput::make('detalle')->label('Detalle')->required()->maxLength(200)->placeholder('Descuento por pronto pago'),
+        ];
+    }
+
+    public static function registrarNota(int $facturaId, array $data): void
+    {
+        app(CobranzaService::class)->nota($facturaId, $data['tipo'], $data['motivo'], $data['serie'], (string) $data['subtotal'], CarbonImmutable::parse($data['emision']), $data['detalle']);
     }
 
     private function factoringAction(): Action

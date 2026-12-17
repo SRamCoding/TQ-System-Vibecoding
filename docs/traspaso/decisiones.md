@@ -3374,3 +3374,28 @@ confirma, recién entonces se vuelve una decisión con su número.
 - **Alcance:** cruza módulos (toda la navegación)
 - **Estado:** vigente
 - **Commit:** el de «Tanda 26.2: Alt + rueda cambia de módulo según la barra lateral (MV-241)»
+
+### MV-242 · 2026-12-17 · Facturas emitidas: «Listo para facturar», la lista por estado en SUNAT y Subir XML
+
+- **Ficha:** `fichas/t5-finanzas.md`
+- **Dijo Sebastián:** (observaciones-26, punto 3, lienzos `cobranzas/FacturasEmitidas.dc.html` y
+  `cobranzas/SubirXml.dc.html`) se le explicó el flujo (nace algo facturable → se emite en el facturador → se sube el
+  XML → al confirmar pasa a Cobranzas y el origen queda facturado → si algo salió mal, nota de crédito o baja con
+  motivo); vio los lienzos y dijo: «ya esa propuesta está bien, me gusta».
+- **Decisión:** Facturas emitidas reemplaza la lista con «Facturar valorización». Un solo techo: filtros Estado en
+  SUNAT (Todas, Aceptada, Con observaciones, Rechazada, Anulada, con punto de color), De dónde sale (Valorización,
+  Hito con conformidad, Servicio mensual, Venta directa, Adicional, Adelanto), Cobranza (Por cobrar, Cobrada), Emitida
+  en (este mes, últimos 3 meses, este año); buscador, «Nota de crédito» y «Subir XML» (el principal). Aviso en coral
+  por cada factura rechazada por SUNAT con su motivo, «hasta corregirla, esa venta no existe y no se cobra» y
+  «Corregir». «Listo para facturar»: cuántas y cuánto suman y una tarjeta por cosa facturable sin factura con «Subir
+  su XML»; el servicio mensual que aún no toca, «Programada». Cuatro cifras: facturado en el mes (solo aceptadas;
+  dólares al tipo de cambio de la emisión), notas de crédito del mes, detracción por llegar, con problemas en SUNAT.
+  La lista en filas (20 por página) con Factura, Cliente, De dónde sale, Emisión, Total (la nota en rojo con «−»),
+  SUNAT y Cobranza (Por cobrar, Cobrada, Aplicada, No se cobra); la fila abre la ficha. Subir XML en una ventana al
+  centro: uno o varios XML (PDF opcional), un bloque por XML con su estado en SUNAT, lo que dice, de dónde sale
+  sugerido (verde si coinciden cliente y monto; ámbar con la diferencia y tres opciones: una parte del hito, el
+  completo con descuento con motivo, otro origen) y cuánto llega; «Confirmar N facturas». La sugerencia es una regla
+  (mismo RUC, mismo monto, origen listo), no IA; el demo deja el estado SUNAT sembrado.
+- **Alcance:** ficha
+- **Estado:** vigente
+- **Commit:** el de «Tanda 26.3: Facturas emitidas con «Listo para facturar», estado en SUNAT y Subir XML (MV-242)»

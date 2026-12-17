@@ -104,6 +104,37 @@ final readonly class FinanzasService
         return $comp->refresh();
     }
 
+    /**
+     * Observación 26.3 (MV-242): la factura que se emitió en el facturador y llega por su XML: número, cliente, fechas y
+     * montos salen del XML; la detracción, la retención, el responsable y los requisitos, con las mismas reglas que una
+     * factura emitida desde aquí. `$extra` lleva el estado en SUNAT y de dónde sale.
+     *
+     * @param  array{serie_numero: string, emision: string, cliente_ruc: ?string, cliente: string, moneda: string, subtotal: string, igv: string, total: string}  $x
+     * @param  array<string, mixed>  $extra
+     */
+    public function registrarVentaXml(array $x, ?int $contratoId, ?int $proyectoId, ?int $valorizacionId, array $extra = []): Comprobante
+    {
+        if (Comprobante::query()->where('clase', 'venta')->where('serie_numero', $x['serie_numero'])->exists()) {
+            throw new RuntimeException("La {$x['serie_numero']} ya está registrada.");
+        }
+
+        $c = $contratoId === null ? null : DB::table('contratos')->find($contratoId);
+        $detraccion = $c !== null && $c->es_publico && $x['moneda'] === 'PEN' ? bcadd(bcmul($x['total'], self::DETRACCION, 4), '0.005', 2) : '0.00';
+        $emision = CarbonImmutable::parse($x['emision']);
+
+        $comp = Comprobante::query()->create([
+            'clase' => 'venta', 'tipo' => 'factura', 'serie_numero' => $x['serie_numero'], 'ruc' => $x['cliente_ruc'], 'razon_social' => $x['cliente'],
+            'emision' => $emision->toDateString(), 'vencimiento' => $emision->addDays(30)->toDateString(), 'subtotal' => $x['subtotal'], 'igv' => $x['igv'], 'total' => $x['total'],
+            'detraccion' => $detraccion, 'proyecto_id' => $proyectoId ?? $c?->proyecto_id, 'contrato_id' => $contratoId, 'valorizacion_id' => $valorizacionId, 'origen' => 'xml',
+            'estado' => 'por_cobrar', 'saldo' => $x['total'], 'moneda' => $x['moneda'], 'tipo_cambio' => $x['moneda'] === 'PEN' ? 1 : ($x['tipo_cambio'] ?? '3.75'),
+        ] + $extra);
+        $cobranza = app(CobranzaService::class);
+        $comp->update(['retencion' => $cobranza->retencionQueCorresponde($comp), 'responsable_user_id' => auth()->id()]);
+        $cobranza->crearRequisitos($comp->id);
+
+        return $comp->refresh();
+    }
+
     /** El cobro: entra a banco (la detracción a su cuenta del Banco de la Nación). */
     public function cobrar(int $comprobanteId, CarbonImmutable $fecha, string $cuenta = self::CUENTAS[0]): void
     {

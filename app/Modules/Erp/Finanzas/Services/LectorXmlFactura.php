@@ -13,7 +13,7 @@ use SimpleXMLElement;
  */
 final readonly class LectorXmlFactura
 {
-    /** @return array{serie_numero: string, emision: string, ruc: string, razon_social: string, moneda: string, subtotal: string, igv: string, total: string} */
+    /** @return array{cliente_ruc: ?string, cliente: string, serie_numero: string, emision: string, ruc: string, razon_social: string, moneda: string, subtotal: string, igv: string, total: string} */
     public function leer(string $xml): array
     {
         $previo = libxml_use_internal_errors(true);
@@ -38,7 +38,12 @@ final readonly class LectorXmlFactura
         $igv = $uno('/*/cac:TaxTotal/cbc:TaxAmount') ?? '0';
         $base = $uno('//cac:LegalMonetaryTotal/cbc:LineExtensionAmount') ?? bcsub($total, $igv, 2);
 
+        // Observación 26.3: en una factura de venta, el cliente es el adquiriente (AccountingCustomerParty).
+        $clienteRuc = $uno('//cac:AccountingCustomerParty//cac:PartyIdentification/cbc:ID') ?? $uno('//cac:AccountingCustomerParty/cbc:CustomerAssignedAccountID');
+        $cliente = $uno('//cac:AccountingCustomerParty//cac:PartyLegalEntity/cbc:RegistrationName');
+
         return [
+            'cliente_ruc' => $clienteRuc, 'cliente' => (string) ($cliente ?? ''),
             'serie_numero' => $numero, 'emision' => (string) $uno('/*/cbc:IssueDate'), 'ruc' => $ruc,
             'razon_social' => (string) ($uno('//cac:AccountingSupplierParty//cac:PartyLegalEntity/cbc:RegistrationName') ?? ''),
             'moneda' => (string) ($uno('/*/cbc:DocumentCurrencyCode') ?? 'PEN'), 'subtotal' => bcadd($base, '0', 2), 'igv' => bcadd($igv, '0', 2), 'total' => bcadd($total, '0', 2),
