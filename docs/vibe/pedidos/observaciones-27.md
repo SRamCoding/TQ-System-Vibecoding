@@ -1,0 +1,43 @@
+# Observaciones 27 (vigésima séptima tanda)
+
+Pedido de Sebastián, desde el 2026-12-18, en una conversación de diseño en claude.ai: mejorar **Postventa** paso a paso
+(«explícame de qué va sus flujos y vamos paso a paso mejorándolo»). Cada punto se registra como decisión en
+docs/traspaso/decisiones.md y actualiza la ficha `t6-postventa`. Se construye después de la tanda 26. Lo que hoy hace
+Postventa (series, tickets, garantía, RMA, visitas, preventivo, portal, encuestas, suscripciones, indicadores) no
+cambia: cambia cómo se ve y se suma lo que diga cada punto.
+
+## 1. Tickets y series: tarjetas por plazo, con la garantía a la vista
+
+Sebastián vio el lienzo y dijo **«me gusta»**. Lienzo: `lienzos/postventa/Tickets.dc.html` (datos inventados). Reemplaza
+la tabla de `/postventa`.
+
+1. **Un solo techo (25.4).** Izquierda: caja de **vistas** (Por plazo · Por estado, vertical, como Cobranzas) y
+   filtros: **Garantía** (Todas, Vigente, Del fabricante, Vencida, con su punto), **Prioridad** (Alta · 8 h, Media ·
+   24 h, Baja · 72 h), **Técnico** (cada uno y «Sin técnico»), **Cómo llegó** (Lo registró Techquk, QR del equipo,
+   Portal del cliente). Arriba: buscador (ticket, serie, cliente o equipo), **Rastrear serie** y **+ Nuevo ticket**.
+   Sin texto bajo el título.
+2. **Franja:** «N abiertos · N ya pasaron su plazo · N vencen en menos de 4 horas»; **barra de plazos** partida según
+   cuántos tickets hay en cada tramo (26.5): Pasó su plazo (coral), Menos de 4 h (coral suave), Hoy (turquesa
+   oscuro), Más adelante (turquesa claro), En pausa (gris: con fabricante o por cotizar); cada tramo filtra al tocarlo
+   y lleva su cantidad debajo. Al lado: **Resueltos a tiempo** (% contra la meta `postventa.meta_plazo_pct`, en ámbar
+   si no la cumple, 6 meses), **Primera visita** (tiempo promedio desde la apertura) y **Satisfacción** (promedio del
+   trimestre).
+3. **Una tarjeta por ticket** (3 por fila, página de 9; toda la tarjeta abre su ficha, 25.11), **ordenadas por el
+   plazo que vence primero**: código, prioridad en etiqueta (alta coral, media ámbar, baja gris), etiqueta de canal si
+   llegó por QR o portal, y a la derecha el reloj («Vence en 1 h 40 min», «Pasó su plazo hace 25 min» en coral;
+   «Plazo en pausa», «Sin plazo», «Resuelto a tiempo» en verde). El ticket vencido lleva el borde coral.
+   - El **reclamo** en grande; debajo el equipo con su **serie** (letra de máquina), el cliente y el lugar.
+   - **La garantía** en su recuadro con escudo: Vigente (verde) «hasta <fecha>», Del fabricante (turquesa) «hasta
+     <fecha>», Vencida (gris) «hace N meses».
+   - **Tira de 4 fases:** Abierto · Visita programada · En atención · Resuelto (lo hecho claro, lo en curso parpadea,
+     25.9); debajo solo la fase en curso y «paso N de 4». Los tickets **con fabricante** o **por cotizar** no llevan
+     tira: su estado lo dice la frase.
+   - **El siguiente paso en una frase** con su color (verde, ámbar, coral, turquesa, gris como en Cobranzas): «La
+     visita es mañana a las 9:00, después del plazo: adelántala o avisa al cliente» (coral), «Sin visita todavía:
+     prográmala», «En reparación con el fabricante desde el 12 dic · equipo de respaldo prestado», «Fuera de garantía:
+     no se atiende sin cotización aceptada», «Resuelto ayer en una visita · encuesta: 5 ★».
+   - **Pie:** el técnico (sus iniciales en un círculo, «Sin técnico» en gris) y **un botón según el caso**: Programar
+     visita, Reprogramar, Ver la visita, Ver el RMA, **Cotizar** (ámbar; abre la oportunidad de reparación, como hoy)
+     o Ver la ficha.
+4. **Vista Por estado:** columnas Abierto · Visita programada · En atención · Con fabricante · Por cotizar · Resuelto,
+   con su cantidad y una tarjeta chica por ticket (código, plazo, reclamo, cliente).
