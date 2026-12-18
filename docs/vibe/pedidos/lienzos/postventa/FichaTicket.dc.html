@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha del ticket · propuesta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F6FA}
+a{color:#01006F;text-decoration:none}a:hover{color:#0891B2}
+.btn2:hover{background:#E0F7FB}
+.ejec{animation:latido 1.4s ease-in-out infinite}@keyframes latido{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.ejec{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #18181B; font-size: 14px; line-height: 1.45; min-height: 1020px">
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FBFAF8; border-bottom: 1px solid rgba(9,9,11,.09); flex-wrap: wrap">
+<div style="font-weight: 700; letter-spacing: .12em; color: #01006F">TECHQUK</div>
+<div style="color: #5B6170; font-size: 13px">Inicio › Postventa › <a href="Main.dc.html">Tickets y series</a> › <span style="color: #18181B; font-weight: 500">TK-0142</span></div>
+</div>
+
+<div style="max-width: 1360px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 460px; min-width: 0">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: #0E7490; background: #fff; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; padding: 0 12px; min-height: 36px; margin-bottom: 10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Volver a Tickets y series</a>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 22px">Se cayó la red de cámaras del ala norte</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: #5B6170">
+<b style="color: #18181B; font-weight: 650">TK-0142</b>
+<span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #FEF0EE; color: #B4352B">Alta · 8 h</span>
+<span>·</span><a href="#">Hospital Regional Norte Andino</a><span>· sala de servidores, piso 2 · lo registró Techquk hoy a las 08:20</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; background: #FEF5F4; border: 1px solid rgba(194,54,43,.35); border-radius: 10px; padding: 6px 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2362B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6"></path></svg><span style="font-weight: 700; color: #B4352B">Vence en 1 h 40 min</span><span style="font-size: 12px; color: #5B6170">· hoy 16:20</span></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end">
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid #0891B2; border-radius: 10px; padding: 0 14px; min-height: 44px; cursor: pointer">Programar visita</button>
+<button class="btn2" style="font: inherit; font-weight: 600; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.14); border-radius: 10px; padding: 0 14px; min-height: 44px; cursor: pointer">Enviar al fabricante</button>
+<button style="font: inherit; font-weight: 600; background: #01006F; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px; cursor: pointer">Resolver</button>
+</div>
+</div>
+</div>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 14px 20px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ fases }}" as="f" hint-placeholder-count="4">
+<div><div class="{{ f.cls }}" style="height: 7px; border-radius: 99px; background: {{ f.color }}"></div><div style="font-size: 13px; margin-top: 6px; color: {{ f.txt }}; font-weight: {{ f.peso }}">{{ f.nombre }}</div><div style="font-size: 12px; color: #5B6170">{{ f.cuando }}</div></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 9px 11px; background: #F0FAFC; margin-top: 12px"><span style="width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: #0891B2"></span><span style="font-size: 13px">Andrea Paz está en sitio desde las 13:10. Lleva 3 de 7 chequeos y 2 fotos; si lo resuelve antes de las 16:20, queda dentro del plazo.</span></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 18px">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<span style="width: 44px; height: 44px; border-radius: 11px; background: #E0F7FB; display: grid; place-items: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="2"></rect><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01"></path></svg></span>
+<div style="flex: 1 1 240px"><div style="font-weight: 650; font-size: 15px">Switch PoE 24 puertos</div><div style="font-size: 13px; color: #5B6170">Serie <span style="font-family: ui-monospace, Menlo, Consolas, monospace; color: #18181B">SW24P-88120394</span> · proyecto <a href="#">PRY-2026-0003 · Videovigilancia del Hospital Regional</a></div></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; border-radius: 9px; padding: 7px 11px; background: #F2FAF5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span style="color: #166534; font-weight: 600">Garantía vigente</span><span style="color: #5B6170">Techquk hasta el 15 ene 2028</span></div>
+</div>
+<div style="font-size: 12px; color: #5B6170; font-weight: 600; margin: 16px 0 8px">La vida del equipo</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ vida }}" as="v" hint-placeholder-count="5">
+<div style="border-top: 3px solid #67C5DA; padding-top: 8px"><div style="font-size: 12px; font-weight: 600">{{ v.paso }}</div><div style="font-size: 12px; color: #374151">{{ v.que }}</div><div style="font-size: 11.5px; color: #5B6170">{{ v.cuando }}</div></div>
+</sc-for>
+</div>
+<a href="#" style="display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: #0E7490">Ver toda la historia de la serie ›</a>
+</section>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px 18px">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px"><h2 style="margin: 0; font-size: 15px; flex: 1">Visitas</h2><span style="font-size: 12px; color: #5B6170">costo hasta ahora <b style="color: #18181B">S/ 67.50</b> · va a la partida de garantía del proyecto</span></div>
+<div style="border: 1px solid rgba(8,145,178,.4); border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #E0F7FB; color: #0E7490; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none">AP</span>
+<div style="flex: 1 1 220px"><div style="font-weight: 600">Visita 1 · Andrea Paz · <span class="ejec" style="color: #0E7490">en sitio</span></div><div style="font-size: 12px; color: #5B6170">programada a las 13:00 · llegó a las 13:10 · 3 de 7 chequeos · 2 fotos · 1 material</div></div>
+<div style="font-size: 12px; color: #374151; text-align: right">1.5 h × S/ 45.00<br>S/ 67.50</div>
+</div>
+<div style="font-size: 12px; color: #5B6170; margin-top: 10px">Al cerrar la visita, el técnico pone las horas, la movilidad, lo que hizo y la firma del cliente desde su celular.</div>
+</section>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"></path><path d="M19 15l.8 1.7L21.5 17.5l-1.7.8L19 20l-.8-1.7L16.5 17.5l1.7-.8z"></path></svg><h2 style="margin: 0; font-size: 15px">La IA sugiere</h2></div>
+<div style="font-size: 13px; line-height: 1.45">Revisar el consumo PoE: en 2 de los 3 casos parecidos el switch apagó puertos porque las cámaras pedían más potencia de la que entrega (370 W).</div>
+<div style="display: flex; gap: 8px; margin-top: 10px">
+<button class="btn2" style="font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: #0E7490; border: 1px solid rgba(8,145,178,.45); border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">Mandarla al técnico</button>
+<button class="btn2" style="font: inherit; font-size: 13px; background: #fff; color: #374151; border: 1px solid rgba(9,9,11,.14); border-radius: 9px; padding: 0 12px; min-height: 36px; cursor: pointer">Descartar</button>
+</div>
+</section>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px">
+<h2 style="margin: 0 0 10px; font-size: 15px">Fallas parecidas de este modelo</h2>
+<sc-for list="{{ parecidas }}" as="p" hint-placeholder-count="3">
+<div style="padding: 8px 0; border-top: 1px solid rgba(9,9,11,.06)"><div style="font-size: 12px; color: #5B6170"><b style="color: #18181B; font-weight: 600">{{ p.codigo }}</b> · {{ p.cliente }} · {{ p.cuando }}</div><div style="font-size: 13px">{{ p.solucion }}</div></div>
+</sc-for>
+</section>
+
+<section style="background: #fff; border: 1px solid rgba(9,9,11,.09); border-radius: 14px; padding: 16px">
+<h2 style="margin: 0 0 8px; font-size: 15px">Después de resolver</h2>
+<div style="font-size: 13px; color: #374151">Se le envía al cliente la encuesta de 1 a 5 estrellas. Si la nota es 2 o menos, Gerencia lo ve en Mien.</div>
+</section>
+</aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const F = [['Abierto', 'hoy 08:20'], ['Visita programada', 'hoy 09:05, para las 13:00'], ['En atención', 'desde las 13:10'], ['Resuelto', 'falta']];
+    const fase = 1;
+    const fases = F.map(([n, c], i) => ({ nombre: n, cuando: c, cls: i === fase + 1 ? 'ejec' : '', color: i <= fase ? '#67C5DA' : i === fase + 1 ? '#0E7490' : '#E5E7EB', txt: i === fase + 1 ? '#0E7490' : '#18181B', peso: i === fase + 1 ? 600 : 500 }));
+    const vida = [
+      { paso: 'Compra', que: 'OC-2025-0412 · Teletronic S.A.C.', cuando: '20 dic 2025' },
+      { paso: 'Ingreso', que: 'Almacén Central · A-07', cuando: '8 ene 2026' },
+      { paso: 'Despacho', que: 'a PRY-2026-0003', cuando: '12 ene 2026' },
+      { paso: 'Instalado', que: 'sala de servidores, piso 2', cuando: '15 ene 2026' },
+      { paso: 'Garantía', que: 'Techquk hasta 15 ene 2028 · fabricante hasta 15 ene 2029', cuando: '24 y 36 meses' }
+    ];
+    const parecidas = [
+      { codigo: 'TK-0117', cliente: 'Clínica Los Algarrobos', cuando: 'oct 2026', solucion: 'Se repartieron las cámaras PTZ en dos switches: el PoE estaba al 100 %.' },
+      { codigo: 'TK-0098', cliente: 'Gobierno Regional de Costa Norte', cuando: 'jul 2026', solucion: 'Actualización de firmware; el equipo se reiniciaba solo.' },
+      { codigo: 'TK-0084', cliente: 'Hospital Regional Norte Andino', cuando: 'may 2026', solucion: 'Se cambió la fuente del switch (garantía del fabricante).' }
+    ];
+    return { fases, vida, parecidas };
+  }
+}
+</script>
+</body>
+</html>
