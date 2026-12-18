@@ -66,3 +66,33 @@ tarjeta de Tickets y series (25.11).
    «Descartar»: la IA sugiere, una persona decide); **Fallas parecidas de este modelo** (código, cliente, mes y cómo
    se resolvió; cada una abre su ticket); **Después de resolver** (encuesta de 1 a 5 estrellas; nota de 2 o menos se
    ve en Gerencia, en Mien).
+
+## 27.3 En campo: la página del técnico, pensada primero para el celular
+
+Aprobado por Sebastián («sí me gusta»). Lienzo: `lienzos/postventa/EnCampo.dc.html`.
+
+**Dónde vive:** es una página más del sistema (Postventa › En campo), diseñada primero para el celular. El técnico la
+abre en el navegador del celular y la agrega a su pantalla de inicio: queda un ícono de Techquk como cualquier app,
+sin tienda (aplicación web instalable). La primera vez inicia sesión; después abre directo en **Mi día**. En la laptop
+es la misma página, más ancha: agenda a la izquierda, la visita al centro, fotos y botón a la derecha.
+
+**Sin señal:** lo que el técnico marca, fotografía, escribe y firma se guarda en el teléfono y se envía solo cuando
+vuelve la conexión. Arriba, un aviso ámbar: «Sin señal · N cambios guardados, se envían solos».
+
+1. **Mi día:** saludo y fecha; las visitas de hoy en orden de hora (hora, código, prioridad y plazo, reclamo o tipo de
+   trabajo, cliente y lugar) con su estado en etiqueta (la que está en atención parpadea en turquesa, 25.9; los
+   mantenimientos preventivos aparecen igual, con su número de chequeos); abajo, las de mañana en una línea. Pestañas
+   al pie: **Mi día**, **Anotar** (lugar previsto para Encargos, 25.5), **Stock** (lo que lleva en la camioneta) y
+   **Yo**.
+2. **La visita abierta:** «‹ Mi día», el reloj del plazo (coral si vence en menos de 4 h), equipo y serie, el reclamo,
+   la garantía y «Llegaste 13:10 · en el lugar» (al tocar «Llegué» se guarda la hora y la ubicación). La sugerencia de
+   la IA si la hay. **Chequeos** con casillas grandes («3 de 7»); un chequeo puede pedir un valor (consumo PoE en W).
+   **Fotos y materiales:** fotos tomadas ahí mismo y materiales usados (de la camioneta; descuentan de su stock). Botón
+   fijo abajo: **Cerrar visita**.
+3. **Cerrar la visita:** **Tiempo y gastos** (llegada y salida → horas × tarifa del técnico, calculado solo:
+   1.5 h × S/ 45.00 = S/ 67.50; movilidad con monto, medio y foto del recibo); **Lo que hice** (escrito o dictado;
+   muestra «7 de 7 chequeos»); **¿Quedó resuelto?** («Sí, resuelto» o «Falta otra visita»: el ticket sigue abierto
+   para programar la siguiente); **Firma del cliente** con el dedo, con su nombre y cargo. Botón **Cerrar y enviar**.
+4. **Lo que mueve:** horas, movilidad y materiales van al costo del ticket (partida de garantía del proyecto, o centro
+   de costo de postventa si no hay garantía) y se ven en la ficha del ticket (27.2); si quedó resuelto, el ticket pasa
+   a Resuelto y sale la encuesta al cliente.
